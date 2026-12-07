@@ -1,7 +1,7 @@
 {
   "game_id": "zzz",
   "source": "HoYoWiki ZZZ (PT-BR)",
-  "updated_at": "2026-11-27T11:34:35.774367",
+  "updated_at": "2026-12-07T15:35:59.924489",
   "weapons": {
     "fogofatuo": {
       "id": "936",
@@ -1429,6 +1429,43 @@
       "aliases": [
         "Half-Sugar Bunny"
       ]
+    },
+    "miragemincendiaria": {
+      "id": "1237",
+      "name": "Miragem Incendiária",
+      "rarity": 5,
+      "passive_name": "Suspiro Ardente",
+      "desc": "A Taxa CRIT aumenta 20%. Quando o portador ativa um Ataque Especial Reforçado, ou entra no combate, seu Dano de Fogo aumenta 20%, e seu Dano Cortante de Fogo aumenta 10%, por 25s. Ativações repetidas reiniciam a duração.",
+      "ranks": {
+        "1": "A Taxa CRIT aumenta 20%. Quando o portador ativa um Ataque Especial Reforçado, ou entra no combate, seu Dano de Fogo aumenta 20%, e seu Dano Cortante de Fogo aumenta 10%, por 25s. Ativações repetidas reiniciam a duração."
+      },
+      "aliases": [
+        "Dragonfire Mirage"
+      ]
+    },
+    "gramofoniaestelar": {
+      "id": "1238",
+      "name": "Gramofonia Estelar",
+      "rarity": 5,
+      "passive_name": "Noturno Grandioso",
+      "desc": "O valor do Escudo gerado pelo portador aumenta 15%. Quando o portador gera um Escudo, o Dano de Laceração de todos os personagens da equipe aumenta 15% por 20s. Ativações repetidas prolongam a duração, até um máximo de 30s. Este efeito só pode ser ativado uma vez para toda a equipe. Quando o portador executa um Ataque Subsequente, o dano de todos os personagens da equipe aumenta 8,5% por 20s, podendo acumular até 2 vezes. Ativações repetidas reiniciam a duração. Este efeito só pode ser ativado uma vez para toda a equipe.",
+      "ranks": {
+        "1": "O valor do Escudo gerado pelo portador aumenta 15%. Quando o portador gera um Escudo, o Dano de Laceração de todos os personagens da equipe aumenta 15% por 20s. Ativações repetidas prolongam a duração, até um máximo de 30s. Este efeito só pode ser ativado uma vez para toda a equipe. Quando o portador executa um Ataque Subsequente, o dano de todos os personagens da equipe aumenta 8,5% por 20s, podendo acumular até 2 vezes. Ativações repetidas reiniciam a duração. Este efeito só pode ser ativado uma vez para toda a equipe."
+      },
+      "aliases": [
+        "Iridescent Starsong"
+      ]
+    },
+    "travessurasaluzdevela": {
+      "id": "1225",
+      "name": "Travessuras à Luz de Vela",
+      "rarity": 4,
+      "passive_name": "",
+      "desc": "",
+      "ranks": {},
+      "aliases": [
+        "Candlelit Scheme"
+      ]
     }
   },
   "sets": {
@@ -1700,6 +1737,24 @@
       "four_pc": "When the equipper is a Defense character: When the equipper launches an EX Special Attack or any squad member triggers a Defensive Assist or Evasive Assist, all squad members' DMG increases by 6%, stacking up to 3 times, lasting 25s. Stacks decay one at a time, and duration refreshes when gained or decayed. Passive effects of the same name do not stack.",
       "aliases": [
         "Bunny in Wonderland"
+      ]
+    },
+    "monumentodaestrela": {
+      "id": "1244",
+      "name": "Monumento da Estrela",
+      "two_pc": "DEF +16%",
+      "four_pc": "A Taxa CRIT do portador aumenta 12%. Quando o portador causa Dano Cortante de Fogo, ignora 20% da DEF do inimigo.",
+      "aliases": [
+        "Monument of the Star"
+      ]
+    },
+    "cancaodasasasdesangue": {
+      "id": "1243",
+      "name": "Canção das Asas de Sangue",
+      "two_pc": "Recuperação de Energia +20%",
+      "four_pc": "O Dano CRIT do portador aumenta 30%, e ataques causam 5% mais Atordoamento. Se o portador é um personagem Atordoador, usar Ataque Especial Reforçado ou Ataque em Cadeia com a Taxa CRIT maior ou igual a 50% aumenta 8% do Dano Cortante de todos os membros da equipe por 25s, Ativações repetidas reiniciam a duração. Só pode haver uma instância do efeito na mesma equipe.",
+      "aliases": [
+        "Bloodwing Nocturne"
       ]
     }
   }

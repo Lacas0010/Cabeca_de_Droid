@@ -959,7 +959,8 @@
       "core_skill_mat": "Emblema de Especialista",
       "weekly_boss_mat": "Material de Notorious Hunt",
       "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/kafka"
+      "url": "https://www.prydwen.gg/zenless/characters/kafka",
+      "hoyolab_id": "1651"
     },
     "robin": {
       "id": "robin",
@@ -971,7 +972,8 @@
       "core_skill_mat": "Emblema de Especialista",
       "weekly_boss_mat": "Material de Notorious Hunt",
       "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/robin"
+      "url": "https://www.prydwen.gg/zenless/characters/robin",
+      "hoyolab_id": "1661"
     },
     "sunbringer": {
       "id": "sunbringer",
@@ -983,7 +985,8 @@
       "core_skill_mat": "Emblema de Especialista",
       "weekly_boss_mat": "Material de Notorious Hunt",
       "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/sunbringer"
+      "url": "https://www.prydwen.gg/zenless/characters/sunbringer",
+      "hoyolab_id": "1601"
     },
     "the_storyteller": {
       "id": "the_storyteller",
@@ -996,6 +999,30 @@
       "weekly_boss_mat": "Material de Notorious Hunt",
       "schedule_type": "Daily",
       "url": "https://www.prydwen.gg/zenless/characters/the-storyteller"
+    },
+    "cecilia": {
+      "id": "cecilia",
+      "name": "Cecilia",
+      "rarity": 5,
+      "element": "Physical",
+      "specialty": "Attack",
+      "chip_type": "Chip de Combate Especializado",
+      "core_skill_mat": "Emblema de Especialista",
+      "weekly_boss_mat": "Material de Notorious Hunt",
+      "schedule_type": "Daily",
+      "url": "https://www.prydwen.gg/zenless/characters/cecilia"
+    },
+    "hugie": {
+      "id": "hugie",
+      "name": "Hugie",
+      "rarity": 5,
+      "element": "Physical",
+      "specialty": "Attack",
+      "chip_type": "Chip de Combate Especializado",
+      "core_skill_mat": "Emblema de Especialista",
+      "weekly_boss_mat": "Material de Notorious Hunt",
+      "schedule_type": "Daily",
+      "url": "https://www.prydwen.gg/zenless/characters/hugie"
     }
   }
 }

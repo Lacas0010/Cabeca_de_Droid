@@ -140,7 +140,7 @@
         "is_full_patch": false
       }
     ],
-    "last_updated": "2026-11-27T09:27:49.343649"
+    "last_updated": "2026-12-07T15:36:08.606668"
   },
   "hsr": {
     "game_id": "hsr",
@@ -162,57 +162,6 @@
         "phase": null,
         "duration_type": "full_patch",
         "is_full_patch": true
-      },
-      {
-        "character_name": "Sparxie",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/sparxie_full.webp",
-        "featured_4stars": [
-          "Asta",
-          "Lynx",
-          "Yukong"
-        ],
-        "is_primary": false,
-        "patch_label": "Patch 4.7 Phase 1",
-        "date_range": "Nov 11, 2026 – Dec 2, 2026",
-        "start_date": "2026-11-11",
-        "end_date": "2026-12-02",
-        "phase": 1,
-        "duration_type": "phase_1",
-        "is_full_patch": false
-      },
-      {
-        "character_name": "Silver Wolf • Lv. 999",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/silver-wolf-lv-999_full.webp",
-        "featured_4stars": [
-          "Asta",
-          "Lynx",
-          "Yukong"
-        ],
-        "is_primary": false,
-        "patch_label": "Patch 4.7 Phase 1",
-        "date_range": "Nov 11, 2026 – Dec 2, 2026",
-        "start_date": "2026-11-11",
-        "end_date": "2026-12-02",
-        "phase": 1,
-        "duration_type": "phase_1",
-        "is_full_patch": false
-      },
-      {
-        "character_name": "Yao Guang",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/yao-guang_full.webp",
-        "featured_4stars": [
-          "Asta",
-          "Lynx",
-          "Yukong"
-        ],
-        "is_primary": false,
-        "patch_label": "Patch 4.7 Phase 1",
-        "date_range": "Nov 11, 2026 – Dec 2, 2026",
-        "start_date": "2026-11-11",
-        "end_date": "2026-12-02",
-        "phase": 1,
-        "duration_type": "phase_1",
-        "is_full_patch": false
       },
       {
         "character_name": "Gilgamesh",
@@ -249,6 +198,57 @@
         "duration_type": "collab",
         "is_full_patch": false,
         "banner_title": "The Gem Coursing in Red"
+      },
+      {
+        "character_name": "Acheron",
+        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/acheron_full.webp",
+        "featured_4stars": [
+          "Asta",
+          "Lynx",
+          "Yukong"
+        ],
+        "is_primary": false,
+        "patch_label": "Patch 4.7 Phase 2",
+        "date_range": "Dec 2, 2026 – Dec 22, 2026",
+        "start_date": "2026-12-02",
+        "end_date": "2026-12-22",
+        "phase": 2,
+        "duration_type": "phase_2",
+        "is_full_patch": false
+      },
+      {
+        "character_name": "Dan Heng • Imbibitor Lunae",
+        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/imbibitor-lunae_full.webp",
+        "featured_4stars": [
+          "Asta",
+          "Lynx",
+          "Yukong"
+        ],
+        "is_primary": false,
+        "patch_label": "Patch 4.7 Phase 2",
+        "date_range": "Dec 2, 2026 – Dec 22, 2026",
+        "start_date": "2026-12-02",
+        "end_date": "2026-12-22",
+        "phase": 2,
+        "duration_type": "phase_2",
+        "is_full_patch": false
+      },
+      {
+        "character_name": "Jing Yuan",
+        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/jing-yuan_full.webp",
+        "featured_4stars": [
+          "Asta",
+          "Lynx",
+          "Yukong"
+        ],
+        "is_primary": false,
+        "patch_label": "Patch 4.7 Phase 2",
+        "date_range": "Dec 2, 2026 – Dec 22, 2026",
+        "start_date": "2026-12-02",
+        "end_date": "2026-12-22",
+        "phase": 2,
+        "duration_type": "phase_2",
+        "is_full_patch": false
       },
       {
         "character_name": "Archer",
@@ -309,77 +309,13 @@
         "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/upon-the-first-echo-of-aha.webp?v=1794870176337"
       },
       {
-        "character_name": "Dazzled By A Flowery World",
-        "banner_title": "Dazzled By A Flowery World",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/dazzled-by-a-flowery-world_full.webp?v=1778524336072",
-        "featured_4stars": [
-          "Trend of the Universal Market",
-          "Geniuses' Repose",
-          "Sagacity",
-          "Shadowed By Night"
-        ],
-        "is_primary": false,
-        "banner_type": "weapon",
-        "patch_label": "Patch 4.7 Phase 1",
-        "date_range": "Nov 11, 2026 – Dec 2, 2026",
-        "start_date": "2026-11-11",
-        "end_date": "2026-12-02",
-        "phase": 1,
-        "duration_type": "phase_1",
-        "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/dazzled-by-a-flowery-world.webp?v=1778524336072"
-      },
-      {
-        "character_name": "Welcome to the Cosmic City",
-        "banner_title": "Welcome to the Cosmic City",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/welcome-to-the-cosmic-city_full.webp?v=1794965863844",
-        "featured_4stars": [
-          "Trend of the Universal Market",
-          "Geniuses' Repose",
-          "Shattered Home",
-          "Shadowed By Night"
-        ],
-        "is_primary": false,
-        "banner_type": "weapon",
-        "patch_label": "Patch 4.7 Phase 1",
-        "date_range": "Nov 11, 2026 – Dec 2, 2026",
-        "start_date": "2026-11-11",
-        "end_date": "2026-12-02",
-        "phase": 1,
-        "duration_type": "phase_1",
-        "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/welcome-to-the-cosmic-city.webp?v=1794965863844"
-      },
-      {
-        "character_name": "When She Decided to See",
-        "banner_title": "When She Decided to See",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/when-she-decided-to-see_full.webp?v=1795704816884",
-        "featured_4stars": [
-          "Trend of the Universal Market",
-          "Geniuses' Repose",
-          "Shadowed By Night"
-        ],
-        "is_primary": false,
-        "banner_type": "weapon",
-        "patch_label": "Patch 4.7 Phase 1",
-        "date_range": "Nov 11, 2026 – Dec 2, 2026",
-        "start_date": "2026-11-11",
-        "end_date": "2026-12-02",
-        "phase": 1,
-        "duration_type": "phase_1",
-        "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/when-she-decided-to-see.webp?v=1795704816884"
-      },
-      {
         "character_name": "Flickering Stars",
         "banner_title": "Kaleidic Coruscation: Flickering Stars",
         "banner_image": "/assets/banners/banner_flickering_stars_lc.webp",
         "featured_4stars": [
           "Trend of the Universal Market",
           "Geniuses' Repose",
-          "Shadowed By Night",
-          "Sagacity",
-          "Shattered Home"
+          "Shadowed By Night"
         ],
         "is_primary": false,
         "banner_type": "weapon",
@@ -399,9 +335,7 @@
         "featured_4stars": [
           "Trend of the Universal Market",
           "Geniuses' Repose",
-          "Shadowed By Night",
-          "Sagacity",
-          "Shattered Home"
+          "Shadowed By Night"
         ],
         "is_primary": false,
         "banner_type": "weapon",
@@ -415,15 +349,73 @@
         "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/i-am-as-you-behold.webp?v=1794870176293"
       },
       {
+        "character_name": "Along the Passing Shore",
+        "banner_title": "Along the Passing Shore",
+        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/along-the-passing-shore_full.webp?v=1778524336072",
+        "featured_4stars": [
+          "Trend of the Universal Market",
+          "Geniuses' Repose",
+          "Shadowed By Night"
+        ],
+        "is_primary": false,
+        "banner_type": "weapon",
+        "patch_label": "Patch 4.7 Phase 2",
+        "date_range": "Dec 2, 2026 – Dec 22, 2026",
+        "start_date": "2026-12-02",
+        "end_date": "2026-12-22",
+        "phase": 2,
+        "duration_type": "phase_2",
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/along-the-passing-shore.webp?v=1778524336072"
+      },
+      {
+        "character_name": "Before Dawn",
+        "banner_title": "Before Dawn",
+        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/before-dawn_full.webp?v=1778524336072",
+        "featured_4stars": [
+          "Trend of the Universal Market",
+          "Geniuses' Repose",
+          "Shadowed By Night"
+        ],
+        "is_primary": false,
+        "banner_type": "weapon",
+        "patch_label": "Patch 4.7 Phase 2",
+        "date_range": "Dec 2, 2026 – Dec 22, 2026",
+        "start_date": "2026-12-02",
+        "end_date": "2026-12-22",
+        "phase": 2,
+        "duration_type": "phase_2",
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/before-dawn.webp?v=1778524336072"
+      },
+      {
+        "character_name": "Brighter Than the Sun",
+        "banner_title": "Brighter Than the Sun",
+        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/brighter-than-the-sun_full.webp?v=1778524336072",
+        "featured_4stars": [
+          "Trend of the Universal Market",
+          "Geniuses' Repose",
+          "Shadowed By Night"
+        ],
+        "is_primary": false,
+        "banner_type": "weapon",
+        "patch_label": "Patch 4.7 Phase 2",
+        "date_range": "Dec 2, 2026 – Dec 22, 2026",
+        "start_date": "2026-12-02",
+        "end_date": "2026-12-22",
+        "phase": 2,
+        "duration_type": "phase_2",
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/brighter-than-the-sun.webp?v=1778524336072"
+      },
+      {
         "character_name": "A Thankless Coronation",
         "banner_title": "Birth of a King: A Thankless Coronation",
         "banner_image": "/assets/banners/banner_saber_lc.webp",
         "featured_4stars": [
           "Trend of the Universal Market",
           "Geniuses' Repose",
-          "Shadowed By Night",
-          "Sagacity",
-          "Shattered Home"
+          "Shadowed By Night"
         ],
         "is_primary": false,
         "banner_type": "weapon",
@@ -443,9 +435,7 @@
         "featured_4stars": [
           "Trend of the Universal Market",
           "Geniuses' Repose",
-          "Shadowed By Night",
-          "Sagacity",
-          "Shattered Home"
+          "Shadowed By Night"
         ],
         "is_primary": false,
         "banner_type": "weapon",
@@ -459,73 +449,73 @@
         "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/the-hell-where-ideals-burn.webp?v=1794874290438"
       }
     ],
-    "last_updated": "2026-11-27T09:27:39.842201"
+    "last_updated": "2026-12-07T15:36:01.620408"
   },
   "zzz": {
     "game_id": "zzz",
-    "patch_info": "Patch 3.3 Phase 2 Nov 11, 2026 – Dec 1, 2026",
+    "patch_info": "Patch 3.4 Dec 2, 2026 – Jan 12, 2027",
     "banners": [
       {
-        "character_name": "Severian",
-        "banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1789201787070-9bdb7e64a0d96f6a3a948efb45887f14.webp",
+        "character_name": "Sunbringer",
+        "banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1795188149621-ade1962573e3e09c47efc6d9f2f12a55.webp",
         "featured_4stars": [],
         "is_primary": true,
-        "patch_label": "Patch 3.3 Phase 2",
-        "date_range": "Nov 11, 2026 – Dec 1, 2026",
-        "start_date": "2026-11-11",
-        "end_date": "2026-12-01",
-        "phase": 2,
-        "duration_type": "phase_2",
-        "is_full_patch": false
+        "patch_label": "Patch 3.4",
+        "date_range": "Dec 2, 2026 – Jan 12, 2027",
+        "start_date": "2026-12-02",
+        "end_date": "2027-01-12",
+        "phase": null,
+        "duration_type": "full_patch",
+        "is_full_patch": true
       },
       {
-        "character_name": "Norma",
-        "banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/characters/norma_full.webp",
+        "character_name": "Robin",
+        "banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1795188011448-7ec9af9069b4354a83eb160dedcc1e0e.webp",
         "featured_4stars": [],
         "is_primary": false,
-        "patch_label": "Patch 3.3 Phase 2",
-        "date_range": "Nov 11, 2026 – Dec 1, 2026",
-        "start_date": "2026-11-11",
-        "end_date": "2026-12-01",
-        "phase": 2,
-        "duration_type": "phase_2",
+        "patch_label": "Patch 3.4",
+        "date_range": "Dec 2, 2026 – Jan 12, 2027",
+        "start_date": "2026-12-02",
+        "end_date": "2027-01-12",
+        "phase": null,
+        "duration_type": "collab",
         "is_full_patch": false
       }
     ],
     "weapon_banners": [
       {
-        "character_name": "Incarcerating Grip",
-        "banner_title": "Incarcerating Grip",
-        "banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1794038246178-447aee70c75945e17a60c0432bd41879.webp",
+        "character_name": "Dragonfire Mirage",
+        "banner_title": "Dragonfire Mirage",
+        "banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1795188149621-ade1962573e3e09c47efc6d9f2f12a55.webp",
         "featured_4stars": [],
         "is_primary": true,
         "banner_type": "weapon",
-        "patch_label": "Patch 3.3 Phase 2",
-        "date_range": "Nov 11, 2026 – Dec 1, 2026",
-        "start_date": "2026-11-11",
-        "end_date": "2026-12-01",
-        "phase": 2,
-        "duration_type": "phase_2",
-        "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/w-engines/incarcerating-grip_image.webp?v=1794317654340"
+        "patch_label": "Patch 3.4",
+        "date_range": "Dec 2, 2026 – Jan 12, 2027",
+        "start_date": "2026-12-02",
+        "end_date": "2027-01-12",
+        "phase": null,
+        "duration_type": "full_patch",
+        "is_full_patch": true,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/w-engines/dragonfire-mirage_image.webp?v=1796183808579"
       },
       {
-        "character_name": "Chief Sidekick",
-        "banner_title": "Chief Sidekick",
-        "banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/w-engines/chief-sidekick_image.webp?v=1781636481144",
+        "character_name": "Iridescent Starsong",
+        "banner_title": "Iridescent Starsong",
+        "banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1795188011448-7ec9af9069b4354a83eb160dedcc1e0e.webp",
         "featured_4stars": [],
         "is_primary": false,
         "banner_type": "weapon",
-        "patch_label": "Patch 3.3 Phase 2",
-        "date_range": "Nov 11, 2026 – Dec 1, 2026",
-        "start_date": "2026-11-11",
-        "end_date": "2026-12-01",
-        "phase": 2,
-        "duration_type": "phase_2",
+        "patch_label": "Patch 3.4",
+        "date_range": "Dec 2, 2026 – Jan 12, 2027",
+        "start_date": "2026-12-02",
+        "end_date": "2027-01-12",
+        "phase": null,
+        "duration_type": "collab",
         "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/w-engines/chief-sidekick_image.webp?v=1781636481144"
+        "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/w-engines/iridescent-starsong_image.webp?v=1796183811013"
       }
     ],
-    "last_updated": "2026-11-27T09:27:19.608211"
+    "last_updated": "2026-12-07T15:35:49.304075"
   }
 }
