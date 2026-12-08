@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import json
 import uuid
@@ -6,8 +7,9 @@ import ctypes
 import hashlib
 import hmac
 import secrets
+import subprocess
 import tempfile
-from typing import Dict, Any, Optional, Tuple
+from typing import Dict, Any, List, Optional, Tuple
 from core.paths import get_data_dir
 
 BASE_DIR = get_data_dir()
@@ -106,13 +108,98 @@ else:
 
 
 # ==========================================
-# 2. ENCRIPTADOR LOCAL (FALLBACK MULTIPLATAFORMA COM CHAVE DERIVADA)
+# 2. ENCRIPTADOR LOCAL (ENTROPIA ESTÁVEL + FALLBACK LEGADO)
 # ==========================================
+_APP_SALT = b"CabecaDeDroid-SecureVault-2026-v4"
+_STABLE_MACHINE_ID_CACHE: Optional[str] = None
+
+
+def _derive_entropy(seed: str) -> bytes:
+    """Deriva chave de entropia de 32 bytes a partir de uma semente textual."""
+    return hashlib.sha256(seed.encode("utf-8") + _APP_SALT).digest()
+
+
+def _get_stable_machine_id() -> str:
+    """Obtém identificador estável da instalação do SO (evita rotação de MACs virtuais/NICs)."""
+    global _STABLE_MACHINE_ID_CACHE
+    if _STABLE_MACHINE_ID_CACHE:
+        return _STABLE_MACHINE_ID_CACHE
+
+    stable_id = ""
+    if IS_WINDOWS:
+        try:
+            import winreg
+
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Cryptography") as key:
+                val, _ = winreg.QueryValueEx(key, "MachineGuid")
+                if val and str(val).strip():
+                    stable_id = str(val).strip()
+        except Exception:
+            stable_id = ""
+    else:
+        for id_path in ("/etc/machine-id", "/var/lib/dbus/machine-id"):
+            if os.path.exists(id_path):
+                try:
+                    with open(id_path, "r", encoding="utf-8", errors="ignore") as f:
+                        val = f.read().strip()
+                    if val:
+                        stable_id = val
+                        break
+                except OSError:
+                    continue
+
+    if not stable_id:
+        stable_id = str(uuid.getnode())
+
+    _STABLE_MACHINE_ID_CACHE = stable_id
+    return stable_id
+
+
 def _get_machine_entropy() -> bytes:
-    """Gera chave de entropia única do hardware/instalação local."""
-    node = str(uuid.getnode()).encode("utf-8")
-    app_salt = b"CabecaDeDroid-SecureVault-2026-v4"
-    return hashlib.sha256(node + app_salt).digest()
+    """Gera chave de entropia única e estável do hardware/instalação local."""
+    return _derive_entropy(_get_stable_machine_id())
+
+
+def _get_legacy_node_entropy() -> bytes:
+    """Entropia legada baseada em uuid.getnode() para migração transparente de arquivos antigos."""
+    return _derive_entropy(str(uuid.getnode()))
+
+
+def _get_legacy_nic_entropies() -> List[bytes]:
+    """Coleta entropias de outros adaptadores de rede locais apenas no fallback de decifragem legada."""
+    if not IS_WINDOWS:
+        return []
+
+    entropies: List[bytes] = []
+    seen_ints = set()
+    creation_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    mac_re = re.compile(r"([0-9A-Fa-f]{2}(?:-[0-9A-Fa-f]{2}){5})")
+
+    for cmd in (["getmac", "/FO", "CSV", "/NH"], ["ipconfig", "/all"]):
+        try:
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                errors="ignore",
+                timeout=3,
+                creationflags=creation_flags,
+            )
+            output = proc.stdout or ""
+        except Exception:
+            output = ""
+
+        for raw_mac in mac_re.findall(output):
+            try:
+                mac_int = int(raw_mac.replace("-", ""), 16)
+            except ValueError:
+                continue
+            if mac_int <= 0 or mac_int in seen_ints:
+                continue
+            seen_ints.add(mac_int)
+            entropies.append(_derive_entropy(str(mac_int)))
+
+    return entropies
 
 
 def _stream_cipher(data: bytes, key: bytes, salt: bytes) -> bytes:
@@ -131,28 +218,28 @@ def _stream_cipher(data: bytes, key: bytes, salt: bytes) -> bytes:
     return bytes(output)
 
 
-def _machine_protect(data: bytes) -> bytes:
+def _machine_protect(data: bytes, key: Optional[bytes] = None) -> bytes:
     salt = secrets.token_bytes(16)
-    key = _get_machine_entropy()
-    ciphertext = _stream_cipher(data, key, salt)
-    mac = hmac.new(key, salt + ciphertext, hashlib.sha256).digest()
+    resolved_key = key if key is not None else _get_machine_entropy()
+    ciphertext = _stream_cipher(data, resolved_key, salt)
+    mac = hmac.new(resolved_key, salt + ciphertext, hashlib.sha256).digest()
     return b"MKV1:" + salt + mac + ciphertext
 
 
-def _machine_unprotect(data: bytes) -> bytes:
+def _machine_unprotect(data: bytes, key: Optional[bytes] = None) -> bytes:
     if not data.startswith(b"MKV1:") or len(data) < 5 + 16 + 32:
         raise ValueError("Payload criptografado corrompido ou formato inválido.")
     payload = data[5:]
     salt = payload[:16]
     mac = payload[16:48]
     ciphertext = payload[48:]
-    key = _get_machine_entropy()
+    resolved_key = key if key is not None else _get_machine_entropy()
 
-    expected_mac = hmac.new(key, salt + ciphertext, hashlib.sha256).digest()
+    expected_mac = hmac.new(resolved_key, salt + ciphertext, hashlib.sha256).digest()
     if not hmac.compare_digest(mac, expected_mac):
         raise ValueError("Falha de autenticação/integridade criptográfica.")
 
-    return _stream_cipher(ciphertext, key, salt)
+    return _stream_cipher(ciphertext, resolved_key, salt)
 
 
 # ==========================================
@@ -169,18 +256,67 @@ def encrypt_payload(data_str: str) -> bytes:
     return _machine_protect(raw_bytes)
 
 
+def _decrypt_payload_with_meta(enc_bytes: bytes) -> Tuple[str, bool]:
+    """
+    Decriptografa bytes retornando `(texto_plano, migrated_from_legacy)`.
+    Nunca faz fallback para UTF-8 em payloads com cabeçalho binário DPAPI/MKV1.
+    """
+    if enc_bytes.startswith(b"DPAPI:"):
+        if not IS_WINDOWS:
+            raise ValueError("Payload DPAPI só pode ser decifrado no Windows.")
+
+        primary_entropy = _get_machine_entropy()
+        last_err: Optional[Exception] = None
+        try:
+            return _dpapi_unprotect(enc_bytes, entropy=primary_entropy).decode("utf-8"), False
+        except Exception as err:
+            last_err = err
+
+        tried = {primary_entropy}
+        candidates: List[Optional[bytes]] = []
+        legacy_node = _get_legacy_node_entropy()
+        if legacy_node not in tried:
+            candidates.append(legacy_node)
+            tried.add(legacy_node)
+        for nic_ent in _get_legacy_nic_entropies():
+            if nic_ent not in tried:
+                candidates.append(nic_ent)
+                tried.add(nic_ent)
+        candidates.append(None)
+
+        for ent in candidates:
+            try:
+                return _dpapi_unprotect(enc_bytes, entropy=ent).decode("utf-8"), True
+            except Exception as err:
+                last_err = err
+
+        raise ValueError(f"Falha ao decifrar payload DPAPI: {last_err}")
+
+    if enc_bytes.startswith(b"MKV1:"):
+        primary_key = _get_machine_entropy()
+        last_err = None
+        try:
+            return _machine_unprotect(enc_bytes, key=primary_key).decode("utf-8"), False
+        except Exception as err:
+            last_err = err
+
+        legacy_key = _get_legacy_node_entropy()
+        if legacy_key != primary_key:
+            try:
+                return _machine_unprotect(enc_bytes, key=legacy_key).decode("utf-8"), True
+            except Exception as err:
+                last_err = err
+
+        raise ValueError(f"Falha ao decifrar payload MKV1: {last_err}")
+
+    # Payload legado em texto puro
+    return enc_bytes.decode("utf-8"), True
+
+
 def decrypt_payload(enc_bytes: bytes) -> str:
     """Decriptografa bytes de volta para string utf-8."""
-    if enc_bytes.startswith(b"DPAPI:") and IS_WINDOWS:
-        try:
-            return _dpapi_unprotect(enc_bytes, entropy=_get_machine_entropy()).decode("utf-8")
-        except Exception:
-            pass
-    if enc_bytes.startswith(b"MKV1:"):
-        return _machine_unprotect(enc_bytes).decode("utf-8")
-
-    # Tentativa de parse em texto puro (legado ou fallback)
-    return enc_bytes.decode("utf-8")
+    decrypted, _ = _decrypt_payload_with_meta(enc_bytes)
+    return decrypted
 
 
 def get_vault_security_info() -> Dict[str, Any]:
@@ -251,8 +387,15 @@ def load_secure_cookies(filepath: Optional[str] = None, legacy_file: Optional[st
         try:
             with open(target, "rb") as f:
                 enc_data = f.read()
-            decrypted = decrypt_payload(enc_data)
-            return json.loads(decrypted)
+            decrypted, needs_reencrypt = _decrypt_payload_with_meta(enc_data)
+            loaded = json.loads(decrypted)
+            if isinstance(loaded, dict):
+                if needs_reencrypt:
+                    try:
+                        save_secure_cookies(loaded, filepath=target)
+                    except Exception as mig_err:
+                        print(f"[SECURITY_VAULT] Aviso ao re-cifrar {target}: {mig_err}")
+                return loaded
         except Exception as e:
             print(f"[SECURITY_VAULT] Aviso ao decifrar {target}: {e}")
 
@@ -325,10 +468,15 @@ def load_secure_config(filepath: Optional[str] = None, legacy_file: Optional[str
         try:
             with open(target, "rb") as f:
                 enc_data = f.read()
-            decrypted = decrypt_payload(enc_data)
+            decrypted, needs_reencrypt = _decrypt_payload_with_meta(enc_data)
             data = json.loads(decrypted)
             if isinstance(data, dict):
                 defaults.update(data)
+                if needs_reencrypt:
+                    try:
+                        save_secure_config(defaults, filepath=target)
+                    except Exception as mig_err:
+                        print(f"[SECURITY_VAULT] Aviso ao re-cifrar {target}: {mig_err}")
                 return defaults
         except Exception as e:
             print(f"[SECURITY_VAULT] Aviso ao decifrar {target}: {e}")

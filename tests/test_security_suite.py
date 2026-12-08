@@ -85,6 +85,74 @@ class TestSecurityVault(unittest.TestCase):
         self.assertNotIn("abcdef1234567890", masked_secret)
         self.assertTrue(masked_secret.startswith("sec_"))
 
+    def test_no_circular_import_security_vault_then_core(self):
+        import subprocess
+
+        res = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import security_vault; from core.security import mask_token; "
+                "masked = mask_token('v2_secret_12345678'); "
+                "assert '***' in masked and 'secret_1234' not in masked",
+            ],
+            cwd=os.path.abspath(os.path.join(os.path.dirname(__file__), "..")),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, msg=res.stderr)
+
+    def test_legacy_nic_entropy_recovery_and_auto_migration(self):
+        from unittest.mock import patch
+
+        legacy_mac_entropy = security_vault._derive_entropy("110072909835746")
+        sample_cfg = {
+            "notifications_enabled": True,
+            "telegram_chat_id": "99887766",
+            "discord_webhook_url": "https://discord.com/api/webhooks/111/fake_test_hook",
+        }
+        payload_bytes = json.dumps(sample_cfg, ensure_ascii=False).encode("utf-8")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg_path = os.path.join(tmpdir, "config.enc")
+            if security_vault.IS_WINDOWS:
+                raw_enc = security_vault._dpapi_protect(payload_bytes, entropy=legacy_mac_entropy)
+            else:
+                raw_enc = security_vault._machine_protect(payload_bytes, key=legacy_mac_entropy)
+
+            with open(cfg_path, "wb") as f:
+                f.write(raw_enc)
+
+            # 1ª leitura recupera via fallback legado e re-cifra com entropia estável
+            if security_vault.IS_WINDOWS:
+                with (
+                    patch("security_vault._get_legacy_node_entropy", return_value=b"0" * 32),
+                    patch("security_vault._get_legacy_nic_entropies", return_value=[legacy_mac_entropy]),
+                ):
+                    loaded = security_vault.load_secure_config(filepath=cfg_path)
+            else:
+                with patch("security_vault._get_legacy_node_entropy", return_value=legacy_mac_entropy):
+                    loaded = security_vault.load_secure_config(filepath=cfg_path)
+
+            self.assertEqual(loaded["telegram_chat_id"], "99887766")
+            self.assertEqual(loaded["discord_webhook_url"], sample_cfg["discord_webhook_url"])
+
+            # 2ª leitura sem nenhum fallback legado deve funcionar direto pela entropia estável
+            with (
+                patch("security_vault._get_legacy_node_entropy", return_value=b"0" * 32),
+                patch("security_vault._get_legacy_nic_entropies", return_value=[]),
+            ):
+                loaded_again = security_vault.load_secure_config(filepath=cfg_path)
+            self.assertEqual(loaded_again["telegram_chat_id"], "99887766")
+            self.assertEqual(loaded_again["discord_webhook_url"], sample_cfg["discord_webhook_url"])
+
+    def test_corrupt_binary_payload_raises_value_error_not_unicode_decode(self):
+        with self.assertRaises(ValueError):
+            security_vault.decrypt_payload(b"DPAPI:\x01\x00\x9d\xffcorrupt")
+        with self.assertRaises(ValueError):
+            security_vault.decrypt_payload(b"MKV1:" + b"\x9d" * 60)
+
     def test_pin_hashing_and_verification(self):
         pin = "123456"
         pin_hash, salt = security_vault.hash_security_pin(pin)

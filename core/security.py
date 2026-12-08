@@ -6,7 +6,10 @@ from fastapi.responses import JSONResponse
 import security_vault
 import database
 
-mask_token = security_vault.mask_secret_string
+
+def mask_token(val: str, show_prefix: int = 4, show_suffix: int = 4) -> str:
+    """Mascara tokens/chaves sensíveis delegando para o cofre (evita import circular na carga)."""
+    return security_vault.mask_secret_string(val, show_prefix=show_prefix, show_suffix=show_suffix)
 
 # Gestão de Sessões Ativas para PIN e Autenticação
 active_sessions: Dict[str, float] = {}
