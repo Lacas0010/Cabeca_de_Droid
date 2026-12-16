@@ -264,6 +264,10 @@ class TestStaticDataSuite(unittest.TestCase):
         for char in hsr_roster:
             self.assertIsNotNone(char.get("path"), f"HSR char {char.get('name')} sem path")
 
+        anastasya_prof = static_data_manager.get_character_profile("genshin", "Anastasya")
+        self.assertIsNotNone(anastasya_prof)
+        self.assertEqual(anastasya_prof.get("weapon"), "Bow")
+
         gen_roster = asyncio.run(get_roster("genshin"))
         self.assertTrue(len(gen_roster) > 0)
         for char in gen_roster:
@@ -271,6 +275,9 @@ class TestStaticDataSuite(unittest.TestCase):
                 char.get("weapon_type") or char.get("path"),
                 f"Genshin char {char.get('name')} sem weapon_type",
             )
+            if (char.get("name") or "").lower() == "anastasya":
+                self.assertEqual(char.get("weapon_type"), "Bow")
+                self.assertEqual(char.get("path"), "Bow")
 
     def test_hsr_dynamic_effective_id_discovery(self):
         """Valida a resolução automática e dinâmica de IDs efetivos para HSR sem hardcoding."""
@@ -287,6 +294,53 @@ class TestStaticDataSuite(unittest.TestCase):
         # Teste com personagem tradicional
         acheron_id = get_hsr_effective_id({"name": "Acheron"})
         self.assertEqual(acheron_id, "1308")
+
+    def test_sync_genshin_reconciles_stale_sword_fallback_from_prydwen(self):
+        """Valida que _sync_genshin corrige fallback antigo ('Sword') via catálogo Prydwen sem sobrescrever Enka."""
+        import tempfile
+
+        mock_enka_chars = {
+            "10000003": {"NameTextMapHash": "1001", "QualityType": "QUALITY_ORANGE", "Element": "Wind", "WeaponType": "WEAPON_SWORD_ONE_HAND"}
+        }
+        mock_enka_loc = {"pt": {"1001": "Jean"}, "en": {"1001": "Jean"}}
+
+        def fake_fetch(endpoints):
+            url = endpoints[0] if endpoints else ""
+            if "characters.json" in url:
+                return mock_enka_chars, url
+            if "loc.json" in url:
+                return mock_enka_loc, url
+            return None, None
+
+        mock_prydwen = [
+            {"name": "Anastasya", "weapon": "Bow", "element": "Cryo", "rarity": 5, "url": "https://www.prydwen.gg/genshin-impact/characters/anastasya"},
+            {"name": "Jean", "weapon": "Catalyst", "element": "Anemo", "rarity": 5, "url": "https://www.prydwen.gg/genshin-impact/characters/jean"},
+        ]
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with patch("static_data_manager.STATIC_DATA_DIR", tmpdir):
+                mgr = StaticDataManager()
+                mgr._cache["genshin"]["characters"]["anastasya"] = {
+                    "id": "anastasya",
+                    "name": "Anastasya",
+                    "rarity": 5,
+                    "element": "Pyro",
+                    "weapon": "Sword",
+                }
+                with (
+                    patch("static_data_manager.fetch_json_with_retry", side_effect=fake_fetch),
+                    patch("scrapers.scraper_genshin.PrydwenGenshinScraper.get_character_list", return_value=mock_prydwen),
+                ):
+                    mgr._sync_genshin()
+
+                anastasya = mgr._cache["genshin"]["characters"]["anastasya"]
+                self.assertEqual(anastasya["weapon"], "Bow")
+                self.assertEqual(anastasya["element"], "Cryo")
+
+                # Enka-confirmed weapon/element for Jean must not be overwritten by Prydwen
+                jean = mgr._cache["genshin"]["characters"]["jean"]
+                self.assertEqual(jean["weapon"], "Sword")
+                self.assertEqual(jean["element"], "Anemo")
 
 
 if __name__ == "__main__":

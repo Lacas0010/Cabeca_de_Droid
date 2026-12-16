@@ -6,6 +6,20 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [5.10.1] / Release Standalone [v1.6.1] - 2026-12-16
+
+### Corrigido
+- **Arma e elemento no manifesto Genshin (`static_data/genshin_manifest.json`, `static_data_manager.py`, `tests/test_static_data_suite.py`):**
+  - Correção de **Anastasya** (`Sword` → `Bow`), **Danica** (`Sword` → `Claymore`) e **Columbina** (`Pyro` → `Hydro`).
+  - Reconciliação automática via catálogo Prydwen em `_sync_genshin()` para substituir fallbacks antigos (`"Sword"`) em personagens ainda não confirmados pela EnkaNetwork.
+- **Estabilidade do cofre criptográfico (`security_vault.py`):**
+  - Uso de entropia estável (`MachineGuid`), auto-migração de chaves/NICs legadas e remoção de import circular.
+
+### Atualizado
+- **Catálogo estático (`static_data/current_banners.json`, `static_data/hoyolab_mappings.json`):** banners do Patch 7.3 Fase 1 e mapeamentos HoYoLAB de Anastasya (`10000149`) e Danica (`10000147`).
+
+---
+
 ## [5.10.0] / Release Standalone [v1.6.0] - 2026-11-27
 
 ### Adicionado

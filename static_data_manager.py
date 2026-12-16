@@ -1069,6 +1069,8 @@ class StaticDataManager:
         if "characters" in self._cache.get("genshin", {}):
             current_chars.update(self._cache["genshin"]["characters"])
         current_domains = self._cache.get("genshin", {}).get("domains", GENSHIN_DOMAINS_SCHEDULE)
+        enka_weapon_ids = set()
+        enka_elem_ids = set()
 
         if fetched_chars and fetched_loc:
             elem_map = {
@@ -1100,6 +1102,10 @@ class StaticDataManager:
                 rarity = 5 if cinfo.get("QualityType") == "QUALITY_ORANGE" else 4
                 elem = elem_map.get(cinfo.get("Element"), cinfo.get("Element", ""))
                 weap = weap_map.get(cinfo.get("WeaponType"), cinfo.get("WeaponType", ""))
+                if weap:
+                    enka_weapon_ids.add(safe_id)
+                if elem:
+                    enka_elem_ids.add(safe_id)
 
                 existing = current_chars.get(safe_id, GENSHIN_CHARACTERS_SEED.get(safe_id, {}))
 
@@ -1164,9 +1170,12 @@ class StaticDataManager:
                         current_chars[safe_id] = self._enrich_character_profile("genshin", char_entry)
                     else:
                         existing_c = current_chars[safe_id]
-                        if p_weap and not existing_c.get("weapon"):
+                        if p_weap and (not existing_c.get("weapon") or safe_id not in enka_weapon_ids):
                             existing_c["weapon"] = p_weap
-                        if p_elem and not existing_c.get("element"):
+                        if p_elem and (
+                            not existing_c.get("element")
+                            or (safe_id not in enka_elem_ids and not safe_id.startswith("traveler"))
+                        ):
                             existing_c["element"] = p_elem
                         if p_rar in (4, 5) and not existing_c.get("rarity"):
                             existing_c["rarity"] = p_rar

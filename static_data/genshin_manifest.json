@@ -5112,7 +5112,7 @@
       "id": "columbina",
       "name": "Columbina",
       "rarity": 5,
-      "element": "Pyro",
+      "element": "Hydro",
       "weapon": "Catalyst",
       "talent_book": "Disputa (Filosofias da Disputa (4★))",
       "talent_key": "",
@@ -5245,7 +5245,7 @@
       "name": "Anastasya",
       "rarity": 5,
       "element": "Cryo",
-      "weapon": "Sword",
+      "weapon": "Bow",
       "talent_book": "Resistência (Filosofias da Resistência (4★))",
       "talent_key": "",
       "domain_days": [
@@ -5280,14 +5280,16 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "hoyolab_id": "10000149",
+      "enka_id": "10000149"
     },
     "danica": {
       "id": "danica",
       "name": "Danica",
       "rarity": 5,
       "element": "Electro",
-      "weapon": "Sword",
+      "weapon": "Claymore",
       "talent_book": "Luz Celeste (Filosofias da Luz Celeste (4★))",
       "talent_key": "",
       "domain_days": [
@@ -5322,7 +5324,9 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "hoyolab_id": "10000147",
+      "enka_id": "10000147"
     },
     "illuga": {
       "id": "illuga",

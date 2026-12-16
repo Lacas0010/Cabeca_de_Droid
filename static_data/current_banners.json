@@ -1,146 +1,80 @@
 {
   "genshin": {
     "game_id": "genshin",
-    "patch_info": "Patch 7.2 Phase 2 Nov 24, 2026 – Dec 15, 2026",
+    "patch_info": "Patch 7.3 Phase 1 Dec 16, 2026 – Jan 5, 2027",
     "banners": [
       {
-        "character_name": "Linnea",
-        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/characters/linnea_full.webp",
-        "featured_4stars": [
-          "Ifa",
-          "Iansan",
-          "Ororon",
-          "Kachina"
-        ],
+        "character_name": "Anastasya",
+        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1796428027041-5d66edc83d77969440468ce97d8b1ec2.webp",
+        "featured_4stars": [],
         "is_primary": true,
-        "patch_label": "Patch 7.2 Phase 2",
-        "date_range": "Nov 24, 2026 – Dec 15, 2026",
-        "start_date": "2026-11-24",
-        "end_date": "2026-12-15",
-        "phase": 2,
-        "duration_type": "phase_2",
+        "patch_label": "Patch 7.3 Phase 1",
+        "date_range": "Dec 16, 2026 – Jan 5, 2027",
+        "start_date": "2026-12-16",
+        "end_date": "2027-01-05",
+        "phase": 1,
+        "duration_type": "phase_1",
         "is_full_patch": false
       },
       {
-        "character_name": "Zibai",
-        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/characters/zibai_full.webp",
-        "featured_4stars": [
-          "Ifa",
-          "Iansan",
-          "Ororon",
-          "Kachina"
-        ],
+        "character_name": "Danica",
+        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1796428501389-f68d40f91c0adb0f1fd5704559b7d24b.webp",
+        "featured_4stars": [],
         "is_primary": false,
-        "patch_label": "Patch 7.2 Phase 2",
-        "date_range": "Nov 24, 2026 – Dec 15, 2026",
-        "start_date": "2026-11-24",
-        "end_date": "2026-12-15",
-        "phase": 2,
-        "duration_type": "phase_2",
-        "is_full_patch": false
-      },
-      {
-        "character_name": "Chronicled Wish - Character",
-        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1795102208874-03250575d7783e64e323ee29a4ec2de4.webp",
-        "featured_4stars": [
-          "Ifa",
-          "Iansan",
-          "Ororon",
-          "Kachina"
-        ],
-        "is_primary": false,
-        "patch_label": "Patch 7.2 Phase 2",
-        "date_range": "Nov 24, 2026 – Dec 15, 2026",
-        "start_date": "2026-11-24",
-        "end_date": "2026-12-15",
-        "phase": 2,
-        "duration_type": "phase_2",
+        "patch_label": "Patch 7.3 Phase 1",
+        "date_range": "Dec 16, 2026 – Jan 5, 2027",
+        "start_date": "2026-12-16",
+        "end_date": "2027-01-05",
+        "phase": 1,
+        "duration_type": "phase_1",
         "is_full_patch": false
       }
     ],
     "weapon_banners": [
       {
-        "character_name": "Golden Frostbound Oath",
-        "banner_title": "Epitome Invocation: Golden Frostbound Oath & Lightbearing Moonshard",
-        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1795100756144-4283bbd79c5c25c402167acd0e968cea.webp",
+        "character_name": "Silverdawn",
+        "banner_title": "Epitome Invocation: Silverdawn & Torrents of Spring",
+        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1797403951390-007f710e999ede0b6ab9965105bdbc81.webp",
         "featured_4stars": [
-          "Portable Power Saw",
-          "Range Gauge",
-          "Sacrificial Sword",
+          "Lion's Roar",
+          "Rainslasher",
           "Favonius Lance",
-          "Eye of Perception"
+          "Sacrificial Fragments",
+          "Breezeborne Refrain"
         ],
         "is_primary": true,
         "banner_type": "weapon",
-        "patch_label": "Patch 7.2 Phase 2",
-        "date_range": "Nov 24, 2026 – Dec 15, 2026",
-        "start_date": "2026-11-24",
-        "end_date": "2026-12-15",
-        "phase": 2,
-        "duration_type": "phase_2",
+        "patch_label": "Patch 7.3 Phase 1",
+        "date_range": "Dec 16, 2026 – Jan 5, 2027",
+        "start_date": "2026-12-16",
+        "end_date": "2027-01-05",
+        "phase": 1,
+        "duration_type": "phase_1",
         "is_full_patch": false
       },
       {
-        "character_name": "Lightbearing Moonshard",
-        "banner_title": "Epitome Invocation: Golden Frostbound Oath & Lightbearing Moonshard",
-        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1795100756144-4283bbd79c5c25c402167acd0e968cea.webp",
+        "character_name": "Torrents of Spring",
+        "banner_title": "Epitome Invocation: Silverdawn & Torrents of Spring",
+        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1797403951390-007f710e999ede0b6ab9965105bdbc81.webp",
         "featured_4stars": [
-          "Portable Power Saw",
-          "Range Gauge",
-          "Sacrificial Sword",
-          "Favonius Lance",
-          "Eye of Perception"
-        ],
-        "is_primary": false,
-        "banner_type": "weapon",
-        "patch_label": "Patch 7.2 Phase 2",
-        "date_range": "Nov 24, 2026 – Dec 15, 2026",
-        "start_date": "2026-11-24",
-        "end_date": "2026-12-15",
-        "phase": 2,
-        "duration_type": "phase_2",
-        "is_full_patch": false
-      },
-      {
-        "character_name": "Chronicled Wish - Weapon",
-        "banner_title": "Chronicled Wish - Weapon",
-        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1795102208874-03250575d7783e64e323ee29a4ec2de4.webp",
-        "featured_4stars": [
-          "Flower-Wreathed Feathers",
-          "Waveriding Whirl",
-          "Mountain-Bracing Bolt",
-          "Fruitful Hook",
-          "Sturdy Bone",
-          "Sacrificial Bow",
-          "The Stringless",
-          "Favonius Warbow",
-          "Eye of Perception",
-          "Sacrificial Fragments",
-          "The Widsith",
-          "Favonius Codex",
-          "Favonius Lance",
-          "Dragon's Bane",
-          "Rainslasher",
-          "Sacrificial Greatsword",
-          "The Bell",
-          "Favonius Greatsword",
           "Lion's Roar",
-          "Sacrificial Sword",
-          "The Flute",
-          "Favonius Sword"
+          "Rainslasher",
+          "Favonius Lance",
+          "Sacrificial Fragments",
+          "Breezeborne Refrain"
         ],
         "is_primary": false,
         "banner_type": "weapon",
-        "patch_label": "Patch 7.2 Phase 2",
-        "date_range": "Nov 24, 2026 – Dec 15, 2026",
-        "start_date": "2026-11-24",
-        "end_date": "2026-12-15",
-        "phase": 2,
-        "duration_type": "phase_2",
+        "patch_label": "Patch 7.3 Phase 1",
+        "date_range": "Dec 16, 2026 – Jan 5, 2027",
+        "start_date": "2026-12-16",
+        "end_date": "2027-01-05",
+        "phase": 1,
+        "duration_type": "phase_1",
         "is_full_patch": false
       }
     ],
-    "last_updated": "2026-12-07T15:36:08.606668"
+    "last_updated": "2026-12-16T14:01:00.000859"
   },
   "hsr": {
     "game_id": "hsr",
@@ -449,7 +383,7 @@
         "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/the-hell-where-ideals-burn.webp?v=1794874290438"
       }
     ],
-    "last_updated": "2026-12-07T15:36:01.620408"
+    "last_updated": "2026-12-16T14:00:59.409950"
   },
   "zzz": {
     "game_id": "zzz",
@@ -516,6 +450,6 @@
         "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/w-engines/iridescent-starsong_image.webp?v=1796183811013"
       }
     ],
-    "last_updated": "2026-12-07T15:35:49.304075"
+    "last_updated": "2026-12-16T14:00:33.360510"
   }
 }
