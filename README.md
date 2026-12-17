@@ -8,7 +8,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.109+-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![UI: Sakuga VFX](https://img.shields.io/badge/UI-Sakuga%20VFX%20(Offline)-ff477e.svg)](static/vendor/sakuga-vfx/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Testes: 354 Aprovados](https://img.shields.io/badge/testes-354%20aprovados-success.svg?logo=python&logoColor=white)](tests/)
+[![Testes: 368 Aprovados](https://img.shields.io/badge/testes-368%20aprovados-success.svg?logo=python&logoColor=white)](tests/)
 [![Segurança: Cofre Local](https://img.shields.io/badge/Seguran%C3%A7a-Cofre%20Local-green.svg)](SECURITY.md)
 
 O **Cabeça de Droid** é um app local feito para analisar builds, acompanhar gacha e organizar o farm diário de **Honkai: Star Rail**, **Genshin Impact** e **Zenless Zone Zero**. Ele junta coleta automática de guias e tier lists, cálculo de Roll Value (RV) das peças, simulador de gacha (10 mil simulações), interface web **Sakuga VFX** 100% offline e executável para Windows com atualização automática via GitHub Releases.
@@ -42,15 +42,16 @@ Se você só quer usar o app no Windows sem configurar ambiente de desenvolvimen
 - **Coleta automática de guias, banners e ícones oficiais:** Busca guias, tier lists e builds recomendadas no Prydwen, Enka Network e HoYoLAB (usando `curl_cffi` para evitar bloqueios 403), ícones oficiais de Caminhos, Armas, Especialidades, Modos Endgame e Recursos (Resina, Poder de Desbravamento, Bateria, moedas e passes) via APIs oficiais (**StarRailRes**, **HoYoWiki**, **Prydwen**), além dos banners ativos com fase individual (`1ª Fase`, `2ª Fase`, `Patch Inteiro`) e timer ao vivo salvos em `static_data/*.json`. Se você ficar sem internet, usa o cache local em JSON.
 - **Monitor de Energia & Daily Notes completo na Home:** Exibe anéis de progresso com ícones oficiais, **horário exato de lotação** no fuso local (`Lota hoje/amanhã às HH:MM`) e pílulas compactas por jogo: Comissões, Expedições com timer, Chefes Semanais, Transformador Paramétrico e Bule (Genshin); Poder de Reserva, Treino Diário, SU/DU, Eco da Guerra e Expedições (HSR); Engajamento, Raspadinha, Café, Locadora e Cavidade Zero (ZZZ).
 - **Radar Unificado de Resets & Virada de Banners na Home:** Strip ordenado por urgência com todos os **7 modos de endgame**, timers ao vivo de reset **Diário (04:00)** e **Semanal (Segunda 04:00)**, destaque âmbar para pendências próximas do reset (`<= 72h`), subseção de **Virada de Banners Ativos** com alerta `< 48h` e clique direto para o desafio ou para o Simulador de Gacha pré-preenchido.
-- **Cálculo de Roll Value (RV):** Avalia Relíquias e Ornamentos Planos (HSR), Artefatos — Flor, Pluma, Areia, Cálice e Tiara (Genshin) e Discos de Drive 1–6 (ZZZ) comparando substatus e atributo principal com as builds da comunidade.
+- **Cálculo de Roll Value (RV) e procs (`+1` a `+5`):** Avalia Relíquias e Ornamentos Planos (HSR), Artefatos — Flor, Pluma, Areia, Cálice e Tiara (Genshin) e Discos de Drive 1–6 (ZZZ) comparando substatus e atributo principal com as builds da comunidade, além de exibir a contagem de upgrades (`+1` a `+5`) de cada substatus no Build Inspector, nos Build Cards exportados, nos tooltips do Roster e no comparador de snapshots.
+- **Comparador Meta (Radar) e tooltips de equipamento:** Compara a build real com metas dinâmicas da comunidade via pareamento canônico por ID em `static_data/{game}_equipment_effects.json`, exibindo valores reais (`2.450 / 2.200+`) no Gráfico Radar SVG e hover tooltips com passivas de Armas/Cones/Motores-W (R1–R5/S1–S5/W1–W5) e efeitos de conjuntos (2p/4p).
 - **Simulador de gacha, forecast e histórico:** Roda 10 mil simulações para personagens (C0–C6 / E0–E6 / M0–M6) e armas/cones/motores (R1–R5) seguindo as regras reais de Soft Pity (tiro 74 em personagens; 63 em armas do Genshin; 65 em Cones de Luz do HSR), 50/50, Caminho Divino e Pontos de Destino. Também salva metas com contagem regressiva e importa/exporta históricos de Saltos, Orações e Sinais em UIGF e SRGF.
 - **Farm diário e resumo dos 3 jogos:** Mapeia domínios abertos no dia para livros de Talentos, ascensão de armas e Rastros, monta a prioridade de gasto de Resina, Poder de Desbravamento e Bateria, e gera um resumo diário dos 3 jogos com envio opcional para Discord e Telegram.
 - **Filtro de descarte e síntese:** Lista peças paradas no inventário que não servem nas builds do elenco e sugere onde gastar *Resina Automodeladora* (HSR), *Elixir Santificador* (Genshin) e *Sintetizador* (ZZZ).
-- **Índice de sorte e cards HD:** Mostra a eficiência geral das suas rolagens, destaca seu **God Roll** e **Cursed Roll**, e exporta cards individuais ou de time em PNG `2400 × 1350 px`.
-- **Endgame tático e sugestões de time:** Acompanha resultados no *Caos da Memória (MoC)*, *Ficção Pura (PF)*, *Sombra Apocalíptica (AS)*, *Espiral do Abismo*, *Teatro Imaginário*, *Defesa Shiyu* e *Assalto Mortal*, com timers de reset ao vivo, mini-ícones e tooltips de **Chefes, Buffs e Bênçãos Brilhantes** nos cards de equipe, suporte a variantes/Eidolons extras no HSR e sugestão de times com substitutos.
+- **Índice de sorte e cards HD:** Mostra a eficiência geral das suas rolagens, destaca seu **God Roll** e **Cursed Roll**, e exporta cards individuais (com Splash Art oficial nos 3 jogos e procs dos substatus) ou de time (com título opcional) em PNG `2400 × 1350 px`.
+- **Endgame tático e sugestões de time:** Acompanha resultados no *Caos da Memória (MoC)*, *Ficção Pura (PF)*, *Sombra Apocalíptica (AS)*, *Espiral do Abismo* (todas as câmaras do Piso 12 com batalhas, vitórias e estrelas), *Teatro Imaginário*, *Defesa Shiyu* e *Assalto Mortal*, exibindo no frontend e nos `.md` ciclos gastos, pontuação por lado, AV gasto e tempos oficiais de conclusão, timers de reset ao vivo, mini-ícones e tooltips de **Chefes, Buffs e Bênçãos Brilhantes**, suporte a variantes/Eidolons extras no HSR e sugestão de times com substitutos.
 - **Snapshots, códigos e login automático:** Salva histórico da evolução da conta, checa e resgata códigos promocionais a cada 3h e captura cookies do HoYoLAB via Playwright (com fallback para Chrome/Edge instalados).
-- **Proteção local dos cookies:** Criptografa `ltuid_v2`, `ltoken_v2`, `cookie_token_v2` e configurações sensíveis (`cookies.enc` / `config.enc`) com Windows DPAPI ou AES-256-GCM no Linux, mascara tokens em logs/respostas (`mask_token`), roda só em `127.0.0.1` por padrão e permite trancar com PIN (PBKDF2).
-- **Interface offline PT-BR / EN-US + Busca Rápida (`Ctrl+K`):** Roda com 11 Web Components **Sakuga VFX** locais (`static/vendor/sakuga-vfx/`), fontes WOFF2 locais, **Busca Rápida Global (`Ctrl+K` / `Cmd+K`)** com navegação por teclado (`↑↓`, `Enter`, `Esc`) para abrir qualquer personagem no Build Inspector, aba ou modo endgame, visão em grade ou lista e troca de idioma em tempo real.
+- **Proteção local dos cookies:** Criptografa `ltuid_v2`, `ltoken_v2`, `cookie_token_v2` e configurações sensíveis (`cookies.enc` / `config.enc`) com escrita atômica e entropia estável (`MachineGuid` no Windows DPAPI ou AES-256-GCM no Linux), mascara tokens e `discord_webhook_url` em logs/respostas (`mask_token`), roda só em `127.0.0.1` por padrão e permite trancar com PIN (PBKDF2).
+- **Interface Desktop Gamer offline PT-BR / EN-US + Busca Rápida (`Ctrl+K`):** Visual grafite fosco (`#0F1012` / `#16181C` / `#1E2127` / `#262A33`) com bordas `1px`, `tabular-nums`, badges semânticos sólidos e 11 Web Components **Sakuga VFX** locais (`static/vendor/sakuga-vfx/`), fontes WOFF2 locais, **Busca Rápida Global (`Ctrl+K` / `Cmd+K`)** com navegação por teclado (`↑↓`, `Enter`, `Esc`) para abrir qualquer personagem no Build Inspector, aba ou modo endgame, visão em grade ou lista e troca de idioma em tempo real.
 
 ---
 
@@ -142,6 +143,20 @@ Nota_geral = soma(Nota_das_pecas_equipadas) / total_de_espacos
 | **ATQ Plano / DEF Plano** | 15.00 | 17.50 | 20.00 |
 | **Vida Plana** | 90.00 | 102.50 | 115.00 |
 
+### 2.5 Contagem de procs de substatus (`+1` a `+5`)
+
+Cada substatus exibe quantos upgrades extras recebeu além da rolagem inicial (`+0` não mostra badge para evitar ruído visual):
+
+| Procs | Cor da Tag | Significado |
+| :---: | :--- | :--- |
+| **`+1`** | Cinza | 1 upgrade após o valor inicial |
+| **`+2`** | Azul | 2 upgrades |
+| **`+3`** | Roxo | 3 upgrades |
+| **`+4` / `+5`** | Dourado | 4 ou 5 upgrades no mesmo substatus |
+
+- **Genshin Impact & Honkai: Star Rail:** Ao sincronizar com o HoYoLAB, a contagem exata vem do campo oficial `times` da API (normalizado para 0-based no Genshin e 1-based no HSR) e fica salva em `character_relics.sub_stats_procs`. Peças já existentes antes do re-sync usam estimativa determinística limitada pelos intervalos `[min, max]` da raridade e pelo teto de upgrades da peça (`+5` em 5★, `+4` em 4★, `+3` em 3★).
+- **Zenless Zone Zero:** Como os Discos de Drive não têm variância aleatória por rolagem, os procs são calculados de forma exata pelos passos fixos do jogo — ex. Rank S: `2.4%` Taxa CRIT, `4.8%` Dano CRIT/DEF%, `3.0%` ATQ%/PV%, `9` Prof. Anomalia/Perfuração, `19` ATQ Plano, `112` PV Plano e `15` DEF Plana (escalados para Rank A e Rank B).
+
 ---
 
 ## 3. Arquitetura
@@ -162,7 +177,7 @@ graph TD
 
 - **Backend:** Python 3.10+, FastAPI, Pydantic v2, Uvicorn, `httpx`, `packaging`, cálculos separados em `calculators/`.
 - **Scrapers:** `curl_cffi`, BeautifulSoup4, `genshin`, `rapidfuzz`, Playwright.
-- **Banco e arquivos:** SQLite (15 tabelas em [docs/db_schema.md](docs/db_schema.md)) + JSONs em `static_data/`.
+- **Banco e arquivos:** SQLite (15 tabelas em [docs/db_schema.md](docs/db_schema.md), schema v3 com `sub_stats_procs`) + JSONs em `static_data/`.
 - **Build Windows:** `pyinstaller`, `pystray`, `Pillow`, pipeline em [.github/workflows/release.yml](.github/workflows/release.yml).
 - **Frontend:** HTML5, CSS3 (`:root` + `static/css/`), módulos ES6 em `static/js/modules/` e Web Components **Sakuga VFX** em `static/vendor/sakuga-vfx/`.
 
@@ -271,12 +286,12 @@ docker run -d -p 8000:8000 -v $(pwd)/hoyo_app.db:/app/hoyo_app.db cabeca-de-droi
 | Método | Rota | O que retorna / faz |
 | :--- | :--- | :--- |
 | `GET` | `/api/overview` | Resumo de contas, energia e elenco dos 3 jogos. |
-| `GET` | `/api/roster/{game_id}` | Lista de personagens com notas de build e RV. |
-| `GET` | `/api/build/{game_id}/{char_name}` | Peças, armas/cones/motores e rastros/talentos do personagem. |
-| `GET` | `/api/compare/{game_id}/{char_name}` | Comparação da build com o guia recomendado. |
+| `GET` | `/api/roster/{game_id}` | Lista de personagens com notas de build, RV e `substats_detail` (procs `+1..+5`). |
+| `GET` | `/api/build/{game_id}/{char_name}` | Peças com procs (`substats_detail`), `weapon_info`, `sets_detail` e rastros/talentos do personagem. |
+| `GET` | `/api/compare/{game_id}/{char_name}` | Comparação canônica da build com o guia recomendado e valores reais do Gráfico Radar. |
 | `POST` | `/api/sync/{game_id}` / `/api/sync/all` | Sincroniza elenco e dados locais em segundo plano. |
 | `GET` | `/api/endgame/reset-radar` | Radar Unificado de Resets (7 modos endgame por urgência, Diário/Semanal e Virada de Banners Ativos). |
-| `GET` | `/api/endgame/{game_id}` | Progresso, chefes/buffs e cronograma no MoC, PF, AS, Abismo, Teatro, Defesa Shiyu e Assalto Mortal. |
+| `GET` | `/api/endgame/{game_id}` | Progresso, todas as câmaras do Abismo Piso 12, ciclos, AV, pontuação por lado, tempo oficial, chefes/buffs e cronograma. |
 | `GET` | `/api/endgame/team-match/{game_id}` | Sugestões de times e substitutos com o elenco da conta. |
 | `GET` | `/api/strategy/account-gaps/{game_id}` | Pontos fracos de elementos e funções na conta. |
 | `GET` / `POST` | `/api/gacha/current-banners` & `/sync` | Consulta ou atualiza os banners ativos do Prydwen. |
