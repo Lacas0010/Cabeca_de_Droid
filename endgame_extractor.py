@@ -73,6 +73,74 @@ def to_utc_iso(time_obj: Any, game_id: str, uid: Any) -> Optional[str]:
     return None
 
 
+def _coerce_non_neg_int(val: Any) -> Optional[int]:
+    """Converte inteiros ou strings numéricas em int >= 0, preservando explicitamente o valor 0."""
+    if val is None or isinstance(val, bool):
+        return None
+    try:
+        if isinstance(val, (int, float)):
+            iv = int(val)
+            return iv if iv >= 0 else None
+        raw = str(val).strip()
+        if not raw:
+            return None
+        cleaned = raw.replace(".", "").replace(",", "")
+        if cleaned.isdigit():
+            return int(cleaned)
+        return None
+    except (TypeError, ValueError):
+        return None
+
+
+def _coerce_duration_seconds(val: Any) -> Optional[int]:
+    """Converte timedelta, int, float ou string numérica em duração positiva em segundos."""
+    if val is None or isinstance(val, bool):
+        return None
+    try:
+        if isinstance(val, timedelta):
+            secs = int(round(val.total_seconds()))
+            return secs if secs > 0 else None
+        if isinstance(val, (int, float)):
+            secs = int(round(float(val)))
+            return secs if secs > 0 else None
+        raw = str(val).strip()
+        if not raw:
+            return None
+        secs = int(round(float(raw)))
+        return secs if secs > 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def format_duration_seconds(seconds: Any) -> Optional[str]:
+    """Formata uma duração positiva em segundos para string compacta (ex.: '58s', '7m 31s')."""
+    secs = _coerce_duration_seconds(seconds)
+    if secs is None:
+        return None
+    if secs < 60:
+        return f"{secs}s"
+    mins, rem_s = divmod(secs, 60)
+    if mins < 60:
+        return f"{mins}m {rem_s:02d}s"
+    hours, rem_m = divmod(mins, 60)
+    return f"{hours}h {rem_m:02d}m {rem_s:02d}s"
+
+
+def _parse_duration_to_seconds(text: Any) -> Optional[int]:
+    """Converte texto de duração ('7m 31s', '58s', '1h 02m 05s') de volta para segundos."""
+    if not text:
+        return None
+    raw = str(text).strip()
+    m = re.match(r"^(?:(\d+)\s*h\s*)?(?:(\d+)\s*m\s*)?(?:(\d+)\s*s)?$", raw, re.IGNORECASE)
+    if not m or not any(m.groups()):
+        return _coerce_duration_seconds(raw)
+    h = int(m.group(1) or 0)
+    mins = int(m.group(2) or 0)
+    s = int(m.group(3) or 0)
+    total = h * 3600 + mins * 60 + s
+    return total if total > 0 else None
+
+
 def _extract_hsr_season_times(payload: Any, uid: Any) -> Tuple[Optional[str], Optional[str]]:
     """Extrai (begin_at, reset_at) em UTC ISO da temporada ativa de um modo endgame de HSR."""
     seasons = getattr(payload, "seasons", None) or []
@@ -164,7 +232,13 @@ async def extract_endgame_schedules(client: genshin.Client, game_id: str, uid: i
     return schedules
 
 
-def format_team_node(node_name: str, characters: list, monsters: list = None, char_map: Dict[str, str] = None) -> str:
+def format_team_node(
+    node_name: str,
+    characters: list,
+    monsters: list = None,
+    char_map: Dict[str, str] = None,
+    perf_parts: Optional[List[str]] = None,
+) -> str:
     """Formata os detalhes de uma metade/nó do endgame para texto Markdown."""
     if not characters:
         return ""
@@ -183,6 +257,10 @@ def format_team_node(node_name: str, characters: list, monsters: list = None, ch
         level = getattr(c, "level", "?")
         char_names.append(f"{name} (Nv.{level})")
     lines.append(f"      • Equipe: {', '.join(char_names)}")
+
+    clean_perf = [str(p).strip() for p in (perf_parts or []) if p is not None and str(p).strip()]
+    if clean_perf:
+        lines.append(f"      • Desempenho: {' | '.join(clean_perf)}")
 
     # Formata monstros (se disponível)
     if monsters:
@@ -388,20 +466,22 @@ def _extract_theater_act_tactical(
     return boss, buffs, monsters
 
 
-async def _fetch_theater_raw_rounds_map(client: genshin.Client, uid: int, target_schedule_id: Any = None) -> Dict[int, dict]:
-    """Obtém mapa {round_id: raw_act_dict} do Teatro Imaginário para enriquecer Bênçãos Brilhantes e Chefes."""
+async def _fetch_theater_raw_detail(
+    client: genshin.Client, uid: int, target_schedule_id: Any = None
+) -> Tuple[Dict[int, dict], Optional[int]]:
+    """Obtém mapa {round_id: raw_act_dict} e total_use_time do Teatro Imaginário via payload bruto."""
     try:
         raw_payload = await client.get_imaginarium_theater(uid, raw=True)
     except TypeError:
-        return {}
+        return {}, None
     except Exception:
-        return {}
+        return {}, None
 
     if not isinstance(raw_payload, dict):
-        return {}
+        return {}, None
     data_list = raw_payload.get("data") or []
     if not isinstance(data_list, list) or not data_list:
-        return {}
+        return {}, None
 
     selected = None
     if target_schedule_id is not None:
@@ -418,12 +498,18 @@ async def _fetch_theater_raw_rounds_map(client: genshin.Client, uid: int, target
     if selected is None:
         selected = data_list[0] if isinstance(data_list[0], dict) else None
     if not isinstance(selected, dict):
-        return {}
+        return {}, None
 
     detail = selected.get("detail") or {}
+    raw_total_time: Optional[int] = None
+    if isinstance(detail, dict):
+        fight_stat = detail.get("fight_statisic") or detail.get("fight_statistic") or {}
+        if isinstance(fight_stat, dict):
+            raw_total_time = _coerce_duration_seconds(fight_stat.get("total_use_time"))
+
     rounds_data = detail.get("rounds_data") if isinstance(detail, dict) else None
     if not isinstance(rounds_data, list):
-        return {}
+        return {}, raw_total_time
 
     out: Dict[int, dict] = {}
     for rd in rounds_data:
@@ -432,33 +518,139 @@ async def _fetch_theater_raw_rounds_map(client: genshin.Client, uid: int, target
                 out[int(rd["round_id"])] = rd
             except (TypeError, ValueError):
                 pass
-    return out
+    return out, raw_total_time
 
 
-async def extract_endgame_tactical_meta(client: genshin.Client, game_id: str, uid: int) -> Dict[str, List[Dict[str, Any]]]:
-    """Busca metadados de chefes e buffs dos modos ativos na HoYoLAB para enriquecer cards já salvos."""
+async def _fetch_theater_raw_rounds_map(client: genshin.Client, uid: int, target_schedule_id: Any = None) -> Dict[int, dict]:
+    """Obtém mapa {round_id: raw_act_dict} do Teatro Imaginário para enriquecer Bênçãos Brilhantes e Chefes."""
+    rounds_map, _ = await _fetch_theater_raw_detail(client, uid, target_schedule_id)
+    return rounds_map
+
+
+def _build_abyss_floor_payload(
+    abyss: Any, floor: Any, roster_map: Optional[Dict[str, dict]] = None
+) -> Dict[str, Any]:
+    """Constrói estágio, métricas reais (batalhas/vitórias/estrelas) e equipes de todas as câmaras do Abismo Espiral."""
+    chambers = sorted(getattr(floor, "chambers", None) or [], key=lambda c: getattr(c, "chamber", 0) or 0)
+    if len(chambers) > 1:
+        stage_name = f"Piso {floor.floor} (Câmaras {chambers[0].chamber}–{chambers[-1].chamber})"
+    elif len(chambers) == 1:
+        stage_name = f"Piso {floor.floor} (Câmara {chambers[0].chamber})"
+    else:
+        stage_name = f"Piso {floor.floor}"
+
+    total_battles = _coerce_non_neg_int(getattr(abyss, "total_battles", None))
+    total_wins = _coerce_non_neg_int(getattr(abyss, "total_wins", None))
+
+    teams: List[Dict[str, Any]] = []
+    md_nodes: List[str] = []
+    multi_chamber = len(chambers) > 1
+
+    for idx, ch in enumerate(chambers, 1):
+        raw_ch_num = getattr(ch, "chamber", None)
+        ch_num = int(raw_ch_num) if raw_ch_num is not None else idx
+        ch_stars = _coerce_non_neg_int(getattr(ch, "stars", None))
+        ch_max_stars = _coerce_non_neg_int(getattr(ch, "max_stars", None))
+        perf = [f"Estrelas: {ch_stars}/{ch_max_stars}"] if (ch_stars is not None and ch_max_stars is not None) else None
+
+        battles = sorted(getattr(ch, "battles", None) or [], key=lambda b: getattr(b, "half", 0) or 0)
+        for b in battles:
+            half_num = int(getattr(b, "half", 1) or 1)
+            if multi_chamber:
+                node_name = f"Câmara {ch_num} — {'1ª Metade' if half_num == 1 else '2ª Metade'}"
+            else:
+                node_name = "Primeira Metade" if half_num == 1 else "Segunda Metade"
+
+            monsters = []
+            if half_num == 1 and hasattr(ch, "first_half_enemies"):
+                monsters = ch.first_half_enemies or []
+            elif half_num == 2 and hasattr(ch, "second_half_enemies"):
+                monsters = ch.second_half_enemies or []
+
+            raw_chars = getattr(b, "characters", []) or []
+            node_md = format_team_node(node_name, raw_chars, monsters, perf_parts=perf)
+            if node_md:
+                md_nodes.append(node_md)
+
+            n_chars = [_build_char_node_data(c, roster_map=roster_map) for c in raw_chars]
+            n_monsters = []
+            for m in monsters:
+                m_item = {"name": getattr(m, "name", "Inimigo"), "level": getattr(m, "level", 100)}
+                m_icon = str(getattr(m, "icon", "") or "").strip()
+                if m_icon:
+                    m_item["icon"] = m_icon
+                n_monsters.append(m_item)
+
+            team_entry: Dict[str, Any] = {
+                "name": node_name,
+                "chamber": ch_num,
+                "half": half_num,
+                "characters": n_chars,
+                "monsters": n_monsters,
+            }
+            if ch_stars is not None:
+                team_entry["stars"] = ch_stars
+            if ch_max_stars is not None:
+                team_entry["max_stars"] = ch_max_stars
+            teams.append(team_entry)
+
+    return {
+        "stage_name": stage_name,
+        "total_battles": total_battles,
+        "total_wins": total_wins,
+        "teams": teams,
+        "md_nodes": md_nodes,
+    }
+
+
+async def extract_endgame_tactical_meta(
+    client: genshin.Client,
+    game_id: str,
+    uid: int,
+    roster_map: Optional[Dict[str, dict]] = None,
+) -> Dict[str, Any]:
+    """Busca metadados táticos (chefes, buffs, tempos, ciclos e pontuações) para enriquecer cards salvos."""
     g = (game_id or "").lower().strip()
-    meta: Dict[str, List[Dict[str, Any]]] = {}
+    meta: Dict[str, Any] = {}
 
     if g == "hsr":
+        try:
+            moc = await client.get_starrail_challenge(uid)
+            if getattr(moc, "floors", None):
+                floor = moc.floors[0]
+                cycles_used = _coerce_non_neg_int(getattr(floor, "round_num", None))
+                moc_meta: Dict[str, Any] = {}
+                if cycles_used is not None:
+                    moc_meta["cycles_used"] = cycles_used
+                    moc_meta["metric_label"] = "Ciclos Gastos"
+                    moc_meta["metric_value"] = str(cycles_used)
+                if moc_meta:
+                    meta["moc"] = {"mode_meta": moc_meta, "teams": []}
+        except Exception:
+            pass
+
         try:
             pf = await client.get_starrail_pure_fiction(uid)
             if getattr(pf, "floors", None):
                 floor = pf.floors[0]
+                pf_cycles = _coerce_non_neg_int(getattr(floor, "round_num", None))
                 pf_teams = []
                 for n_idx, n_obj in enumerate([floor.node_1, floor.node_2, getattr(floor, "node_3", None)], 1):
                     if not n_obj:
                         continue
                     buff_entry = _extract_buff_entry(getattr(n_obj, "buff", None), kind="buff")
-                    pf_teams.append(
-                        {
-                            "name": f"Lado {n_idx}",
-                            "boss": None,
-                            "buffs": [buff_entry] if buff_entry else [],
-                        }
-                    )
-                if pf_teams:
-                    meta["pure_fiction"] = pf_teams
+                    n_score = _coerce_non_neg_int(getattr(n_obj, "score", None))
+                    t_item: Dict[str, Any] = {
+                        "name": f"Lado {n_idx}",
+                        "boss": None,
+                        "buffs": [buff_entry] if buff_entry else [],
+                    }
+                    if n_score is not None:
+                        t_item["score"] = n_score
+                    pf_teams.append(t_item)
+                if pf_teams or pf_cycles is not None:
+                    mode_meta = {"cycles_used": pf_cycles} if pf_cycles is not None else {}
+                    meta["pure_fiction"] = {"mode_meta": mode_meta, "teams": pf_teams}
         except Exception:
             pass
 
@@ -468,30 +660,66 @@ async def extract_endgame_tactical_meta(client: genshin.Client, game_id: str, ui
                 floor = apc.floors[0]
                 boss_map = _extract_apc_season_bosses(apc)
                 apc_teams = []
+                av_vals: List[int] = []
+                all_have_av = True
                 for n_idx, n_obj in enumerate([floor.node_1, floor.node_2, getattr(floor, "node_3", None)], 1):
                     if not n_obj:
                         continue
                     buff_entry = _extract_buff_entry(getattr(n_obj, "buff", None), kind="buff")
-                    apc_teams.append(
-                        {
-                            "name": f"Lado {n_idx}",
-                            "boss": boss_map.get(n_idx),
-                            "buffs": [buff_entry] if buff_entry else [],
-                        }
-                    )
+                    n_score = _coerce_non_neg_int(getattr(n_obj, "score", None))
+                    boss_def = bool(getattr(n_obj, "boss_defeated", False))
+                    av_used = (4000 - n_score) if (boss_def and n_score is not None and 2000 <= n_score <= 4000) else None
+                    t_item: Dict[str, Any] = {
+                        "name": f"Lado {n_idx}",
+                        "boss": boss_map.get(n_idx),
+                        "buffs": [buff_entry] if buff_entry else [],
+                    }
+                    if n_score is not None:
+                        t_item["score"] = n_score
+                    if av_used is not None:
+                        t_item["action_value_used"] = av_used
+                        av_vals.append(av_used)
+                    else:
+                        all_have_av = False
+                    apc_teams.append(t_item)
                 if apc_teams:
-                    meta["apocalyptic_shadow"] = apc_teams
+                    mode_meta = {"action_value_used": sum(av_vals)} if (all_have_av and av_vals) else {}
+                    meta["apocalyptic_shadow"] = {"mode_meta": mode_meta, "teams": apc_teams}
         except Exception:
             pass
 
     elif g == "genshin":
+        try:
+            abyss = await client.get_genshin_spiral_abyss(uid)
+            if not getattr(abyss, "floors", None):
+                try:
+                    abyss = await client.get_genshin_spiral_abyss(uid, previous=True)
+                except Exception:
+                    pass
+            if getattr(abyss, "floors", None):
+                floor = abyss.floors[-1]
+                payload = _build_abyss_floor_payload(abyss, floor, roster_map=roster_map)
+                abyss_meta: Dict[str, Any] = {"stage": payload["stage_name"]}
+                if payload["total_battles"] is not None:
+                    abyss_meta["total_battles"] = payload["total_battles"]
+                if payload["total_wins"] is not None:
+                    abyss_meta["total_wins"] = payload["total_wins"]
+                abyss_teams = payload["teams"]
+                if abyss_meta or abyss_teams:
+                    meta["spiral_abyss"] = {"mode_meta": abyss_meta, "teams": abyss_teams}
+        except Exception:
+            pass
+
         try:
             it = await client.get_imaginarium_theater(uid)
             datas = getattr(it, "datas", None) or []
             target_data = next((d for d in datas if getattr(d, "has_data", False)), datas[0] if datas else None)
             if target_data and getattr(target_data, "acts", None):
                 sched_id = getattr(getattr(target_data, "schedule", None), "id", None)
-                raw_rounds = await _fetch_theater_raw_rounds_map(client, uid, sched_id)
+                raw_rounds, raw_total_time = await _fetch_theater_raw_detail(client, uid, sched_id)
+                total_secs = _coerce_duration_seconds(
+                    getattr(getattr(target_data, "battle_stats", None), "total_cast_seconds", None)
+                ) or raw_total_time
                 it_teams = []
                 for act in target_data.acts:
                     if not getattr(act, "characters", None):
@@ -508,12 +736,66 @@ async def extract_endgame_tactical_meta(client: genshin.Client, game_id: str, ui
                             "monsters": act_monsters,
                         }
                     )
-                if it_teams:
-                    meta["imaginarium_theater"] = it_teams
+                it_meta: Dict[str, Any] = {}
+                if total_secs is not None:
+                    it_meta["clear_time_seconds"] = total_secs
+                    it_meta["clear_time_display"] = format_duration_seconds(total_secs)
+                if it_teams or it_meta:
+                    meta["imaginarium_theater"] = {"mode_meta": it_meta, "teams": it_teams}
         except Exception:
             pass
 
     elif g == "zzz":
+        try:
+            shiyu = await client.get_shiyu_defense(uid)
+            floors = getattr(shiyu, "floors", None) or getattr(shiyu, "datas", None) or []
+            shiyu_meta: Dict[str, Any] = {}
+            shiyu_teams: List[Dict[str, Any]] = []
+            if floors:
+                floor = floors[-1]
+                side_secs: List[int] = []
+                for n_idx, node_attr in enumerate(["node_1", "node_2"], 1):
+                    node = getattr(floor, node_attr, None)
+                    if not node:
+                        continue
+                    n_secs = _coerce_duration_seconds(getattr(node, "battle_time", None))
+                    t_item: Dict[str, Any] = {"name": f"Lado {n_idx}"}
+                    if n_secs is not None:
+                        side_secs.append(n_secs)
+                        t_item["clear_time_seconds"] = n_secs
+                        t_item["clear_time_display"] = format_duration_seconds(n_secs)
+                    shiyu_teams.append(t_item)
+                tot = sum(side_secs) if side_secs else _coerce_duration_seconds(getattr(shiyu, "fastest_clear_time", None))
+                if tot is not None:
+                    shiyu_meta["clear_time_seconds"] = tot
+                    shiyu_meta["clear_time_display"] = format_duration_seconds(tot)
+            else:
+                v2_floor = getattr(shiyu, "fifth_frontier", None) or getattr(shiyu, "fourth_frontier", None)
+                brief = getattr(shiyu, "brief_info", None)
+                layers = getattr(v2_floor, "layers", None) or [] if v2_floor else []
+                side_secs_v2: List[int] = []
+                for idx_l, layer in enumerate(layers, 1):
+                    l_secs = _coerce_duration_seconds(getattr(layer, "clear_time", None))
+                    l_score = _coerce_non_neg_int(getattr(layer, "score", None))
+                    t_item = {"name": f"Lado {idx_l}"}
+                    if l_secs is not None:
+                        side_secs_v2.append(l_secs)
+                        t_item["clear_time_seconds"] = l_secs
+                        t_item["clear_time_display"] = format_duration_seconds(l_secs)
+                    if l_score is not None:
+                        t_item["score"] = l_score
+                    shiyu_teams.append(t_item)
+                tot = _coerce_duration_seconds(getattr(brief, "total_clear_time", None)) or (
+                    sum(side_secs_v2) if side_secs_v2 else None
+                )
+                if tot is not None:
+                    shiyu_meta["clear_time_seconds"] = tot
+                    shiyu_meta["clear_time_display"] = format_duration_seconds(tot)
+            if shiyu_meta or shiyu_teams:
+                meta["shiyu_defense"] = {"mode_meta": shiyu_meta, "teams": shiyu_teams}
+        except Exception:
+            pass
+
         da_fn = getattr(client, "get_deadly_assault", None)
         if callable(da_fn):
             try:
@@ -527,15 +809,17 @@ async def extract_endgame_tactical_meta(client: genshin.Client, game_id: str, ui
                         b for b in (_extract_buff_entry(raw_b, kind="buff") for raw_b in (getattr(ch, "buffs", None) or []))
                         if b
                     ]
-                    da_teams.append(
-                        {
-                            "name": boss_entry["name"] if boss_entry else f"Chefe {idx_c}",
-                            "boss": boss_entry,
-                            "buffs": ch_buffs,
-                        }
-                    )
+                    ch_score = _coerce_non_neg_int(getattr(ch, "score", None))
+                    t_item = {
+                        "name": boss_entry["name"] if boss_entry else f"Chefe {idx_c}",
+                        "boss": boss_entry,
+                        "buffs": ch_buffs,
+                    }
+                    if ch_score is not None:
+                        t_item["score"] = ch_score
+                    da_teams.append(t_item)
                 if da_teams:
-                    meta["deadly_assault"] = da_teams
+                    meta["deadly_assault"] = {"mode_meta": {}, "teams": da_teams}
             except Exception:
                 pass
 
@@ -633,9 +917,11 @@ async def extrair_endgame_hsr_data(client: genshin.Client, uid: int) -> Tuple[st
             has_node_3 = hasattr(floor, "node_3") and floor.node_3 is not None
             max_stars = 4 if has_node_3 else 3
             star_num = getattr(floor, "star_num", getattr(floor, "stars", max_stars))
+            cycles_used = _coerce_non_neg_int(getattr(floor, "round_num", None))
 
             text += f" **Caos da Memória (MoC)** - {floor.name}\n"
-            text += f"  • Estrelas: {star_num}/{max_stars} | Rodadas Utilizadas: {floor.round_num}\n"
+            cycles_md = f" | Ciclos Gastos: {cycles_used}" if cycles_used is not None else ""
+            text += f"  • Estrelas: {star_num}/{max_stars}{cycles_md}\n"
             text += (
                 format_team_node(
                     "Lado 1", getattr(floor.node_1, "avatars", []), getattr(floor.node_1, "monsters", []), char_map
@@ -670,21 +956,22 @@ async def extrair_endgame_hsr_data(client: genshin.Client, uid: int) -> Tuple[st
                     n_monsters.append(m_item)
                 teams.append({"name": f"Lado {n_idx}", "characters": n_chars, "monsters": n_monsters})
 
-            modes.append(
-                {
-                    "id": "moc",
-                    "name": "Caos da Memória (MoC)",
-                    "badge": "MoC",
-                    "stage": floor.name,
-                    "stars": star_num,
-                    "max_stars": max_stars,
-                    "metric_label": "Rodadas Utilizadas",
-                    "metric_value": str(floor.round_num),
-                    "begin_at": moc_begin,
-                    "reset_at": moc_reset,
-                    "teams": teams,
-                }
-            )
+            moc_mode: Dict[str, Any] = {
+                "id": "moc",
+                "name": "Caos da Memória (MoC)",
+                "badge": "MoC",
+                "stage": floor.name,
+                "stars": star_num,
+                "max_stars": max_stars,
+                "metric_label": "Ciclos Gastos" if cycles_used is not None else "",
+                "metric_value": str(cycles_used) if cycles_used is not None else "",
+                "begin_at": moc_begin,
+                "reset_at": moc_reset,
+                "teams": teams,
+            }
+            if cycles_used is not None:
+                moc_mode["cycles_used"] = cycles_used
+            modes.append(moc_mode)
     except Exception as e:
         print(f"[Aviso] Erro ao extrair MoC HSR: {e}")
 
@@ -697,106 +984,28 @@ async def extrair_endgame_hsr_data(client: genshin.Client, uid: int) -> Tuple[st
             has_node_3 = hasattr(floor, "node_3") and floor.node_3 is not None
             max_stars = 4 if has_node_3 else 3
             star_num = getattr(floor, "star_num", getattr(floor, "stars", max_stars))
+            pf_cycles = _coerce_non_neg_int(getattr(floor, "round_num", None))
 
             text += f" **Ficção Pura** - {floor.name}\n"
-            text += f"  • Estrelas: {star_num}/{max_stars} | Pontuação: {floor.score}\n"
-            text += (
-                format_team_node(
-                    "Lado 1", getattr(floor.node_1, "avatars", []), getattr(floor.node_1, "monsters", []), char_map
-                )
-                + "\n"
-            )
-            text += (
-                format_team_node(
-                    "Lado 2", getattr(floor.node_2, "avatars", []), getattr(floor.node_2, "monsters", []), char_map
-                )
-                + "\n"
-            )
-            if has_node_3:
-                text += (
-                    format_team_node(
-                        "Lado 3", getattr(floor.node_3, "avatars", []), getattr(floor.node_3, "monsters", []), char_map
-                    )
-                    + "\n"
-                )
+            pf_cycles_md = f" | Ciclos Gastos: {pf_cycles}" if pf_cycles is not None else ""
+            text += f"  • Estrelas: {star_num}/{max_stars} | Pontuação: {floor.score}{pf_cycles_md}\n"
 
             teams = []
             for n_idx, n_obj in enumerate([floor.node_1, floor.node_2, getattr(floor, "node_3", None)], 1):
                 if not n_obj:
                     continue
-                n_chars = [_build_char_node_data(a, char_map) for a in getattr(n_obj, "avatars", [])]
-                n_monsters = []
-                for m in getattr(n_obj, "monsters", []):
-                    m_item = {"name": getattr(m, "name", "Inimigo"), "level": getattr(m, "level", "?")}
-                    m_icon = str(getattr(m, "icon", "") or "").strip()
-                    if m_icon:
-                        m_item["icon"] = m_icon
-                    n_monsters.append(m_item)
-                node_buff = _extract_buff_entry(getattr(n_obj, "buff", None), kind="buff")
-                teams.append(
-                    {
-                        "name": f"Lado {n_idx}",
-                        "characters": n_chars,
-                        "monsters": n_monsters,
-                        "buffs": [node_buff] if node_buff else [],
-                    }
+                node_score = _coerce_non_neg_int(getattr(n_obj, "score", None))
+                perf = [f"Pontuação: {node_score:,}".replace(",", ".")] if node_score is not None else None
+                node_md = format_team_node(
+                    f"Lado {n_idx}",
+                    getattr(n_obj, "avatars", []),
+                    getattr(n_obj, "monsters", []),
+                    char_map,
+                    perf_parts=perf,
                 )
+                if node_md:
+                    text += node_md + "\n"
 
-            modes.append(
-                {
-                    "id": "pure_fiction",
-                    "name": "Ficção Pura",
-                    "badge": "PF",
-                    "stage": floor.name,
-                    "stars": star_num,
-                    "max_stars": max_stars,
-                    "metric_label": "Pontuação",
-                    "metric_value": f"{floor.score:,}".replace(",", "."),
-                    "begin_at": pf_begin,
-                    "reset_at": pf_reset,
-                    "teams": teams,
-                }
-            )
-    except Exception as e:
-        print(f"[Aviso] Erro ao extrair Ficção Pura HSR: {e}")
-
-    # 3. Sombra Apocalíptica (Apocalyptic Shadow)
-    try:
-        apc = await client.get_starrail_apc_shadow(uid)
-        apc_begin, apc_reset = _extract_hsr_season_times(apc, uid)
-        if apc.floors:
-            floor = apc.floors[0]
-            has_node_3 = hasattr(floor, "node_3") and floor.node_3 is not None
-            max_stars = 4 if has_node_3 else 3
-            star_num = getattr(floor, "star_num", getattr(floor, "stars", max_stars))
-
-            text += f" **Sombra Apocalíptica** - {floor.name}\n"
-            text += f"  • Estrelas: {star_num}/{max_stars} | Pontuação: {floor.score}\n"
-            text += (
-                format_team_node(
-                    "Lado 1", getattr(floor.node_1, "avatars", []), getattr(floor.node_1, "monsters", []), char_map
-                )
-                + "\n"
-            )
-            text += (
-                format_team_node(
-                    "Lado 2", getattr(floor.node_2, "avatars", []), getattr(floor.node_2, "monsters", []), char_map
-                )
-                + "\n"
-            )
-            if has_node_3:
-                text += (
-                    format_team_node(
-                        "Lado 3", getattr(floor.node_3, "avatars", []), getattr(floor.node_3, "monsters", []), char_map
-                    )
-                    + "\n"
-                )
-
-            apc_boss_map = _extract_apc_season_bosses(apc)
-            teams = []
-            for n_idx, n_obj in enumerate([floor.node_1, floor.node_2, getattr(floor, "node_3", None)], 1):
-                if not n_obj:
-                    continue
                 n_chars = [_build_char_node_data(a, char_map) for a in getattr(n_obj, "avatars", [])]
                 n_monsters = []
                 for m in getattr(n_obj, "monsters", []):
@@ -812,25 +1021,117 @@ async def extrair_endgame_hsr_data(client: genshin.Client, uid: int) -> Tuple[st
                     "monsters": n_monsters,
                     "buffs": [node_buff] if node_buff else [],
                 }
+                if node_score is not None:
+                    team_entry["score"] = node_score
+                teams.append(team_entry)
+
+            pf_mode: Dict[str, Any] = {
+                "id": "pure_fiction",
+                "name": "Ficção Pura",
+                "badge": "PF",
+                "stage": floor.name,
+                "stars": star_num,
+                "max_stars": max_stars,
+                "metric_label": "Pontuação",
+                "metric_value": f"{floor.score:,}".replace(",", "."),
+                "begin_at": pf_begin,
+                "reset_at": pf_reset,
+                "teams": teams,
+            }
+            if pf_cycles is not None:
+                pf_mode["cycles_used"] = pf_cycles
+            modes.append(pf_mode)
+    except Exception as e:
+        print(f"[Aviso] Erro ao extrair Ficção Pura HSR: {e}")
+
+    # 3. Sombra Apocalíptica (Apocalyptic Shadow)
+    try:
+        apc = await client.get_starrail_apc_shadow(uid)
+        apc_begin, apc_reset = _extract_hsr_season_times(apc, uid)
+        if apc.floors:
+            floor = apc.floors[0]
+            has_node_3 = hasattr(floor, "node_3") and floor.node_3 is not None
+            max_stars = 4 if has_node_3 else 3
+            star_num = getattr(floor, "star_num", getattr(floor, "stars", max_stars))
+
+            apc_boss_map = _extract_apc_season_bosses(apc)
+            teams = []
+            team_md_blocks: List[str] = []
+            av_values: List[int] = []
+            all_have_av = True
+            for n_idx, n_obj in enumerate([floor.node_1, floor.node_2, getattr(floor, "node_3", None)], 1):
+                if not n_obj:
+                    continue
+                node_score = _coerce_non_neg_int(getattr(n_obj, "score", None))
+                boss_defeated = bool(getattr(n_obj, "boss_defeated", False))
+                av_used = (
+                    (4000 - node_score) if (boss_defeated and node_score is not None and 2000 <= node_score <= 4000) else None
+                )
+                perf_parts: List[str] = []
+                if node_score is not None:
+                    perf_parts.append(f"Pontuação: {node_score:,}".replace(",", "."))
+                if av_used is not None:
+                    perf_parts.append(f"AV Gasto: {av_used}")
+                    av_values.append(av_used)
+                else:
+                    all_have_av = False
+
+                node_md = format_team_node(
+                    f"Lado {n_idx}",
+                    getattr(n_obj, "avatars", []),
+                    getattr(n_obj, "monsters", []),
+                    char_map,
+                    perf_parts=perf_parts,
+                )
+                if node_md:
+                    team_md_blocks.append(node_md)
+
+                n_chars = [_build_char_node_data(a, char_map) for a in getattr(n_obj, "avatars", [])]
+                n_monsters = []
+                for m in getattr(n_obj, "monsters", []):
+                    m_item = {"name": getattr(m, "name", "Inimigo"), "level": getattr(m, "level", "?")}
+                    m_icon = str(getattr(m, "icon", "") or "").strip()
+                    if m_icon:
+                        m_item["icon"] = m_icon
+                    n_monsters.append(m_item)
+                node_buff = _extract_buff_entry(getattr(n_obj, "buff", None), kind="buff")
+                team_entry: Dict[str, Any] = {
+                    "name": f"Lado {n_idx}",
+                    "characters": n_chars,
+                    "monsters": n_monsters,
+                    "buffs": [node_buff] if node_buff else [],
+                }
+                if node_score is not None:
+                    team_entry["score"] = node_score
+                if av_used is not None:
+                    team_entry["action_value_used"] = av_used
                 if apc_boss_map.get(n_idx):
                     team_entry["boss"] = apc_boss_map[n_idx]
                 teams.append(team_entry)
 
-            modes.append(
-                {
-                    "id": "apocalyptic_shadow",
-                    "name": "Sombra Apocalíptica",
-                    "badge": "AS",
-                    "stage": floor.name,
-                    "stars": star_num,
-                    "max_stars": max_stars,
-                    "metric_label": "Pontuação",
-                    "metric_value": f"{floor.score:,}".replace(",", "."),
-                    "begin_at": apc_begin,
-                    "reset_at": apc_reset,
-                    "teams": teams,
-                }
-            )
+            total_av = sum(av_values) if (all_have_av and av_values) else None
+            av_md = f" | AV Gasto: {total_av}" if total_av is not None else ""
+            text += f" **Sombra Apocalíptica** - {floor.name}\n"
+            text += f"  • Estrelas: {star_num}/{max_stars} | Pontuação: {floor.score}{av_md}\n"
+            if team_md_blocks:
+                text += "\n".join(team_md_blocks) + "\n"
+
+            apc_mode: Dict[str, Any] = {
+                "id": "apocalyptic_shadow",
+                "name": "Sombra Apocalíptica",
+                "badge": "AS",
+                "stage": floor.name,
+                "stars": star_num,
+                "max_stars": max_stars,
+                "metric_label": "Pontuação",
+                "metric_value": f"{floor.score:,}".replace(",", "."),
+                "begin_at": apc_begin,
+                "reset_at": apc_reset,
+                "teams": teams,
+            }
+            if total_av is not None:
+                apc_mode["action_value_used"] = total_av
+            modes.append(apc_mode)
     except Exception as e:
         print(f"[Aviso] Erro ao extrair Sombra Apocalíptica HSR: {e}")
 
@@ -877,50 +1178,40 @@ async def extrair_endgame_genshin_data(client: genshin.Client, uid: int) -> Tupl
                 pass
         if abyss.floors:
             floor = abyss.floors[-1]
-            chamber = floor.chambers[-1] if floor.chambers else None
-            stage_name = f"Piso {floor.floor}" + (f" (Câmara {chamber.chamber})" if chamber else "")
+            payload = _build_abyss_floor_payload(abyss, floor, roster_map=roster_map)
+            stage_name = payload["stage_name"]
+            total_battles = payload["total_battles"]
+            total_wins = payload["total_wins"]
 
             text += f" **Abismo Espiral** - {stage_name}\n"
-            text += f"  • Estrelas do Piso: {floor.stars}/{floor.max_stars}\n"
+            summary_extras = []
+            if total_battles is not None:
+                summary_extras.append(f"Batalhas: {total_battles}")
+            if total_wins is not None:
+                summary_extras.append(f"Vitórias: {total_wins}")
+            extra_md = (" | " + " | ".join(summary_extras)) if summary_extras else ""
+            text += f"  • Estrelas do Piso: {floor.stars}/{floor.max_stars}{extra_md}\n"
+            if payload["md_nodes"]:
+                text += "\n".join(payload["md_nodes"]) + "\n"
 
-            teams = []
-            if chamber and chamber.battles:
-                for b in chamber.battles:
-                    node_name = "Primeira Metade" if b.half == 1 else "Segunda Metade"
-
-                    monsters = []
-                    if b.half == 1 and hasattr(chamber, "first_half_enemies"):
-                        monsters = chamber.first_half_enemies
-                    elif b.half == 2 and hasattr(chamber, "second_half_enemies"):
-                        monsters = chamber.second_half_enemies
-
-                    text += format_team_node(node_name, getattr(b, "characters", []), monsters) + "\n"
-
-                    n_chars = [_build_char_node_data(c, roster_map=roster_map) for c in getattr(b, "characters", [])]
-                    n_monsters = []
-                    for m in monsters:
-                        m_item = {"name": getattr(m, "name", "Inimigo"), "level": getattr(m, "level", 100)}
-                        m_icon = str(getattr(m, "icon", "") or "").strip()
-                        if m_icon:
-                            m_item["icon"] = m_icon
-                        n_monsters.append(m_item)
-                    teams.append({"name": node_name, "characters": n_chars, "monsters": n_monsters})
-
-            modes.append(
-                {
-                    "id": "spiral_abyss",
-                    "name": "Abismo Espiral",
-                    "badge": "Abyss",
-                    "stage": stage_name,
-                    "stars": floor.stars,
-                    "max_stars": floor.max_stars,
-                    "metric_label": "Estrelas do Piso",
-                    "metric_value": f"{floor.stars}/{floor.max_stars} ⭐",
-                    "begin_at": abyss_begin,
-                    "reset_at": abyss_reset,
-                    "teams": teams,
-                }
-            )
+            abyss_mode: Dict[str, Any] = {
+                "id": "spiral_abyss",
+                "name": "Abismo Espiral",
+                "badge": "Abyss",
+                "stage": stage_name,
+                "stars": floor.stars,
+                "max_stars": floor.max_stars,
+                "metric_label": "Estrelas do Piso",
+                "metric_value": f"{floor.stars}/{floor.max_stars} ⭐",
+                "begin_at": abyss_begin,
+                "reset_at": abyss_reset,
+                "teams": payload["teams"],
+            }
+            if total_battles is not None:
+                abyss_mode["total_battles"] = total_battles
+            if total_wins is not None:
+                abyss_mode["total_wins"] = total_wins
+            modes.append(abyss_mode)
     except Exception as e:
         print(f"[Aviso] Erro ao extrair Abismo Genshin: {e}")
 
@@ -973,12 +1264,22 @@ async def extrair_endgame_genshin_data(client: genshin.Client, uid: int) -> Tupl
             season_str = "Temporada Atual" if is_current and season_type == 1 else "Temporada Anterior"
             stage_name = f"{diff_name}" + (f" (Temporada #{season_id})" if season_id else "")
 
+            raw_rounds_map: Dict[int, dict] = {}
+            raw_total_use_time: Optional[int] = None
+            if hasattr(target_data, "acts") and target_data.acts:
+                raw_rounds_map, raw_total_use_time = await _fetch_theater_raw_detail(client, uid, season_id)
+
+            total_secs = _coerce_duration_seconds(
+                getattr(getattr(target_data, "battle_stats", None), "total_cast_seconds", None)
+            ) or raw_total_use_time
+            total_disp = format_duration_seconds(total_secs) if total_secs else None
+
             text += f" **Teatro Imaginário** - {stage_name} ({season_str})\n"
-            text += f"  • Medalhas: {medals}/{max_acts} | Atos Concluídos: {best_act}/{max_acts}\n"
+            time_md = f" | Tempo Total: {total_disp}" if total_disp else ""
+            text += f"  • Medalhas: {medals}/{max_acts} | Atos Concluídos: {best_act}/{max_acts}{time_md}\n"
 
             teams = []
             if hasattr(target_data, "acts") and target_data.acts:
-                raw_rounds_map = await _fetch_theater_raw_rounds_map(client, uid, season_id)
                 for act in target_data.acts:
                     act_chars = getattr(act, "characters", [])
                     if not act_chars:
@@ -1000,21 +1301,23 @@ async def extrair_endgame_genshin_data(client: genshin.Client, uid: int) -> Tupl
                         team_entry["boss"] = act_boss
                     teams.append(team_entry)
 
-            modes.append(
-                {
-                    "id": "imaginarium_theater",
-                    "name": "Teatro Imaginário",
-                    "badge": "Teatro",
-                    "stage": stage_name,
-                    "stars": medals,
-                    "max_stars": max_acts,
-                    "metric_label": "Atos Concluídos",
-                    "metric_value": f"{best_act}/{max_acts} Atos ({medals}★)",
-                    "begin_at": it_begin,
-                    "reset_at": it_reset,
-                    "teams": teams,
-                }
-            )
+            it_mode: Dict[str, Any] = {
+                "id": "imaginarium_theater",
+                "name": "Teatro Imaginário",
+                "badge": "Teatro",
+                "stage": stage_name,
+                "stars": medals,
+                "max_stars": max_acts,
+                "metric_label": "Atos Concluídos",
+                "metric_value": f"{best_act}/{max_acts} Atos ({medals}★)",
+                "begin_at": it_begin,
+                "reset_at": it_reset,
+                "teams": teams,
+            }
+            if total_secs is not None and total_disp:
+                it_mode["clear_time_seconds"] = total_secs
+                it_mode["clear_time_display"] = total_disp
+            modes.append(it_mode)
     except Exception as e:
         print(f"[Aviso] Erro ao extrair Teatro Imaginário Genshin: {e}")
 
@@ -1034,34 +1337,40 @@ async def extrair_endgame_zzz_data(client: genshin.Client, uid: int) -> Tuple[st
     text = "=== ZENLESS ZONE ZERO - ENDGAME ===\n"
     modes = []
 
-    # 1. Defesa Shiyu (Critical Node / etc)
+    # 1. Defesa Shiyu (V1 Critical Node ou V2 Frontier)
     try:
         shiyu = await client.get_shiyu_defense(uid)
         shiyu_begin = to_utc_iso(getattr(shiyu, "begin_time", None), "zzz", uid)
         shiyu_reset = to_utc_iso(getattr(shiyu, "end_time", None), "zzz", uid)
-        floors = getattr(shiyu, "floors", [])
+        floors = getattr(shiyu, "floors", None) or []
         if not floors and hasattr(shiyu, "datas"):
-            floors = getattr(shiyu, "datas", [])
+            floors = getattr(shiyu, "datas", None) or []
 
         if floors:
             floor = floors[-1]
             level_name = getattr(floor, "name", getattr(floor, "layer", f"Nó {getattr(floor, 'index', len(floors))}"))
             rating = getattr(floor, "rating", "Concluído")
 
-            text += f" **Defesa Shiyu** - {level_name}\n"
-            text += f"  • Classificação: {rating}\n"
-
             teams = []
+            team_md_blocks: List[str] = []
+            side_secs: List[int] = []
             for n_idx, node_attr in enumerate(["node_1", "node_2"], 1):
                 node = getattr(floor, node_attr, None)
                 if not node:
                     continue
 
+                node_secs = _coerce_duration_seconds(getattr(node, "battle_time", None))
+                node_disp = format_duration_seconds(node_secs) if node_secs else None
+                if node_secs is not None:
+                    side_secs.append(node_secs)
+
                 node_chars = getattr(node, "characters", [])
                 if node_chars:
                     char_names = [f"{getattr(c, 'name', '?')} (Nv.{getattr(c, 'level', '?')})" for c in node_chars]
-                    text += f"    - **Lado {n_idx}:**\n"
-                    text += f"      • Equipe: {', '.join(char_names)}\n"
+                    blk = f"    - **Lado {n_idx}:**\n      • Equipe: {', '.join(char_names)}"
+                    if node_disp:
+                        blk += f"\n      • Desempenho: Tempo: {node_disp}"
+                    team_md_blocks.append(blk)
 
                 n_chars = [_build_char_node_data(c) for c in node_chars]
                 bangboo = getattr(node, "bangboo", None)
@@ -1085,10 +1394,112 @@ async def extrair_endgame_zzz_data(client: genshin.Client, uid: int) -> Tuple[st
                     for m in getattr(node, "enemies", [])
                 ]
 
-                teams.append({"name": f"Lado {n_idx}", "characters": n_chars, "monsters": n_monsters})
+                team_entry: Dict[str, Any] = {"name": f"Lado {n_idx}", "characters": n_chars, "monsters": n_monsters}
+                if node_secs is not None and node_disp:
+                    team_entry["clear_time_seconds"] = node_secs
+                    team_entry["clear_time_display"] = node_disp
+                teams.append(team_entry)
 
-            modes.append(
-                {
+            total_secs = sum(side_secs) if side_secs else _coerce_duration_seconds(getattr(shiyu, "fastest_clear_time", None))
+            total_disp = format_duration_seconds(total_secs) if total_secs else None
+            text += f" **Defesa Shiyu** - {level_name}\n"
+            time_md = f" | Tempo: {total_disp}" if total_disp else ""
+            text += f"  • Classificação: {rating}{time_md}\n"
+            if team_md_blocks:
+                text += "\n".join(team_md_blocks) + "\n"
+
+            shiyu_mode: Dict[str, Any] = {
+                "id": "shiyu_defense",
+                "name": "Defesa Shiyu (Shiyu Defense)",
+                "badge": "Shiyu",
+                "stage": level_name,
+                "stars": None,
+                "max_stars": None,
+                "metric_label": "Classificação",
+                "metric_value": rating if rating and rating != "None" else "Concluído",
+                "begin_at": shiyu_begin,
+                "reset_at": shiyu_reset,
+                "teams": teams,
+            }
+            if total_secs is not None and total_disp:
+                shiyu_mode["clear_time_seconds"] = total_secs
+                shiyu_mode["clear_time_display"] = total_disp
+            modes.append(shiyu_mode)
+        else:
+            fifth = getattr(shiyu, "fifth_frontier", None)
+            fourth = getattr(shiyu, "fourth_frontier", None)
+            fifth_layers = getattr(fifth, "layers", None) or [] if fifth else []
+            fourth_layers = getattr(fourth, "layers", None) or [] if fourth else []
+            use_fifth = any(getattr(ly, "characters", None) for ly in fifth_layers)
+            v2_floor = fifth if use_fifth else (fourth if any(getattr(ly, "characters", None) for ly in fourth_layers) else None)
+            if v2_floor:
+                layers = getattr(v2_floor, "layers", None) or []
+                brief = getattr(shiyu, "brief_info", None)
+                rating = getattr(v2_floor, "rating", None) or (getattr(brief, "rating", None) if brief else None) or "Concluído"
+                level_name = "5ª Fronteira" if use_fifth else "4ª Fronteira"
+                teams = []
+                team_md_blocks = []
+                side_secs_v2: List[int] = []
+                for idx_l, layer in enumerate(layers, 1):
+                    l_chars = getattr(layer, "characters", None) or []
+                    l_secs = _coerce_duration_seconds(getattr(layer, "clear_time", None))
+                    l_disp = format_duration_seconds(l_secs) if l_secs else None
+                    l_score = _coerce_non_neg_int(getattr(layer, "score", None))
+                    if l_secs is not None:
+                        side_secs_v2.append(l_secs)
+
+                    perf_parts: List[str] = []
+                    if l_disp:
+                        perf_parts.append(f"Tempo: {l_disp}")
+                    if l_score is not None:
+                        perf_parts.append(f"Pontuação: {l_score:,}".replace(",", "."))
+
+                    if l_chars:
+                        char_names = [f"{getattr(c, 'name', '?')} (Nv.{getattr(c, 'level', '?')})" for c in l_chars]
+                        blk = f"    - **Lado {idx_l}:**\n      • Equipe: {', '.join(char_names)}"
+                        if perf_parts:
+                            blk += f"\n      • Desempenho: {' | '.join(perf_parts)}"
+                        team_md_blocks.append(blk)
+
+                    n_chars = [_build_char_node_data(c) for c in l_chars]
+                    bangboo = getattr(layer, "bangboo", None)
+                    if bangboo:
+                        n_chars.append(
+                            {
+                                "id": str(getattr(bangboo, "id", "")),
+                                "name": f"{getattr(bangboo, 'name', 'Bangboo')} (Bangboo)",
+                                "level": getattr(bangboo, "level", 60),
+                                "icon": getattr(bangboo, "icon", ""),
+                                "element": "bangboo",
+                                "rarity": getattr(bangboo, "rarity", 4),
+                                "rank_str": "",
+                            }
+                        )
+                    t_item: Dict[str, Any] = {"name": f"Lado {idx_l}", "characters": n_chars, "monsters": []}
+                    if l_secs is not None and l_disp:
+                        t_item["clear_time_seconds"] = l_secs
+                        t_item["clear_time_display"] = l_disp
+                    if l_score is not None:
+                        t_item["score"] = l_score
+                    b_icon = str(getattr(layer, "boss_icon", "") or "").strip()
+                    if b_icon:
+                        t_item["boss"] = {"name": f"Chefe Lado {idx_l}", "icon": b_icon}
+                    l_buff = _extract_buff_entry(getattr(layer, "buff", None), kind="buff")
+                    if l_buff:
+                        t_item["buffs"] = [l_buff]
+                    teams.append(t_item)
+
+                total_secs = _coerce_duration_seconds(getattr(brief, "total_clear_time", None)) or (
+                    sum(side_secs_v2) if side_secs_v2 else None
+                )
+                total_disp = format_duration_seconds(total_secs) if total_secs else None
+                text += f" **Defesa Shiyu** - {level_name}\n"
+                time_md = f" | Tempo: {total_disp}" if total_disp else ""
+                text += f"  • Classificação: {rating}{time_md}\n"
+                if team_md_blocks:
+                    text += "\n".join(team_md_blocks) + "\n"
+
+                shiyu_v2_mode: Dict[str, Any] = {
                     "id": "shiyu_defense",
                     "name": "Defesa Shiyu (Shiyu Defense)",
                     "badge": "Shiyu",
@@ -1101,7 +1512,10 @@ async def extrair_endgame_zzz_data(client: genshin.Client, uid: int) -> Tuple[st
                     "reset_at": shiyu_reset,
                     "teams": teams,
                 }
-            )
+                if total_secs is not None and total_disp:
+                    shiyu_v2_mode["clear_time_seconds"] = total_secs
+                    shiyu_v2_mode["clear_time_display"] = total_disp
+                modes.append(shiyu_v2_mode)
     except Exception as e:
         print(f"[Aviso] Erro ao extrair Defesa Shiyu ZZZ: {e}")
 
@@ -1146,11 +1560,17 @@ async def extrair_endgame_zzz_data(client: genshin.Client, uid: int) -> Tuple[st
                     ch_score = int(getattr(ch, "score", 0) or 0)
                     ch_stars = int(getattr(ch, "star", 0) or 0)
                     node_title = f"{boss_name} ({ch_stars}★ • {ch_score:,})".replace(",", ".")
+                    perf = [f"Estrelas: {ch_stars}★", f"Pontuação: {ch_score:,}".replace(",", ".")]
+                    node_md = format_team_node(node_title, ch_agents, None, perf_parts=perf)
+                    if node_md:
+                        text += node_md + "\n"
                     da_team: Dict[str, Any] = {
                         "name": node_title,
                         "characters": n_chars,
                         "monsters": [],
                         "buffs": ch_buffs,
+                        "score": ch_score,
+                        "stars": ch_stars,
                     }
                     if boss_entry:
                         da_team["boss"] = boss_entry
@@ -1184,6 +1604,38 @@ async def extrair_endgame_zzz(client: genshin.Client, uid: int) -> str:
 # ==============================================================================
 # PARSER ROBUSTO DE MARKDOWN (RETROCOMPATIBILIDADE PARA DADOS JÁ SALVOS)
 # ==============================================================================
+def _parse_perf_line(content: str) -> Dict[str, Any]:
+    """Extrai métricas de desempenho por equipe da linha '• Desempenho: ...' no Markdown."""
+    out: Dict[str, Any] = {}
+    perf_m = re.search(r"Desempenho:\s*(.*?)(?=\n|$)", content)
+    if not perf_m:
+        return out
+    perf_str = perf_m.group(1)
+    t_m = re.search(r"Tempo:\s*([^|\n]+)", perf_str, re.I)
+    if t_m:
+        disp = t_m.group(1).strip()
+        secs = _parse_duration_to_seconds(disp)
+        out["clear_time_display"] = disp
+        if secs is not None:
+            out["clear_time_seconds"] = secs
+    s_m = re.search(r"Pontuação:\s*([\d\.]+)", perf_str, re.I)
+    if s_m:
+        sv = _coerce_non_neg_int(s_m.group(1))
+        if sv is not None:
+            out["score"] = sv
+    av_m = re.search(r"AV Gasto:\s*(\d+)", perf_str, re.I)
+    if av_m:
+        out["action_value_used"] = int(av_m.group(1))
+    cy_m = re.search(r"(?:Ciclos Gastos|Rodadas Utilizadas):\s*(\d+)", perf_str, re.I)
+    if cy_m:
+        out["cycles_used"] = int(cy_m.group(1))
+    st_m = re.search(r"Estrelas:\s*(\d+)/(\d+)", perf_str, re.I)
+    if st_m:
+        out["stars"] = int(st_m.group(1))
+        out["max_stars"] = int(st_m.group(2))
+    return out
+
+
 def parse_endgame_from_markdown(game_id: str, md_text: str, roster_list: List[dict] = None) -> List[dict]:
     """
     Analisa os blocos de texto salvos em roster_<game>.md e converte em
@@ -1244,13 +1696,24 @@ def parse_endgame_from_markdown(game_id: str, md_text: str, roster_list: List[di
             stars = int(stars_m.group(1)) if stars_m else None
             max_stars = int(stars_m.group(2)) if stars_m else None
 
-            rounds_m = re.search(r"Rodadas Utilizadas:\s*(\d+)", full_sec)
-            score_m = re.search(r"Pontuação:\s*(\d+)", full_sec)
+            cycles_m = re.search(r"(?:Ciclos Gastos|Rodadas Utilizadas):\s*(\d+)", full_sec)
+            score_m = re.search(r"Pontuação:\s*([\d\.]+)", full_sec)
+            av_m = re.search(r"AV Gasto:\s*(\d+)", full_sec)
+            cycles_val = int(cycles_m.group(1)) if cycles_m else None
+            score_val = _coerce_non_neg_int(score_m.group(1)) if score_m else None
 
-            metric_label = "Rodadas Utilizadas" if rounds_m else ("Pontuação" if score_m else "")
-            metric_val = (
-                rounds_m.group(1) if rounds_m else (f"{int(score_m.group(1)):,}".replace(",", ".") if score_m else "")
-            )
+            if mode_id == "moc" and cycles_val is not None:
+                metric_label = "Ciclos Gastos"
+                metric_val = str(cycles_val)
+            elif score_val is not None:
+                metric_label = "Pontuação"
+                metric_val = f"{score_val:,}".replace(",", ".")
+            elif cycles_val is not None:
+                metric_label = "Ciclos Gastos"
+                metric_val = str(cycles_val)
+            else:
+                metric_label = ""
+                metric_val = ""
 
             teams = []
             side_blocks = re.findall(
@@ -1283,21 +1746,26 @@ def parse_endgame_from_markdown(game_id: str, md_text: str, roster_list: List[di
                             }
                         )
 
-                teams.append({"name": side_name.strip(), "characters": team_chars, "monsters": []})
+                team_obj: Dict[str, Any] = {"name": side_name.strip(), "characters": team_chars, "monsters": []}
+                team_obj.update(_parse_perf_line(side_content))
+                teams.append(team_obj)
 
-            modes.append(
-                {
-                    "id": mode_id,
-                    "name": m_name,
-                    "badge": badge,
-                    "stage": stage,
-                    "stars": stars,
-                    "max_stars": max_stars,
-                    "metric_label": metric_label,
-                    "metric_value": metric_val,
-                    "teams": teams,
-                }
-            )
+            mode_obj: Dict[str, Any] = {
+                "id": mode_id,
+                "name": m_name,
+                "badge": badge,
+                "stage": stage,
+                "stars": stars,
+                "max_stars": max_stars,
+                "metric_label": metric_label,
+                "metric_value": metric_val,
+                "teams": teams,
+            }
+            if cycles_val is not None:
+                mode_obj["cycles_used"] = cycles_val
+            if av_m:
+                mode_obj["action_value_used"] = int(av_m.group(1))
+            modes.append(mode_obj)
 
     # 2. GENSHIN IMPACT
     elif game_id_clean == "genshin":
@@ -1308,7 +1776,7 @@ def parse_endgame_from_markdown(game_id: str, md_text: str, roster_list: List[di
 
         # 2a. Abismo Espiral
         abyss_m = re.search(
-            r"\*\*Abismo Espiral\*\*\s*-\s*(.*?)\n\s*•\s*Estrelas do Piso:\s*(\d+)/(\d+)(.*?)(?=\n\s*\*\*|\Z)",
+            r"\*\*Abismo Espiral\*\*\s*-\s*(.*?)\n\s*•\s*Estrelas do Piso:\s*(\d+)/(\d+)([^\n]*)(.*?)(?=\n\s*\*\*|\Z)",
             block,
             re.DOTALL | re.I,
         )
@@ -1316,11 +1784,12 @@ def parse_endgame_from_markdown(game_id: str, md_text: str, roster_list: List[di
             stage = abyss_m.group(1).strip()
             stars = int(abyss_m.group(2))
             max_stars = int(abyss_m.group(3))
-            abyss_content = abyss_m.group(4)
+            abyss_header_tail = abyss_m.group(4) or ""
+            abyss_content = abyss_m.group(5)
 
             teams = []
             sides = re.findall(
-                r"-\s*\*\*(Primeira Metade|Segunda Metade|Lado \d+):\*\*(.*?)(?=\n\s*-\s*\*\*|\Z)",
+                r"-\s*\*\*((?:Câmara\s*\d+\s*[—-]\s*)?(?:1ª Metade|2ª Metade|Primeira Metade|Segunda Metade)|Lado \d+):\*\*(.*?)(?=\n\s*-\s*\*\*|\Z)",
                 abyss_content,
                 re.DOTALL,
             )
@@ -1362,25 +1831,42 @@ def parse_endgame_from_markdown(game_id: str, md_text: str, roster_list: List[di
                         else:
                             monsters.append({"name": mi, "level": 100})
 
-                teams.append({"name": side_name.strip(), "characters": team_chars, "monsters": monsters})
+                clean_side_name = side_name.strip()
+                team_obj: Dict[str, Any] = {"name": clean_side_name, "characters": team_chars, "monsters": monsters}
+                ch_m = re.search(r"Câmara\s*(\d+)", clean_side_name, re.IGNORECASE)
+                if ch_m:
+                    team_obj["chamber"] = int(ch_m.group(1))
+                if re.search(r"1ª\s*Metade|Primeira\s*Metade", clean_side_name, re.IGNORECASE):
+                    team_obj["half"] = 1
+                elif re.search(r"2ª\s*Metade|Segunda\s*Metade", clean_side_name, re.IGNORECASE):
+                    team_obj["half"] = 2
+                team_obj.update(_parse_perf_line(side_content))
+                team_obj.pop("clear_time_seconds", None)
+                team_obj.pop("clear_time_display", None)
+                teams.append(team_obj)
 
-            modes.append(
-                {
-                    "id": "spiral_abyss",
-                    "name": "Abismo Espiral",
-                    "badge": "Abyss",
-                    "stage": stage,
-                    "stars": stars,
-                    "max_stars": max_stars,
-                    "metric_label": "Estrelas do Piso",
-                    "metric_value": f"{stars}/{max_stars} ⭐",
-                    "teams": teams,
-                }
-            )
+            abyss_obj: Dict[str, Any] = {
+                "id": "spiral_abyss",
+                "name": "Abismo Espiral",
+                "badge": "Abyss",
+                "stage": stage,
+                "stars": stars,
+                "max_stars": max_stars,
+                "metric_label": "Estrelas do Piso",
+                "metric_value": f"{stars}/{max_stars} ⭐",
+                "teams": teams,
+            }
+            ab_bat_m = re.search(r"Batalhas:\s*(\d+)", abyss_header_tail, re.I)
+            if ab_bat_m:
+                abyss_obj["total_battles"] = int(ab_bat_m.group(1))
+            ab_win_m = re.search(r"Vitórias:\s*(\d+)", abyss_header_tail, re.I)
+            if ab_win_m:
+                abyss_obj["total_wins"] = int(ab_win_m.group(1))
+            modes.append(abyss_obj)
 
         # 2b. Teatro Imaginário
         it_m = re.search(
-            r"\*\*Teatro Imaginário\*\*\s*-\s*(.*?)\n\s*•\s*Medalhas:\s*(\d+)/(\d+)\s*\|\s*Atos Concluídos:\s*(\d+)/(\d+)(.*?)(?=\n\s*\*\*|\Z)",
+            r"\*\*Teatro Imaginário\*\*\s*-\s*(.*?)\n\s*•\s*Medalhas:\s*(\d+)/(\d+)\s*\|\s*Atos Concluídos:\s*(\d+)/(\d+)([^\n]*)(.*?)(?=\n\s*\*\*|\Z)",
             block,
             re.DOTALL | re.I,
         )
@@ -1390,7 +1876,8 @@ def parse_endgame_from_markdown(game_id: str, md_text: str, roster_list: List[di
             max_medals = int(it_m.group(3))
             acts = int(it_m.group(4))
             max_acts = int(it_m.group(5))
-            it_content = it_m.group(6)
+            it_header_tail = it_m.group(6) or ""
+            it_content = it_m.group(7)
 
             teams = []
             act_nodes = re.findall(r"-\s*\*\*(Ato \d+.*?):\*\*(.*?)(?=\n\s*-\s*\*\*|\Z)", it_content, re.DOTALL)
@@ -1421,19 +1908,25 @@ def parse_endgame_from_markdown(game_id: str, md_text: str, roster_list: List[di
                         )
                 teams.append({"name": act_name.strip(), "characters": team_chars, "monsters": []})
 
-            modes.append(
-                {
-                    "id": "imaginarium_theater",
-                    "name": "Teatro Imaginário",
-                    "badge": "Teatro",
-                    "stage": stage,
-                    "stars": medals,
-                    "max_stars": max_acts,
-                    "metric_label": "Atos Concluídos",
-                    "metric_value": f"{acts}/{max_acts} Atos ({medals}★)",
-                    "teams": teams,
-                }
-            )
+            it_obj: Dict[str, Any] = {
+                "id": "imaginarium_theater",
+                "name": "Teatro Imaginário",
+                "badge": "Teatro",
+                "stage": stage,
+                "stars": medals,
+                "max_stars": max_acts,
+                "metric_label": "Atos Concluídos",
+                "metric_value": f"{acts}/{max_acts} Atos ({medals}★)",
+                "teams": teams,
+            }
+            it_time_m = re.search(r"Tempo(?: Total)?:\s*([^|\n]+)", it_header_tail, re.I)
+            if it_time_m:
+                disp = it_time_m.group(1).strip()
+                secs = _parse_duration_to_seconds(disp)
+                it_obj["clear_time_display"] = disp
+                if secs is not None:
+                    it_obj["clear_time_seconds"] = secs
+            modes.append(it_obj)
         else:
             # Fallback para formato antigo ou simplificado
             old_it_m = re.search(r"\*\*Teatro Imaginário\*\*(.*?)(?=\n\s*\*\*|\Z)", block, re.DOTALL | re.I)
@@ -1496,54 +1989,143 @@ def parse_endgame_from_markdown(game_id: str, md_text: str, roster_list: List[di
         block = block_m.group(1)
 
         shiyu_m = re.search(
-            r"\*\*Defesa Shiyu\*\*\s*-\s*(.*?)\n\s*•\s*Classificação:\s*(.*?)(?=\n|\Z)(.*?)(?=\n\s*\*\*|\Z)",
+            r"\*\*Defesa Shiyu\*\*\s*-\s*(.*?)\n\s*•\s*Classificação:\s*([^\|\n]+)(?:[^\n]*)(.*?)(?=\n\s*\*\*|\Z)",
             block,
             re.DOTALL | re.I,
         )
         if shiyu_m:
             stage = shiyu_m.group(1).strip()
             rating = shiyu_m.group(2).strip()
+            shiyu_full = shiyu_m.group(0)
+            shiyu_header_line = shiyu_full.splitlines()[1] if len(shiyu_full.splitlines()) > 1 else ""
             rest_c = shiyu_m.group(3) if len(shiyu_m.groups()) >= 3 else ""
 
             teams = []
-            agents_m = re.search(r"Agentes Utilizados:\s*(.*?)(?=\n|$)", rest_c)
-            if agents_m:
-                team_chars = []
-                for ci in agents_m.group(1).split(","):
-                    ci = ci.strip()
-                    if not ci:
-                        continue
-                    cm = re.search(r"^(.*?)\s*\(Nv\.(\d+)\)$", ci)
-                    if cm:
-                        cname, clvl = cm.group(1).strip(), int(cm.group(2))
-                    else:
-                        cname, clvl = ci, 60
-                    c_meta = roster_map.get(cname.lower(), {})
-                    team_chars.append(
-                        {
-                            "id": c_meta.get("id", ""),
-                            "name": cname,
-                            "level": clvl,
-                            "element": c_meta.get("element", "physical"),
-                            "rarity": c_meta.get("rarity", 5),
-                            "icon": c_meta.get("icon", ""),
-                            "rank_str": c_meta.get("rank_str", "M0"),
-                        }
-                    )
-                teams.append({"name": "Agentes da Rotação", "characters": team_chars, "monsters": []})
+            side_blocks = re.findall(r"-\s*\*\*(Lado \d+):\*\*(.*?)(?=\n\s*-\s*\*\*|\Z)", rest_c, re.DOTALL)
+            if side_blocks:
+                for side_name, side_content in side_blocks:
+                    team_chars = []
+                    eq_m = re.search(r"Equipe:\s*(.*?)(?=\n|$)", side_content)
+                    if eq_m:
+                        for ci in eq_m.group(1).split(","):
+                            ci = ci.strip()
+                            if not ci:
+                                continue
+                            cm = re.search(r"^(.*?)\s*\(Nv\.(\d+)\)$", ci)
+                            if cm:
+                                cname, clvl = cm.group(1).strip(), int(cm.group(2))
+                            else:
+                                cname, clvl = ci, 60
+                            c_meta = roster_map.get(cname.lower(), {})
+                            team_chars.append(
+                                {
+                                    "id": c_meta.get("id", ""),
+                                    "name": cname,
+                                    "level": clvl,
+                                    "element": c_meta.get("element", "physical"),
+                                    "rarity": c_meta.get("rarity", 5),
+                                    "icon": c_meta.get("icon", ""),
+                                    "rank_str": c_meta.get("rank_str", "M0"),
+                                }
+                            )
+                    t_obj: Dict[str, Any] = {"name": side_name.strip(), "characters": team_chars, "monsters": []}
+                    t_obj.update(_parse_perf_line(side_content))
+                    teams.append(t_obj)
+            else:
+                agents_m = re.search(r"Agentes Utilizados:\s*(.*?)(?=\n|$)", rest_c)
+                if agents_m:
+                    team_chars = []
+                    for ci in agents_m.group(1).split(","):
+                        ci = ci.strip()
+                        if not ci:
+                            continue
+                        cm = re.search(r"^(.*?)\s*\(Nv\.(\d+)\)$", ci)
+                        if cm:
+                            cname, clvl = cm.group(1).strip(), int(cm.group(2))
+                        else:
+                            cname, clvl = ci, 60
+                        c_meta = roster_map.get(cname.lower(), {})
+                        team_chars.append(
+                            {
+                                "id": c_meta.get("id", ""),
+                                "name": cname,
+                                "level": clvl,
+                                "element": c_meta.get("element", "physical"),
+                                "rarity": c_meta.get("rarity", 5),
+                                "icon": c_meta.get("icon", ""),
+                                "rank_str": c_meta.get("rank_str", "M0"),
+                            }
+                        )
+                    teams.append({"name": "Agentes da Rotação", "characters": team_chars, "monsters": []})
 
-            # Se não tem agentes no bloco antigo e o rating for None, ainda registramos com estado limpo
+            shiyu_obj: Dict[str, Any] = {
+                "id": "shiyu_defense",
+                "name": "Defesa Shiyu (Shiyu Defense)",
+                "badge": "Shiyu",
+                "stage": stage if stage != "?" else "Nó Crítico",
+                "stars": None,
+                "max_stars": None,
+                "metric_label": "Classificação",
+                "metric_value": rating if rating and rating != "None" else "Aguardando sincronização",
+                "teams": teams,
+            }
+            sh_time_m = re.search(r"Tempo:\s*([^|\n]+)", shiyu_header_line, re.I)
+            if sh_time_m:
+                disp = sh_time_m.group(1).strip()
+                secs = _parse_duration_to_seconds(disp)
+                shiyu_obj["clear_time_display"] = disp
+                if secs is not None:
+                    shiyu_obj["clear_time_seconds"] = secs
+            modes.append(shiyu_obj)
+
+        da_m = re.search(
+            r"\*\*Assalto Mortal\*\*\s*\n\s*•\s*Estrelas:\s*(\d+)/(\d+)\s*\|\s*Pontuação:\s*([\d\.]+)(.*?)(?=\n\s*\*\*|\Z)",
+            block,
+            re.DOTALL | re.I,
+        )
+        if da_m:
+            da_stars = int(da_m.group(1))
+            da_max_stars = int(da_m.group(2))
+            da_score = _coerce_non_neg_int(da_m.group(3)) or 0
+            da_content = da_m.group(4) or ""
+            da_teams = []
+            boss_blocks = re.findall(r"-\s*\*\*(.*?):\*\*(.*?)(?=\n\s*-\s*\*\*|\Z)", da_content, re.DOTALL)
+            for b_title, b_content in boss_blocks:
+                team_chars = []
+                eq_m = re.search(r"Equipe:\s*(.*?)(?=\n|$)", b_content)
+                if eq_m:
+                    for ci in eq_m.group(1).split(","):
+                        ci = ci.strip()
+                        if not ci:
+                            continue
+                        cm = re.search(r"^(.*?)\s*\(Nv\.(\d+)\)$", ci)
+                        cname, clvl = (cm.group(1).strip(), int(cm.group(2))) if cm else (ci, 60)
+                        c_meta = roster_map.get(cname.lower(), {})
+                        team_chars.append(
+                            {
+                                "id": c_meta.get("id", ""),
+                                "name": cname,
+                                "level": clvl,
+                                "element": c_meta.get("element", "physical"),
+                                "rarity": c_meta.get("rarity", 5),
+                                "icon": c_meta.get("icon", ""),
+                                "rank_str": c_meta.get("rank_str", "M0"),
+                            }
+                        )
+                t_obj = {"name": b_title.strip(), "characters": team_chars, "monsters": []}
+                t_obj.update(_parse_perf_line(b_content))
+                da_teams.append(t_obj)
             modes.append(
                 {
-                    "id": "shiyu_defense",
-                    "name": "Defesa Shiyu (Shiyu Defense)",
-                    "badge": "Shiyu",
-                    "stage": stage if stage != "?" else "Nó Crítico",
-                    "stars": None,
-                    "max_stars": None,
-                    "metric_label": "Classificação",
-                    "metric_value": rating if rating and rating != "None" else "Aguardando sincronização",
-                    "teams": teams,
+                    "id": "deadly_assault",
+                    "name": "Assalto Mortal",
+                    "badge": "DA",
+                    "stage": f"{len(da_teams)} Chefes" if da_teams else "Assalto Mortal",
+                    "stars": da_stars,
+                    "max_stars": da_max_stars,
+                    "metric_label": "Pontuação",
+                    "metric_value": f"{da_score:,}".replace(",", "."),
+                    "teams": da_teams,
                 }
             )
 

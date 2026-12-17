@@ -41,6 +41,7 @@ function formatEndgameStage(stage) {
     if (!Boolean(window.isEn) || !stage) return stage;
     let s = String(stage);
     return s.replace(/Piso\s*(\d+)/gi, 'Floor $1')
+            .replace(/Câmaras\s*(\d+)\s*[–-]\s*(\d+)/gi, 'Chambers $1–$2')
             .replace(/Câmara\s*(\d+)/gi, 'Chamber $1')
             .replace(/Desafio Arcano\s*(\d+)/gi, 'Arcane Challenge $1')
             .replace(/Temporada Atual/gi, 'Current Season')
@@ -53,13 +54,18 @@ function formatEndgameStage(stage) {
             .replace(/Fronteira Estável/gi, 'Stable Node')
             .replace(/Nó Crítico/gi, 'Critical Node')
             .replace(/Zona Disputada/gi, 'Disputed Node')
+            .replace(/(\d+)ª\s*Fronteira/gi, 'Frontier $1')
+            .replace(/(\d+)\s*Chefes/gi, '$1 Bosses')
             .replace(/Ato\s*(\d+)/gi, 'Act $1');
 }
 
 function formatEndgameTeamName(teamName) {
     if (!Boolean(window.isEn) || !teamName) return teamName;
     let t = String(teamName);
-    return t.replace(/Lado\s*(\d+)/gi, 'Side $1')
+    return t.replace(/Câmara\s*(\d+)/gi, 'Chamber $1')
+            .replace(/1ª\s*Metade/gi, '1st Half')
+            .replace(/2ª\s*Metade/gi, '2nd Half')
+            .replace(/Lado\s*(\d+)/gi, 'Side $1')
             .replace(/Primeira Metade/gi, 'First Half')
             .replace(/Segunda Metade/gi, 'Second Half')
             .replace(/Ato\s*(\d+)/gi, 'Act $1')
@@ -478,6 +484,111 @@ function renderEndgameTacticalStrip(team, gameId) {
     `;
 }
 
+function formatEndgameDuration(seconds, fallbackDisplay) {
+    if (fallbackDisplay && String(fallbackDisplay).trim()) {
+        return String(fallbackDisplay).trim();
+    }
+    const secs = Number(seconds);
+    if (!Number.isFinite(secs) || secs <= 0) return "";
+    const total = Math.round(secs);
+    if (total < 60) return `${total}s`;
+    const mins = Math.floor(total / 60);
+    const remS = total % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    if (mins < 60) return `${mins}m ${pad(remS)}s`;
+    const hours = Math.floor(mins / 60);
+    const remM = mins % 60;
+    return `${hours}h ${pad(remM)}m ${pad(remS)}s`;
+}
+
+function formatCyclesLabel(cyclesVal, isEn) {
+    const n = Number(cyclesVal);
+    const unit = Number.isFinite(n) && n === 1
+        ? (isEn ? "Cycle" : "Ciclo")
+        : (isEn ? "Cycles" : "Ciclos");
+    return `${cyclesVal} ${unit}`;
+}
+
+function renderModePerformanceChips(mode, isEn, compact = false) {
+    if (!mode) return "";
+    let chips = "";
+    if (mode.stars !== null && mode.stars !== undefined && mode.stars !== "?") {
+        const starText = compact
+            ? `${mode.stars}${mode.max_stars ? `/${mode.max_stars}` : ""}`
+            : `${mode.stars}${mode.max_stars ? `/${mode.max_stars}` : ""} ${isEn ? "Stars" : "Estrelas"}`;
+        chips += `
+            <span class="endgame-metric-chip gold-stars" title="${isEn ? "Stars" : "Estrelas"}">
+                <i class="fa-solid fa-star"></i> ${starText}
+            </span>
+        `;
+    }
+
+    let renderedCycles = false;
+    if (mode.metric_label && mode.metric_value !== null && mode.metric_value !== undefined && mode.metric_value !== "" && mode.metric_value !== "?" && mode.metric_value !== "None") {
+        const ml = String(mode.metric_label).toLowerCase();
+        const isScore = ml.includes("pontuação") || ml.includes("score");
+        const isCycles = ml.includes("ciclo") || ml.includes("rodada") || ml.includes("cycle") || ml.includes("round");
+        const chipClass = isScore ? "blue-score" : (isCycles ? "purple-rounds" : "");
+        const chipIcon = isScore ? "fa-bolt" : (isCycles ? "fa-clock-rotate-left" : "fa-award");
+        let labelText = `${mode.metric_value}`;
+        if (isCycles) {
+            renderedCycles = true;
+            labelText = formatCyclesLabel(mode.metric_value, isEn);
+        } else if (isScore) {
+            labelText = `${mode.metric_value} ${isEn ? "Points" : "Pontos"}`;
+        }
+        chips += `
+            <span class="endgame-metric-chip ${chipClass}">
+                <i class="fa-solid ${chipIcon}"></i> ${labelText}
+            </span>
+        `;
+    }
+
+    if (!renderedCycles && mode.cycles_used !== null && mode.cycles_used !== undefined && mode.cycles_used !== "") {
+        chips += `
+            <span class="endgame-metric-chip purple-rounds" title="${isEn ? "Cycles Used" : "Ciclos Gastos"}">
+                <i class="fa-solid fa-clock-rotate-left"></i> ${formatCyclesLabel(mode.cycles_used, isEn)}
+            </span>
+        `;
+    }
+
+    const timeStr = formatEndgameDuration(mode.clear_time_seconds, mode.clear_time_display);
+    if (timeStr) {
+        chips += `
+            <span class="endgame-metric-chip emerald-time" title="${isEn ? "Clear Time" : "Tempo Feito"}">
+                <i class="fa-solid fa-stopwatch"></i> ${_escapeEndgameHtml(timeStr)}
+            </span>
+        `;
+    }
+
+    if (mode.action_value_used !== null && mode.action_value_used !== undefined && mode.action_value_used !== "") {
+        chips += `
+            <span class="endgame-metric-chip cyan-av" title="${isEn ? "Action Value Used" : "Valor de Ação (AV) Gasto"}">
+                <i class="fa-solid fa-gauge-high"></i> ${_escapeEndgameHtml(mode.action_value_used)} AV
+            </span>
+        `;
+    }
+
+    if (mode.total_battles !== null && mode.total_battles !== undefined && mode.total_battles !== "") {
+        const battlesNum = Number(mode.total_battles);
+        const battlesUnit = isEn ? (battlesNum === 1 ? "Battle" : "Battles") : (battlesNum === 1 ? "Batalha" : "Batalhas");
+        const hasWins = mode.total_wins !== null && mode.total_wins !== undefined && mode.total_wins !== "";
+        const winsLabel = hasWins ? `${mode.total_wins} ${isEn ? (Number(mode.total_wins) === 1 ? "Win" : "Wins") : (Number(mode.total_wins) === 1 ? "Vitória" : "Vitórias")}` : "";
+        const chipText = (!compact && hasWins) ? `${mode.total_battles} ${battlesUnit} • ${winsLabel}` : `${mode.total_battles} ${battlesUnit}`;
+        const chipTitle = hasWins ? `${mode.total_battles} ${battlesUnit} • ${winsLabel}` : `${mode.total_battles} ${battlesUnit}`;
+        chips += `
+            <span class="endgame-metric-chip slate-battles" title="${_escapeEndgameHtml(chipTitle)}">
+                <i class="fa-solid fa-crosshairs"></i> ${_escapeEndgameHtml(chipText)}
+            </span>
+        `;
+    }
+
+    if (mode.reset_at) {
+        chips += renderModeResetChip(mode.reset_at, isEn);
+    }
+    return chips;
+}
+
 function renderEndgameTeamCard(team, gameId) {
     let charsHtml = "";
     if (team.characters && team.characters.length > 0) {
@@ -532,6 +643,28 @@ function renderEndgameTeamCard(team, gameId) {
         monstersHtml += `</div>`;
     }
 
+    const isEn = Boolean(window.isEn);
+    const perfPills = [];
+    const sideTime = formatEndgameDuration(team.clear_time_seconds, team.clear_time_display);
+    if (sideTime) {
+        perfPills.push(`<span class="endgame-team-perf-pill is-time" title="${isEn ? "Clear Time" : "Tempo Feito"}"><i class="fa-solid fa-stopwatch"></i> ${_escapeEndgameHtml(sideTime)}</span>`);
+    }
+    if (team.cycles_used !== null && team.cycles_used !== undefined && team.cycles_used !== "") {
+        perfPills.push(`<span class="endgame-team-perf-pill is-cycles" title="${isEn ? "Cycles Used" : "Ciclos Gastos"}"><i class="fa-solid fa-clock-rotate-left"></i> ${formatCyclesLabel(team.cycles_used, isEn)}</span>`);
+    }
+    if (team.score !== null && team.score !== undefined && team.score !== "") {
+        const scoreFmt = Number(team.score).toLocaleString("pt-BR");
+        if (!String(team.name || "").includes(scoreFmt) && !String(team.name || "").includes(String(team.score))) {
+            perfPills.push(`<span class="endgame-team-perf-pill is-score" title="${isEn ? "Score" : "Pontuação"}"><i class="fa-solid fa-bolt"></i> ${scoreFmt}</span>`);
+        }
+    }
+    if (team.action_value_used !== null && team.action_value_used !== undefined && team.action_value_used !== "") {
+        perfPills.push(`<span class="endgame-team-perf-pill is-av" title="${isEn ? "Action Value Used" : "AV Gasto"}"><i class="fa-solid fa-gauge-high"></i> ${_escapeEndgameHtml(team.action_value_used)} AV</span>`);
+    }
+    if (team.stars !== null && team.stars !== undefined && team.max_stars !== null && team.max_stars !== undefined) {
+        perfPills.push(`<span class="endgame-team-perf-pill is-stars" title="${isEn ? "Chamber Stars" : "Estrelas da Câmara"}"><i class="fa-solid fa-star"></i> ${_escapeEndgameHtml(team.stars)}/${_escapeEndgameHtml(team.max_stars)}</span>`);
+    }
+
     return `
         <div class="endgame-team-node">
             <div class="endgame-team-node-header">
@@ -539,7 +672,10 @@ function renderEndgameTeamCard(team, gameId) {
                     <span class="endgame-side-dot"></span>
                     <span>${formatEndgameTeamName(team.name)}</span>
                 </div>
-                <span style="font-size: 10.5px; color: #94a3b8; font-weight: 500;">${(team.characters || []).length} ${Boolean(window.isEn) ? "Deployed" : "Mobilizados"}</span>
+                <div class="endgame-team-meta-right">
+                    ${perfPills.join("")}
+                    <span class="endgame-team-deployed-count">${(team.characters || []).length} ${isEn ? "Deployed" : "Mobilizados"}</span>
+                </div>
             </div>
             ${tacticalHtml}
             ${charsHtml}
@@ -756,20 +892,7 @@ function renderEndgame(gameId, data) {
         data.modes.forEach((mode, mIdx) => {
             const displayName = formatEndgameModeName(mode.name);
             const iconHtml = renderEndgameModeIcon(mode.id, mode.icon, "md", displayName);
-            let modeMetrics = "";
-            if (mode.stars !== null && mode.stars !== undefined && mode.stars !== "?") {
-                modeMetrics += `<span class="endgame-metric-chip gold-stars"><i class="fa-solid fa-star"></i> ${mode.stars}${mode.max_stars ? `/${mode.max_stars}` : ''}</span>`;
-            }
-            if (mode.metric_label && mode.metric_value && mode.metric_value !== "?" && mode.metric_value !== "None") {
-                const isScore = mode.metric_label.toLowerCase().includes("pontuação") || mode.metric_label.toLowerCase().includes("score");
-                const isRounds = mode.metric_label.toLowerCase().includes("rodada") || mode.metric_label.toLowerCase().includes("round");
-                const chipClass = isScore ? "blue-score" : (isRounds ? "purple-rounds" : "");
-                const chipIcon = isScore ? "fa-bolt" : (isRounds ? "fa-clock-rotate-left" : "fa-award");
-                modeMetrics += `<span class="endgame-metric-chip ${chipClass}"><i class="fa-solid ${chipIcon}"></i> ${mode.metric_value} ${!isScore && !isRounds ? "" : (isRounds ? (isEn ? "Cycles" : "Rodadas") : (isEn ? "Points" : "Pontos"))}</span>`;
-            }
-            if (mode.reset_at) {
-                modeMetrics += renderModeResetChip(mode.reset_at, isEn);
-            }
+            const modeMetrics = renderModePerformanceChips(mode, isEn, true);
 
             let teamsListHtml = "";
             if (mode.teams && mode.teams.length > 0) {
@@ -804,28 +927,7 @@ function renderEndgame(gameId, data) {
     } else {
         // VISÃO DETALHADA DO MODO SELECIONADO
         const activeMode = data.modes[currentIdx];
-        let metricsHtml = "";
-        if (activeMode.stars !== null && activeMode.stars !== undefined && activeMode.stars !== "?") {
-            metricsHtml += `
-                <span class="endgame-metric-chip gold-stars" title="Estrelas">
-                    <i class="fa-solid fa-star"></i> ${activeMode.stars}${activeMode.max_stars ? `/${activeMode.max_stars}` : ""} ${isEn ? "Stars" : "Estrelas"}
-                </span>
-            `;
-        }
-        if (activeMode.metric_label && activeMode.metric_value && activeMode.metric_value !== "?" && activeMode.metric_value !== "None") {
-            const isScore = activeMode.metric_label.toLowerCase().includes("pontuação") || activeMode.metric_label.toLowerCase().includes("score");
-            const isRounds = activeMode.metric_label.toLowerCase().includes("rodada") || activeMode.metric_label.toLowerCase().includes("round");
-            const chipClass = isScore ? "blue-score" : (isRounds ? "purple-rounds" : "");
-            const chipIcon = isScore ? "fa-bolt" : (isRounds ? "fa-clock-rotate-left" : "fa-award");
-            metricsHtml += `
-                <span class="endgame-metric-chip ${chipClass}">
-                    <i class="fa-solid ${chipIcon}"></i> ${activeMode.metric_value} ${!isScore && !isRounds ? "" : (isRounds ? (isEn ? "Cycles" : "Rodadas") : (isEn ? "Points" : "Pontos"))}
-                </span>
-            `;
-        }
-        if (activeMode.reset_at) {
-            metricsHtml += renderModeResetChip(activeMode.reset_at, isEn);
-        }
+        const metricsHtml = renderModePerformanceChips(activeMode, isEn, false);
 
         let teamsHtml = "";
         if (activeMode.teams && activeMode.teams.length > 0) {

@@ -6,6 +6,21 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [5.11.0] / Release Standalone [v1.7.0] - 2026-12-17
+
+### Adicionado
+- **Métricas detalhadas de Endgame (`endgame_extractor.py`, `services/endgame_service.py`, `static/js/modules/endgame.js`, `static/css/endgame_strategy.css`):**
+  - Exibição no frontend e exportação nos `.md` de **ciclos gastos** (MoC e Ficção Pura), **pontuação por lado** (Ficção Pura, Sombra Apocalíptica, Shiyu V2 e Assalto Mortal), **AV gasto** (Sombra Apocalíptica) e **tempo oficial de conclusão** (Teatro Imaginário e Defesa Shiyu V1/V2), com backfill automático para dados legados no SQLite.
+- **Todas as salas do Abismo Espiral (`endgame_extractor.py`, `services/endgame_service.py`, `static/js/modules/endgame.js`, `static/css/endgame_strategy.css`):**
+  - Extração de todas as câmaras/salas do piso mais alto (ex.: Piso 12 — Câmaras 1–3, 6 metades) com métricas oficiais (`Batalhas`, `Vitórias` e estrelas `3/3` por câmara), grid 2×3 no desktop e tradução PT/EN.
+
+### Corrigido
+- **Abismo Espiral sem tempos estimados (`endgame_extractor.py`, `services/endgame_service.py`):** remoção do cálculo estimado por subtração de timestamp no Abismo Espiral e limpeza automática de registros antigos já salvos no SQLite.
+- **Splash Art de agentes ZZZ (`extractor.py`, `services/roster_service.py`, `services/translation_service.py`, `static/js/modules/card_exporter.js`):** correção de slug Prydwen para **Sunbringer** (`Alvorada`, ID `1601`) e **Yuzuha** (`ukinami-yuzuha`, ID `1411`), lookup automático por `hoyolab_id` em `static_data/zzz_manifest.json` e fallback para pintura vertical oficial (`role_vertical_painting_{id}.png`).
+- **Cards de Composição de Time (`static/index.html`, `static/js/modules/chat_rag.js`):** remoção do placeholder e do nome pré-preenchido padrão, exibindo título no card apenas quando informado pelo usuário.
+
+---
+
 ## [5.10.1] / Release Standalone [v1.6.1] - 2026-12-16
 
 ### Corrigido

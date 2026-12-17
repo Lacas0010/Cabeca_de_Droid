@@ -67,6 +67,7 @@ CHARACTER_TRANSLATIONS: Dict[str, str] = {
     "Soldier 11": "Soldado 11",
     "Anby: Soldier 0": "Anby (Soldado 0)",
     "Cissia": "Císsia",
+    "Sunbringer": "Alvorada",
     "Orphie & Magus": "Orfeu & Magus",
 }
 

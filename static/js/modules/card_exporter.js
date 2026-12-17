@@ -37,7 +37,11 @@ function getZzzPrydwenSlug(name) {
         "von lycaon": "lycaon",
         "zhu yuan": "zhu-yuan",
 
-        // Mapeamento PT-BR de ZZZ
+        // Mapeamento PT-BR de ZZZ e slugs especiais Prydwen
+        "alvorada": "sunbringer",
+        "sunbringer": "sunbringer",
+        "yuzuha": "ukinami-yuzuha",
+        "ukinami yuzuha": "ukinami-yuzuha",
         "císsia": "cissia",
         "cissia": "cissia",
         "caesar": "caesar",
@@ -239,6 +243,8 @@ async function generateBuildCardCanvas(char, gameId) {
         const skinMatch = checkStr.match(/(?:role_square_avatar|role_vertical_painting)_(\d+)_(\d{7,})\.png/);
         if (skinMatch) {
             splashUrl = `https://act-webstatic.hoyoverse.com/game_record/zzzv2/role_vertical_painting/role_vertical_painting_${skinMatch[1]}_${skinMatch[2]}.png`;
+        } else if (gArtStr && !gArtStr.includes("role_square_avatar") && !gArtStr.includes("undefined")) {
+            splashUrl = gArtStr;
         } else {
             const zzzSlug = getZzzPrydwenSlug(char.name);
             if (zzzSlug) {
@@ -302,10 +308,28 @@ async function generateBuildCardCanvas(char, gameId) {
         }
     }
 
-    if (!charImg && gameId === 'zzz' && char.name) {
-        const zzzSlug = getZzzPrydwenSlug(char.name);
+    if (!charImg && gameId === 'zzz') {
+        const zzzCandidates = [];
+        const zzzSlug = char.name ? getZzzPrydwenSlug(char.name) : "";
         if (zzzSlug) {
-            charImg = await loadImage(`https://cdn.prydwen.gg/images/zenless-zone-zero/characters/${zzzSlug}_full.webp`);
+            zzzCandidates.push(`https://cdn.prydwen.gg/images/zenless-zone-zero/characters/${zzzSlug}_full.webp`);
+        }
+        const rawGachaArt = String(char.gacha_art || "");
+        if (rawGachaArt && !rawGachaArt.includes("role_square_avatar")) {
+            zzzCandidates.push(rawGachaArt);
+        }
+        const idMatch = String(char.icon || "").match(/role_square_avatar_(\d+)/);
+        const zzzId = String(char.id || (idMatch ? idMatch[1] : "")).trim();
+        if (zzzId && /^\d{4,}$/.test(zzzId)) {
+            zzzCandidates.push(`https://act-webstatic.hoyoverse.com/game_record/zzzv2/role_vertical_painting/role_vertical_painting_${zzzId}.png`);
+        }
+        for (const cand of zzzCandidates) {
+            if (!cand || cand === splashUrl) continue;
+            charImg = await loadImage(cand);
+            if (charImg) {
+                splashUrl = cand;
+                break;
+            }
         }
     }
 

@@ -163,7 +163,11 @@ _ZZZ_PRYDWEN_SPECIAL_CASES = {
     "n.o 11": "soldier-11",
     "von lycaon": "lycaon",
     "zhu yuan": "zhu-yuan",
-    # Mapeamento PT-BR de ZZZ
+    # Mapeamento PT-BR de ZZZ e slugs especiais Prydwen
+    "alvorada": "sunbringer",
+    "sunbringer": "sunbringer",
+    "yuzuha": "ukinami-yuzuha",
+    "ukinami yuzuha": "ukinami-yuzuha",
     "císsia": "cissia",
     "cissia": "cissia",
     "caesar": "caesar",
@@ -192,10 +196,55 @@ _ZZZ_PRYDWEN_SORTED_PATTERNS = [
     (re.compile(rf"(?<!\w){re.escape(k)}(?!\w)"), v)
     for k, v in sorted(_ZZZ_PRYDWEN_SPECIAL_CASES.items(), key=lambda kv: len(kv[0]), reverse=True)
 ]
+_ZZZ_MANIFEST_SLUG_BY_ID: dict[str, str] | None = None
 
 
-def get_zzz_prydwen_slug(agent_name: str) -> str:
-    """Converte o nome de um Agente do ZZZ para o slug de imagem HD no Prydwen."""
+def _get_zzz_manifest_slug_by_id() -> dict[str, str]:
+    """Carrega mapa {hoyolab_id: prydwen_slug} de static_data/zzz_manifest.json ignorando IDs ambíguos."""
+    global _ZZZ_MANIFEST_SLUG_BY_ID
+    if _ZZZ_MANIFEST_SLUG_BY_ID is not None:
+        return _ZZZ_MANIFEST_SLUG_BY_ID
+
+    manifest_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static_data", "zzz_manifest.json")
+    try:
+        from core.config import get_data_path
+
+        cand = get_data_path("static_data/zzz_manifest.json")
+        if cand and os.path.exists(cand):
+            manifest_path = cand
+    except Exception:
+        pass
+
+    by_id: dict[str, set[str]] = {}
+    if os.path.exists(manifest_path):
+        try:
+            with open(manifest_path, "r", encoding="utf-8") as mf:
+                data = json.load(mf)
+            chars = data.get("characters", data) if isinstance(data, dict) else {}
+            if isinstance(chars, dict):
+                for entry in chars.values():
+                    if not isinstance(entry, dict):
+                        continue
+                    hid = str(entry.get("hoyolab_id") or "").strip()
+                    url = str(entry.get("url") or "").strip().rstrip("/")
+                    if not hid or "/zenless/characters/" not in url:
+                        continue
+                    slug = url.split("/zenless/characters/")[-1].split("/")[0].strip()
+                    if slug:
+                        by_id.setdefault(hid, set()).add(slug)
+        except Exception:
+            pass
+
+    _ZZZ_MANIFEST_SLUG_BY_ID = {
+        hid: next(iter(slugs)) for hid, slugs in by_id.items() if len(slugs) == 1
+    }
+    return _ZZZ_MANIFEST_SLUG_BY_ID
+
+
+def get_zzz_prydwen_slug(agent_name: str, char_id: Any = None) -> str:
+    """Converte o nome (ou ID HoYoLAB) de um Agente do ZZZ para o slug de imagem HD no Prydwen."""
+    if char_id is not None and not agent_name:
+        return _get_zzz_manifest_slug_by_id().get(str(char_id).strip(), "")
     if not agent_name:
         return ""
     nfkd = unicodedata.normalize("NFKD", agent_name)
@@ -206,6 +255,10 @@ def get_zzz_prydwen_slug(agent_name: str) -> str:
     for pat, v in _ZZZ_PRYDWEN_SORTED_PATTERNS:
         if pat.search(clean):
             return v
+    if char_id is not None:
+        id_slug = _get_zzz_manifest_slug_by_id().get(str(char_id).strip())
+        if id_slug:
+            return id_slug
     return clean.replace("&", "").replace(" ", "-").replace("_", "-")
 
 
@@ -2310,7 +2363,7 @@ class ZZZExtractor(BaseExtractor):
                 if skin_match:
                     splash_url = f"https://act-webstatic.hoyoverse.com/game_record/zzzv2/role_vertical_painting/role_vertical_painting_{skin_match.group(1)}_{skin_match.group(2)}.png"
                 else:
-                    zzz_slug = get_zzz_prydwen_slug(agent.name)
+                    zzz_slug = get_zzz_prydwen_slug(agent.name, char_id=getattr(agent, "id", None))
                     prydwen_splash = (
                         f"https://cdn.prydwen.gg/images/zenless-zone-zero/characters/{zzz_slug}_full.webp"
                         if zzz_slug

@@ -424,15 +424,15 @@ function appendChatMessage(role, content) {
 
 const teamBuilderState = {
     genshin: {
-        teamName: "Hypercarry Mavuika Overvape",
+        teamName: "",
         members: []
     },
     hsr: {
-        teamName: "Acheron Nihility Supreme",
+        teamName: "",
         members: []
     },
     zzz: {
-        teamName: "Section 6 Disorder Anomaly",
+        teamName: "",
         members: []
     }
 };
@@ -521,10 +521,11 @@ function _rawUpdateTeamName(gameId, newTitle, signal) {
     if (signal?.aborted) return;
     const team = teamBuilderState[gameId];
     if (!team) return;
-    team.teamName = (newTitle || "").trim() || "Composição Personalizada";
+    team.teamName = (newTitle || "").trim();
     const titleEl = document.getElementById(`team-title-display-${gameId}`);
     if (titleEl) {
         titleEl.textContent = team.teamName;
+        titleEl.style.display = team.teamName ? "" : "none";
     }
 }
 
@@ -1087,7 +1088,7 @@ function renderTeamExportCard(gameId) {
     if (!cardContainer) return;
     const isEnCard = _isChatEn();
 
-    const team = teamBuilderState[gameId] || { teamName: "Time", members: [] };
+    const team = teamBuilderState[gameId] || { teamName: "", members: [] };
     const rosterListForTeam = (window.globalRoster && window.globalRoster[gameId]) || [];
     team.members.forEach(m => {
         if (m && !Array.isArray(m.ex_ranks) && rosterListForTeam.length > 0) {
@@ -1301,7 +1302,7 @@ function renderTeamExportCard(gameId) {
             <div class="team-topbar-left">
                 <span class="game-title-badge">${gameBadgeLabel}</span>
                 <h2 class="team-name-title">
-                    <span id="team-title-display-${gameId}">${team.teamName}</span>
+                    <span id="team-title-display-${gameId}"${team.teamName ? "" : ' style="display: none;"'}></span>
                     <span class="team-elem-pill">${elemTagText}</span>
                 </h2>
             </div>
@@ -1328,6 +1329,11 @@ function renderTeamExportCard(gameId) {
             </div>
         </div>
     `;
+
+    const renderedTitleEl = document.getElementById(`team-title-display-${gameId}`);
+    if (renderedTitleEl) {
+        renderedTitleEl.textContent = team.teamName || "";
+    }
 
     // Sincroniza dados da conta via API caso ainda não estejam no cache global
     if (playerNick === "Jogador" || !playerNick || playerUidText.includes("Sincronizado")) {

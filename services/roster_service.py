@@ -1082,7 +1082,7 @@ async def get_roster(game_id: str) -> List[Dict[str, Any]]:
                         f"https://act-webstatic.hoyoverse.com/game_record/zzzv2/role_vertical_painting/role_vertical_painting_{base_id}_{skin_id}.png"
                     )
                 else:
-                    slug = get_zzz_prydwen_slug(char.get("name", ""))
+                    slug = get_zzz_prydwen_slug(char.get("name", ""), char_id=char.get("id"))
                     if slug:
                         char["gacha_art"] = (
                             f"https://cdn.prydwen.gg/images/zenless-zone-zero/characters/{slug}_full.webp"

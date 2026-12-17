@@ -587,6 +587,24 @@ class TestServicesOptimizationSuite(unittest.TestCase):
         self.assertEqual(chars[0]["element"], "Cryo")
         self.assertEqual(chars[0]["rarity"], 5)
 
+    def test_zzz_splash_slug_resolution_and_sunbringer_mapping(self):
+        """Valida resolução de slug Prydwen para Sunbringer (Alvorada), Yuzuha e fallback no card_exporter.js."""
+        import extractor
+        from services.translation_service import traduzir_personagem
+
+        self.assertEqual(extractor.get_zzz_prydwen_slug("Alvorada"), "sunbringer")
+        self.assertEqual(extractor.get_zzz_prydwen_slug("Alvorada", char_id="1601"), "sunbringer")
+        self.assertEqual(extractor.get_zzz_prydwen_slug("Yuzuha", char_id="1411"), "ukinami-yuzuha")
+        self.assertEqual(extractor.get_zzz_prydwen_slug("Anby", char_id="1011"), "anby-demara")
+        self.assertEqual(traduzir_personagem("Alvorada", lang="en"), "Sunbringer")
+        self.assertEqual(traduzir_personagem("Sunbringer", lang="pt"), "Alvorada")
+
+        with open("static/js/modules/card_exporter.js", "r", encoding="utf-8") as f:
+            exporter_js = f.read()
+        self.assertIn('"alvorada": "sunbringer"', exporter_js)
+        self.assertIn('"yuzuha": "ukinami-yuzuha"', exporter_js)
+        self.assertIn("role_vertical_painting_${zzzId}.png", exporter_js)
+
 
 if __name__ == "__main__":
     unittest.main()

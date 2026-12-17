@@ -414,6 +414,24 @@
     background: rgba(192, 132, 252, 0.08);
 }
 
+.endgame-metric-chip.emerald-time {
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.35);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.endgame-metric-chip.cyan-av {
+    color: #67e8f9;
+    border-color: rgba(6, 182, 212, 0.35);
+    background: rgba(6, 182, 212, 0.09);
+}
+
+.endgame-metric-chip.slate-battles {
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.32);
+    background: rgba(148, 163, 184, 0.08);
+}
+
 /* Countdown de Reset de Endgame */
 .endgame-reset-strip {
     display: grid;
@@ -626,13 +644,15 @@
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
-/* Em telas médias/grandes, distribui perfeitamente 3 lados em 3 colunas e 2 lados em 2 colunas */
+/* Em telas médias/grandes, distribui perfeitamente 3 lados em 3 colunas e pares (2, 4, 6 metades) em 2 colunas */
 @media (min-width: 1024px) {
     .endgame-teams-grid.teams-count-3 {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .endgame-teams-grid.teams-count-2 {
+    .endgame-teams-grid.teams-count-2,
+    .endgame-teams-grid.teams-count-4,
+    .endgame-teams-grid.teams-count-6 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -665,11 +685,70 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
     font-size: 11.5px;
     font-weight: 700;
     color: #cbd5e1;
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     padding-bottom: 5px;
+}
+
+.endgame-team-meta-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.endgame-team-deployed-count {
+    font-size: 10.5px;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.endgame-team-perf-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.endgame-team-perf-pill.is-time {
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.32);
+    background: rgba(16, 185, 129, 0.09);
+}
+
+.endgame-team-perf-pill.is-cycles {
+    color: #c084fc;
+    border-color: rgba(192, 132, 252, 0.32);
+    background: rgba(192, 132, 252, 0.09);
+}
+
+.endgame-team-perf-pill.is-score {
+    color: #38bdf8;
+    border-color: rgba(56, 189, 248, 0.32);
+    background: rgba(56, 189, 248, 0.09);
+}
+
+.endgame-team-perf-pill.is-av {
+    color: #67e8f9;
+    border-color: rgba(6, 182, 212, 0.32);
+    background: rgba(6, 182, 212, 0.09);
+}
+
+.endgame-team-perf-pill.is-stars {
+    color: #facc15;
+    border-color: rgba(250, 204, 21, 0.32);
+    background: rgba(250, 204, 21, 0.08);
 }
 
 .endgame-team-title-left {
@@ -1027,7 +1106,9 @@
 
 @media (min-width: 1024px) {
     .endgame-teams-grid.teams-count-3 .endgame-team-node:nth-child(3n) .endgame-tactical-tooltip,
-    .endgame-teams-grid.teams-count-2 .endgame-team-node:nth-child(2n) .endgame-tactical-tooltip {
+    .endgame-teams-grid.teams-count-2 .endgame-team-node:nth-child(2n) .endgame-tactical-tooltip,
+    .endgame-teams-grid.teams-count-4 .endgame-team-node:nth-child(2n) .endgame-tactical-tooltip,
+    .endgame-teams-grid.teams-count-6 .endgame-team-node:nth-child(2n) .endgame-tactical-tooltip {
         left: auto;
         right: 0;
     }
@@ -2323,6 +2404,15 @@
     .endgame-tactical-strip {
         padding: 5px 6px;
         gap: 5px;
+    }
+
+    .endgame-team-meta-right {
+        gap: 4px;
+    }
+
+    .endgame-team-perf-pill {
+        font-size: 10px;
+        padding: 1px 6px;
     }
 
     .endgame-boss-icon-wrap {

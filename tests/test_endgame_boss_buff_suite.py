@@ -298,8 +298,8 @@ class TestEndgameBossBuffSuite(unittest.TestCase):
 
         saved_calls = []
 
-        def fake_save(game_id, uid, modes):
-            saved_calls.append((game_id, uid, copy.deepcopy(modes)))
+        def fake_save(uid, game_id, modes):
+            saved_calls.append((uid, game_id, copy.deepcopy(modes)))
 
         with (
             patch("services.endgame_service.database.get_active_uid", return_value="600156277"),
@@ -325,24 +325,378 @@ class TestEndgameBossBuffSuite(unittest.TestCase):
         self.assertEqual(team["buffs"][0]["name"], "Hora de Magia")
         self.assertTrue(team["buffs"][0]["icon"].startswith("/api/proxy_image?url="))
 
-        # Persistiu no SQLite sem URL já envelopada em proxy
+        # Persistiu no SQLite sem URL já envelopada em proxy e na ordem correta (uid, game_id, modes)
         self.assertEqual(len(saved_calls), 1)
+        self.assertEqual(saved_calls[0][0], "600156277")
+        self.assertEqual(saved_calls[0][1], "hsr")
         persisted_boss_icon = saved_calls[0][2][0]["teams"][0]["boss"]["icon"]
         self.assertTrue(persisted_boss_icon.startswith("https://"))
+
+    def test_hsr_cycles_used_0_pf_scores_and_as_av_roundtrip_markdown(self):
+        """Valida MoC com 0 ciclos, PF com ciclos + score por lado, AS com AV gasto e roundtrip do Markdown."""
+        mock_avatar = SimpleNamespace(
+            id=1308, name="Acheron", level=80, element="lightning", rarity=5, icon="https://cdn.example/acheron.png", rank=2
+        )
+        moc_floor = SimpleNamespace(
+            name="Eco XII",
+            star_num=3,
+            round_num=0,
+            node_1=SimpleNamespace(avatars=[mock_avatar], monsters=[]),
+            node_2=SimpleNamespace(avatars=[mock_avatar], monsters=[]),
+        )
+        pf_floor = SimpleNamespace(
+            name="Palavras IV",
+            star_num=4,
+            round_num=9,
+            score=107240,
+            node_1=SimpleNamespace(avatars=[mock_avatar], monsters=[], buff=None, score=40000),
+            node_2=SimpleNamespace(avatars=[mock_avatar], monsters=[], buff=None, score=27240),
+            node_3=SimpleNamespace(avatars=[mock_avatar], monsters=[], buff=None, score=40000),
+        )
+        apc_floor = SimpleNamespace(
+            name="Dificuldade 4",
+            star_num=4,
+            score=10793,
+            node_1=SimpleNamespace(avatars=[mock_avatar], monsters=[], buff=None, score=3690, boss_defeated=True),
+            node_2=SimpleNamespace(avatars=[mock_avatar], monsters=[], buff=None, score=3306, boss_defeated=True),
+            node_3=SimpleNamespace(avatars=[mock_avatar], monsters=[], buff=None, score=3797, boss_defeated=True),
+        )
+        client = MagicMock()
+        client.get_starrail_characters = AsyncMock(return_value=SimpleNamespace(avatar_list=[]))
+        client.get_starrail_challenge = AsyncMock(return_value=SimpleNamespace(floors=[moc_floor], seasons=[]))
+        client.get_starrail_pure_fiction = AsyncMock(return_value=SimpleNamespace(floors=[pf_floor], seasons=[]))
+        client.get_starrail_apc_shadow = AsyncMock(return_value=SimpleNamespace(floors=[apc_floor], seasons=[]))
+
+        md_text, modes = asyncio.run(endgame_extractor.extrair_endgame_hsr_data(client, 600156277))
+        by_id = {m["id"]: m for m in modes}
+
+        # MoC preserva 0 ciclos
+        self.assertEqual(by_id["moc"]["cycles_used"], 0)
+        self.assertEqual(by_id["moc"]["metric_label"], "Ciclos Gastos")
+        self.assertEqual(by_id["moc"]["metric_value"], "0")
+        self.assertIn("Ciclos Gastos: 0", md_text)
+
+        # Ficção Pura extrai ciclos + pontuação por lado
+        self.assertEqual(by_id["pure_fiction"]["cycles_used"], 9)
+        self.assertEqual(by_id["pure_fiction"]["teams"][1]["score"], 27240)
+        self.assertIn("Pontuação: 107240 | Ciclos Gastos: 9", md_text)
+        self.assertIn("Desempenho: Pontuação: 27.240", md_text)
+
+        # Sombra Apocalíptica extrai score + AV gasto por lado e total
+        self.assertEqual(by_id["apocalyptic_shadow"]["teams"][0]["score"], 3690)
+        self.assertEqual(by_id["apocalyptic_shadow"]["teams"][0]["action_value_used"], 310)
+        self.assertEqual(by_id["apocalyptic_shadow"]["action_value_used"], 1207)
+        self.assertIn("AV Gasto: 1207", md_text)
+
+        # Roundtrip parser
+        parsed = endgame_extractor.parse_endgame_from_markdown("hsr", md_text, [])
+        p_by_id = {m["id"]: m for m in parsed}
+        self.assertEqual(p_by_id["moc"]["cycles_used"], 0)
+        self.assertEqual(p_by_id["pure_fiction"]["cycles_used"], 9)
+        self.assertEqual(p_by_id["pure_fiction"]["teams"][1]["score"], 27240)
+        self.assertEqual(p_by_id["apocalyptic_shadow"]["action_value_used"], 1207)
+        self.assertEqual(p_by_id["apocalyptic_shadow"]["teams"][0]["action_value_used"], 310)
+
+    def test_genshin_abyss_timing_and_theater_total_seconds_roundtrip(self):
+        """Valida extração multi-câmara (Câmaras 1–3) com métricas reais no Abismo (sem tempo estimado) e tempo total no Teatro."""
+        mock_char = SimpleNamespace(id=10000089, name="Furina", level=90, element="Hydro", rarity=5, icon="")
+        ch1 = SimpleNamespace(
+            chamber=1,
+            stars=3,
+            max_stars=3,
+            first_half_enemies=[SimpleNamespace(name="Leão Alado", level=95)],
+            second_half_enemies=[SimpleNamespace(name="Vigia Caída", level=95)],
+            battles=[
+                SimpleNamespace(half=1, timestamp=1797463667, characters=[mock_char]),
+                SimpleNamespace(half=2, timestamp=1797463730, characters=[mock_char]),
+            ],
+        )
+        ch2 = SimpleNamespace(
+            chamber=2,
+            stars=3,
+            max_stars=3,
+            first_half_enemies=[],
+            second_half_enemies=[],
+            battles=[
+                SimpleNamespace(half=1, timestamp=1797463978, characters=[mock_char]),
+                SimpleNamespace(half=2, timestamp=1797464026, characters=[mock_char]),
+            ],
+        )
+        ch3 = SimpleNamespace(
+            chamber=3,
+            stars=3,
+            max_stars=3,
+            first_half_enemies=[],
+            second_half_enemies=[],
+            battles=[
+                SimpleNamespace(half=1, timestamp=1797464117, characters=[mock_char]),
+                SimpleNamespace(half=2, timestamp=1797464175, characters=[mock_char]),
+            ],
+        )
+        abyss = SimpleNamespace(
+            start_time=1797411600,
+            end_time=1800089999,
+            total_battles=15,
+            total_wins=9,
+            floors=[SimpleNamespace(floor=12, stars=9, max_stars=9, chambers=[ch1, ch2, ch3])],
+        )
+        theater = SimpleNamespace(
+            datas=[
+                SimpleNamespace(
+                    has_data=True,
+                    schedule=SimpleNamespace(id=32, schedule_type=1, start_time=1796115600, end_time=1798793999),
+                    stats=SimpleNamespace(medal_num=10, best_record=10, difficulty=4),
+                    battle_stats=SimpleNamespace(total_cast_seconds=451),
+                    acts=[SimpleNamespace(round_id=1, medal_obtained=True, characters=[mock_char], mystery_caches=[], wondrous_booms=[])],
+                )
+            ]
+        )
+
+        async def fake_theater(uid, raw=False):
+            return {"data": []} if raw else theater
+
+        client = MagicMock()
+        client.get_genshin_spiral_abyss = AsyncMock(return_value=abyss)
+        client.get_imaginarium_theater = AsyncMock(side_effect=fake_theater)
+
+        md_text, modes = asyncio.run(endgame_extractor.extrair_endgame_genshin_data(client, 615929016))
+        by_id = {m["id"]: m for m in modes}
+
+        # Abismo multi-câmara: 3 câmaras × 2 metades = 6 times; apenas métricas reais (sem clear_time_*)
+        ab = by_id["spiral_abyss"]
+        self.assertEqual(ab["stage"], "Piso 12 (Câmaras 1–3)")
+        self.assertEqual(len(ab["teams"]), 6)
+        self.assertEqual(ab["teams"][0]["name"], "Câmara 1 — 1ª Metade")
+        self.assertEqual(ab["teams"][1]["name"], "Câmara 1 — 2ª Metade")
+        self.assertEqual(ab["teams"][5]["name"], "Câmara 3 — 2ª Metade")
+        self.assertNotIn("clear_time_seconds", ab)
+        self.assertNotIn("clear_time_display", ab)
+        self.assertEqual(ab["total_battles"], 15)
+        self.assertEqual(ab["total_wins"], 9)
+        for tm in ab["teams"]:
+            self.assertEqual(tm["stars"], 3)
+            self.assertEqual(tm["max_stars"], 3)
+            self.assertNotIn("clear_time_seconds", tm)
+            self.assertNotIn("clear_time_display", tm)
+
+        # Teatro: tempo oficial real 451s = 7m 31s permanece intacto
+        it = by_id["imaginarium_theater"]
+        self.assertEqual(it["clear_time_seconds"], 451)
+        self.assertEqual(it["clear_time_display"], "7m 31s")
+
+        # Roundtrip Markdown
+        parsed = endgame_extractor.parse_endgame_from_markdown("genshin", md_text, [])
+        p_by_id = {m["id"]: m for m in parsed}
+        p_ab = p_by_id["spiral_abyss"]
+        self.assertEqual(p_ab["stage"], "Piso 12 (Câmaras 1–3)")
+        self.assertEqual(len(p_ab["teams"]), 6)
+        self.assertEqual(p_ab["teams"][0]["chamber"], 1)
+        self.assertEqual(p_ab["teams"][0]["half"], 1)
+        self.assertEqual(p_ab["teams"][0]["stars"], 3)
+        self.assertEqual(p_ab["teams"][0]["max_stars"], 3)
+        self.assertEqual(p_ab["total_battles"], 15)
+        self.assertEqual(p_ab["total_wins"], 9)
+        self.assertNotIn("clear_time_seconds", p_ab)
+        self.assertNotIn("clear_time_display", p_ab)
+        self.assertNotIn("clear_time_seconds", p_ab["teams"][4])
+        self.assertEqual(p_by_id["imaginarium_theater"]["clear_time_seconds"], 451)
+        self.assertEqual(p_by_id["imaginarium_theater"]["clear_time_display"], "7m 31s")
+
+    def test_genshin_abyss_legacy_2half_backfill_upgrades_all_chambers_and_en_translation(self):
+        """Valida que Abismo legado com 2 metades e tempo estimado limpa clear_time_*, atualiza 6 metades e traduz EN."""
+        endgame_service.invalidate_endgame_cache("genshin")
+        legacy_modes = [
+            {
+                "id": "spiral_abyss",
+                "name": "Abismo Espiral",
+                "badge": "Abyss",
+                "stage": "Piso 12 (Câmara 3)",
+                "stars": 9,
+                "max_stars": 9,
+                "clear_time_seconds": 149,
+                "clear_time_display": "2m 29s",
+                "total_battles": 15,
+                "reset_at": "2099-12-16T08:59:59Z",
+                "teams": [
+                    {
+                        "name": "Primeira Metade",
+                        "characters": [{"name": "Furina", "level": 90}],
+                        "monsters": [],
+                        "clear_time_seconds": 91,
+                        "clear_time_display": "1m 31s",
+                    },
+                    {
+                        "name": "Segunda Metade",
+                        "characters": [{"name": "Varesa", "level": 90}],
+                        "monsters": [],
+                        "clear_time_seconds": 58,
+                        "clear_time_display": "58s",
+                    },
+                ],
+            }
+        ]
+        self.assertTrue(endgame_service._needs_tactical_enrichment(legacy_modes))
+
+        upgraded_teams = [
+            {
+                "name": f"Câmara {ch} — {'1ª Metade' if h == 1 else '2ª Metade'}",
+                "chamber": ch,
+                "half": h,
+                "stars": 3,
+                "max_stars": 3,
+                "characters": [{"id": "10000089", "name": "Furina", "level": 90, "icon": "/assets/genshin_icon.png"}],
+                "monsters": [{"name": "Inimigo", "level": 95 + ch}],
+            }
+            for ch in (1, 2, 3)
+            for h in (1, 2)
+        ]
+        tactical_payload = {
+            "spiral_abyss": {
+                "mode_meta": {
+                    "stage": "Piso 12 (Câmaras 1–3)",
+                    "total_battles": 15,
+                    "total_wins": 9,
+                },
+                "teams": upgraded_teams,
+            }
+        }
+
+        saved_calls = []
+
+        def fake_save(uid, game_id, modes):
+            saved_calls.append((uid, game_id, copy.deepcopy(modes)))
+
+        with (
+            patch("services.endgame_service.database.get_active_uid", return_value="615929016"),
+            patch(
+                "services.endgame_service.database.get_endgame_data",
+                return_value={"modes": copy.deepcopy(legacy_modes), "updated_at": "2026-12-01", "uid": "615929016"},
+            ),
+            patch("services.endgame_service.database.save_endgame_data", side_effect=fake_save),
+            patch("services.endgame_service.get_roster", new=AsyncMock(return_value=[])),
+            patch("services.endgame_service.get_cookies", return_value={"ltuid_v2": "1", "ltoken_v2": "x"}),
+            patch("services.endgame_service._fetch_live_reset_schedules", new=AsyncMock(return_value={})),
+            patch(
+                "services.endgame_service.endgame_extractor.extract_endgame_tactical_meta",
+                new=AsyncMock(return_value=tactical_payload),
+            ),
+        ):
+            res_en = asyncio.run(endgame_service.get_endgame("genshin", lang="en"))
+
+        ab = res_en["modes"][0]
+        self.assertEqual(len(ab["teams"]), 6)
+        self.assertEqual(ab["stage"], "Floor 12 (Chambers 1–3)")
+        self.assertNotIn("clear_time_seconds", ab)
+        self.assertNotIn("clear_time_display", ab)
+        self.assertEqual(ab["total_battles"], 15)
+        self.assertEqual(ab["total_wins"], 9)
+        self.assertEqual(ab["teams"][0]["name"], "Chamber 1 — 1st Half")
+        self.assertEqual(ab["teams"][0]["stars"], 3)
+        self.assertEqual(ab["teams"][5]["name"], "Chamber 3 — 2nd Half")
+        self.assertNotIn("clear_time_seconds", ab["teams"][0])
+        self.assertGreaterEqual(len(saved_calls), 1)
+        persisted_ab = saved_calls[-1][2][0]
+        self.assertEqual(len(persisted_ab["teams"]), 6)
+        self.assertNotIn("clear_time_seconds", persisted_ab)
+
+    def test_zzz_shiyu_v1_v2_clear_times_and_deadly_assault_markdown(self):
+        """Valida extração de tempo em Defesa Shiyu V1/V2 e blocos do Assalto Mortal no Markdown."""
+        from datetime import timedelta
+
+        agent = SimpleNamespace(id=1091, name="Miyabi", level=60, element="ice", rarity="S", icon="", rank=0)
+        shiyu_v1 = SimpleNamespace(
+            begin_time=1793520000,
+            end_time=1794729600,
+            fastest_clear_time=140,
+            floors=[
+                SimpleNamespace(
+                    name="Fronteira Crítica 7",
+                    rating="S",
+                    node_1=SimpleNamespace(characters=[agent], bangboo=None, enemies=[], battle_time=timedelta(seconds=62)),
+                    node_2=SimpleNamespace(characters=[agent], bangboo=None, enemies=[], battle_time=timedelta(seconds=78)),
+                )
+            ],
+        )
+        client = MagicMock()
+        client.get_shiyu_defense = AsyncMock(return_value=shiyu_v1)
+        client.get_deadly_assault = AsyncMock(return_value=SimpleNamespace(challenges=[]))
+
+        md_v1, modes_v1 = asyncio.run(endgame_extractor.extrair_endgame_zzz_data(client, 1000135767))
+        self.assertEqual(modes_v1[0]["clear_time_seconds"], 140)
+        self.assertEqual(modes_v1[0]["clear_time_display"], "2m 20s")
+        self.assertEqual(modes_v1[0]["teams"][0]["clear_time_display"], "1m 02s")
+        parsed_v1 = endgame_extractor.parse_endgame_from_markdown("zzz", md_v1, [])
+        self.assertEqual(parsed_v1[0]["clear_time_seconds"], 140)
+        self.assertEqual(parsed_v1[0]["teams"][1]["clear_time_seconds"], 78)
+
+        # Shiyu V2 + Deadly Assault
+        shiyu_v2 = SimpleNamespace(
+            begin_time=1796979600,
+            end_time=1798189199,
+            floors=[],
+            brief_info=SimpleNamespace(total_clear_time=185, rating="S"),
+            fourth_frontier=None,
+            fifth_frontier=SimpleNamespace(
+                layers=[
+                    SimpleNamespace(characters=[agent], bangboo=None, clear_time=85, score=42000, boss_icon="", buff=None),
+                    SimpleNamespace(characters=[agent], bangboo=None, clear_time=100, score=39000, boss_icon="", buff=None),
+                ]
+            ),
+        )
+        da_challenge = SimpleNamespace(
+            score=35000,
+            star=3,
+            boss=[SimpleNamespace(name="Dead End Butcher", icon="")],
+            buffs=[],
+            agents=[agent],
+            bangboo=None,
+        )
+        client.get_shiyu_defense = AsyncMock(return_value=shiyu_v2)
+        client.get_deadly_assault = AsyncMock(
+            return_value=SimpleNamespace(
+                start_time=1796979600,
+                end_time=1798189199,
+                total_star=3,
+                total_score=35000,
+                challenges=[da_challenge],
+            )
+        )
+        md_v2, modes_v2 = asyncio.run(endgame_extractor.extrair_endgame_zzz_data(client, 1000135767))
+        by_id = {m["id"]: m for m in modes_v2}
+        self.assertEqual(by_id["shiyu_defense"]["clear_time_seconds"], 185)
+        self.assertEqual(by_id["shiyu_defense"]["clear_time_display"], "3m 05s")
+        self.assertEqual(by_id["shiyu_defense"]["teams"][0]["clear_time_display"], "1m 25s")
+        self.assertEqual(by_id["deadly_assault"]["teams"][0]["score"], 35000)
+        parsed_v2 = endgame_extractor.parse_endgame_from_markdown("zzz", md_v2, [])
+        p_by_id = {m["id"]: m for m in parsed_v2}
+        self.assertEqual(p_by_id["shiyu_defense"]["clear_time_seconds"], 185)
+        self.assertEqual(p_by_id["deadly_assault"]["teams"][0]["score"], 35000)
 
     def test_frontend_endgame_boss_buff_markup_and_styles(self):
         endgame_js = (ROOT_DIR / "static" / "js" / "modules" / "endgame.js").read_text(encoding="utf-8")
         self.assertIn("function renderEndgameTacticalStrip", endgame_js)
+        self.assertIn("function renderModePerformanceChips", endgame_js)
+        self.assertIn("function formatEndgameDuration", endgame_js)
         self.assertIn("endgame-boss-pill", endgame_js)
         self.assertIn("endgame-buff-chip", endgame_js)
+        self.assertIn("endgame-team-perf-pill", endgame_js)
+        self.assertIn("emerald-time", endgame_js)
+        self.assertIn("slate-battles", endgame_js)
+        self.assertIn("is-stars", endgame_js)
         self.assertIn("endgame-tactical-tooltip", endgame_js)
+        self.assertIn("1st Half", endgame_js)
         self.assertIn("onerror=", endgame_js)
 
         endgame_css = (ROOT_DIR / "static" / "css" / "endgame_strategy.css").read_text(encoding="utf-8")
         self.assertIn(".endgame-tactical-strip", endgame_css)
         self.assertIn(".endgame-boss-pill", endgame_css)
         self.assertIn(".endgame-buff-chip", endgame_css)
+        self.assertIn(".endgame-metric-chip.emerald-time", endgame_css)
+        self.assertIn(".endgame-metric-chip.slate-battles", endgame_css)
+        self.assertIn(".endgame-team-perf-pill.is-stars", endgame_css)
+        self.assertIn(".endgame-team-perf-pill", endgame_css)
         self.assertIn(".endgame-tactical-tooltip", endgame_css)
+        self.assertIn(".teams-count-6", endgame_css)
         self.assertIn("@media (max-width: 768px)", endgame_css)
 
 

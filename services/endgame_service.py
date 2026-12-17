@@ -20,7 +20,18 @@ _TACTICAL_ENRICH_CACHE: Dict[Tuple[str, str], float] = {}
 CACHE_TTL = 60.0
 RESET_SCHEDULE_TTL = 6 * 3600.0
 RESET_SCHEDULE_RETRY_TTL = 600.0
-_TACTICAL_SUPPORTED_MODES = frozenset({"pure_fiction", "apocalyptic_shadow", "imaginarium_theater", "deadly_assault"})
+_TACTICAL_SUPPORTED_MODES = frozenset(
+    {
+        "moc",
+        "pure_fiction",
+        "apocalyptic_shadow",
+        "spiral_abyss",
+        "imaginarium_theater",
+        "shiyu_defense",
+        "deadly_assault",
+    }
+)
+_ORIGINAL_TACTICAL_MODES = frozenset({"pure_fiction", "apocalyptic_shadow", "imaginarium_theater", "deadly_assault"})
 
 _ENDGAME_MODE_CATALOG: Dict[str, List[Dict[str, Any]]] = {
     "hsr": [
@@ -40,6 +51,7 @@ _ENDGAME_MODE_CATALOG: Dict[str, List[Dict[str, Any]]] = {
 
 _STAGE_TRANSLATION_RULES = [
     (re.compile(r"Piso\s*(\d+)", re.IGNORECASE), r"Floor \1"),
+    (re.compile(r"Câmaras\s*(\d+)\s*[–-]\s*(\d+)", re.IGNORECASE), r"Chambers \1–\2"),
     (re.compile(r"Câmara\s*(\d+)", re.IGNORECASE), r"Chamber \1"),
     (re.compile(r"Desafio Arcano\s*(\d+)", re.IGNORECASE), r"Arcane Challenge \1"),
     (re.compile(r"Temporada Atual", re.IGNORECASE), "Current Season"),
@@ -52,10 +64,15 @@ _STAGE_TRANSLATION_RULES = [
     (re.compile(r"Fronteira Estável", re.IGNORECASE), "Stable Node"),
     (re.compile(r"Nó Crítico", re.IGNORECASE), "Critical Node"),
     (re.compile(r"Zona Disputada", re.IGNORECASE), "Disputed Node"),
+    (re.compile(r"(\d+)ª\s*Fronteira", re.IGNORECASE), r"Frontier \1"),
+    (re.compile(r"(\d+)\s*Chefes", re.IGNORECASE), r"\1 Bosses"),
     (re.compile(r"Ato\s*(\d+)", re.IGNORECASE), r"Act \1"),
 ]
 
 _TEAM_TRANSLATION_RULES = [
+    (re.compile(r"Câmara\s*(\d+)", re.IGNORECASE), r"Chamber \1"),
+    (re.compile(r"1ª\s*Metade", re.IGNORECASE), "1st Half"),
+    (re.compile(r"2ª\s*Metade", re.IGNORECASE), "2nd Half"),
     (re.compile(r"Lado\s*(\d+)", re.IGNORECASE), r"Side \1"),
     (re.compile(r"Primeira Metade", re.IGNORECASE), "First Half"),
     (re.compile(r"Segunda Metade", re.IGNORECASE), "Second Half"),
@@ -92,17 +109,50 @@ def _proxy_tactical_icon(icon_url: Optional[str], width: int = 64) -> str:
     return icon_url.strip()
 
 
+def _strip_spiral_abyss_estimated_times(modes: List[Dict[str, Any]]) -> bool:
+    """Remove tempos estimados por timestamp do Abismo Espiral (mantendo apenas métricas reais)."""
+    changed = False
+    for mode in modes:
+        if mode.get("id") != "spiral_abyss":
+            continue
+        for k in ("clear_time_seconds", "clear_time_display"):
+            if k in mode:
+                mode.pop(k, None)
+                changed = True
+        for t in mode.get("teams") or []:
+            for k in ("clear_time_seconds", "clear_time_display"):
+                if k in t:
+                    t.pop(k, None)
+                    changed = True
+    return changed
+
+
 def _needs_tactical_enrichment(modes: List[Dict[str, Any]]) -> bool:
-    """Detecta se algum modo com suporte a chefes/buffs foi salvo antes da extração tática."""
+    """Detecta se algum modo salvo está sem chefes/buffs ou sem métricas reais."""
     for mode in modes:
         mid = mode.get("id")
         if mid not in _TACTICAL_SUPPORTED_MODES:
             continue
         teams = mode.get("teams") or []
-        if not teams:
-            continue
-        has_any_tactical = any(bool(t.get("boss")) or bool(t.get("buffs")) for t in teams)
-        if not has_any_tactical:
+        if mid in _ORIGINAL_TACTICAL_MODES and teams:
+            has_any_tactical = any(bool(t.get("boss")) or bool(t.get("buffs")) for t in teams)
+            if not has_any_tactical:
+                return True
+        if mid in ("moc", "pure_fiction") and "cycles_used" not in mode:
+            return True
+        if mid == "apocalyptic_shadow" and teams and not any("score" in t for t in teams):
+            return True
+        if mid == "imaginarium_theater" and "clear_time_seconds" not in mode:
+            return True
+        if mid == "spiral_abyss" and (
+            "total_battles" not in mode
+            or "total_wins" not in mode
+            or (0 < len(teams) <= 2)
+            or "clear_time_seconds" in mode
+            or any("clear_time_seconds" in t for t in teams)
+        ):
+            return True
+        if mid == "shiyu_defense" and "clear_time_seconds" not in mode:
             return True
     return False
 
@@ -112,15 +162,72 @@ def _extract_act_number(team_name: str) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
-def _merge_tactical_meta(modes: List[Dict[str, Any]], tactical_meta: Dict[str, List[Dict[str, Any]]]) -> bool:
-    """Mescla chefes/buffs/ícones de inimigos nos modos já salvos sem sobrescrever equipes ou pontuações."""
+def _merge_team_fields(dst: Dict[str, Any], src: Dict[str, Any]) -> bool:
+    changed = False
+    for key in (
+        "boss",
+        "buffs",
+        "monsters",
+        "score",
+        "action_value_used",
+        "clear_time_seconds",
+        "clear_time_display",
+        "cycles_used",
+        "stars",
+        "max_stars",
+    ):
+        val = src.get(key)
+        if val is not None and val != [] and key not in dst:
+            dst[key] = val
+            changed = True
+        elif val and not dst.get(key) and key in ("boss", "buffs", "monsters"):
+            dst[key] = val
+            changed = True
+    return changed
+
+
+def _merge_tactical_meta(modes: List[Dict[str, Any]], tactical_meta: Dict[str, Any]) -> bool:
+    """Mescla chefes/buffs/tempos/ciclos nos modos já salvos sem sobrescrever equipes."""
     changed = False
     for mode in modes:
         mid = mode.get("id")
         if not mid or mid not in tactical_meta:
             continue
-        src_teams = tactical_meta[mid]
+        raw_entry = tactical_meta[mid]
+        if isinstance(raw_entry, dict):
+            mode_meta = raw_entry.get("mode_meta") or {}
+            src_teams = raw_entry.get("teams") or []
+        elif isinstance(raw_entry, list):
+            mode_meta = {}
+            src_teams = raw_entry
+        else:
+            continue
+
         dst_teams = mode.get("teams") or []
+        if mid == "spiral_abyss":
+            if _strip_spiral_abyss_estimated_times([mode]):
+                changed = True
+            if len(src_teams) > len(dst_teams) and any(st.get("characters") for st in src_teams):
+                mode["teams"] = src_teams
+                if mode_meta.get("stage"):
+                    mode["stage"] = mode_meta["stage"]
+                for mkey in ("total_battles", "total_wins"):
+                    if mode_meta.get(mkey) is not None:
+                        mode[mkey] = mode_meta[mkey]
+                changed = True
+                continue
+
+        for mkey in ("cycles_used", "clear_time_seconds", "clear_time_display", "action_value_used", "total_battles", "total_wins"):
+            mval = mode_meta.get(mkey)
+            if mval is not None and mkey not in mode:
+                mode[mkey] = mval
+                changed = True
+        if mid == "moc" and mode_meta.get("cycles_used") is not None:
+            if not mode.get("metric_label") or mode.get("metric_label") == "Rodadas Utilizadas":
+                mode["metric_label"] = "Ciclos Gastos"
+                mode["metric_value"] = str(mode_meta["cycles_used"])
+                changed = True
+
         if not src_teams or not dst_teams:
             continue
 
@@ -129,27 +236,28 @@ def _merge_tactical_meta(modes: List[Dict[str, Any]], tactical_meta: Dict[str, L
             for idx, dt in enumerate(dst_teams):
                 rid = _extract_act_number(dt.get("name", ""))
                 st = by_round.get(rid) if rid is not None else (src_teams[idx] if idx < len(src_teams) else None)
-                if not st:
-                    continue
-                if st.get("boss") and not dt.get("boss"):
-                    dt["boss"] = st["boss"]
+                if st and _merge_team_fields(dt, st):
                     changed = True
-                if st.get("buffs") and not dt.get("buffs"):
-                    dt["buffs"] = st["buffs"]
-                    changed = True
-                if st.get("monsters") and not dt.get("monsters"):
-                    dt["monsters"] = st["monsters"]
+        elif mid == "spiral_abyss":
+            by_ch_half = {
+                (int(st["chamber"]), int(st["half"])): st
+                for st in src_teams
+                if st.get("chamber") is not None and st.get("half") is not None
+            }
+            for idx, dt in enumerate(dst_teams):
+                key = (
+                    (int(dt["chamber"]), int(dt["half"]))
+                    if dt.get("chamber") is not None and dt.get("half") is not None
+                    else None
+                )
+                st = by_ch_half.get(key) if key else (src_teams[idx] if idx < len(src_teams) else None)
+                if st and _merge_team_fields(dt, st):
                     changed = True
         else:
             for idx, dt in enumerate(dst_teams):
                 if idx >= len(src_teams):
                     break
-                st = src_teams[idx]
-                if st.get("boss") and not dt.get("boss"):
-                    dt["boss"] = st["boss"]
-                    changed = True
-                if st.get("buffs") and not dt.get("buffs"):
-                    dt["buffs"] = st["buffs"]
+                if _merge_team_fields(dt, src_teams[idx]):
                     changed = True
     return changed
 
@@ -171,14 +279,28 @@ async def _enrich_endgame_tactical_meta(game_id: str, uid: str, modes: List[Dict
         import genshin
 
         client = genshin.Client(cookies, lang="pt-pt")
+        kwargs: Dict[str, Any] = {}
+        if game_id == "genshin":
+            roster_map: Dict[str, dict] = {}
+            try:
+                roster_data = await get_roster(game_id)
+                if isinstance(roster_data, list):
+                    for rc in roster_data:
+                        if rc.get("name"):
+                            roster_map[rc["name"].lower().strip()] = rc
+            except Exception:
+                pass
+            if roster_map:
+                kwargs["roster_map"] = roster_map
+
         live_meta = await asyncio.wait_for(
-            endgame_extractor.extract_endgame_tactical_meta(client, game_id, int(uid)),
+            endgame_extractor.extract_endgame_tactical_meta(client, game_id, int(uid), **kwargs),
             timeout=6.0,
         )
         if live_meta and _merge_tactical_meta(modes, live_meta):
             _TACTICAL_ENRICH_CACHE[cache_key] = now_ts + RESET_SCHEDULE_TTL
             try:
-                database.save_endgame_data(game_id, uid, modes)
+                database.save_endgame_data(uid, game_id, modes)
             except Exception:
                 pass
             return
@@ -461,9 +583,15 @@ async def get_endgame(game_id: str, lang: str = "pt") -> Dict[str, Any]:
 
     effective_uid = str(uid or active_uid or "").strip()
 
-    # 3.5. Backfill tático (chefes/buffs) para dados legados já salvos no SQLite antes da v1.4
+    # 3.5. Backfill tático (chefes/buffs/métricas reais) para dados legados e limpeza de tempos estimados do Abismo
     if modes and effective_uid:
         await _enrich_endgame_tactical_meta(game_id, effective_uid, modes)
+    if modes and game_id == "genshin" and _strip_spiral_abyss_estimated_times(modes):
+        if effective_uid:
+            try:
+                database.save_endgame_data(effective_uid, game_id, modes)
+            except Exception:
+                pass
 
     # 4. Enriquece todos os personagens dos times com ícones seguros (via proxy), raridade, elemento e rank
     if modes:
@@ -565,6 +693,7 @@ async def get_endgame(game_id: str, lang: str = "pt") -> Dict[str, Any]:
             ml = mode.get("metric_label", "")
             if ml:
                 ml = ml.replace("Rodadas Utilizadas", "Cycles Used")
+                ml = ml.replace("Ciclos Gastos", "Cycles Used")
                 ml = ml.replace("Pontuação", "Score")
                 ml = ml.replace("Estrelas do Piso", "Floor Stars")
                 ml = ml.replace("Atos Concluídos", "Acts Completed")
