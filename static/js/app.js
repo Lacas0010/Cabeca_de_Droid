@@ -10,12 +10,12 @@ import "./modules/navigation.js?v=27.0";
 import "./modules/config_manager.js?v=28.0";
 import "./modules/sync_manager.js?v=28.0";
 import "./modules/endgame.js?v=31.0";
-import "./modules/roster.js?v=34.0";
+import "./modules/roster.js?v=35.0";
 import "./modules/roster_charts.js?v=1.0";
-import "./modules/card_exporter.js?v=2.0";
-import "./modules/build_comparator.js?v=35.0";
+import "./modules/card_exporter.js?v=3.0";
+import "./modules/build_comparator.js?v=36.0";
 import "./modules/chat_rag.js?v=27.0";
-import "./modules/farming.js?v=29.0";
+import "./modules/farming.js?v=30.0";
 import "./modules/updater_ui.js?v=3.0";
 import "./modules/quick_search.js?v=1.0";
 

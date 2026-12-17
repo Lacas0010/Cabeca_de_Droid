@@ -635,6 +635,13 @@ function extractRosterRelicPieces(char, gameId, isEn) {
             const slot = r.slot || String(i + 1);
             const main = r.main || r.main_stat || '';
             const sub = r.sub || r.sub_stats || '';
+            const subTooltipText = (Array.isArray(r.substats_detail) && r.substats_detail.length > 0)
+                ? r.substats_detail.map(sd => {
+                    const cleanName = sanitizeStatName(sd.name || '');
+                    const procs = Number(sd.procs) || 0;
+                    return `${cleanName}: ${sd.value || ''}${procs >= 1 ? ` (+${procs})` : ''}`;
+                }).join(', ')
+                : sub;
             const grade = r.grade || '';
             const rarity = Number(r.rarity) || 5;
 
@@ -655,7 +662,7 @@ function extractRosterRelicPieces(char, gameId, isEn) {
             const tooltipParts = [
                 `${starsStr} • ${slot ? slot + ': ' : ''}${name}`,
                 main ? `${mainLabel}: ${main}` : '',
-                sub ? `${subLabel}: ${sub}` : '',
+                subTooltipText ? `${subLabel}: ${subTooltipText}` : '',
                 grade ? `${gradeLabel}: ${grade}` : ''
             ].filter(Boolean);
 
@@ -2591,46 +2598,76 @@ async function inspectCharacter(gameId, char) {
                 `;
 
                 
-                // Formata os substatus em grid de 2 colunas para melhor legibilidade
-                const subsArray = (piece.sub || "").split(",")
-                    .map(s => s.trim())
-                    .filter(s => s && s.toLowerCase() !== "sem substatus");
-                
+                // Formata os substatus em grid de 2 colunas com badges de procs (+1..+5)
+                const subDetails = (Array.isArray(piece.substats_detail) && piece.substats_detail.length > 0)
+                    ? piece.substats_detail
+                    : (equivalentLocalPiece && Array.isArray(equivalentLocalPiece.substats_detail) && equivalentLocalPiece.substats_detail.length > 0
+                        ? equivalentLocalPiece.substats_detail
+                        : null);
+
                 let subsHtml = "";
-                if (subsArray.length > 0) {
+                if (subDetails) {
                     subsHtml = `<div class="piece-subs-grid">`;
-                    subsArray.forEach(sub => {
-                        const cleanSub = sanitizeStatName(sub);
-                        let name = cleanSub;
-                        let value = "";
-                        if (cleanSub.includes(":")) {
-                            const parts = cleanSub.split(":");
-                            name = parts[0].trim();
-                            value = parts[1].trim();
-                        } else if (cleanSub.includes("(")) {
-                            const parts = cleanSub.split("(");
-                            name = parts[0].trim();
-                            value = parts[1].replace(")", "").trim();
-                        }
-                        
-                        if (value) {
-                            subsHtml += `
-                                <div class="sub-item">
-                                    <span class="sub-label">${name}</span>
-                                    <span class="sub-value">${value}</span>
-                                </div>
-                            `;
-                        } else {
-                            subsHtml += `
-                                <div class="sub-item">
-                                    <span class="sub-label">${name}</span>
-                                </div>
-                            `;
-                        }
+                    subDetails.forEach(item => {
+                        const cleanName = sanitizeStatName(item.name || "");
+                        const val = item.value || "";
+                        const procs = Math.max(0, Number(item.procs) || 0);
+                        const procTier = Math.min(5, procs);
+                        const procTitle = `+${procs} proc${procs > 1 ? "s" : ""}${item.exact === false ? (isEn ? " (estimated)" : " (estimado)") : ""}`;
+                        const procBadge = procs >= 1
+                            ? `<span class="sub-proc-badge sub-proc-${procTier}" title="${procTitle}">+${procs}</span>`
+                            : "";
+                        subsHtml += `
+                            <div class="sub-item">
+                                <span class="sub-label">${cleanName}</span>
+                                <span class="sub-val-group">
+                                    ${procBadge}
+                                    <span class="sub-value">${val}</span>
+                                </span>
+                            </div>
+                        `;
                     });
                     subsHtml += `</div>`;
                 } else {
-                    subsHtml = `<span class="text-muted" style="font-size: 10px;">${isEn ? "No substats" : "Sem substatus"}</span>`;
+                    const subsArray = (piece.sub || "").split(",")
+                        .map(s => s.trim())
+                        .filter(s => s && s.toLowerCase() !== "sem substatus");
+
+                    if (subsArray.length > 0) {
+                        subsHtml = `<div class="piece-subs-grid">`;
+                        subsArray.forEach(sub => {
+                            const cleanSub = sanitizeStatName(sub);
+                            let name = cleanSub;
+                            let value = "";
+                            if (cleanSub.includes(":")) {
+                                const parts = cleanSub.split(":");
+                                name = parts[0].trim();
+                                value = parts[1].trim();
+                            } else if (cleanSub.includes("(")) {
+                                const parts = cleanSub.split("(");
+                                name = parts[0].trim();
+                                value = parts[1].replace(")", "").trim();
+                            }
+
+                            if (value) {
+                                subsHtml += `
+                                    <div class="sub-item">
+                                        <span class="sub-label">${name}</span>
+                                        <span class="sub-value">${value}</span>
+                                    </div>
+                                `;
+                            } else {
+                                subsHtml += `
+                                    <div class="sub-item">
+                                        <span class="sub-label">${name}</span>
+                                    </div>
+                                `;
+                            }
+                        });
+                        subsHtml += `</div>`;
+                    } else {
+                        subsHtml = `<span class="text-muted" style="font-size: 10px;">${isEn ? "No substats" : "Sem substatus"}</span>`;
+                    }
                 }
                 
                 let pGrade = (equivalentLocalPiece && equivalentLocalPiece.grade) || piece.grade;

@@ -845,7 +845,8 @@ async function generateBuildCardCanvas(char, gameId) {
             ctx.fillText(mainText, rowX + 210 + mainW / 2, mainY + 20);
             ctx.textAlign = "left";
 
-            // Bloco 3: Substats Embutidos (Grid 2x2 de Mini Badges Compactas)
+            // Bloco 3: Substats Embutidos (Grid 2x2 de Mini Badges Compactas + Procs +1..+5)
+            const subDetails = Array.isArray(r.substats_detail) && r.substats_detail.length > 0 ? r.substats_detail : null;
             const subs = (r.sub || r.sub_stats || "").split(",");
             const pillW = 126;
             const pillH = 22;
@@ -858,38 +859,79 @@ async function generateBuildCardCanvas(char, gameId) {
                 const px = subGridX + colIdx * (pillW + 6);
                 const py = subGridY + rowIdx * (pillH + 4);
 
-                const subStr = subs[sIdx] ? subs[sIdx].trim() : "";
-                if (subStr) {
-                    const cleanSub = sanitizeStatName(subStr);
-                    let label = cleanSub;
-                    let val = "";
-                    if (cleanSub.includes(":")) {
-                        const parts = cleanSub.split(":");
-                        label = parts[0].trim();
-                        val = parts[1].trim();
-                    } else if (cleanSub.includes("(")) {
-                        const parts = cleanSub.split("(");
-                        label = parts[0].trim();
-                        val = parts[1].replace(")", "").trim();
-                    }
+                let label = "";
+                let val = "";
+                let procs = 0;
+                let cleanSub = "";
 
+                if (subDetails && subDetails[sIdx]) {
+                    const sd = subDetails[sIdx];
+                    label = sanitizeStatName(sd.name || "");
+                    val = String(sd.value || "").trim();
+                    procs = Math.max(0, Number(sd.procs) || 0);
+                    cleanSub = `${label}: ${val}`;
+                } else {
+                    const subStr = subs[sIdx] ? subs[sIdx].trim() : "";
+                    if (subStr && subStr.toLowerCase() !== "sem substatus") {
+                        cleanSub = sanitizeStatName(subStr);
+                        label = cleanSub;
+                        if (cleanSub.includes(":")) {
+                            const parts = cleanSub.split(":");
+                            label = parts[0].trim();
+                            val = parts[1].trim();
+                        } else if (cleanSub.includes("(")) {
+                            const parts = cleanSub.split("(");
+                            label = parts[0].trim();
+                            val = parts[1].replace(")", "").trim();
+                        }
+                    }
+                }
+
+                if (cleanSub) {
                     const isPriority = cleanSub.includes("CRIT") || cleanSub.includes("Recarga") || cleanSub.includes("ATQ") || cleanSub.includes("Quebra");
                     const pillBg = isPriority ? "#262A33" : "#1E2127";
                     const pillBorder = isPriority ? "rgba(255, 255, 255, 0.14)" : "#2A2E37";
 
                     drawRoundedRect(px, py, pillW, pillH, 4, pillBg, pillBorder, 1);
-                    
+
                     if (val) {
-                        ctx.font = "500 10px 'Inter', sans-serif";
-                        ctx.fillStyle = "#9BA1AE";
-                        ctx.textAlign = "left";
-                        ctx.fillText(label.length > 12 ? label.substring(0, 11) + "." : label, px + 6, py + 15);
-                        
                         ctx.font = "bold 10px 'Inter', sans-serif";
                         ctx.fillStyle = "#F2F4F8";
                         ctx.textAlign = "right";
                         ctx.fillText(val, px + pillW - 6, py + 15);
+                        const valW = ctx.measureText(val).width;
+
+                        let rightBound = px + pillW - 6 - valW - 4;
+                        if (procs >= 1) {
+                            const badgeW = 19;
+                            const badgeH = 13;
+                            const badgeX = rightBound - badgeW;
+                            const badgeY = py + (pillH - badgeH) / 2;
+                            const procPalette = procs >= 4
+                                ? { bg: "rgba(234, 179, 8, 0.18)", border: "rgba(234, 179, 8, 0.50)", text: "#FDE047" }
+                                : (procs === 3
+                                    ? { bg: "rgba(168, 85, 247, 0.16)", border: "rgba(168, 85, 247, 0.42)", text: "#D8B4FE" }
+                                    : (procs === 2
+                                        ? { bg: "rgba(56, 189, 248, 0.14)", border: "rgba(56, 189, 248, 0.36)", text: "#7DD3FC" }
+                                        : { bg: "rgba(148, 163, 184, 0.14)", border: "rgba(148, 163, 184, 0.30)", text: "#CBD5E1" }));
+
+                            drawRoundedRect(badgeX, badgeY, badgeW, badgeH, 3, procPalette.bg, procPalette.border, 1);
+                            ctx.font = "bold 9px 'Inter', sans-serif";
+                            ctx.fillStyle = procPalette.text;
+                            ctx.textAlign = "center";
+                            ctx.fillText(`+${procs}`, badgeX + badgeW / 2, py + 14.5);
+                            rightBound = badgeX - 4;
+                        }
+
+                        ctx.font = "500 10px 'Inter', sans-serif";
+                        ctx.fillStyle = "#9BA1AE";
                         ctx.textAlign = "left";
+                        const maxLabelW = Math.max(18, rightBound - (px + 6));
+                        let dispLabel = label;
+                        while (dispLabel.length > 3 && ctx.measureText(dispLabel).width > maxLabelW) {
+                            dispLabel = dispLabel.slice(0, -2) + ".";
+                        }
+                        ctx.fillText(dispLabel, px + 6, py + 15);
                     } else {
                         ctx.font = "500 10px 'Inter', sans-serif";
                         ctx.fillStyle = isPriority ? "#F2F4F8" : "#9BA1AE";

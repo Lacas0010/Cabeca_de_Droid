@@ -31,6 +31,16 @@ _RE_ENTRY_ID = re.compile(r"/entry/(\d+)")
 _RE_ZZZ_SKIN = re.compile(r"(?:role_square_avatar|role_vertical_painting)_(\d+)_(\d{7,})\.png")
 
 
+def _extract_procs_safe(game_id: str, sub_props: Any, rarity: int = 5):
+    """Extrai procs de upgrade de substatus sem risco de erro ou import circular."""
+    try:
+        from build_calculator import extract_substat_upgrade_procs
+
+        return extract_substat_upgrade_procs(game_id, sub_props, rarity=rarity)
+    except Exception:
+        return None
+
+
 def _persist_character_relics(database_mod: Any, uid: str, character_name: str, relics: list) -> None:
     """Persiste as relíquias de um personagem em lote via save_relics_batch (com fallback legado)."""
     batch_fn = getattr(database_mod, "save_relics_batch", None)
@@ -49,6 +59,7 @@ def _persist_character_relics(database_mod: Any, uid: str, character_name: str, 
             icon=r["icon"],
             rarity=r.get("rarity", 5),
             set_name=r.get("set_name", ""),
+            sub_stats_procs=r.get("sub_procs"),
         )
 
 
@@ -1220,17 +1231,20 @@ class HSRExtractor(BaseExtractor):
                             w_id = match.group(1)
                             r_set_name = clean_relic_name(wiki_map.get(w_id, f"Conjunto {w_id}"))
 
-                    relics_json.append(
-                        {
-                            "name": clean_relic_name(r.name),
-                            "icon": getattr(r, "icon", ""),
-                            "slot": pos_name,
-                            "main": main_stat,
-                            "sub": ", ".join(subs) if subs else "Sem substatus",
-                            "rarity": getattr(r, "rarity", 5),
-                            "set_name": r_set_name,
-                        }
-                    )
+                    r_rarity = getattr(r, "rarity", 5)
+                    sub_procs = _extract_procs_safe("hsr", sub_props, rarity=r_rarity)
+                    relic_entry = {
+                        "name": clean_relic_name(r.name),
+                        "icon": getattr(r, "icon", ""),
+                        "slot": pos_name,
+                        "main": main_stat,
+                        "sub": ", ".join(subs) if subs else "Sem substatus",
+                        "rarity": r_rarity,
+                        "set_name": r_set_name,
+                    }
+                    if sub_procs is not None:
+                        relic_entry["sub_procs"] = sub_procs
+                    relics_json.append(relic_entry)
 
                 char_icon = getattr(char, "icon", getattr(char, "image", ""))
                 char_id_str = str(getattr(char, "id", ""))
@@ -1760,17 +1774,20 @@ class GenshinExtractor(BaseExtractor):
                             art_set_name = ""
                             if hasattr(art, "set") and art.set:
                                 art_set_name = clean_relic_name(getattr(art.set, "name", ""))
-                            artifacts_json.append(
-                                {
-                                    "name": clean_relic_name(art_name),
-                                    "icon": getattr(art, "icon", ""),
-                                    "slot": pos_name,
-                                    "main": main_stat,
-                                    "sub": ", ".join(subs) if subs else "Sem substatus",
-                                    "rarity": getattr(art, "rarity", 5),
-                                    "set_name": art_set_name,
-                                }
-                            )
+                            art_rarity = getattr(art, "rarity", 5)
+                            sub_procs = _extract_procs_safe("genshin", sub_props, rarity=art_rarity)
+                            art_entry = {
+                                "name": clean_relic_name(art_name),
+                                "icon": getattr(art, "icon", ""),
+                                "slot": pos_name,
+                                "main": main_stat,
+                                "sub": ", ".join(subs) if subs else "Sem substatus",
+                                "rarity": art_rarity,
+                                "set_name": art_set_name,
+                            }
+                            if sub_procs is not None:
+                                art_entry["sub_procs"] = sub_procs
+                            artifacts_json.append(art_entry)
 
                     genshin_set_counts = {}
                     genshin_set_effects_map = {}
@@ -2299,17 +2316,19 @@ class ZZZExtractor(BaseExtractor):
                         if hasattr(disc, "set_effect") and disc.set_effect:
                             disc_set_name = clean_relic_name(getattr(disc.set_effect, "name", ""))
 
-                        discs_json.append(
-                            {
-                                "name": clean_relic_name(disc.name),
-                                "icon": getattr(disc, "icon", ""),
-                                "slot": pos_name,
-                                "main": main_stat,
-                                "sub": ", ".join(subs) if subs else "Sem substatus",
-                                "rarity": disc_rarity,
-                                "set_name": disc_set_name,
-                            }
-                        )
+                        sub_procs = _extract_procs_safe("zzz", sub_props, rarity=disc_rarity)
+                        disc_entry = {
+                            "name": clean_relic_name(disc.name),
+                            "icon": getattr(disc, "icon", ""),
+                            "slot": pos_name,
+                            "main": main_stat,
+                            "sub": ", ".join(subs) if subs else "Sem substatus",
+                            "rarity": disc_rarity,
+                            "set_name": disc_set_name,
+                        }
+                        if sub_procs is not None:
+                            disc_entry["sub_procs"] = sub_procs
+                        discs_json.append(disc_entry)
 
                 disc_sets = {}
                 disc_set_effects_map = {}

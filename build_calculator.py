@@ -1,3 +1,4 @@
+import math
 import os
 import re
 import json
@@ -1028,6 +1029,45 @@ GAME_ROLL_SPECS = {
 
 MAX_ROLL_VALUES = {g: {s: spec["max"] for s, spec in data["stats"].items()} for g, data in GAME_ROLL_SPECS.items()}
 
+ZZZ_EXACT_ROLL_STEPS = {
+    5: {
+        "crit_rate": 2.4,
+        "crit_dmg": 4.8,
+        "atk_pct": 3.0,
+        "hp_pct": 3.0,
+        "def_pct": 4.8,
+        "anomaly_prof": 9.0,
+        "pen_flat": 9.0,
+        "atk_flat": 19.0,
+        "hp_flat": 112.0,
+        "def_flat": 15.0,
+    },
+    4: {
+        "crit_rate": 1.6,
+        "crit_dmg": 3.2,
+        "atk_pct": 2.0,
+        "hp_pct": 2.0,
+        "def_pct": 3.2,
+        "anomaly_prof": 6.0,
+        "pen_flat": 6.0,
+        "atk_flat": 13.0,
+        "hp_flat": 75.0,
+        "def_flat": 10.0,
+    },
+    3: {
+        "crit_rate": 0.8,
+        "crit_dmg": 1.6,
+        "atk_pct": 1.0,
+        "hp_pct": 1.0,
+        "def_pct": 1.6,
+        "anomaly_prof": 3.0,
+        "pen_flat": 3.0,
+        "atk_flat": 6.0,
+        "hp_flat": 37.0,
+        "def_flat": 5.0,
+    },
+}
+
 # ==========================================
 # MAPEAMENTO PARA NORMALIZAÇÃO DE NOMES DE ATRIBUTOS
 # ==========================================
@@ -1840,6 +1880,228 @@ def estimate_relic_procs(game_id: str, substats_str: str) -> Dict[str, Dict[str,
                     "max_roll": spec["max"],
                 }
     return result
+
+
+def _parse_substat_text_part(part: str) -> Optional[Tuple[str, str, float, bool, str]]:
+    """Extrai (nome, valor_str, valor_float, has_pct, stat_key) de um token de substatus."""
+    p = str(part or "").strip()
+    if not p or p.lower() in {"sem substatus", "status não disponíveis", "no substats"}:
+        return None
+    if ":" in p:
+        name, val_str = p.split(":", 1)
+    elif "(" in p:
+        name, rest = p.split("(", 1)
+        val_str = rest.replace(")", "")
+    else:
+        return None
+    val, has_p = clean_value(val_str)
+    stat_key = normalize_stat_name(name, has_percent=has_p)
+    return name.strip(), val_str.strip(), val, has_p, stat_key
+
+
+def _extract_sub_prop_fields(sub: Any) -> Tuple[str, float, bool]:
+    """Lê nome e valor numérico de um objeto/dict de propriedade HoYoLAB."""
+    if isinstance(sub, dict):
+        info = sub.get("info") if isinstance(sub.get("info"), dict) else sub
+        s_name = info.get("name") or sub.get("property_name") or sub.get("name") or sub.get("type") or "Atributo"
+        s_val = sub.get("value") or sub.get("display_value") or sub.get("stat_value") or ""
+    else:
+        info = getattr(sub, "info", sub)
+        s_name = getattr(info, "name", getattr(sub, "property_name", getattr(sub, "type", "Atributo")))
+        s_val = getattr(sub, "value", getattr(sub, "display_value", getattr(sub, "stat_value", "")))
+    val, has_p = clean_value(str(s_val))
+    return str(s_name), val, has_p
+
+
+def extract_substat_upgrade_procs(game_id: str, sub_props: Any, rarity: int = 5) -> Optional[List[int]]:
+    """
+    Extrai os procs de upgrade (+0 a +5) de uma lista de propriedades HoYoLAB.
+    Em ZZZ calcula exatamente pelos passos fixos do jogo; em Genshin/HSR normaliza o campo `times`.
+    """
+    if not sub_props:
+        return None
+
+    g = (game_id or "").lower().strip()
+    try:
+        rarity_int = int(rarity or 5)
+    except (TypeError, ValueError):
+        rarity_int = 5
+
+    if g == "zzz":
+        steps = ZZZ_EXACT_ROLL_STEPS.get(rarity_int, ZZZ_EXACT_ROLL_STEPS[5])
+        procs_list: List[int] = []
+        for sub in sub_props:
+            s_name, val, has_p = _extract_sub_prop_fields(sub)
+            stat_key = normalize_stat_name(s_name, has_percent=has_p)
+            step = steps.get(stat_key, 0.0)
+            if step > 0 and val > 0:
+                total_rolls = max(1, int(round(val / step)))
+                procs_list.append(max(0, min(5, total_rolls - 1)))
+            else:
+                procs_list.append(0)
+        return procs_list
+
+    if g not in ("genshin", "hsr"):
+        return None
+
+    raw_times: List[int] = []
+    parsed_subs: List[Tuple[str, float]] = []
+    for sub in sub_props:
+        t = sub.get("times") if isinstance(sub, dict) else getattr(sub, "times", None)
+        if not isinstance(t, int) or isinstance(t, bool):
+            return None
+        raw_times.append(t)
+        s_name, val, has_p = _extract_sub_prop_fields(sub)
+        parsed_subs.append((normalize_stat_name(s_name, has_percent=has_p), val))
+
+    if any(t == 0 for t in raw_times):
+        return [max(0, min(5, t)) for t in raw_times]
+
+    scale = 1.0 if rarity_int >= 5 else (0.8 if rarity_int == 4 else 0.6)
+    specs = GAME_ROLL_SPECS[g]["stats"]
+    err_as_total = 0.0
+    err_as_upgrades = 0.0
+    compared = 0
+
+    for t, (stat_key, val) in zip(raw_times, parsed_subs):
+        spec = specs.get(stat_key)
+        if spec and spec["avg"] > 0 and val > 0:
+            avg_r = spec["avg"] * scale
+            err_as_total += abs(val - (t * avg_r)) / avg_r
+            err_as_upgrades += abs(val - ((t + 1) * avg_r)) / avg_r
+            compared += 1
+
+    if g == "hsr":
+        if compared > 0 and (err_as_upgrades + 0.35 < err_as_total) and sum(raw_times) <= 5:
+            return [max(0, min(5, t)) for t in raw_times]
+        return [max(0, min(5, t - 1)) for t in raw_times]
+
+    # Genshin: times normalmente 0-based; se todos >=1 com sum > 5 ou erro muito menor como total, trata 1-based
+    if sum(raw_times) > 5 or (compared > 0 and (err_as_total + 0.35 < err_as_upgrades)):
+        return [max(0, min(5, t - 1)) for t in raw_times]
+    return [max(0, min(5, t)) for t in raw_times]
+
+
+def compute_relic_substat_procs(
+    game_id: str,
+    substats_str: str,
+    rarity: int = 5,
+    exact_procs: Optional[List[int]] = None,
+) -> List[Dict[str, Any]]:
+    """
+    Retorna lista ordenada de substatus com quantidade de procs de upgrade (`0..5`).
+    Usa `exact_procs` quando disponível; em ZZZ calcula de forma exata por raridade e em
+    Genshin/HSR estima dentro dos limites físicos [min, max] respeitando o teto de upgrades da peça.
+    """
+    if not substats_str or not str(substats_str).strip():
+        return []
+
+    g = (game_id or "").lower().strip()
+    try:
+        rarity_int = int(rarity or 5)
+    except (TypeError, ValueError):
+        rarity_int = 5
+
+    raw_parts = [p.strip() for p in str(substats_str).split(",") if p.strip()]
+    parsed_items = []
+    for part in raw_parts:
+        parsed = _parse_substat_text_part(part)
+        if parsed:
+            parsed_items.append(parsed)
+
+    if not parsed_items:
+        return []
+
+    use_exact = (
+        isinstance(exact_procs, list)
+        and len(exact_procs) == len(parsed_items)
+        and all(isinstance(p, int) and not isinstance(p, bool) for p in exact_procs)
+    )
+
+    scale = 1.0 if rarity_int >= 5 else (0.8 if rarity_int == 4 else 0.6)
+    specs = GAME_ROLL_SPECS.get(g, {}).get("stats", {})
+    zzz_steps = ZZZ_EXACT_ROLL_STEPS.get(rarity_int, ZZZ_EXACT_ROLL_STEPS[5])
+
+    results: List[Dict[str, Any]] = []
+    meta_for_cap: List[Dict[str, Any]] = []
+
+    for idx, (name, value_str, val, has_p, stat_key) in enumerate(parsed_items):
+        if use_exact:
+            procs = max(0, min(5, int(exact_procs[idx])))  # type: ignore[index]
+            results.append(
+                {
+                    "name": name,
+                    "value": value_str,
+                    "stat_key": stat_key,
+                    "procs": procs,
+                    "exact": True,
+                }
+            )
+            meta_for_cap.append({"lo": procs + 1, "total": procs + 1, "val": val, "avg": 1.0, "exact": True})
+            continue
+
+        if g == "zzz":
+            step = zzz_steps.get(stat_key, 0.0)
+            if step > 0 and val > 0:
+                total_rolls = max(1, int(round(val / step)))
+                procs = max(0, min(5, total_rolls - 1))
+            else:
+                procs = 0
+            results.append(
+                {
+                    "name": name,
+                    "value": value_str,
+                    "stat_key": stat_key,
+                    "procs": procs,
+                    "exact": True,
+                }
+            )
+            meta_for_cap.append({"lo": procs + 1, "total": procs + 1, "val": val, "avg": 1.0, "exact": True})
+            continue
+
+        spec = specs.get(stat_key)
+        if spec and spec["max"] > 0 and val > 0:
+            min_r = spec["min"] * scale
+            avg_r = spec["avg"] * scale
+            max_r = spec["max"] * scale
+            tol = 0.15 if has_p else 0.6
+            lo = max(1, int(math.ceil((val - tol) / max_r)))
+            hi = max(lo, int(math.floor((val + tol) / min_r)))
+            est_total = int(round(val / avg_r)) if avg_r > 0 else lo
+            total_rolls = max(lo, min(hi, est_total))
+            procs = max(0, min(5, total_rolls - 1))
+            meta_for_cap.append({"lo": lo, "total": total_rolls, "val": val, "avg": avg_r, "exact": False})
+        else:
+            procs = 0
+            meta_for_cap.append({"lo": 1, "total": 1, "val": val, "avg": 1.0, "exact": False})
+
+        results.append(
+            {
+                "name": name,
+                "value": value_str,
+                "stat_key": stat_key,
+                "procs": procs,
+                "exact": False,
+            }
+        )
+
+    if not use_exact and g != "zzz":
+        max_piece_upgrades = 5 if rarity_int >= 5 else (4 if rarity_int == 4 else 3)
+        while sum(item["procs"] for item in results) > max_piece_upgrades:
+            best_idx = -1
+            best_excess = -1e9
+            for idx, m in enumerate(meta_for_cap):
+                if not m["exact"] and m["total"] > m["lo"] and results[idx]["procs"] > 0:
+                    excess = m["total"] - (m["val"] / m["avg"] if m["avg"] > 0 else m["total"])
+                    if excess > best_excess:
+                        best_excess = excess
+                        best_idx = idx
+            if best_idx < 0:
+                break
+            meta_for_cap[best_idx]["total"] -= 1
+            results[best_idx]["procs"] -= 1
+
+    return results
 
 
 # ==========================================

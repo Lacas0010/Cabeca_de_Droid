@@ -1990,11 +1990,11 @@ window.openCharacterDiffModal = function(cData) {
 
             const nameB = rb.name || '';
             const mainB = rb.main || rb.main_stat || '';
-            const subListB = parseSubstats(rb.sub);
+            const subListB = parseSubstats(rb.sub, rb.substats_detail);
 
             const nameT = rt.name || '';
             const mainT = rt.main || rt.main_stat || '';
-            const subListT = parseSubstats(rt.sub);
+            const subListT = parseSubstats(rt.sub, rt.substats_detail);
 
             const isReplaced = nameB && nameT && (nameB !== nameT || mainB !== mainT);
             const isNew = !nameB && nameT;
@@ -2040,7 +2040,7 @@ window.openCharacterDiffModal = function(cData) {
                                 </div>
                                 ${subListB.length ? `
                                     <div class="diff-relic-substats-list">
-                                        ${subListB.map(s => `<span class="diff-substat-pill ${s.isCrit ? 'is-crit' : ''}">${s.text}</span>`).join('')}
+                                        ${subListB.map(renderDiffSubstatPill).join('')}
                                     </div>
                                 ` : ''}
                             </div>
@@ -2065,7 +2065,7 @@ window.openCharacterDiffModal = function(cData) {
                                 </div>
                                 ${subListT.length ? `
                                     <div class="diff-relic-substats-list">
-                                        ${subListT.map(s => `<span class="diff-substat-pill ${s.isCrit ? 'is-crit' : ''}">${s.text}</span>`).join('')}
+                                        ${subListT.map(renderDiffSubstatPill).join('')}
                                     </div>
                                 ` : ''}
                             </div>
@@ -2088,7 +2088,7 @@ window.openCharacterDiffModal = function(cData) {
                                 </div>
                                 ${subListT.length ? `
                                     <div class="diff-relic-substats-list">
-                                        ${subListT.map(s => `<span class="diff-substat-pill ${s.isCrit ? 'is-crit' : ''}">${s.text}</span>`).join('')}
+                                        ${subListT.map(renderDiffSubstatPill).join('')}
                                     </div>
                                 ` : ''}
                             </div>
@@ -2102,7 +2102,7 @@ window.openCharacterDiffModal = function(cData) {
                                 <span class="diff-relic-mainstat-pill" style="margin-top: 4px;">${mainT || mainB}</span>
                                 ${subListT.length ? `
                                     <div class="diff-relic-substats-list" style="margin-top: 6px;">
-                                        ${subListT.map(s => `<span class="diff-substat-pill ${s.isCrit ? 'is-crit' : ''}">${s.text}</span>`).join('')}
+                                        ${subListT.map(renderDiffSubstatPill).join('')}
                                     </div>
                                 ` : ''}
                             </div>
@@ -2132,7 +2132,28 @@ function buildRelicSlotPairs(relicsBase, relicsTarget) {
     return pairs;
 }
 
-function parseSubstats(subData) {
+function renderDiffSubstatPill(s) {
+    const procs = Number(s?.procs) || 0;
+    const procHtml = procs >= 1
+        ? `<span class="sub-proc-badge sub-proc-${Math.min(5, procs)}">+${procs}</span>`
+        : '';
+    return `<span class="diff-substat-pill ${s?.isCrit ? 'is-crit' : ''}">${s?.text || ''}${procHtml}</span>`;
+}
+
+function parseSubstats(subData, substatsDetail = null) {
+    if (Array.isArray(substatsDetail) && substatsDetail.length > 0) {
+        return substatsDetail.map(sd => {
+            const text = `${sd.name || ''}: ${sd.value || ''}`;
+            const sLower = text.toLowerCase();
+            const isCrit = sLower.includes('crit') || sLower.includes('taxa') || sLower.includes('dano');
+            return {
+                text,
+                isCrit,
+                procs: Math.max(0, Number(sd.procs) || 0),
+                exact: sd.exact !== false
+            };
+        });
+    }
     if (!subData) return [];
     let items = [];
     if (typeof subData === 'string') {
@@ -2148,7 +2169,7 @@ function parseSubstats(subData) {
     return items.map(str => {
         const sLower = str.toLowerCase();
         const isCrit = sLower.includes('crit') || sLower.includes('taxa') || sLower.includes('dano');
-        return { text: str, isCrit };
+        return { text: str, isCrit, procs: 0 };
     });
 }
 

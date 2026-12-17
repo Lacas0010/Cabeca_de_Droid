@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 BASE_DIR = get_data_dir()
 DATABASE_NAME = os.path.join(BASE_DIR, "hoyo_app.db")
-CURRENT_DB_VERSION = 2
+CURRENT_DB_VERSION = 3
 
 _INIT_LOCK = threading.RLock()
 _INIT_STATE = threading.local()
@@ -443,6 +443,7 @@ def init_db() -> None:
                         slot TEXT,
                         main_stat TEXT,
                         sub_stats TEXT,
+                        sub_stats_procs TEXT,
                         icon TEXT,
                         rarity INTEGER DEFAULT 5,
                         set_name TEXT,
@@ -456,6 +457,7 @@ def init_db() -> None:
                         [
                             ("rarity", "INTEGER DEFAULT 5"),
                             ("set_name", "TEXT"),
+                            ("sub_stats_procs", "TEXT"),
                         ],
                     )
 
@@ -1333,6 +1335,17 @@ def clear_character_relics(uid: str, character_name: str) -> None:
         )
 
 
+def _serialize_sub_procs(raw_procs: Any) -> Optional[str]:
+    """Serializa lista de procs para string JSON (ou None se ausente)."""
+    if raw_procs is None or raw_procs == "":
+        return None
+    if isinstance(raw_procs, str):
+        return raw_procs
+    if isinstance(raw_procs, list):
+        return json.dumps(raw_procs)
+    return None
+
+
 def save_relic(
     uid: str,
     character_name: str,
@@ -1343,6 +1356,7 @@ def save_relic(
     icon: str,
     rarity: Optional[int] = 5,
     set_name: Optional[str] = None,
+    sub_stats_procs: Optional[Any] = None,
 ) -> None:
     """Salva uma nova relíquia/artefato/disco vinculado a um personagem."""
     with get_connection() as conn:
@@ -1350,12 +1364,13 @@ def save_relic(
         clean_name = clean_relic_name(name) if name else name
         clean_set = clean_relic_name(set_name) if set_name else None
         piece_rarity = rarity if (rarity is not None and rarity > 0) else 5
+        procs_json = _serialize_sub_procs(sub_stats_procs)
         cursor.execute(
             """
-        INSERT INTO character_relics (uid, character_name, name, slot, main_stat, sub_stats, icon, rarity, set_name)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO character_relics (uid, character_name, name, slot, main_stat, sub_stats, sub_stats_procs, icon, rarity, set_name)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-            (uid, character_name, clean_name, slot, main_stat, sub_stats, icon, piece_rarity, clean_set),
+            (uid, character_name, clean_name, slot, main_stat, sub_stats, procs_json, icon, piece_rarity, clean_set),
         )
 
 
@@ -1379,6 +1394,8 @@ def save_relics_batch(
             piece_rarity = int(rarity) if (rarity is not None and int(rarity) > 0) else 5
         except (ValueError, TypeError):
             piece_rarity = 5
+        raw_procs = r.get("sub_stats_procs") if r.get("sub_stats_procs") is not None else r.get("sub_procs")
+        procs_json = _serialize_sub_procs(raw_procs)
         rows.append(
             (
                 uid,
@@ -1387,6 +1404,7 @@ def save_relics_batch(
                 r.get("slot", ""),
                 r.get("main_stat", r.get("main", "")),
                 r.get("sub_stats", r.get("sub", "")),
+                procs_json,
                 r.get("icon", ""),
                 piece_rarity,
                 clean_set,
@@ -1402,8 +1420,8 @@ def save_relics_batch(
         if rows:
             cursor.executemany(
                 """
-                INSERT INTO character_relics (uid, character_name, name, slot, main_stat, sub_stats, icon, rarity, set_name)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO character_relics (uid, character_name, name, slot, main_stat, sub_stats, sub_stats_procs, icon, rarity, set_name)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 rows,
             )
@@ -1447,7 +1465,7 @@ def get_roster_data(game_id: str, uid: Optional[str] = None) -> List[Dict[str, A
             placeholders = ",".join(["?"] * len(uids_present))
             cursor.execute(
                 f"""
-                SELECT uid, character_name, name, slot, main_stat as main, sub_stats as sub, icon, rarity, set_name 
+                SELECT uid, character_name, name, slot, main_stat as main, sub_stats as sub, sub_stats_procs, icon, rarity, set_name 
                 FROM character_relics 
                 WHERE uid IN ({placeholders})
                 """,
@@ -1458,6 +1476,11 @@ def get_roster_data(game_id: str, uid: Optional[str] = None) -> List[Dict[str, A
                 if key not in relics_by_char:
                     relics_by_char[key] = []
                 r_dict = dict(rel)
+                raw_procs_str = r_dict.pop("sub_stats_procs", None)
+                if raw_procs_str:
+                    parsed_procs = _safe_json_loads(raw_procs_str, list, "character_relics.sub_stats_procs")
+                    if isinstance(parsed_procs, list) and parsed_procs:
+                        r_dict["sub_procs"] = parsed_procs
                 if r_dict.get("name"):
                     r_dict["name"] = clean_relic_name(r_dict["name"])
                 if not r_dict.get("rarity"):

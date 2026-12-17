@@ -13,6 +13,7 @@ from extractor import clean_relic_name, sanitize_stat_name, clean_hoyoverse_desc
 from static_data_manager import static_data_manager
 from build_calculator import (
     score_relic,
+    compute_relic_substat_procs,
     get_meta_data,
     extract_weights_from_guide,
     normalize_char_name,
@@ -1397,6 +1398,12 @@ async def get_roster(game_id: str) -> List[Dict[str, Any]]:
                 )
                 relic["grade"] = grade
                 relic["score"] = score
+                relic["substats_detail"] = compute_relic_substat_procs(
+                    game_id=game_id,
+                    substats_str=relic.get("sub", ""),
+                    rarity=int(relic.get("rarity") or 5),
+                    exact_procs=relic.get("sub_procs"),
+                )
                 relic_scores.append(score)
 
             equipped_count = len(relic_scores)
@@ -1547,12 +1554,19 @@ def _format_build_pieces(
 
         main_val = r.get("main") or r.get("main_stat") or ""
         sub_val = r.get("sub") if r.get("sub") is not None else r.get("sub_stats", "")
+        piece_rarity = int(r.get("rarity") or 5)
         p_grade, p_score = score_relic(
             game_id=game_id,
             char_id=c_id_val,
             slot=str(slot),
             main_stat=main_val,
             substats_str=sub_val or "",
+        )
+        substats_detail = compute_relic_substat_procs(
+            game_id=game_id,
+            substats_str=sub_val or "",
+            rarity=piece_rarity,
+            exact_procs=r.get("sub_procs"),
         )
         scores.append(p_score)
         pieces.append(
@@ -1561,8 +1575,9 @@ def _format_build_pieces(
                 "name": clean_relic_name(r.get("name", "")) if r.get("name") else "",
                 "main": main_val,
                 "sub": sub_val or "",
+                "substats_detail": substats_detail,
                 "icon": r.get("icon", ""),
-                "rarity": r.get("rarity", 5),
+                "rarity": piece_rarity,
                 "grade": p_grade,
                 "score": p_score,
             }

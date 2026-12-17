@@ -1340,8 +1340,9 @@ async function generateDiffCardCanvas(cData) {
         const rt = p.target || {};
         const isReplaced = rb.name && rt.name && (rb.name !== rt.name || rb.main !== rt.main);
 
-        const subListB = parseSubstats(rb.sub);
-        const subListT = parseSubstats(rt.sub);
+        const subListB = parseSubstats(rb.sub, rb.substats_detail);
+        const subListT = parseSubstats(rt.sub, rt.substats_detail);
+        const formatSubText = (s) => (Number(s?.procs) >= 1 ? `${s.text} (+${s.procs})` : (s?.text || ""));
 
         drawRoundedRect(625, yRelic, 530, 98, 6, isReplaced ? "rgba(236, 72, 153, 0.08)" : "#1E2127", isReplaced ? "rgba(236, 72, 153, 0.35)" : "#2A2E37");
 
@@ -1373,18 +1374,20 @@ async function generateDiffCardCanvas(cData) {
                 if (line1.length > 0) {
                     let offX = 678;
                     line1.forEach(s => {
+                        const txt = formatSubText(s);
                         ctx.fillStyle = s.isCrit ? "#f59e0b" : "#94a3b8";
-                        ctx.fillText(s.text, offX, subY);
-                        offX += ctx.measureText(s.text).width + 8;
+                        ctx.fillText(txt, offX, subY);
+                        offX += ctx.measureText(txt).width + 8;
                     });
                 }
                 if (line2.length > 0) {
                     subY += 12;
                     let offX = 678;
                     line2.forEach(s => {
+                        const txt = formatSubText(s);
                         ctx.fillStyle = s.isCrit ? "#f59e0b" : "#94a3b8";
-                        ctx.fillText(s.text, offX, subY);
-                        offX += ctx.measureText(s.text).width + 8;
+                        ctx.fillText(txt, offX, subY);
+                        offX += ctx.measureText(txt).width + 8;
                     });
                 }
             }
@@ -1414,18 +1417,20 @@ async function generateDiffCardCanvas(cData) {
                 if (line1.length > 0) {
                     let offX = 938;
                     line1.forEach(s => {
+                        const txt = formatSubText(s);
                         ctx.fillStyle = s.isCrit ? "#f59e0b" : "#cbd5e1";
-                        ctx.fillText(s.text, offX, subY);
-                        offX += ctx.measureText(s.text).width + 8;
+                        ctx.fillText(txt, offX, subY);
+                        offX += ctx.measureText(txt).width + 8;
                     });
                 }
                 if (line2.length > 0) {
                     subY += 12;
                     let offX = 938;
                     line2.forEach(s => {
+                        const txt = formatSubText(s);
                         ctx.fillStyle = s.isCrit ? "#f59e0b" : "#cbd5e1";
-                        ctx.fillText(s.text, offX, subY);
-                        offX += ctx.measureText(s.text).width + 8;
+                        ctx.fillText(txt, offX, subY);
+                        offX += ctx.measureText(txt).width + 8;
                     });
                 }
             }
@@ -1452,17 +1457,19 @@ async function generateDiffCardCanvas(cData) {
                 if (line1.length > 0) {
                     let offX = 684;
                     line1.forEach(s => {
+                        const txt = formatSubText(s);
                         ctx.fillStyle = s.isCrit ? "#f59e0b" : "#94a3b8";
-                        ctx.fillText(s.text, offX, yRelic + 64);
-                        offX += ctx.measureText(s.text).width + 16;
+                        ctx.fillText(txt, offX, yRelic + 64);
+                        offX += ctx.measureText(txt).width + 16;
                     });
                 }
                 if (line2.length > 0) {
                     let offX = 684;
                     line2.forEach(s => {
+                        const txt = formatSubText(s);
                         ctx.fillStyle = s.isCrit ? "#f59e0b" : "#94a3b8";
-                        ctx.fillText(s.text, offX, yRelic + 80);
-                        offX += ctx.measureText(s.text).width + 16;
+                        ctx.fillText(txt, offX, yRelic + 80);
+                        offX += ctx.measureText(txt).width + 16;
                     });
                 }
             }

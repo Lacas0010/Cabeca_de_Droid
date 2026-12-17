@@ -6,6 +6,17 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [5.13.0] / Release Standalone [v1.9.0] - 2026-12-17
+
+### Adicionado
+- **Contagem de procs (`+1` a `+5`) por substatus (`build_calculator.py`, `database.py`, `extractor.py`, `services/roster_service.py`):**
+  - Extração exata de rolagens do HoYoLAB (`times` normalizado para Genshin/HSR e passos fixos por raridade no ZZZ) salva na coluna `sub_stats_procs` (migração SQLite `CURRENT_DB_VERSION = 3`).
+  - Fallback determinístico para peças já armazenadas no banco antes do re-sync, respeitando faixas `[min, max]` por raridade e teto de upgrades da peça.
+- **Exibição na UI e Exportação (`static/style.css`, `static/js/modules/roster.js`, `static/js/modules/card_exporter.js`, `static/js/modules/farming.js`, `static/js/modules/build_comparator.js`):**
+  - Badges foscas codificadas por tier (`+1` cinza, `+2` azul, `+3` roxo, `+4/+5` dourado) ao lado dos valores no Build Inspector, no Build Card exportado (Canvas 2D), nos tooltips do Roster e no comparador de snapshots.
+
+---
+
 ## [5.12.0] / Release Standalone [v1.8.0] - 2026-12-17
 
 ### Alterado
