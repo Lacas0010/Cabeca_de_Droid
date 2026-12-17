@@ -146,18 +146,8 @@ async function generateBuildCardCanvas(char, gameId) {
 
     const logoImg = (await loadImage("/assets/logo.png")) || (await loadImage("/assets/logo.webp")) || (await loadImage("/assets/logo.ico"));
 
-    // 1. Fundo do Banner Landscape (16:9)
-    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-    bgGrad.addColorStop(0, "#080b13");
-    bgGrad.addColorStop(0.5, "#0f172a");
-    bgGrad.addColorStop(1, "#05070e");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, width, height);
-
-    const glowGrad = ctx.createRadialGradient(220, 300, 20, 220, 300, 500);
-    glowGrad.addColorStop(0, theme.bg.replace("0.15", "0.45"));
-    glowGrad.addColorStop(1, "transparent");
-    ctx.fillStyle = glowGrad;
+    // 1. Fundo do Banner Landscape (16:9) — Cliente Desktop Gamer (#0F1012 sólido)
+    ctx.fillStyle = "#0F1012";
     ctx.fillRect(0, 0, width, height);
 
     // Dados de notas e contagem de peças
@@ -167,14 +157,14 @@ async function generateBuildCardCanvas(char, gameId) {
     const maxPieces = char.max_pieces || (gameId === 'genshin' ? 5 : 6);
 
     const gradeColors = {
-        SSS: { bg: "rgba(245, 158, 11, 0.25)", border: "#f59e0b", text: "#fbbf24" },
-        SS: { bg: "rgba(236, 72, 153, 0.25)", border: "#ec4899", text: "#f472b6" },
-        S: { bg: "rgba(245, 158, 11, 0.25)", border: "#f59e0b", text: "#fbbf24" },
-        A: { bg: "rgba(139, 92, 246, 0.25)", border: "#8b5cf6", text: "#c084fc" },
-        B: { bg: "rgba(59, 130, 246, 0.25)", border: "#3b82f6", text: "#60a5fa" },
-        C: { bg: "rgba(107, 114, 128, 0.25)", border: "#6b7280", text: "#9ca3af" },
-        D: { bg: "rgba(107, 114, 128, 0.25)", border: "#6b7280", text: "#9ca3af" },
-        "N/A": { bg: "rgba(107, 114, 128, 0.25)", border: "#6b7280", text: "#9ca3af" }
+        SSS: { bg: "rgba(239, 68, 68, 0.16)", border: "rgba(239, 68, 68, 0.50)", text: "#FCA5A5" },
+        SS: { bg: "rgba(236, 72, 153, 0.16)", border: "rgba(236, 72, 153, 0.48)", text: "#F9A8D4" },
+        S: { bg: "rgba(234, 179, 8, 0.16)", border: "rgba(234, 179, 8, 0.48)", text: "#FDE047" },
+        A: { bg: "rgba(168, 85, 247, 0.16)", border: "rgba(168, 85, 247, 0.48)", text: "#D8B4FE" },
+        B: { bg: "rgba(56, 189, 248, 0.14)", border: "rgba(56, 189, 248, 0.42)", text: "#7DD3FC" },
+        C: { bg: "rgba(155, 161, 174, 0.14)", border: "rgba(155, 161, 174, 0.36)", text: "#CBD5E1" },
+        D: { bg: "rgba(104, 112, 126, 0.14)", border: "rgba(104, 112, 126, 0.32)", text: "#9BA1AE" },
+        "N/A": { bg: "rgba(104, 112, 126, 0.14)", border: "rgba(104, 112, 126, 0.32)", text: "#9BA1AE" }
     };
     const gc = gradeColors[overallGrade] || gradeColors["N/A"];
 
@@ -183,8 +173,8 @@ async function generateBuildCardCanvas(char, gameId) {
     // ==========================================
     const hx = 30, hy = 25, hw = 390, hh = 615;
     
-    // Container base da Hero Column
-    drawRoundedRect(hx, hy, hw, hh, 16, "rgba(15, 23, 42, 0.65)", "rgba(255, 255, 255, 0.12)", 1.5);
+    // Container base da Hero Column (#16181C fosco + borda 1px #2A2E37 + raio 8px)
+    drawRoundedRect(hx, hy, hw, hh, 8, "#16181C", "#2A2E37", 1);
 
     // Carregamento da Splash Art / Gacha Art / Eidolon Art
     let splashUrl = char.portrait || char.splash_art || char.eidolon_art || char.gacha_art || char.draw || char.art_url || char.gacha_card || char.gacha_slice || char.display_image || char.image || char.banner_icon;
@@ -369,24 +359,21 @@ async function generateBuildCardCanvas(char, gameId) {
         ctx.save();
         ctx.beginPath();
         if (ctx.roundRect) {
-            ctx.roundRect(hx + 2, hy + 2, hw - 4, hh - 4, 14);
+            ctx.roundRect(hx + 1, hy + 1, hw - 2, hh - 2, 7);
         } else {
-            ctx.rect(hx + 2, hy + 2, hw - 4, hh - 4);
+            ctx.rect(hx + 1, hy + 1, hw - 2, hh - 2);
         }
         ctx.clip();
 
         const imgW = charImg.width;
         const imgH = charImg.height;
         const imgRatio = imgW / imgH;
-        const targetW = hw - 4;
-        const targetH = hh - 4;
+        const targetW = hw - 2;
+        const targetH = hh - 2;
 
         if (isAvatarFallback) {
-            // RENDERING ELEGANTE PARA FALLBACK DE AVATAR (NÃO ESTICA O ROSTO!)
-            const avatarBg = ctx.createRadialGradient(hx + hw / 2, hy + 220, 20, hx + hw / 2, hy + 220, 260);
-            avatarBg.addColorStop(0, theme.primary + "44");
-            avatarBg.addColorStop(1, "rgba(15, 23, 42, 0.95)");
-            ctx.fillStyle = avatarBg;
+            // RENDERING LIMPO PARA FALLBACK DE AVATAR (SEM GLOW NEON)
+            ctx.fillStyle = "#16181C";
             ctx.fillRect(hx, hy, hw, hh);
 
             const avatarRadius = 90;
@@ -395,10 +382,8 @@ async function generateBuildCardCanvas(char, gameId) {
 
             ctx.save();
             ctx.beginPath();
-            ctx.arc(avatarCx, avatarCy, avatarRadius + 5, 0, Math.PI * 2);
+            ctx.arc(avatarCx, avatarCy, avatarRadius + 3, 0, Math.PI * 2);
             ctx.fillStyle = theme.primary;
-            ctx.shadowColor = theme.primary;
-            ctx.shadowBlur = 18;
             ctx.fill();
 
             ctx.beginPath();
@@ -412,40 +397,43 @@ async function generateBuildCardCanvas(char, gameId) {
             let drawW, drawH, drawX, drawY;
 
             if (splashUrl && splashUrl.includes("role_vertical_painting")) {
-                // Enquadramento inteligente para pinturas verticais de skins do HoYoLAB (evita cortar chapéu/óculos/cabeça)
                 drawW = targetW * 1.12;
                 drawH = drawW / cropRatio;
-                drawX = (hx + 2) - (drawW - targetW) / 2;
+                drawX = (hx + 1) - (drawW - targetW) / 2;
                 drawY = hy + 45;
             } else {
-                // Escala a altura para preencher todo o container (611px), garantindo o personagem grande e em destaque
                 drawH = targetH;
                 drawW = targetH * cropRatio;
-                drawX = (hx + 2) - (drawW - targetW) / 2;
-                drawY = hy + 2;
+                drawX = (hx + 1) - (drawW - targetW) / 2;
+                drawY = hy + 1;
             }
 
             ctx.drawImage(charImg, 0, 0, imgW, imgH, drawX, drawY, drawW, drawH);
         }
 
-        // Gradiente escuro no topo para leitura do header
-        const topGlow = ctx.createLinearGradient(hx, hy, hx, hy + 140);
-        topGlow.addColorStop(0, "rgba(5, 8, 16, 0.90)");
+        // Degradê suave superior para leitura do header (cor do card #16181C)
+        const topGlow = ctx.createLinearGradient(hx, hy, hx, hy + 135);
+        topGlow.addColorStop(0, "rgba(22, 24, 28, 0.88)");
         topGlow.addColorStop(1, "transparent");
         ctx.fillStyle = topGlow;
-        ctx.fillRect(hx, hy, hw, 140);
+        ctx.fillRect(hx, hy, hw, 135);
 
-        // Gradiente escuro intenso na base para fusão com a Arma
-        const bottomGlow = ctx.createLinearGradient(hx, hy + 200, hx, hy + hh);
+        // Degradê suave e sólido vindo da base na mesma cor do card (#16181C)
+        const bottomGlow = ctx.createLinearGradient(hx, hy + 190, hx, hy + hh);
         bottomGlow.addColorStop(0, "transparent");
-        bottomGlow.addColorStop(0.65, "rgba(9, 13, 22, 0.80)");
-        bottomGlow.addColorStop(1, "rgba(9, 13, 22, 0.98)");
+        bottomGlow.addColorStop(0.55, "rgba(22, 24, 28, 0.82)");
+        bottomGlow.addColorStop(0.74, "#16181C");
+        bottomGlow.addColorStop(1, "#16181C");
         ctx.fillStyle = bottomGlow;
-        ctx.fillRect(hx, hy + 200, hw, hh - 200);
+        ctx.fillRect(hx, hy + 190, hw, hh - 190);
+
+        // Indicador sólido limpo com a cor do elemento do personagem no topo do card
+        ctx.fillStyle = theme.primary;
+        ctx.fillRect(hx, hy, hw, 3);
 
         ctx.restore();
     } else {
-        ctx.font = "bold 64px sans-serif";
+        ctx.font = "bold 64px 'Inter', sans-serif";
         ctx.fillStyle = theme.primary;
         ctx.textAlign = "center";
         ctx.fillText(char.name.charAt(0), hx + hw / 2, hy + 250);
@@ -454,7 +442,7 @@ async function generateBuildCardCanvas(char, gameId) {
 
     // Header Sobreposto no Topo da Hero Column
     const gameNames = { hsr: "HONKAI: STAR RAIL", genshin: "GENSHIN IMPACT", zzz: "ZENLESS ZONE ZERO" };
-    ctx.font = "bold 11px sans-serif";
+    ctx.font = "bold 11px 'Inter', sans-serif";
     ctx.fillStyle = theme.primary;
     
     let headerTextX = hx + 18;
@@ -464,13 +452,13 @@ async function generateBuildCardCanvas(char, gameId) {
     }
     ctx.fillText((gameNames[gameId] || gameId.toUpperCase()) + " • CABEÇA DE DROID", headerTextX, hy + 26);
 
-    ctx.font = "bold 26px sans-serif";
-    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 25px 'Inter', sans-serif";
+    ctx.fillStyle = "#F2F4F8";
     const charDisplayName = typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name;
     ctx.fillText(charDisplayName.length > 15 ? charDisplayName.substring(0, 15) + "..." : charDisplayName, hx + 18, hy + 56);
 
-    ctx.font = "500 13px sans-serif";
-    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "500 12.5px 'Inter', sans-serif";
+    ctx.fillStyle = "#9BA1AE";
     const elemName = formatElementDisplayName(char.element || "Físico").toUpperCase();
     const pathValCanvas = char.path || char.specialty || char.weapon_type || "";
     const pathNameCanvas = pathValCanvas && typeof formatPathName === 'function' ? " • " + formatPathName(pathValCanvas, gameId).toUpperCase() : "";
@@ -510,8 +498,8 @@ async function generateBuildCardCanvas(char, gameId) {
     const rkNodeH = 34;
     const rkNodeW = Math.floor((rkTotalW - 5 * 6) / 6); // ~56px
 
-    // Placa de fundo semi-transparente para destaque sobre a Splash Art
-    drawRoundedRect(rkBoxX - 4, rkBoxY - 4, rkTotalW + 8, rkNodeH + 8, 10, "rgba(8, 12, 22, 0.78)", "rgba(255, 255, 255, 0.10)", 1);
+    // Placa sólida e opaca da barra de Constelação/Eidolon
+    drawRoundedRect(rkBoxX - 4, rkBoxY - 4, rkTotalW + 8, rkNodeH + 8, 6, "#16181C", "#2A2E37", 1);
 
     cardRanks.slice(0, 6).forEach((rk, idx) => {
         const pos = rk.pos || (idx + 1);
@@ -521,36 +509,32 @@ async function generateBuildCardCanvas(char, gameId) {
         const rkImg = rankImgs[idx];
 
         if (isUnlocked) {
-            // Nódulo Desbloqueado: Cor total, borda temática e leve destaque (Glow)
-            drawRoundedRect(nx, ny, rkNodeW, rkNodeH, 8, "rgba(245, 158, 11, 0.22)", "rgba(245, 158, 11, 0.85)", 1.5);
+            drawRoundedRect(nx, ny, rkNodeW, rkNodeH, 4, "rgba(234, 179, 8, 0.14)", "rgba(234, 179, 8, 0.48)", 1);
             
             if (rkImg) {
                 ctx.save();
                 ctx.drawImage(rkImg, nx + 4, ny + 4, 26, 26);
                 ctx.restore();
             } else {
-                ctx.font = "bold 11px sans-serif";
-                ctx.fillStyle = "#fbbf24";
+                ctx.font = "bold 11px 'Inter', sans-serif";
+                ctx.fillStyle = "#FDE047";
                 ctx.textAlign = "center";
                 ctx.fillText(`${rankPrefix}${pos}`, nx + 16, ny + 21);
                 ctx.textAlign = "left";
             }
 
-            // Indicador / Texto Pos
-            ctx.font = "bold 10px sans-serif";
-            ctx.fillStyle = "#fbbf24";
+            ctx.font = "bold 10px 'Inter', sans-serif";
+            ctx.fillStyle = "#FDE047";
             ctx.textAlign = "center";
             ctx.fillText(`${rankPrefix}${pos}`, nx + rkNodeW - 13, ny + 21);
             ctx.textAlign = "left";
 
-            // Ponto de luz no canto superior
             ctx.beginPath();
             ctx.arc(nx + rkNodeW - 6, ny + 6, 2.5, 0, Math.PI * 2);
             ctx.fillStyle = "#34d399";
             ctx.fill();
         } else {
-            // Nódulo Bloqueado: Desaturado (grayscale), opacidade reduzida (~35%) e sem borda ativa
-            drawRoundedRect(nx, ny, rkNodeW, rkNodeH, 8, "rgba(15, 23, 42, 0.45)", "rgba(255, 255, 255, 0.05)", 1);
+            drawRoundedRect(nx, ny, rkNodeW, rkNodeH, 4, "#1E2127", "#2A2E37", 1);
 
             if (rkImg) {
                 ctx.save();
@@ -561,15 +545,15 @@ async function generateBuildCardCanvas(char, gameId) {
                 ctx.drawImage(rkImg, nx + 4, ny + 4, 26, 26);
                 ctx.restore();
             } else {
-                ctx.font = "bold 10px sans-serif";
-                ctx.fillStyle = "rgba(148, 163, 184, 0.45)";
+                ctx.font = "bold 10px 'Inter', sans-serif";
+                ctx.fillStyle = "#68707E";
                 ctx.textAlign = "center";
                 ctx.fillText(`${rankPrefix}${pos}`, nx + 16, ny + 21);
                 ctx.textAlign = "left";
             }
 
-            ctx.font = "500 10px sans-serif";
-            ctx.fillStyle = "rgba(148, 163, 184, 0.35)";
+            ctx.font = "500 10px 'Inter', sans-serif";
+            ctx.fillStyle = "#68707E";
             ctx.textAlign = "center";
             ctx.fillText(`${rankPrefix}${pos}`, nx + rkNodeW - 13, ny + 21);
             ctx.textAlign = "left";
@@ -586,18 +570,18 @@ async function generateBuildCardCanvas(char, gameId) {
         const affImg = (await loadImage(affIconUrl)) || (await loadImage(defaultElemIcon));
         const affBoxY = rkBoxY + rkNodeH + 10;
         const affBoxH = 30;
-        drawRoundedRect(rkBoxX - 4, affBoxY, rkTotalW + 8, affBoxH, 9, "rgba(14, 116, 144, 0.32)", "rgba(56, 189, 248, 0.80)", 1.2);
+        drawRoundedRect(rkBoxX - 4, affBoxY, rkTotalW + 8, affBoxH, 6, "#1E2127", "rgba(56, 189, 248, 0.45)", 1);
         if (affImg) {
             ctx.save();
             ctx.drawImage(affImg, rkBoxX + 4, affBoxY + 4, 22, 22);
             ctx.restore();
         }
-        ctx.font = "bold 9px sans-serif";
-        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 9px 'Inter', sans-serif";
+        ctx.fillStyle = "#7DD3FC";
         ctx.fillText("✦ AFFINITIVE", rkBoxX + 32, affBoxY + 13);
 
-        ctx.font = "bold 10.5px sans-serif";
-        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "bold 10.5px 'Inter', sans-serif";
+        ctx.fillStyle = "#F2F4F8";
         let affNameTxt = affEr.name || "Affinitive Eidolon";
         const maxAffW = rkTotalW - 56;
         while (ctx.measureText(affNameTxt).width > maxAffW && affNameTxt.length > 4) {
@@ -612,22 +596,23 @@ async function generateBuildCardCanvas(char, gameId) {
         ctx.fill();
     }
 
-    // Badge de Nota Geral no canto superior direito da Hero Column
-    drawRoundedRect(hx + hw - 108, hy + 16, 92, 42, 10, gc.bg, gc.border, 1.5);
-    ctx.font = "bold 13px sans-serif";
+    // Badge de Nota Geral no canto superior direito da Hero Column (estilo tag sólido)
+    drawRoundedRect(hx + hw - 106, hy + 16, 90, 42, 4, "#16181C", gc.border, 1);
+    drawRoundedRect(hx + hw - 106, hy + 16, 90, 42, 4, gc.bg, gc.border, 1);
+    ctx.font = "bold 12.5px 'Inter', sans-serif";
     ctx.fillStyle = gc.text;
     ctx.textAlign = "center";
     const gradeLabel = overallGrade === "N/A" ? "N/A" : `NOTA ${overallGrade}`;
-    ctx.fillText(gradeLabel, hx + hw - 62, hy + 34);
+    ctx.fillText(gradeLabel, hx + hw - 61, hy + 34);
 
-    ctx.font = "500 10px sans-serif";
-    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "600 10px 'Inter', sans-serif";
+    ctx.fillStyle = "#F2F4F8";
     const scoreLabel = overallGrade === "N/A" ? "SEM EQUIP." : `${overallScore} pts`;
-    ctx.fillText(scoreLabel, hx + hw - 62, hy + 49);
+    ctx.fillText(scoreLabel, hx + hw - 61, hy + 49);
     ctx.textAlign = "left";
 
     // ==========================================
-    // 2.3 PAINEL DE STATUS FINAIS (COMBAT STATS) — Hero Column
+    // 2.3 PAINEL DE STATUS FINAIS (COMBAT STATS) — Opaco & Compacto
     // ==========================================
     const charStats = char.stats || {};
     const statKeys = Object.keys(charStats);
@@ -637,12 +622,11 @@ async function generateBuildCardCanvas(char, gameId) {
         const statsPanelH = 92;
         const statsPanelY = hy + hh - 276;
 
-        // Background glassmorphism do painel
-        drawRoundedRect(statsPanelX, statsPanelY, statsPanelW, statsPanelH, 10,
-            "rgba(10, 15, 26, 0.80)", "rgba(255, 255, 255, 0.10)", 1);
+        drawRoundedRect(statsPanelX, statsPanelY, statsPanelW, statsPanelH, 6,
+            "#16181C", "#2A2E37", 1);
 
-        ctx.font = "bold 9px sans-serif";
-        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 9px 'Inter', sans-serif";
+        ctx.fillStyle = "#9BA1AE";
         ctx.fillText("STATUS FINAIS DE COMBATE", statsPanelX + 12, statsPanelY + 16);
 
         // Ordena para que os status recomendados apareçam primeiro no grid do Card
@@ -668,19 +652,19 @@ async function generateBuildCardCanvas(char, gameId) {
             const isRec = isStatRecommendedForChar(key, char);
             const val = charStats[key];
 
-            const cardBg = isRec ? "rgba(245, 158, 11, 0.12)" : "rgba(15, 23, 42, 0.55)";
-            const cardBorder = isRec ? "rgba(245, 158, 11, 0.35)" : "rgba(255, 255, 255, 0.06)";
+            const cardBg = isRec ? "rgba(234, 179, 8, 0.10)" : "#1E2127";
+            const cardBorder = isRec ? "rgba(234, 179, 8, 0.38)" : "#2A2E37";
             drawRoundedRect(cx, cy, cellW - 4, cellH - 4, 4, cardBg, cardBorder, 1);
 
-            ctx.font = "500 8px sans-serif";
-            ctx.fillStyle = isRec ? "#d97706" : "#64748b";
+            ctx.font = "600 8px 'Inter', sans-serif";
+            ctx.fillStyle = isRec ? "#EAB308" : "#68707E";
             ctx.textAlign = "left";
             const cleanKey = sanitizeStatName(key);
             const shortKey = cleanKey.length > 11 ? cleanKey.substring(0, 10) + "." : cleanKey;
             ctx.fillText(shortKey.toUpperCase(), cx + 4, cy + 11);
 
-            ctx.font = "bold 11px sans-serif";
-            ctx.fillStyle = isRec ? "#fbbf24" : "#e2e8f0";
+            ctx.font = "bold 11px 'Inter', sans-serif";
+            ctx.fillStyle = isRec ? "#FDE047" : "#F2F4F8";
             ctx.fillText(val, cx + 4, cy + 24);
         });
     }
@@ -699,7 +683,7 @@ async function generateBuildCardCanvas(char, gameId) {
     const kw = hw - 24;
     const kh = 50;
 
-    drawRoundedRect(kx, ky, kw, kh, 10, "rgba(10, 15, 26, 0.85)", "rgba(168, 85, 247, 0.25)", 1);
+    drawRoundedRect(kx, ky, kw, kh, 6, "#16181C", "#2A2E37", 1);
 
     let skillsMainTitle = "TALENTOS";
     let skillsSubTitle = "HABILIDADES";
@@ -708,16 +692,15 @@ async function generateBuildCardCanvas(char, gameId) {
         skillsSubTitle = "HABILIDADES";
     } else if (gameId === "zzz") {
         skillsMainTitle = "HABILIDADES";
-
-    skillsSubTitle = isEn ? "AGENT" : "AGENTE";
+        skillsSubTitle = isEn ? "AGENT" : "AGENTE";
     }
 
-    ctx.font = "bold 9px sans-serif";
-    ctx.fillStyle = "#c084fc";
+    ctx.font = "bold 9px 'Inter', sans-serif";
+    ctx.fillStyle = "#D8B4FE";
     ctx.fillText(skillsMainTitle, kx + 12, ky + 19);
 
-    ctx.font = "500 8px sans-serif";
-    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 8px 'Inter', sans-serif";
+    ctx.fillStyle = "#9BA1AE";
     ctx.fillText(skillsSubTitle, kx + 12, ky + 33);
 
     const maxDisplaySkills = Math.min(5, charSkills.length);
@@ -733,9 +716,9 @@ async function generateBuildCardCanvas(char, gameId) {
             const skLvl = parseInt(sk.level) || 1;
             const isBoosted = skLvl >= 10;
 
-            const cardBorder = isBoosted ? "rgba(245, 158, 11, 0.5)" : "rgba(168, 85, 247, 0.3)";
-            const cardBg = isBoosted ? "rgba(245, 158, 11, 0.15)" : "rgba(15, 23, 42, 0.75)";
-            drawRoundedRect(sx, sy, skW, 38, 6, cardBg, cardBorder, 1);
+            const cardBorder = isBoosted ? "rgba(234, 179, 8, 0.48)" : "#2A2E37";
+            const cardBg = isBoosted ? "rgba(234, 179, 8, 0.12)" : "#1E2127";
+            drawRoundedRect(sx, sy, skW, 38, 4, cardBg, cardBorder, 1);
 
             if (skImg) {
                 ctx.drawImage(skImg, sx + (skW - 24) / 2, sy + 3, 24, 24);
@@ -746,18 +729,18 @@ async function generateBuildCardCanvas(char, gameId) {
             const badgeH = 13;
             const badgeX = sx + (skW - badgeW) / 2;
             const badgeY = sy + 23;
-            const badgeBg = isBoosted ? "rgba(245, 158, 11, 0.95)" : "rgba(168, 85, 247, 0.9)";
-            drawRoundedRect(badgeX, badgeY, badgeW, badgeH, 4, badgeBg, isBoosted ? "#fbbf24" : "#c084fc", 0.8);
+            const badgeBg = isBoosted ? "#16181C" : "#16181C";
+            drawRoundedRect(badgeX, badgeY, badgeW, badgeH, 4, badgeBg, isBoosted ? "rgba(234, 179, 8, 0.6)" : "rgba(168, 85, 247, 0.55)", 1);
 
-            ctx.font = "bold 9px sans-serif";
-            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 9px 'Inter', sans-serif";
+            ctx.fillStyle = isBoosted ? "#FDE047" : "#D8B4FE";
             ctx.textAlign = "center";
             ctx.fillText(`Nv.${skLvl}`, badgeX + badgeW / 2, badgeY + 10);
             ctx.textAlign = "left";
         });
     } else {
-        ctx.font = "italic 10px sans-serif";
-        ctx.fillStyle = "#64748b";
+        ctx.font = "italic 10px 'Inter', sans-serif";
+        ctx.fillStyle = "#68707E";
         ctx.fillText("Habilidades sincronizadas no roster", kx + 92, ky + 28);
     }
 
@@ -765,7 +748,7 @@ async function generateBuildCardCanvas(char, gameId) {
     // 2.5 CARD DA ARMA ACOPLADO NA BASE DA HERO COLUMN
     // ==========================================
     const wx = hx + 12, wy = hy + hh - 120, ww = hw - 24, wh = 56;
-    drawRoundedRect(wx, wy, ww, wh, 10, "rgba(10, 15, 26, 0.85)", "rgba(255, 255, 255, 0.12)", 1);
+    drawRoundedRect(wx, wy, ww, wh, 6, "#1E2127", "#2A2E37", 1);
 
     const weapon = char.weapon;
     if (weapon && weapon.name) {
@@ -774,22 +757,21 @@ async function generateBuildCardCanvas(char, gameId) {
         const weaponImg = (await loadImage(weapon.icon)) || (await loadImage(weaponUrl));
 
         if (weaponImg) {
-            drawRoundedRect(wx + 8, wy + 8, 40, 40, 6, "rgba(0,0,0,0.5)", "rgba(255,255,255,0.1)", 1);
+            drawRoundedRect(wx + 8, wy + 8, 40, 40, 4, "#16181C", "#2A2E37", 1);
             ctx.drawImage(weaponImg, wx + 10, wy + 10, 36, 36);
         }
         const textX = weaponImg ? wx + 54 : wx + 12;
-        ctx.font = "bold 12px sans-serif";
-        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px 'Inter', sans-serif";
+        ctx.fillStyle = "#F2F4F8";
         ctx.fillText(weapon.name.length > 22 ? weapon.name.substring(0, 22) + "..." : weapon.name, textX, wy + 24);
 
-        ctx.font = "500 11px sans-serif";
-        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "500 11px 'Inter', sans-serif";
+        ctx.fillStyle = "#9BA1AE";
         ctx.fillText(`Nv. ${weapon.level || 90} • Refinamento R${weapon.rank || 1}`, textX, wy + 42);
     } else {
-        ctx.font = "italic 11px sans-serif";
-        ctx.fillStyle = "#64748b";
-
-    ctx.fillText(isEn ? "No weapon equipped" : "Nenhuma arma equipada", wx + 12, wy + 32);
+        ctx.font = "italic 11px 'Inter', sans-serif";
+        ctx.fillStyle = "#68707E";
+        ctx.fillText(isEn ? "No weapon equipped" : "Nenhuma arma equipada", wx + 12, wy + 32);
     }
 
     // ==========================================
@@ -806,7 +788,6 @@ async function generateBuildCardCanvas(char, gameId) {
         return (await loadImage(iconUrl)) || (await loadImage(localUrl));
     }));
 
-    // Define altura das linhas de acordo com o total de slots (5 para Genshin, 6 para HSR/ZZZ)
     const rowH = maxPieces === 5 ? 112 : 94;
     const gapY = maxPieces === 5 ? 10 : 8;
 
@@ -820,46 +801,46 @@ async function generateBuildCardCanvas(char, gameId) {
             const relicGrade = (r.grade || "D").toUpperCase();
             const rgc = gradeColors[relicGrade] || gradeColors.D;
 
-            // Linha horizontal base
-            drawRoundedRect(rowX, rowY, rw, rowH, 12, "rgba(15, 23, 42, 0.65)", "rgba(255, 255, 255, 0.08)", 1);
+            // Linha horizontal base (#16181C + borda #2A2E37 + raio 8px)
+            drawRoundedRect(rowX, rowY, rw, rowH, 8, "#16181C", "#2A2E37", 1);
 
             // Bloco 1: Ícone + Slot + Nome
             const iconBoxSize = 46;
             const iconBoxY = rowY + (rowH - iconBoxSize) / 2;
-            drawRoundedRect(rowX + 10, iconBoxY, iconBoxSize, iconBoxSize, 8, "rgba(0,0,0,0.4)", "rgba(255,255,255,0.1)", 1);
+            drawRoundedRect(rowX + 10, iconBoxY, iconBoxSize, iconBoxSize, 6, "#1E2127", "#2A2E37", 1);
 
             if (rImg) {
                 ctx.drawImage(rImg, rowX + 12, iconBoxY + 2, 42, 42);
             }
 
             const slotName = r.slot ? (r.slot.length > 12 ? r.slot.substring(0,12) : r.slot) : `Peça ${i+1}`;
-            ctx.font = "bold 11px sans-serif";
+            ctx.font = "bold 11px 'Inter', sans-serif";
             ctx.fillStyle = theme.primary;
             ctx.fillText(`[${slotName}]`, rowX + 64, rowY + (rowH === 94 ? 32 : 38));
 
-            ctx.font = "bold 13px sans-serif";
-            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 13px 'Inter', sans-serif";
+            ctx.fillStyle = "#F2F4F8";
             const cleanName = r.name || "Relíquia";
             ctx.fillText(cleanName.length > 16 ? cleanName.substring(0, 16) + "..." : cleanName, rowX + 64, rowY + (rowH === 94 ? 54 : 64));
 
-            // Bloco 2: Main Stat em Destaque Dourado
+            // Bloco 2: Main Stat em tag fosca dourada
             const rawMain = r.main || r.main_stat || "Desconhecido";
             const mainText = sanitizeStatName(rawMain);
             
-            ctx.font = "bold 12px sans-serif";
+            ctx.font = "bold 12px 'Inter', sans-serif";
             const measuredMainW = ctx.measureText(mainText).width + 24;
             const mainW = Math.max(140, Math.min(170, measuredMainW));
             const mainH = 32;
             const mainY = rowY + (rowH - mainH) / 2;
-            drawRoundedRect(rowX + 210, mainY, mainW, mainH, 8, "rgba(245, 158, 11, 0.12)", "rgba(245, 158, 11, 0.3)", 1);
+            drawRoundedRect(rowX + 210, mainY, mainW, mainH, 6, "rgba(234, 179, 8, 0.12)", "rgba(234, 179, 8, 0.38)", 1);
             
             let mainFontSize = 12;
-            ctx.font = `bold ${mainFontSize}px sans-serif`;
+            ctx.font = `bold ${mainFontSize}px 'Inter', sans-serif`;
             while (ctx.measureText(mainText).width > mainW - 14 && mainFontSize > 8) {
                 mainFontSize -= 0.5;
-                ctx.font = `bold ${mainFontSize}px sans-serif`;
+                ctx.font = `bold ${mainFontSize}px 'Inter', sans-serif`;
             }
-            ctx.fillStyle = "#fbbf24";
+            ctx.fillStyle = "#FDE047";
             ctx.textAlign = "center";
             ctx.fillText(mainText, rowX + 210 + mainW / 2, mainY + 20);
             ctx.textAlign = "left";
@@ -893,57 +874,55 @@ async function generateBuildCardCanvas(char, gameId) {
                     }
 
                     const isPriority = cleanSub.includes("CRIT") || cleanSub.includes("Recarga") || cleanSub.includes("ATQ") || cleanSub.includes("Quebra");
-                    const pillBg = isPriority ? "rgba(255, 255, 255, 0.07)" : "rgba(255, 255, 255, 0.03)";
-                    const pillBorder = isPriority ? "rgba(255, 255, 255, 0.15)" : "rgba(255, 255, 255, 0.06)";
+                    const pillBg = isPriority ? "#262A33" : "#1E2127";
+                    const pillBorder = isPriority ? "rgba(255, 255, 255, 0.14)" : "#2A2E37";
 
-                    drawRoundedRect(px, py, pillW, pillH, 5, pillBg, pillBorder, 1);
+                    drawRoundedRect(px, py, pillW, pillH, 4, pillBg, pillBorder, 1);
                     
                     if (val) {
-                        // Label à esquerda
-                        ctx.font = "500 10px sans-serif";
-                        ctx.fillStyle = isPriority ? "#cbd5e1" : "#94a3b8";
+                        ctx.font = "500 10px 'Inter', sans-serif";
+                        ctx.fillStyle = "#9BA1AE";
                         ctx.textAlign = "left";
                         ctx.fillText(label.length > 12 ? label.substring(0, 11) + "." : label, px + 6, py + 15);
                         
-                        // Valor à direita em negrito branco (NUNCA cortado!)
-                        ctx.font = "bold 10px sans-serif";
-                        ctx.fillStyle = "#ffffff";
+                        ctx.font = "bold 10px 'Inter', sans-serif";
+                        ctx.fillStyle = "#F2F4F8";
                         ctx.textAlign = "right";
                         ctx.fillText(val, px + pillW - 6, py + 15);
                         ctx.textAlign = "left";
                     } else {
-                        ctx.font = "500 10px sans-serif";
-                        ctx.fillStyle = isPriority ? "#f8fafc" : "#94a3b8";
+                        ctx.font = "500 10px 'Inter', sans-serif";
+                        ctx.fillStyle = isPriority ? "#F2F4F8" : "#9BA1AE";
                         ctx.textAlign = "left";
                         ctx.fillText(label.length > 17 ? label.substring(0, 16) + "." : label, px + 6, py + 15);
                     }
                 } else {
-                    drawRoundedRect(px, py, pillW, pillH, 5, "rgba(255,255,255,0.01)", "rgba(255,255,255,0.03)", 1);
+                    drawRoundedRect(px, py, pillW, pillH, 4, "#1E2127", "#2A2E37", 1);
                 }
             }
 
-            // Bloco 4: RV Score / Grade Badge no extremo direito
+            // Bloco 4: RV Score / Grade Badge no extremo direito (acabamento tag sólido)
             const scoreW = 78;
             const scoreH = 36;
             const scoreX = rowX + rw - scoreW - 12;
             const scoreY = rowY + (rowH - scoreH) / 2;
 
-            drawRoundedRect(scoreX, scoreY, scoreW, scoreH, 8, rgc.bg, rgc.border, 1.5);
-            ctx.font = "bold 13px sans-serif";
+            drawRoundedRect(scoreX, scoreY, scoreW, scoreH, 4, rgc.bg, rgc.border, 1);
+            ctx.font = "bold 13px 'Inter', sans-serif";
             ctx.fillStyle = rgc.text;
             ctx.textAlign = "center";
             ctx.fillText(relicGrade, scoreX + scoreW / 2, scoreY + 16);
 
-            ctx.font = "bold 11px sans-serif";
-            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 11px 'Inter', sans-serif";
+            ctx.fillStyle = "#F2F4F8";
             ctx.fillText(`${r.score || 0}`, scoreX + scoreW / 2, scoreY + 30);
             ctx.textAlign = "left";
 
         } else {
             // Linha vazia
-            drawRoundedRect(rowX, rowY, rw, rowH, 12, "rgba(15, 23, 42, 0.25)", "rgba(255, 255, 255, 0.04)", 1);
-            ctx.font = "italic 12px sans-serif";
-            ctx.fillStyle = "#475569";
+            drawRoundedRect(rowX, rowY, rw, rowH, 8, "#16181C", "#2A2E37", 1);
+            ctx.font = "italic 12px 'Inter', sans-serif";
+            ctx.fillStyle = "#68707E";
             ctx.textAlign = "center";
             ctx.fillText(`[Slot ${i+1} Vazio]`, rowX + rw / 2, rowY + rowH / 2 + 4);
             ctx.textAlign = "left";
@@ -954,8 +933,8 @@ async function generateBuildCardCanvas(char, gameId) {
     // 4. RODAPÉ DO BANNER LANDSCAPE
     // ==========================================
     const nowStr = new Date().toLocaleDateString("pt-BR") + " " + new Date().toLocaleTimeString("pt-BR", { hour: '2-digit', minute: '2-digit' });
-    ctx.font = "500 10px sans-serif";
-    ctx.fillStyle = "#64748b";
+    ctx.font = "500 10px 'Inter', sans-serif";
+    ctx.fillStyle = "#68707E";
     ctx.textAlign = "right";
     ctx.fillText(`Gerado em ${nowStr}`, width - 30, 658);
     ctx.textAlign = "left";
@@ -1056,14 +1035,10 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
     canvas.height = height;
     const ctx = canvas.getContext("2d");
 
-    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-    bgGrad.addColorStop(0, "#080c16");
-    bgGrad.addColorStop(0.5, "#0e1626");
-    bgGrad.addColorStop(1, "#060810");
-    ctx.fillStyle = bgGrad;
+    ctx.fillStyle = "#0F1012";
     ctx.fillRect(0, 0, width, height);
 
-    drawRoundedRect(ctx, 10, 10, width - 20, height - 20, 16, "transparent", "rgba(255, 255, 255, 0.1)", 1.5);
+    drawRoundedRect(ctx, 10, 10, width - 20, height - 20, 8, "transparent", "#2A2E37", 1);
 
     let titleX = 30;
     if (logoImg) {
@@ -1071,16 +1046,16 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
         titleX = 70;
     }
 
-    ctx.font = "bold 12px sans-serif";
+    ctx.font = "bold 12px 'Inter', sans-serif";
     ctx.fillStyle = themeColor;
-    ctx.fillText(`${gameNames[gameId] || gameId.toUpperCase()} • CABEÇA DE DROID v4.0`, titleX, 42);
+    ctx.fillText(`${gameNames[gameId] || gameId.toUpperCase()} • CABEÇA DE DROID`, titleX, 42);
 
-    ctx.font = "bold 24px sans-serif";
-    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 24px 'Inter', sans-serif";
+    ctx.fillStyle = "#F2F4F8";
     ctx.fillText("Tier List de Builds (Roll Value)", 30, 80);
 
-    ctx.font = "500 12px sans-serif";
-    ctx.fillStyle = "#94a3b8";
+    ctx.font = "500 12px 'Inter', sans-serif";
+    ctx.fillStyle = "#9BA1AE";
 
     ctx.fillText(isEn ? "Character ranking based on mathematical relic scoring" : "Classificação dos seus personagens baseada no score matemático das relíquias", 30, 100);
 
@@ -1095,20 +1070,20 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
     const kpiY = 28;
     kpis.forEach((kpi, idx) => {
         const kpiX = width - 30 - (3 - idx) * (kpiW + 10);
-        drawRoundedRect(ctx, kpiX, kpiY, kpiW, kpiH, 10, "rgba(15, 23, 42, 0.8)", "rgba(255, 255, 255, 0.08)", 1);
+        drawRoundedRect(ctx, kpiX, kpiY, kpiW, kpiH, 6, "#16181C", "#2A2E37", 1);
 
-        ctx.font = "bold 9px sans-serif";
-        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 9px 'Inter', sans-serif";
+        ctx.fillStyle = "#9BA1AE";
         ctx.textAlign = "center";
         ctx.fillText(kpi.label, kpiX + kpiW / 2, kpiY + 18);
 
-        ctx.font = "bold 17px sans-serif";
+        ctx.font = "bold 17px 'Inter', sans-serif";
         ctx.fillStyle = kpi.color;
         ctx.fillText(kpi.val, kpiX + kpiW / 2, kpiY + 41);
         ctx.textAlign = "left";
     });
 
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+    ctx.strokeStyle = "#2A2E37";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(30, 122);
@@ -1119,20 +1094,20 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
 
     tierKeys.forEach((tier) => {
         const chars = tierList[tier] || [];
-        const color = tierColors[tier] || "#94a3b8";
+        const color = tierColors[tier] || "#9BA1AE";
         const rowH = tierRowHeights[tier];
 
-        drawRoundedRect(ctx, 30, currentY, width - 60, rowH, 12, "rgba(15, 23, 42, 0.65)", "rgba(255, 255, 255, 0.06)", 1);
+        drawRoundedRect(ctx, 30, currentY, width - 60, rowH, 8, "#16181C", "#2A2E37", 1);
 
         const badgeW = 58;
         const badgeH = rowH - 16;
         const badgeX = 38;
         const badgeY = currentY + 8;
 
-        drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 10, color, "transparent", 0);
+        drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 6, color, "transparent", 0);
 
-        ctx.font = "bold 22px sans-serif";
-        ctx.fillStyle = "#000000";
+        ctx.font = "bold 22px 'Inter', sans-serif";
+        ctx.fillStyle = "#0F1012";
         ctx.textAlign = "center";
         ctx.fillText(tier, badgeX + badgeW / 2, badgeY + badgeH / 2 + 7);
         ctx.textAlign = "left";
@@ -1140,8 +1115,8 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
         const charStartX = badgeX + badgeW + 14;
 
         if (chars.length === 0) {
-            ctx.font = "italic 13px sans-serif";
-            ctx.fillStyle = "#64748b";
+            ctx.font = "italic 13px 'Inter', sans-serif";
+            ctx.fillStyle = "#68707E";
             ctx.fillText(isEn ? "No characters in this category" : "Nenhum personagem nesta categoria", charStartX, currentY + rowH / 2 + 4);
         } else {
             chars.forEach((c, idx) => {
@@ -1151,7 +1126,7 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
                 const cx = charStartX + col * (charW + 10);
                 const cy = currentY + 9 + row * (charH + 8);
 
-                drawRoundedRect(ctx, cx, cy, charW, charH, 10, "rgba(255, 255, 255, 0.05)", "rgba(255, 255, 255, 0.09)", 1);
+                drawRoundedRect(ctx, cx, cy, charW, charH, 6, "#1E2127", "#2A2E37", 1);
 
                 const avatarSize = 42;
                 const avatarX = cx + 8;
@@ -1174,22 +1149,22 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
                 }
 
                 const textX = avatarX + avatarSize + 10;
-                ctx.font = "bold 12px sans-serif";
-                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 12px 'Inter', sans-serif";
+                ctx.fillStyle = "#F2F4F8";
                 const cFormatted = typeof formatCharacterName === 'function' ? formatCharacterName(c.name) : c.name;
                 const cName = cFormatted.length > 14 ? cFormatted.substring(0, 13) + "." : cFormatted;
                 ctx.fillText(cName, textX, cy + 23);
 
-                ctx.font = "bold 11px sans-serif";
+                ctx.font = "bold 11px 'Inter', sans-serif";
                 ctx.fillStyle = color;
                 const scoreStr = `${c.score.toFixed(1)}%`;
                 ctx.fillText(scoreStr, textX, cy + 42);
 
                 const gradeStr = c.grade || "D";
                 const gradeBadgeX = textX + ctx.measureText(scoreStr).width + 6;
-                drawRoundedRect(ctx, gradeBadgeX, cy + 30, 30, 16, 4, "rgba(255, 255, 255, 0.12)", "transparent", 0);
-                ctx.font = "bold 10px sans-serif";
-                ctx.fillStyle = "#ffffff";
+                drawRoundedRect(ctx, gradeBadgeX, cy + 30, 30, 16, 4, "#262A33", "#2A2E37", 1);
+                ctx.font = "bold 10px 'Inter', sans-serif";
+                ctx.fillStyle = "#F2F4F8";
                 ctx.textAlign = "center";
                 ctx.fillText(gradeStr, gradeBadgeX + 15, cy + 42);
                 ctx.textAlign = "left";
@@ -1200,12 +1175,12 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
     });
 
     const nowStr = new Date().toLocaleDateString("pt-BR") + " " + new Date().toLocaleTimeString("pt-BR", { hour: '2-digit', minute: '2-digit' });
-    ctx.font = "bold 11px sans-serif";
+    ctx.font = "bold 11px 'Inter', sans-serif";
     ctx.fillStyle = themeColor;
-    ctx.fillText("CABEÇA DE DROID v4.0", 30, height - 20);
+    ctx.fillText("CABEÇA DE DROID", 30, height - 20);
 
-    ctx.font = "500 11px sans-serif";
-    ctx.fillStyle = "#64748b";
+    ctx.font = "500 11px 'Inter', sans-serif";
+    ctx.fillStyle = "#68707E";
     ctx.textAlign = "right";
     ctx.fillText(`Gerado em ${nowStr}`, width - 30, height - 20);
     ctx.textAlign = "left";

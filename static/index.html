@@ -51,7 +51,7 @@
 <span data-i18n="brand_lang_label" style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">
 <i class="fa-solid fa-globe" style="margin-right: 4px; color: #38bdf8;"></i> Idioma
                 </span>
-<div class="lang-pill" style="display: inline-flex; align-items: center; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 2px 4px;">
+<div class="lang-pill" style="display: inline-flex; align-items: center; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 2px 4px;">
 <sakuga-button aria-label="Português" class="lang-btn active sk-xs" data-lang="pt" title="Português" variant="secondary">PT</sakuga-button>
 <span style="color: rgba(255,255,255,0.2); font-size: 10px;">|</span>
 <sakuga-button aria-label="English" class="lang-btn sk-xs" data-lang="en" title="English" variant="secondary">EN</sakuga-button>
@@ -173,29 +173,29 @@
 </div>
 </div>
 <!-- BARRA DE SELEÇÃO E TROCA RÁPIDA DE PERFIL / MULTI-UID -->
-<div id="account-profile-switcher-bar" style="margin-top: 16px; padding: 12px 18px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+<div id="account-profile-switcher-bar" style="margin-top: 16px; padding: 12px 18px; background: #16181C; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-<span style="font-size: 13px; font-weight: 700; color: #e2e8f0; display: flex; align-items: center; gap: 8px;">
+<span style="font-size: 13px; font-weight: 700; color: #F2F4F8; display: flex; align-items: center; gap: 8px;">
 <i class="fa-solid fa-users" style="color: #38bdf8;"></i> <span data-i18n="active_profile_label">Perfil Ativo:</span>
 </span>
-<select class="snap-select" id="quick-profile-select" onchange="window.handleQuickProfileSwitch(this.value)" style="padding: 6px 12px; font-size: 12px; border-radius: 8px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15); color: #fff; cursor: pointer; min-width: 220px;">
+<select class="snap-select" id="quick-profile-select" onchange="window.handleQuickProfileSwitch(this.value)" style="padding: 6px 12px; font-size: 12px; border-radius: 6px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15); color: #fff; cursor: pointer; min-width: 220px;">
 <option data-i18n="loading_profiles" value="">Carregando perfis salvos...</option>
 </select>
 </div>
-<div id="quick-profile-info" style="font-size: 12px; color: #94a3b8; display: flex; align-items: center; gap: 10px;">
+<div id="quick-profile-info" style="font-size: 12px; color: #9BA1AE; display: flex; align-items: center; gap: 10px;">
 <!-- Preenchido dinamicamente via JS -->
 </div>
 </div>
 <!-- WIDGET MORNING BRIEFING DIÁRIO -->
-<div id="home-morning-briefing-widget" style="margin-top: 20px; background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.65)); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(56, 189, 248, 0.1);">
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 12px;">
+<div id="home-morning-briefing-widget" style="margin-top: 20px; background: #16181C; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 20px; box-shadow: none;">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding-bottom: 12px;">
 <div style="display: flex; align-items: center; gap: 12px;">
-<div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(56, 189, 248, 0.2); display: flex; align-items: center; justify-content: center; color: #38bdf8; font-size: 20px;">
+<div style="width: 42px; height: 42px; border-radius: 8px; background: rgba(56, 189, 248, 0.2); display: flex; align-items: center; justify-content: center; color: #38bdf8; font-size: 20px;">
 <i class="fa-solid fa-sun"></i>
 </div>
 <div>
 <h3 style="margin: 0; font-size: 17px; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
-<span data-i18n="briefing_title">Resumo Diário da Conta</span> <span data-i18n="briefing_tag_today" id="briefing-weekday-tag" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 700;">Hoje</span>
+<span data-i18n="briefing_title">Resumo Diário da Conta</span> <span data-i18n="briefing_tag_today" id="briefing-weekday-tag" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 700;">Hoje</span>
 </h3>
 <span data-i18n="briefing_date_syncing" id="briefing-date-lbl" style="font-size: 12px; color: var(--text-muted);">Sincronizando tarefas prioritárias e metas...</span>
 </div>
@@ -398,17 +398,17 @@
 </div>
 </div>
 <!-- ORDEM DE SERVIÇO DO DIA (ROTEIRO OTIMIZADO DE ENERGIA) -->
-<div class="overview-card farm-order-card" style="margin-bottom: 20px; background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(16, 185, 129, 0.08)); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 16px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+<div class="overview-card farm-order-card" style="margin-bottom: 20px; background: #16181C; border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
 <div>
 <h3 style="margin: 0; color: #10b981; font-size: 18px; display: flex; align-items: center; gap: 10px;">
 <i class="fa-solid fa-clipboard-list" style="color: #10b981;"></i> <span data-i18n="farm_order_main_title">Farm do Dia</span>
-<span data-i18n="briefing_tag_today" id="farm-order-weekday-tag" style="font-size: 11px; background: rgba(16,185,129,0.2); color: #34d399; padding: 2px 8px; border-radius: 12px; font-weight: 700;">Hoje</span>
+<span data-i18n="briefing_tag_today" id="farm-order-weekday-tag" style="font-size: 11px; background: rgba(16,185,129,0.2); color: #34d399; padding: 2px 8px; border-radius: 8px; font-weight: 700;">Hoje</span>
 </h3>
 <span data-i18n="farm_order_main_desc" style="font-size: 12px; color: var(--text-muted);">Prioridade de Resina, Poder de Desbravamento e Bateria nos domínios abertos hoje.</span>
 </div>
 <!-- Seletor de Jogo -->
-<div style="display: flex; gap: 6px; background: rgba(0,0,0,0.3); padding: 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.06);">
+<div style="display: flex; gap: 6px; background: rgba(0,0,0,0.3); padding: 4px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.06);">
 <sakuga-button class="filter-btn active farm-order-game-btn sk-xs" data-game="genshin" variant="secondary">Genshin</sakuga-button>
 <sakuga-button class="filter-btn farm-order-game-btn sk-xs" data-game="hsr" variant="secondary">HSR</sakuga-button>
 <sakuga-button class="filter-btn farm-order-game-btn sk-xs" data-game="zzz" variant="secondary">ZZZ</sakuga-button>
@@ -416,31 +416,31 @@
 </div>
 <!-- Barra de Resumo de Energia e Progresso -->
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px;">
-<div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 14px;">
+<div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 14px;">
 <div style="display: flex; justify-content: space-between; align-items: center;">
 <span data-i18n="farm_order_energy_bal" style="font-size: 11px; color: var(--text-muted);">Saldo de Energia:</span>
 <strong id="farm-order-energy-val" style="font-size: 13px; color: #38bdf8;">-- / --</strong>
 </div>
-<div class="progress-bar-bg" style="height: 6px; background: rgba(255,255,255,0.06); border-radius: 4px; margin-top: 6px; overflow: hidden;">
+<div class="progress-bar-bg" style="height: 6px; background: rgba(255, 255, 255, 0.06); border-radius: 4px; margin-top: 6px; overflow: hidden;">
 <div id="farm-order-energy-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.3s ease;"></div>
 </div>
 </div>
-<div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 14px;">
+<div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 14px;">
 <div style="display: flex; justify-content: space-between; align-items: center;">
 <span data-i18n="farm_order_progress_lbl" style="font-size: 11px; color: var(--text-muted);">Progresso da Ordem:</span>
 <strong id="farm-order-progress-text" style="font-size: 13px; color: #10b981;">0/0 (0%)</strong>
 </div>
-<div class="progress-bar-bg" style="height: 6px; background: rgba(255,255,255,0.06); border-radius: 4px; margin-top: 6px; overflow: hidden;">
+<div class="progress-bar-bg" style="height: 6px; background: rgba(255, 255, 255, 0.06); border-radius: 4px; margin-top: 6px; overflow: hidden;">
 <div id="farm-order-progress-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #34d399); transition: width 0.3s ease;"></div>
 </div>
 </div>
 </div>
 <!-- Lista de Tarefas / Checklist Interativo -->
 <div id="farm-order-tasks-list" style="display: flex; flex-direction: column; gap: 8px;">
-<div style="color: #94a3b8; text-align: center; padding: 20px;"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="farm_order_optimizing">Otimizando roteiro diário de energia...</span></div>
+<div style="color: #9BA1AE; text-align: center; padding: 20px;"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="farm_order_optimizing">Otimizando roteiro diário de energia...</span></div>
 </div>
 <!-- Ações Rápidas -->
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06);">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
 <sakuga-button class="secondary-btn sk-sm sk-accent-cyan" id="btn-copy-farm-order" variant="secondary">
 <i class="fa-solid fa-copy"></i> <span data-i18n="farm_order_copy_btn">Copiar Roteiro</span>
@@ -454,9 +454,9 @@
 </sakuga-button>
 </div>
 </div>
-<div class="overview-card start-guide-card" style="margin-bottom: 20px; background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9)); border: 1px solid rgba(245, 158, 11, 0.3);">
+<div class="overview-card start-guide-card" style="margin-bottom: 20px; background: #16181C; border: 1px solid rgba(245, 158, 11, 0.3);">
 <h3><i class="fa-solid fa-layer-group" style="color: #f59e0b;"></i> <span data-i18n="meta_tools_title">Ferramentas Rápidas</span></h3>
-<p data-i18n="meta_tools_desc" style="margin-bottom: 14px; font-size: 13px; color: #94a3b8;">Simulador de gacha, farm diário, filtro de descarte e tier list da conta.</p>
+<p data-i18n="meta_tools_desc" style="margin-bottom: 14px; font-size: 13px; color: #9BA1AE;">Simulador de gacha, farm diário, filtro de descarte e tier list da conta.</p>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
 <sakuga-button class="primary-btn sk-sm sk-accent-amber" onclick="document.getElementById('modal-gacha').style.display='flex'" style="display: flex">
 <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="meta_tools_gacha_btn">Simulador de Gacha</span>
@@ -1283,7 +1283,7 @@
 </section>
 <!-- ABA SIMULADOR DE GACHA & FORECAST -->
 <section class="tab-pane" id="tab-gacha">
-<div class="game-banner" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(15, 23, 42, 0.9)); border-bottom: 1px solid rgba(245, 158, 11, 0.3);">
+<div class="game-banner" style="background: #16181C; border-bottom: 1px solid rgba(245, 158, 11, 0.3);">
 <div class="banner-overlay">
 <h2><i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b;"></i> <span data-i18n="gacha_banner_title">Simulador de Gacha &amp; Forecast</span></h2>
 <p data-i18n="gacha_banner_desc">10 mil simulações com Soft Pity real, projeção de tiros e metas de banners</p>
@@ -1310,7 +1310,7 @@
 <!-- COLUNA ESQUERDA: CONFIGURAÇÕES E SELEÇÃO DE PERSONAGEM -->
 <div class="overview-card" style="margin-top: 0;">
 <!-- Selector Pill de Jogo -->
-<label data-i18n="gacha_lbl_target_game" style="font-size: 12px; color: #94a3b8; margin-bottom: 6px; display: block; font-weight: 600;">Selecione o Jogo Alvo:</label>
+<label data-i18n="gacha_lbl_target_game" style="font-size: 12px; color: #9BA1AE; margin-bottom: 6px; display: block; font-weight: 600;">Selecione o Jogo Alvo:</label>
 <div class="gacha-game-pill-container" id="gacha-game-pills">
 <sakuga-button class="gacha-game-pill active sk-xs" data-game="genshin" variant="secondary">
 <i class="fa-solid fa-wind"></i> Genshin Impact
@@ -1337,7 +1337,7 @@
 <div class="gacha-active-banner-wrapper" id="gacha-active-banner-container">
 <!-- Cabeçalho com Versão e Fase -->
 <div class="gacha-banner-header-row">
-<label style="font-size: 13px; color: #f8fafc; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+<label style="font-size: 13px; color: #F2F4F8; font-weight: 700; display: flex; align-items: center; gap: 6px;">
 <i class="fa-solid fa-fire" style="color: #f59e0b;"></i> <span data-i18n="gacha_featured_banner_title">Banner Promocional In-Game</span>
 </label>
 <span class="gacha-banner-patch-badge" data-i18n="loading_text" id="gacha-banner-patch-badge">
@@ -1405,7 +1405,7 @@
 </div>
 <!-- Seleção de Personagem -->
 <div style="margin-bottom: 16px;">
-<label data-i18n="gacha_target_item_label" id="lbl-gacha-target-item" style="font-size: 12px; color: #94a3b8; font-weight: 600;">Item Alvo do Banner:</label>
+<label data-i18n="gacha_target_item_label" id="lbl-gacha-target-item" style="font-size: 12px; color: #9BA1AE; font-weight: 600;">Item Alvo do Banner:</label>
 <select class="search-input" id="tab-gacha-char-select" style="width: 100%; margin-top: 4px; padding: 10px;">
 <option data-i18n="gacha_loading_items" value="">Carregando lista de itens...</option>
 </select>
@@ -1430,7 +1430,7 @@
 <!-- Grid de Controles de Rank/Constelação/Eidolon/Mindscape -->
 <div class="gacha-form-grid-2">
 <div class="gacha-form-field">
-<label data-i18n="gacha_current_rank_label" id="lbl-gacha-current-rank" style="font-size: 12px; color: #94a3b8;">Constelação Atual:</label>
+<label data-i18n="gacha_current_rank_label" id="lbl-gacha-current-rank" style="font-size: 12px; color: #9BA1AE;">Constelação Atual:</label>
 <select class="search-input" id="tab-gacha-current-rank" style="width: 100%; margin-top: 4px;">
 <option data-i18n="gacha_hero_unowned" value="-1">Não possui (0 cópias)</option>
 <option data-i18n="gacha_rank_c0_base" value="0">C0 (Personagem Base)</option>
@@ -1443,7 +1443,7 @@
 </select>
 </div>
 <div class="gacha-form-field">
-<label data-i18n="gacha_target_rank_label" id="lbl-gacha-target-rank" style="font-size: 12px; color: #94a3b8;">Meta Desejada:</label>
+<label data-i18n="gacha_target_rank_label" id="lbl-gacha-target-rank" style="font-size: 12px; color: #9BA1AE;">Meta Desejada:</label>
 <select class="search-input" id="tab-gacha-target-rank" style="width: 100%; margin-top: 4px;">
 <option data-i18n="gacha_rank_c0_guarantee" value="0">C0 (Garantir 1º Personagem)</option>
 <option value="1">C1</option>
@@ -1459,13 +1459,13 @@
 <div class="gacha-form-grid-2">
 <div class="gacha-form-field">
 <div class="gacha-pity-label-row">
-<label data-i18n="gacha_pity_title" id="lbl-gacha-pity-title" style="font-size: 12px; color: #94a3b8;">Pity Atual (0-89):</label>
+<label data-i18n="gacha_pity_title" id="lbl-gacha-pity-title" style="font-size: 12px; color: #9BA1AE;">Pity Atual (0-89):</label>
 <span data-i18n="gacha_pity_synced_badge" id="gacha-pity-source-badge" style="font-size: 10px; color: #38bdf8; font-weight: 600;">Sincronizado da Conta</span>
 </div>
 <sakuga-input class="sk-num-input" id="tab-gacha-pity" inputmode="numeric" label="Pity Atual" max="89" min="0" style="margin-top: 4px;" type="text" value="0"/>
 </div>
 <div class="gacha-form-field">
-<label data-i18n="gacha_5050_title" id="lbl-gacha-guaranteed-title" style="font-size: 12px; color: #94a3b8;">Estado do 50/50:</label>
+<label data-i18n="gacha_5050_title" id="lbl-gacha-guaranteed-title" style="font-size: 12px; color: #9BA1AE;">Estado do 50/50:</label>
 <select class="search-input" id="tab-gacha-guaranteed" style="width: 100%; margin-top: 4px;">
 <option data-i18n="gacha_status_5050_active" value="false">50/50 Ativo (Normal)</option>
 <option data-i18n="gacha_status_guaranteed" value="true">Garantido (Perdeu 50/50 anterior)</option>
@@ -1500,33 +1500,33 @@
 </div>
 <!-- COLUNA DIREITA: RESULTADOS E PAINEL ESTATÍSTICO -->
 <div class="overview-card" id="tab-gacha-results-box" style="margin-top: 0; display: block;">
-<h3 style="margin: 0 0 16px 0; font-size: 16px; color: #f8fafc; display: flex; align-items: center; gap: 8px;">
+<h3 style="margin: 0 0 16px 0; font-size: 16px; color: #F2F4F8; display: flex; align-items: center; gap: 8px;">
 <i class="fa-solid fa-chart-pie" style="color: #f59e0b;"></i> <span data-i18n="gacha_sim_result_title">Resultado da Simulação</span>
 </h3>
 <!-- Card de Gauge/Chance de Sucesso -->
 <div class="gacha-result-gauge-card">
-<div data-i18n="gacha_sim_gauge_title" style="font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Chance de Alcançar a Meta</div>
+<div data-i18n="gacha_sim_gauge_title" style="font-size: 12px; color: #9BA1AE; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Chance de Alcançar a Meta</div>
 <div class="gacha-gauge-val success-high" id="tab-gacha-chance-lbl">0.0%</div>
-<div id="tab-gacha-target-summary" style="font-size: 13px; color: #cbd5e1; font-weight: 500;">
+<div id="tab-gacha-target-summary" style="font-size: 13px; color: #9BA1AE; font-weight: 500;">
 <span data-i18n="gacha_sim_calc_hint">Simule para calcular a probabilidade real</span>
 </div>
 </div>
 <!-- Métricas Secundárias -->
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0;">
-<div style="padding: 12px; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid rgba(255,255,255,0.06);">
-<div data-i18n="gacha_avg_pulls_lbl" style="font-size: 11px; color: #94a3b8;">Média de Invocações Gastas:</div>
-<div id="tab-gacha-avg-lbl" style="font-size: 14px; font-weight: bold; color: #f8fafc; margin-top: 2px;">N/A</div>
+<div style="padding: 12px; background: rgba(255, 255, 255, 0.06); border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.06);">
+<div data-i18n="gacha_avg_pulls_lbl" style="font-size: 11px; color: #9BA1AE;">Média de Invocações Gastas:</div>
+<div id="tab-gacha-avg-lbl" style="font-size: 14px; font-weight: bold; color: #F2F4F8; margin-top: 2px;">N/A</div>
 </div>
-<div style="padding: 12px; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid rgba(255,255,255,0.06);">
-<div data-i18n="gacha_est_gems_lbl" style="font-size: 11px; color: #94a3b8;">Custo Estimado em Gemas:</div>
+<div style="padding: 12px; background: rgba(255, 255, 255, 0.06); border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.06);">
+<div data-i18n="gacha_est_gems_lbl" style="font-size: 11px; color: #9BA1AE;">Custo Estimado em Gemas:</div>
 <div id="tab-gacha-gems-spent-lbl" style="font-size: 14px; font-weight: bold; color: #a78bfa; margin-top: 2px;">N/A</div>
 </div>
 </div>
 <!-- Lista Visual de Distribuição de Resultados -->
 <div style="margin-top: 16px;">
-<div style="font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
+<div style="font-size: 13px; font-weight: 600; color: #9BA1AE; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
 <span data-i18n="gacha_dist_prob_title">Distribuição Probabilística de Resultados:</span>
-<span data-i18n="gacha_dist_iters_count" style="font-size: 11px; color: #94a3b8;">10.000 Iterações</span>
+<span data-i18n="gacha_dist_iters_count" style="font-size: 11px; color: #9BA1AE;">10.000 Iterações</span>
 </div>
 <div id="tab-gacha-dist-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
 </div>
@@ -1537,7 +1537,7 @@
 <div class="gacha-subview" id="gacha-view-forecast" style="display: none; margin-top: 14px;">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px;">
 <!-- PAINEL DE CONFIGURAÇÃO DO FORECAST -->
-<div class="overview-card" style="margin-top: 0; background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(245, 158, 11, 0.05)); border: 1px solid rgba(245, 158, 11, 0.25);">
+<div class="overview-card" style="margin-top: 0; background: #16181C; border: 1px solid rgba(245, 158, 11, 0.25);">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
 <h3 style="margin: 0; font-size: 16px; color: #fbbf24; display: flex; align-items: center; gap: 8px;">
 <i class="fa-solid fa-calculator"></i> <span data-i18n="forecast_panel_title">Planejador de Banner</span>
@@ -1560,7 +1560,7 @@
 <input id="forecast-banner-type" type="hidden" value="character"/>
 <!-- Item Alvo -->
 <div style="margin-bottom: 14px;">
-<label data-i18n="forecast_target_item_lbl" id="lbl-forecast-target-item" style="font-size: 12px; color: #94a3b8; font-weight: 600;">Item Alvo do Planejamento:</label>
+<label data-i18n="forecast_target_item_lbl" id="lbl-forecast-target-item" style="font-size: 12px; color: #9BA1AE; font-weight: 600;">Item Alvo do Planejamento:</label>
 <select class="search-input" id="forecast-char-select" style="width: 100%; margin-top: 4px; padding: 10px;">
 <option data-i18n="gacha_loading_list" value="">Carregando lista...</option>
 </select>
@@ -1568,7 +1568,7 @@
 <!-- Meta e Nível Atual -->
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
 <div>
-<label data-i18n="forecast_cur_level_lbl" id="lbl-forecast-current-rank" style="font-size: 12px; color: #94a3b8;">Nível Atual:</label>
+<label data-i18n="forecast_cur_level_lbl" id="lbl-forecast-current-rank" style="font-size: 12px; color: #9BA1AE;">Nível Atual:</label>
 <select class="search-input" id="forecast-current-rank" style="width: 100%; margin-top: 4px;">
 <option data-i18n="gacha_opt_unowned" value="-1">Não possui</option>
 <option data-i18n="gacha_opt_c0_e0_m0" value="0">C0 / E0 / M0</option>
@@ -1581,7 +1581,7 @@
 </select>
 </div>
 <div>
-<label data-i18n="forecast_target_goal_lbl" id="lbl-forecast-target-rank" style="font-size: 12px; color: #94a3b8;">Meta Alvo:</label>
+<label data-i18n="forecast_target_goal_lbl" id="lbl-forecast-target-rank" style="font-size: 12px; color: #9BA1AE;">Meta Alvo:</label>
 <select class="search-input" id="forecast-target-rank" style="width: 100%; margin-top: 4px;">
 <option data-i18n="gacha_opt_c0_obtain" selected="" value="0">C0 / E0 (Obter 1º)</option>
 <option value="1">C1 / E1</option>
@@ -1596,15 +1596,15 @@
 <!-- Recursos Atuais (Pity, Garantido, Saldo) -->
 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px;">
 <div>
-<label data-i18n="forecast_saved_pulls_lbl" style="font-size: 11px; color: #94a3b8;">Invocações Acumuladas:</label>
+<label data-i18n="forecast_saved_pulls_lbl" style="font-size: 11px; color: #9BA1AE;">Invocações Acumuladas:</label>
 <sakuga-input class="sk-num-input" id="forecast-pulls-cur" inputmode="numeric" label="Tiros Disponiveis" min="0" style="margin-top: 4px;" type="text" value="30"/>
 </div>
 <div>
-<label data-i18n="forecast_cur_pity_lbl" style="font-size: 11px; color: #94a3b8;">Pity Atual (0-89):</label>
+<label data-i18n="forecast_cur_pity_lbl" style="font-size: 11px; color: #9BA1AE;">Pity Atual (0-89):</label>
 <sakuga-input class="sk-num-input" id="forecast-pity-cur" inputmode="numeric" label="Pity Atual" max="89" min="0" style="margin-top: 4px;" type="text" value="20"/>
 </div>
 <div>
-<label data-i18n="forecast_cur_5050_lbl" style="font-size: 11px; color: #94a3b8;">50/50 Atual:</label>
+<label data-i18n="forecast_cur_5050_lbl" style="font-size: 11px; color: #9BA1AE;">50/50 Atual:</label>
 <select class="search-input" id="forecast-guaranteed-cur" style="width: 100%; margin-top: 4px; font-size: 11px;">
 <option value="false">50/50</option>
 <option data-i18n="gacha_opt_guaranteed_simple" value="true">Garantido</option>
@@ -1614,10 +1614,10 @@
 <!-- Janela de Tempo (Dias até o término do Banner) -->
 <div style="margin-bottom: 16px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 4px;">
-<label data-i18n="forecast_time_window_lbl" style="font-size: 12px; color: #94a3b8; font-weight: 600;">Janela de Tempo (Até o Banner / Atualização):</label>
+<label data-i18n="forecast_time_window_lbl" style="font-size: 12px; color: #9BA1AE; font-weight: 600;">Janela de Tempo (Até o Banner / Atualização):</label>
 <div style="display: flex; align-items: center; gap: 6px;">
 <strong data-i18n="forecast_days_sample" id="forecast-days-val" style="color: #fbbf24; font-size: 13px;">21 dias</strong>
-<span id="forecast-target-date-lbl" style="font-size: 11px; color: #38bdf8; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); padding: 2px 8px; border-radius: 6px; font-weight: 600;">--/--/----</span>
+<span id="forecast-target-date-lbl" style="font-size: 11px; color: #38bdf8; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); padding: 2px 8px; border-radius: 4px; font-weight: 600;">--/--/----</span>
 </div>
 </div>
 <sakuga-slider id="forecast-days-slider" label="Janela de Tempo" max="120" min="1" step="1" unit="d" value="21"></sakuga-slider>
@@ -1636,15 +1636,15 @@
 <i class="fa-solid fa-clock" style="color: #fbbf24;"></i> <span data-i18n="forecast_phase_2_btn" id="forecast-phase-2-label">2ª Fase (20h)</span>
 </sakuga-button>
 </div>
-<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; background: rgba(0,0,0,0.25); padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.2);">
-<span data-i18n="forecast_arrival_day_lbl" style="font-size: 11px; color: #cbd5e1;"><i class="fa-regular fa-calendar-check" style="color: #38bdf8;"></i> Dia da Atualização / Chegada do Banner:</span>
-<input class="search-input" id="forecast-target-date-input" style="padding: 3px 8px; font-size: 11px; width: auto; color: #f8fafc; margin: 0;" type="date"/>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; background: rgba(0,0,0,0.25); padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.2);">
+<span data-i18n="forecast_arrival_day_lbl" style="font-size: 11px; color: #9BA1AE;"><i class="fa-regular fa-calendar-check" style="color: #38bdf8;"></i> Dia da Atualização / Chegada do Banner:</span>
+<input class="search-input" id="forecast-target-date-input" style="padding: 3px 8px; font-size: 11px; width: auto; color: #F2F4F8; margin: 0;" type="date"/>
 </div>
 </div>
 <!-- Toggles de Renda Futura -->
-<div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px; margin-bottom: 16px;">
-<div data-i18n="forecast_income_sources_title" style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 10px;">Fontes de Renda Ativas no Período:</div>
-<div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #e2e8f0;">
+<div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+<div data-i18n="forecast_income_sources_title" style="font-size: 11px; font-weight: 700; color: #9BA1AE; text-transform: uppercase; margin-bottom: 10px;">Fontes de Renda Ativas no Período:</div>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #F2F4F8;">
 <sakuga-checkbox checked="" disabled="" id="forecast-inc-daily"><span data-i18n="forecast_inc_daily">Missões Diárias (60 gemas/dia)</span></sakuga-checkbox>
 <sakuga-checkbox checked="" id="forecast-inc-pass"><span data-i18n="forecast_inc_pass">Passe da Lua / Express (+90 gemas/dia)</span></sakuga-checkbox>
 <sakuga-checkbox id="forecast-inc-bp"><span data-i18n="forecast_inc_bp">Passe de Batalha (Gnostic / Nameless)</span></sakuga-checkbox>
@@ -1657,41 +1657,41 @@
 </sakuga-button>
 </div>
 <!-- PAINEL DE RESULTADOS DA PROJEÇÃO E PARECER ESTRATÉGICO -->
-<div class="overview-card" id="forecast-results-panel" style="margin-top: 0; background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(16, 185, 129, 0.05)); border: 1px solid rgba(16, 185, 129, 0.25);">
+<div class="overview-card" id="forecast-results-panel" style="margin-top: 0; background: #16181C; border: 1px solid rgba(16, 185, 129, 0.25);">
 <h3 style="margin: 0 0 14px 0; font-size: 16px; color: #34d399; display: flex; align-items: center; gap: 8px;">
 <i class="fa-solid fa-chart-pie"></i> <span data-i18n="forecast_result_title">Projeção de Acúmulo &amp; Probabilidade</span>
 </h3>
 <!-- Card de Parecer Estratégico -->
-<div id="forecast-verdict-box" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 14px; margin-bottom: 16px;">
+<div id="forecast-verdict-box" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 14px; margin-bottom: 16px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-<span data-i18n="forecast_waiting_calc" id="forecast-verdict-badge" style="font-size: 11px; font-weight: 800; background: rgba(16, 185, 129, 0.25); color: #34d399; padding: 3px 10px; border-radius: 10px; text-transform: uppercase;">Aguardando Cálculo</span>
+<span data-i18n="forecast_waiting_calc" id="forecast-verdict-badge" style="font-size: 11px; font-weight: 800; background: rgba(16, 185, 129, 0.25); color: #34d399; padding: 3px 10px; border-radius: 6px; text-transform: uppercase;">Aguardando Cálculo</span>
 <span data-i18n="forecast_10k_iter" id="forecast-conf-tag" style="font-size: 11px; color: var(--text-muted);">10.000 iterações</span>
 </div>
-<div id="forecast-verdict-text" style="font-size: 13px; color: #e2e8f0; line-height: 1.5;">
+<div id="forecast-verdict-text" style="font-size: 13px; color: #F2F4F8; line-height: 1.5;">
 <span data-i18n="forecast_initial_hint">Configure os dados ao lado e clique em Calcular Projeção para simular as chances da sua conta.</span>
 </div>
 </div>
 <!-- KPIs Principais da Projeção -->
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px;">
-<div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 10px; text-align: center;">
+<div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255, 255, 255, 0.06); padding: 12px; border-radius: 6px; text-align: center;">
 <span data-i18n="forecast_kpi_chance_lbl" style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Chance Projetada</span>
 <strong id="forecast-kpi-chance" style="font-size: 22px; color: #34d399; display: block; margin-top: 2px;">--%</strong>
-<span id="forecast-kpi-f2p-comp" style="font-size: 10px; color: #94a3b8; display: block;">(F2P: --%)</span>
+<span id="forecast-kpi-f2p-comp" style="font-size: 10px; color: #9BA1AE; display: block;">(F2P: --%)</span>
 </div>
-<div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 10px; text-align: center;">
+<div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255, 255, 255, 0.06); padding: 12px; border-radius: 6px; text-align: center;">
 <span data-i18n="forecast_kpi_total_lbl" style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Total de Invocações Projetadas</span>
 <strong id="forecast-kpi-total-pulls" style="font-size: 22px; color: #fbbf24; display: block; margin-top: 2px;">--</strong>
 <span id="forecast-kpi-future-add" style="font-size: 10px; color: #38bdf8; display: block;">+-- novos</span>
 </div>
-<div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 10px; text-align: center;">
+<div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255, 255, 255, 0.06); padding: 12px; border-radius: 6px; text-align: center;">
 <span data-i18n="forecast_kpi_worst_lbl" style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Garantia 100% (Worst-case)</span>
 <strong id="forecast-kpi-worst-case" style="font-size: 22px; color: #f87171; display: block; margin-top: 2px;">--</strong>
 <span data-i18n="forecast_missing_pulls_lbl" id="forecast-kpi-missing-pulls" style="font-size: 10px; color: #fca5a5; display: block;">Faltam -- invocações</span>
 </div>
 </div>
 <!-- Detalhamento da Renda (Income Breakdown) -->
-<div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px; margin-bottom: 16px;">
-<div style="font-size: 11px; font-weight: 700; color: #cbd5e1; text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between;">
+<div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+<div style="font-size: 11px; font-weight: 700; color: #9BA1AE; text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between;">
 <span data-i18n="forecast_income_comp_lbl">Composição de Recursos Futuros:</span>
 <span data-i18n="forecast_total_pulls_lbl" id="forecast-breakdown-total-lbl" style="color: #fbbf24;">-- invocações</span>
 </div>
@@ -1701,8 +1701,8 @@
 </div>
 <!-- Ações: Salvar Meta no SQLite + Prioridade -->
 <div style="display: flex; flex-direction: column; gap: 10px;">
-<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06);">
-<span style="font-size: 12px; color: #cbd5e1; font-weight: 600;">Prioridade da Meta:</span>
+<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-radius: 6px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255, 255, 255, 0.06);">
+<span style="font-size: 12px; color: #9BA1AE; font-weight: 600;">Prioridade da Meta:</span>
 <sakuga-rating id="forecast-goal-priority-rating" label="Prioridade da Meta de Banner" value="4"></sakuga-rating>
 </div>
 <sakuga-button class="sk-block sk-sm sk-accent-emerald" id="btn-save-forecast-goal">
@@ -1750,7 +1750,7 @@
 </div>
 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
 <!-- Seletor de Jogo -->
-<div style="display: flex; gap: 4px; background: rgba(0,0,0,0.4); padding: 3px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+<div style="display: flex; gap: 4px; background: rgba(0,0,0,0.4); padding: 3px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">
 <sakuga-button class="filter-btn active tracker-game-btn sk-xs" data-game="hsr" onclick="window.switchGachaTrackerGame('hsr')" variant="secondary">HSR</sakuga-button>
 <sakuga-button class="filter-btn tracker-game-btn sk-xs" data-game="genshin" onclick="window.switchGachaTrackerGame('genshin')" variant="secondary">Genshin</sakuga-button>
 <sakuga-button class="filter-btn tracker-game-btn sk-xs" data-game="zzz" onclick="window.switchGachaTrackerGame('zzz')" variant="secondary">ZZZ</sakuga-button>
@@ -1771,7 +1771,7 @@
 </div>
 </div>
 <!-- Card de Resumo de Sorte Global -->
-<div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+<div style="background: #16181C; border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
 <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
 <div style="display: flex; flex-direction: column;">
 <span data-i18n="tracker_kpi_total_pulls" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Total de Invocações Registradas:</span>
@@ -1789,7 +1789,7 @@
 </div>
 </div>
 <div>
-<span data-i18n="tracker_no_data" id="tracker-luck-badge" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; padding: 5px 14px; border-radius: 20px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8;">
+<span data-i18n="tracker_no_data" id="tracker-luck-badge" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; padding: 5px 14px; border-radius: 8px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8;">
                                     Sem dados
                                 </span>
 </div>
@@ -1799,10 +1799,10 @@
 <!-- Renderizado dinamicamente via JS de acordo com o jogo (Genshin, HSR ou ZZZ) -->
 </div>
 <!-- Seção: Histórico Completo de Invocações com Miniaturas de Itens e Filtros -->
-<div style="margin-top: 28px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 16px; padding: 20px;">
+<div style="margin-top: 28px; background: #16181C; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 20px;">
 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px;">
 <div style="display: flex; align-items: center; gap: 10px;">
-<div style="width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, #0284c7, #38bdf8); display: flex; align-items: center; justify-content: center; color: #fff;">
+<div style="width: 36px; height: 36px; border-radius: 6px; background: linear-gradient(135deg, #0284c7, #38bdf8); display: flex; align-items: center; justify-content: center; color: #fff;">
 <i class="fa-solid fa-clock-rotate-left"></i>
 </div>
 <div>
@@ -1814,7 +1814,7 @@
 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
 <div style="display: flex; align-items: center; gap: 6px;">
 <span data-i18n="tracker_lbl_banner" style="font-size: 11px; color: var(--text-muted); font-weight: 700;">Banner:</span>
-<select id="tracker-history-filter-banner" onchange="window.filterGachaTrackerHistory()" style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: #fff; font-size: 12px; padding: 6px 10px;">
+<select id="tracker-history-filter-banner" onchange="window.filterGachaTrackerHistory()" style="background: #16181C; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color: #fff; font-size: 12px; padding: 6px 10px;">
 <option data-i18n="tracker_opt_all_banners" value="all">Todos os Banners</option>
 <option data-i18n="filter_character" value="character">Personagem</option>
 <option data-i18n="tracker_opt_weapon_event" value="weapon">Arma / Cone / Motor</option>
@@ -1827,7 +1827,7 @@
 </div>
 <div style="display: flex; align-items: center; gap: 6px;">
 <span data-i18n="tracker_lbl_rarity" style="font-size: 11px; color: var(--text-muted); font-weight: 700;">Raridade:</span>
-<select id="tracker-history-filter-rarity" onchange="window.filterGachaTrackerHistory()" style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: #fff; font-size: 12px; padding: 6px 10px;">
+<select id="tracker-history-filter-rarity" onchange="window.filterGachaTrackerHistory()" style="background: #16181C; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color: #fff; font-size: 12px; padding: 6px 10px;">
 <option data-i18n="tracker_opt_all_rarities" value="all">Todas as Raridades</option>
 <option data-i18n="tracker_opt_5star" value="5">⭐⭐⭐⭐⭐ (5 Estrelas)</option>
 <option data-i18n="tracker_opt_4star" value="4">⭐⭐⭐⭐ (4 Estrelas)</option>
@@ -1856,7 +1856,7 @@
 </section>
 <!-- ABA CENTRAL DE FARM DIÁRIO -->
 <section class="tab-pane" id="tab-farm">
-<div class="game-banner" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(15, 23, 42, 0.9)); border-bottom: 1px solid rgba(16, 185, 129, 0.3);">
+<div class="game-banner" style="background: #16181C; border-bottom: 1px solid rgba(16, 185, 129, 0.3);">
 <div class="banner-overlay">
 <h2><i class="fa-solid fa-wheat-awn" style="color: #10b981;"></i> <span data-i18n="farm_banner_title">Planejador de Cultivo Diário</span></h2>
 <p data-i18n="farm_banner_desc">Calendário de rotação de domínios e recomendação personalizada de gasto de energia</p>
@@ -1877,7 +1877,7 @@
 </section>
 <!-- ABA RELÍQUIAS LIXO & CONSELHEIRO DE SÍNTESE -->
 <section class="tab-pane" id="tab-trash">
-<div class="game-banner" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(15, 23, 42, 0.9)); border-bottom: 1px solid rgba(239, 68, 68, 0.3);">
+<div class="game-banner" style="background: #16181C; border-bottom: 1px solid rgba(239, 68, 68, 0.3);">
 <div class="banner-overlay">
 <h2><i class="fa-solid fa-trash-can" style="color: #ef4444;"></i> <span data-i18n="trash_banner_title">Filtro de Descarte &amp; Síntese</span></h2>
 <p data-i18n="trash_banner_desc">Peças com substatus fracos para reciclar e recomendações de síntese.</p>
@@ -1912,7 +1912,7 @@
 </section>
 <!-- ABA ÍNDICE DE SORTE & EFICIÊNCIA -->
 <section class="tab-pane" id="tab-luck">
-<div class="game-banner" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(15, 23, 42, 0.95)); border-bottom: 1px solid rgba(16, 185, 129, 0.35);">
+<div class="game-banner" style="background: #16181C; border-bottom: 1px solid rgba(16, 185, 129, 0.35);">
 <div class="banner-overlay">
 <h2><i class="fa-solid fa-clover" style="color: #10b981;"></i> <span data-i18n="luck_banner_title">Índice de Sorte &amp; Eficiência de Rolagens</span></h2>
 <p data-i18n="luck_banner_desc">Qualidade média das rolagens 5★, God Roll e Cursed Roll da conta</p>
@@ -1932,14 +1932,14 @@
 <div id="tab-luck-body">
 <div style="text-align: center; padding: 60px 20px;">
 <i class="fa-solid fa-spinner fa-spin" style="font-size: 32px; color: #10b981; margin-bottom: 16px;"></i>
-<p data-i18n="luck_analyzing_lbl" style="color: #94a3b8; font-size: 15px;">Analisando estatísticas de sorte das relíquias...</p>
+<p data-i18n="luck_analyzing_lbl" style="color: #9BA1AE; font-size: 15px;">Analisando estatísticas de sorte das relíquias...</p>
 </div>
 </div>
 </div>
 </section>
 <!-- ABA TIER LIST & AUDIT -->
 <section class="tab-pane" id="tab-audit">
-<div class="game-banner" style="background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(15, 23, 42, 0.9)); border-bottom: 1px solid rgba(168, 85, 247, 0.3);">
+<div class="game-banner" style="background: #16181C; border-bottom: 1px solid rgba(168, 85, 247, 0.3);">
 <div class="banner-overlay">
 <h2><i class="fa-solid fa-trophy" style="color: #a855f7;"></i> <span data-i18n="audit_banner_title">Tier List do Roster</span></h2>
 <p data-i18n="audit_banner_desc">Tier list do elenco por Roll Value (RV) e lacunas de elementos ou funções</p>
@@ -2033,19 +2033,19 @@
 </div>
 </div>
 <!-- PAINEL SELECIONADOR DE TIMES (TEAM BUILDER) -->
-<div class="team-builder-panel" style="flex: 1; min-width: 280px; max-width: 380px; display: flex; flex-direction: column; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: 16px; backdrop-filter: blur(12px); padding: 16px;">
+<div class="team-builder-panel" style="flex: 1; min-width: 280px; max-width: 380px; display: flex; flex-direction: column; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
 <div class="panel-header" style="margin-bottom: 12px;">
 <h3 style="margin-top: 0; margin-bottom: 6px; font-size: 15px; color: var(--text-primary); display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-users" style="color: #a78bfa;"></i> <span data-i18n="chat_team_builder_title">Montador de Times</span></h3>
 <p data-i18n="chat_team_builder_desc" style="margin: 0; font-size: 11px; color: var(--text-secondary); line-height: 1.4;">Selecione o jogo e monte sua equipe abaixo para que a IA analise a sinergia e recomende melhorias de combate.</p>
 </div>
 <div class="panel-select-game" style="margin-bottom: 12px;">
-<select id="team-game-select" style="width: 100%; padding: 8px; font-size: 13px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 8px;">
+<select id="team-game-select" style="width: 100%; padding: 8px; font-size: 13px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 6px;">
 <option value="hsr">Honkai: Star Rail</option>
 <option value="genshin">Genshin Impact</option>
 <option value="zzz">Zenless Zone Zero</option>
 </select>
 </div>
-<div class="team-chars-grid" id="team-characters-grid" style="flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: rgba(0,0,0,0.15); padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 12px;">
+<div class="team-chars-grid" id="team-characters-grid" style="flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: rgba(0,0,0,0.15); padding: 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.06); margin-bottom: 12px;">
 <!-- Inserido via JS -->
 </div>
 <div class="panel-actions">
@@ -2101,7 +2101,7 @@
 <!-- Status e Máscara Atual -->
 <div class="security-masked-preview" id="cfg-cookies-summary-box">
 <span data-i18n="cfg_vault_no_cookies" id="cfg-cookies-preview-text"><i class="fa-solid fa-lock"></i> Nenhum cookie configurado no cofre.</span>
-<span id="cfg-cookies-status-tag" style="font-size: 11px; background: rgba(16, 185, 129, 0.2); color: #34d399; padding: 2px 8px; border-radius: 6px; font-weight: 700;">DPAPI</span>
+<span id="cfg-cookies-status-tag" style="font-size: 11px; background: rgba(16, 185, 129, 0.2); color: #34d399; padding: 2px 8px; border-radius: 4px; font-weight: 700;">DPAPI</span>
 </div>
 <div class="input-group" style="margin-top: 12px;">
 <label data-i18n="cfg_cookies_label_input" style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Inserir/Atualizar Novos Cookies (Campo Descartável):</label>
@@ -2135,7 +2135,7 @@
 <sakuga-toggle class="sk-toggle-inline" id="cfg-pin-enabled" label="Ativar Proteção por PIN"></sakuga-toggle>
 <span class="sk-toggle-row-label" data-i18n="cfg_pin_screen_label">Ativar Proteção de Tela por PIN</span>
 </label>
-<div id="cfg-pin-config-box" style="display: none; background: rgba(0,0,0,0.25); padding: 14px; border-radius: 10px; border: 1px solid rgba(236,72,153,0.3);">
+<div id="cfg-pin-config-box" style="display: none; background: rgba(0,0,0,0.25); padding: 14px; border-radius: 6px; border: 1px solid rgba(236,72,153,0.3);">
 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
 <sakuga-input class="sk-inline-input" id="cfg-new-pin" label="Novo PIN de Acesso" placeholder="Digite 4 a 6 dígitos" style="width: 190px;" type="password"></sakuga-input>
 <sakuga-button class="sk-sm sk-accent-pink" data-i18n="cfg_pin_save_btn" id="btn-save-pin">Gravar PIN</sakuga-button>
@@ -2175,7 +2175,7 @@
 <sakuga-button class="sk-sm sk-accent-emerald" data-i18n="cfg_checkin_claim_now_btn" id="btn-manual-checkin"><i class="fa-solid fa-gift"></i> Resgatar Recompensas Agora</sakuga-button>
 <span class="btn-info" data-i18n="cfg_checkin_btn_info">Executa o check-in diário para todas as contas vinculadas.</span>
 </div>
-<div id="checkin-logs-container" style="display: none; margin-top: 12px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 12px;">
+<div id="checkin-logs-container" style="display: none; margin-top: 12px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 12px;">
 <strong data-i18n="cfg_checkin_logs_today" style="display: block; margin-bottom: 6px;">Logs de check-in de hoje:</strong>
 <ul id="checkin-logs-list" style="margin-left: 16px; color: var(--text-secondary); line-height: 1.6; list-style: disc;">
 <!-- Preenchido via JS -->
@@ -2197,7 +2197,7 @@
 <div class="config-section config-section--wide" style="border-top: 2px solid rgba(56, 189, 248, 0.35);">
 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
 <h3 data-i18n="cfg_notif_proactive_title" style="margin: 0; color: #38bdf8;"><i class="fa-solid fa-bell" style="color: #38bdf8;"></i> Notificações Proativas (Discord &amp; Telegram)</h3>
-<span data-i18n="cfg_notif_assistant_tag" style="font-size: 11px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 2px 8px; border-radius: 6px; font-weight: 700; border: 1px solid rgba(56, 189, 248, 0.3);">ASSISTENTE AUTÔNOMO</span>
+<span data-i18n="cfg_notif_assistant_tag" style="font-size: 11px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 2px 8px; border-radius: 4px; font-weight: 700; border: 1px solid rgba(56, 189, 248, 0.3);">ASSISTENTE AUTÔNOMO</span>
 </div>
 <p class="section-desc" data-i18n="cfg_notif_channels_desc">Receba avisos instantâneos no seu celular ou servidor Discord sem precisar abrir o navegador: energia prestes a estourar, check-in concluído e novos códigos resgatados.</p>
 <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 12px;">
@@ -2208,7 +2208,7 @@
 <!-- Painel de Canais (Discord & Telegram) -->
 <div class="config-notif-channels-grid">
 <!-- Discord Webhook -->
-<div style="background: rgba(88, 101, 242, 0.08); border: 1px solid rgba(88, 101, 242, 0.25); border-radius: 10px; padding: 14px;">
+<div style="background: rgba(88, 101, 242, 0.08); border: 1px solid rgba(88, 101, 242, 0.25); border-radius: 6px; padding: 14px;">
 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
 <i class="fa-brands fa-discord" style="color: #5865f2; font-size: 18px;"></i>
 <strong data-i18n="cfg_notif_discord_webhook" style="font-size: 13px; color: #fff;">Discord Webhook</strong>
@@ -2217,7 +2217,7 @@
 <span data-i18n="cfg_notif_discord_desc" style="font-size: 11px; color: var(--text-muted); margin-top: 6px; display: block;">Cole a URL do Webhook do canal do seu servidor Discord.</span>
 </div>
 <!-- Telegram Bot -->
-<div style="background: rgba(0, 136, 204, 0.08); border: 1px solid rgba(0, 136, 204, 0.25); border-radius: 10px; padding: 14px;">
+<div style="background: rgba(0, 136, 204, 0.08); border: 1px solid rgba(0, 136, 204, 0.25); border-radius: 6px; padding: 14px;">
 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
 <i class="fa-brands fa-telegram" style="color: #0088cc; font-size: 18px;"></i>
 <strong data-i18n="cfg_notif_telegram_bot" style="font-size: 13px; color: #fff;">Telegram Bot API</strong>
@@ -2229,7 +2229,7 @@
 <span data-i18n="cfg_notif_telegram_desc" style="font-size: 11px; color: var(--text-muted); margin-top: 6px; display: block;">Obtenha o Token via @BotFather e seu Chat ID via @userinfobot.</span>
 </div>
 <!-- Windows Native Toast -->
-<div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 14px;">
+<div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 6px; padding: 14px;">
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
 <div style="display: flex; align-items: center; gap: 8px;">
 <i class="fa-brands fa-windows" style="color: #38bdf8; font-size: 18px;"></i>
@@ -2242,7 +2242,7 @@
                                     </span>
 </div>
 <!-- Web / Browser Notifications -->
-<div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 10px; padding: 14px;">
+<div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 6px; padding: 14px;">
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
 <div style="display: flex; align-items: center; gap: 8px;">
 <i class="fa-solid fa-globe" style="color: #10b981; font-size: 18px;"></i>
@@ -2259,21 +2259,21 @@
 </div>
 </div>
 <!-- Gatilhos de Notificação -->
-<div style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px;">
-<strong data-i18n="cfg_notif_triggers_header" style="font-size: 12px; color: #cbd5e1; display: block; margin-bottom: 10px;">Gatilhos de Notificação Ativos:</strong>
+<div style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: 6px; padding: 14px;">
+<strong data-i18n="cfg_notif_triggers_header" style="font-size: 12px; color: #9BA1AE; display: block; margin-bottom: 10px;">Gatilhos de Notificação Ativos:</strong>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
 <sakuga-checkbox checked="" id="cfg-notif-checkin"><span data-i18n="cfg_notif_trig_checkin">🎁 Recompensas de Check-in</span></sakuga-checkbox>
 <sakuga-checkbox checked="" id="cfg-notif-energy"><span data-i18n="cfg_notif_trigger_energy">🔋 Alerta de Energia / Resina</span></sakuga-checkbox>
 <sakuga-checkbox checked="" id="cfg-notif-endgame"><span data-i18n="cfg_notif_trigger_endgame">⚔️ Vencimento de Endgame</span></sakuga-checkbox>
 <sakuga-checkbox checked="" id="cfg-notif-codes"><span data-i18n="cfg_notif_trigger_codes">💎 Códigos Promocionais</span></sakuga-checkbox>
 </div>
-<div style="display: flex; align-items: center; gap: 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05); flex-wrap: wrap;">
+<div style="display: flex; align-items: center; gap: 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.06); flex-wrap: wrap;">
 <label data-i18n="cfg_notif_energy_label" style="font-size: 12px; color: var(--text-secondary);">Disparar alerta de energia em:</label>
 <div style="min-width: 240px; flex: 1; max-width: 340px;">
 <sakuga-slider id="cfg-notif-energy-threshold" label="Limiar de Alerta de Energia" max="100" min="50" step="5" unit="%" value="90"></sakuga-slider>
 </div>
 </div>
-<div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 8px;">
+<div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); display: flex; flex-direction: column; gap: 8px;">
 <label class="sk-toggle-row">
 <sakuga-toggle class="sk-toggle-inline" id="cfg-notif-quiet-hours-enabled" label="Horário de Silêncio"></sakuga-toggle>
 <span class="sk-toggle-row-label">🌙 <strong data-i18n="cfg_notif_quiet_hours">Horário de Silêncio / Não Perturbe</strong> <span data-i18n="cfg_notif_quiet_hours_hint" style="font-weight: 400; color: var(--text-muted);">(Silencia alertas sonoros de energia de madrugada)</span></span>
@@ -2299,26 +2299,26 @@
 <div class="config-section config-section--wide" style="border-top: 2px solid rgba(16, 185, 129, 0.35);">
 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
 <h3 data-i18n="cfg_datamines_title" style="margin: 0; color: #10b981;"><i class="fa-solid fa-database" style="color: #10b981;"></i> Dados Estáticos &amp; Datamines (GitHub / HoYoWiki)</h3>
-<span data-i18n="cfg_datamines_tag" style="font-size: 11px; background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 2px 8px; border-radius: 6px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);">ZERO SCRAPING FRÁGIL</span>
+<span data-i18n="cfg_datamines_tag" style="font-size: 11px; background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 2px 8px; border-radius: 4px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);">ZERO SCRAPING FRÁGIL</span>
 </div>
 <p class="section-desc" data-i18n="cfg_sync_manifest_desc">Sincroniza automaticamente informações estruturadas de personagens, livros de talentos, materiais de ascensão e rotações de domínios via repositórios do GitHub (GenshinData, StarRailRes, ZenlessData) e APIs da HoYoWiki.</p>
 <!-- Status dos Jogos -->
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px;">
-<div style="background: rgba(15,23,42,0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px;">
+<div style="background: #16181C; border: 1px solid var(--border-color); border-radius: 6px; padding: 12px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
 <strong style="color: #38bdf8; font-size: 13px;"><i class="fa-solid fa-wind"></i> Genshin Impact</strong>
 <span data-i18n="cfg_sync_offline_ready" id="static-status-genshin-tag" style="font-size: 10px; background: rgba(16,185,129,0.2); color: #34d399; padding: 2px 6px; border-radius: 4px;">Offline Ready</span>
 </div>
 <div data-i18n="cfg_sync_loading_manifest" id="static-status-genshin-desc" style="font-size: 11px; color: var(--text-secondary);">Carregando manifesto...</div>
 </div>
-<div style="background: rgba(15,23,42,0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px;">
+<div style="background: #16181C; border: 1px solid var(--border-color); border-radius: 6px; padding: 12px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
 <strong style="color: #a855f7; font-size: 13px;"><i class="fa-solid fa-train"></i> Honkai: Star Rail</strong>
 <span data-i18n="cfg_sync_offline_ready" id="static-status-hsr-tag" style="font-size: 10px; background: rgba(16,185,129,0.2); color: #34d399; padding: 2px 6px; border-radius: 4px;">Offline Ready</span>
 </div>
 <div data-i18n="cfg_sync_loading_manifest" id="static-status-hsr-desc" style="font-size: 11px; color: var(--text-secondary);">Carregando manifesto...</div>
 </div>
-<div style="background: rgba(15,23,42,0.6); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px;">
+<div style="background: #16181C; border: 1px solid var(--border-color); border-radius: 6px; padding: 12px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
 <strong style="color: #f59e0b; font-size: 13px;"><i class="fa-solid fa-bolt"></i> Zenless Zone Zero</strong>
 <span data-i18n="cfg_sync_offline_ready" id="static-status-zzz-tag" style="font-size: 10px; background: rgba(16,185,129,0.2); color: #34d399; padding: 2px 6px; border-radius: 4px;">Offline Ready</span>
@@ -2387,7 +2387,7 @@
 </section>
 <!-- ABA TIMELINE DE EVOLUÇÃO -->
 <section class="tab-pane" id="tab-history">
-<div class="game-banner" style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(15, 23, 42, 0.95)); border-bottom: 1px solid rgba(236, 72, 153, 0.4);">
+<div class="game-banner" style="background: #16181C; border-bottom: 1px solid rgba(236, 72, 153, 0.4);">
 <div class="banner-overlay" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
 <div>
 <h2><i class="fa-solid fa-chart-line" style="color: #ec4899;"></i> <span data-i18n="history_banner_title">Linha do Tempo (Evolução da Conta)</span></h2>
@@ -2412,13 +2412,13 @@
 </section>
 <!-- ABA CÓDIGOS PROMOCIONAIS -->
 <section class="tab-pane" id="tab-codes">
-<div class="game-banner" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(15, 23, 42, 0.9)); border-bottom: 1px solid rgba(245, 158, 11, 0.3);">
+<div class="game-banner" style="background: #16181C; border-bottom: 1px solid rgba(245, 158, 11, 0.3);">
 <div class="banner-overlay" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
 <div>
 <h2><i class="fa-solid fa-gift" style="color: #f59e0b;"></i> <span data-i18n="codes_banner_title">Gerenciador e Resgate de Códigos Promocionais</span></h2>
 <p data-i18n="codes_banner_desc">Busca e resgate automático de códigos de Gemas, Jades Estelares e Polychromes via API da HoYoverse</p>
 </div>
-<div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); padding: 6px 14px; border-radius: 20px; color: #fbbf24; font-size: 12px; font-weight: 700;">
+<div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); padding: 6px 14px; border-radius: 8px; color: #fbbf24; font-size: 12px; font-weight: 700;">
 <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="codes_auto_badge">Auto-Redeem em Segundo Plano Ativo (a cada 3h)</span>
 </div>
 </div>
@@ -3002,7 +3002,7 @@
 </div>
 </div>
 <!-- Otimizador IA de Build -->
-<div class="inspector-card ai-optimizer-card" style="display: none; border: 1px solid rgba(167, 139, 250, 0.25); background: rgba(167, 139, 250, 0.03); border-radius: 12px;">
+<div class="inspector-card ai-optimizer-card" style="display: none; border: 1px solid rgba(167, 139, 250, 0.25); background: rgba(167, 139, 250, 0.03); border-radius: 8px;">
 <div class="ai-opt-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
 <h4 style="margin-bottom: 0; color: #a78bfa; display: flex; align-items: center; gap: 6px; font-size: 13px;"><i class="fa-solid fa-brain"></i> <span data-i18n="ins_card_ai_optimizer">Otimizador de Build IA</span></h4>
 <sakuga-button class="sk-xs" data-i18n="btn_analyze" id="btn-ai-optimize" variant="secondary">Analisar</sakuga-button>
@@ -3014,7 +3014,7 @@
 <ul class="ai-opt-suggestions" id="ins-ai-suggestions" style="display: none; font-size: 12px; color: var(--text-secondary); line-height: 1.5; padding-left: 20px;"></ul>
 </div>
 <!-- Calculadora de Ascensão -->
-<div class="inspector-card ascension-calc-card" style="border: 1px solid rgba(14, 165, 233, 0.25); background: rgba(14, 165, 233, 0.03); border-radius: 12px; margin-bottom: 0; padding: 12px;">
+<div class="inspector-card ascension-calc-card" style="border: 1px solid rgba(14, 165, 233, 0.25); background: rgba(14, 165, 233, 0.03); border-radius: 8px; margin-bottom: 0; padding: 12px;">
 <h4 style="margin-top: 0; margin-bottom: 8px; color: #38bdf8; display: flex; align-items: center; gap: 6px; font-size: 13px;"><i class="fa-solid fa-calculator"></i> <span data-i18n="farm_calc_title">Calculadora de Ascensão</span></h4>
 <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
 <label data-i18n="target_lvl_lbl" for="ins-asc-target" style="font-size: 11px; color: var(--text-secondary);">Nível Alvo:</label>
@@ -3026,7 +3026,7 @@
 </select>
 <sakuga-button class="sk-xs sk-accent-cyan" data-i18n="btn_calculate" id="btn-ins-asc-calculate" style="margin-left: auto;" variant="secondary">Calcular</sakuga-button>
 </div>
-<div id="ins-asc-results" style="display: none; font-size: 11px; color: var(--text-secondary); background: rgba(0,0,0,0.2); padding: 8px; border-radius: 6px; margin-top: 8px; border: 1px solid rgba(255,255,255,0.05); line-height: 1.5;">
+<div id="ins-asc-results" style="display: none; font-size: 11px; color: var(--text-secondary); background: rgba(0,0,0,0.2); padding: 8px; border-radius: 4px; margin-top: 8px; border: 1px solid rgba(255, 255, 255, 0.06); line-height: 1.5;">
 <!-- Inserido dinamicamente via JS -->
 </div>
 </div>
@@ -3034,20 +3034,20 @@
 <!-- COLUNA DIREITA: CONSTELAÇÕES, HABILIDADES E PEÇAS DE ARTEFATO -->
 <div class="inspector-col inspector-col--right">
 <!-- Seção: Constelações / Eidolons / Mindscapes -->
-<div class="inspector-card ranks-card" id="ins-ranks-card" style="border: 1px solid rgba(245, 158, 11, 0.25); background: rgba(245, 158, 11, 0.03); border-radius: 12px; margin-bottom: 0; padding: 14px;">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px;">
+<div class="inspector-card ranks-card" id="ins-ranks-card" style="border: 1px solid rgba(245, 158, 11, 0.25); background: rgba(245, 158, 11, 0.03); border-radius: 8px; margin-bottom: 0; padding: 14px;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding-bottom: 8px;">
 <h4 id="ins-ranks-title" style="margin: 0; color: #fbbf24; display: flex; align-items: center; gap: 6px; font-size: 13px; border: none; padding: 0;">
 <i class="fa-solid fa-star-of-life"></i> <span data-i18n="ins_card_ranks">Constelações &amp; Eidolons</span>
 </h4>
-<span class="ins-ranks-count-badge" id="ins-ranks-badge" style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: rgba(245, 158, 11, 0.2); color: #fbbf24;">C0</span>
+<span class="ins-ranks-count-badge" id="ins-ranks-badge" style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(245, 158, 11, 0.2); color: #fbbf24;">C0</span>
 </div>
 <div class="ranks-grid" id="ins-ranks-grid">
 <!-- Inserido dinamicamente via JS -->
 </div>
 </div>
 <!-- Seção: Talentos & Habilidades / Rastros -->
-<div class="inspector-card skills-card" id="ins-skills-card" style="border: 1px solid rgba(168, 85, 247, 0.25); background: rgba(168, 85, 247, 0.03); border-radius: 12px; margin-bottom: 0; padding: 14px;">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px;">
+<div class="inspector-card skills-card" id="ins-skills-card" style="border: 1px solid rgba(168, 85, 247, 0.25); background: rgba(168, 85, 247, 0.03); border-radius: 8px; margin-bottom: 0; padding: 14px;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding-bottom: 8px;">
 <h4 id="ins-skills-title" style="margin: 0; color: #c084fc; display: flex; align-items: center; gap: 6px; font-size: 13px; border: none; padding: 0;">
 <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="ins_card_skills">Talentos &amp; Habilidades</span>
 </h4>
@@ -3058,19 +3058,19 @@
 </div>
 </div>
 <!-- Comparador de Metas Gerais (Benchmarks) -->
-<div class="inspector-card" id="ins-benchmarks-card" style="display: none; border: 1px solid rgba(245, 158, 11, 0.25); background: rgba(245, 158, 11, 0.03); border-radius: 12px; margin-bottom: 0; padding: 12px;">
+<div class="inspector-card" id="ins-benchmarks-card" style="display: none; border: 1px solid rgba(245, 158, 11, 0.25); background: rgba(245, 158, 11, 0.03); border-radius: 8px; margin-bottom: 0; padding: 12px;">
 <h4 style="margin-top: 0; margin-bottom: 8px; color: #f59e0b; display: flex; align-items: center; gap: 6px; font-size: 13px;"><i class="fa-solid fa-gauge-high"></i> <span data-i18n="ins_card_benchmarks">Comparador de Metas Gerais</span></h4>
 <div id="ins-benchmarks-list" style="font-size: 11px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 6px; line-height: 1.5;">
 <!-- Inserido dinamicamente via JS -->
 </div>
 </div>
 <!-- Breakpoints de Ação & Speed Tuning (MoC / Ciclos) -->
-<div class="inspector-card" id="ins-breakpoints-card" style="display: none; border: 1px solid rgba(56, 189, 248, 0.35); background: linear-gradient(135deg, rgba(56, 189, 248, 0.05), rgba(168, 85, 247, 0.05)); border-radius: 12px; margin-bottom: 0; padding: 14px; box-shadow: 0 4px 15px rgba(56, 189, 248, 0.05);">
+<div class="inspector-card" id="ins-breakpoints-card" style="display: none; border: 1px solid rgba(56, 189, 248, 0.35); background: linear-gradient(135deg, rgba(56, 189, 248, 0.05), rgba(168, 85, 247, 0.05)); border-radius: 8px; margin-bottom: 0; padding: 14px; box-shadow: none;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
 <h4 style="margin: 0; color: #38bdf8; display: flex; align-items: center; gap: 6px; font-size: 13px;">
 <i class="fa-solid fa-stopwatch-20"></i> <span data-i18n="ins_card_breakpoints">Breakpoints de Ação &amp; Speed Tuning</span>
 </h4>
-<span id="ins-breakpoints-summary-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 9999px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #7dd3fc; font-weight: 600;">
+<span id="ins-breakpoints-summary-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #7dd3fc; font-weight: 600;">
 </span>
 </div>
 <div id="ins-breakpoints-list" style="font-size: 12px; display: flex; flex-direction: column; gap: 10px;">
@@ -3090,10 +3090,10 @@
 <!-- PAINEL 2: COMPARADOR SIDE-BY-SIDE -->
 <div class="inspector-panel" id="panel-compare" style="display: none;">
 <!-- CARD DE SCORE DE CONFORMIDADE META -->
-<div class="inspector-card meta-summary-card" id="ins-meta-score-card" style="display: none; margin-bottom: 12px; padding: 14px; border-radius: 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08);">
+<div class="inspector-card meta-summary-card" id="ins-meta-score-card" style="display: none; margin-bottom: 12px; padding: 14px; border-radius: 8px; background: #16181C; border: 1px solid rgba(255, 255, 255, 0.08);">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
 <div style="display: flex; align-items: center; gap: 8px;">
-<span class="meta-tier-badge" id="ins-meta-tier-badge" style="padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase;">S-Tier</span>
+<span class="meta-tier-badge" id="ins-meta-tier-badge" style="padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 800; text-transform: uppercase;">S-Tier</span>
 <span data-i18n="meta_compliance" style="font-weight: 600; font-size: 13px; color: var(--text-primary);">Conformidade com o Metagame</span>
 </div>
 <span id="ins-meta-score-pct" style="font-size: 14px; font-weight: 800; color: var(--color-success);">0%</span>
@@ -3129,7 +3129,7 @@
 <div class="inspector-card">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
 <h4 style="margin: 0;"><i class="fa-solid fa-scale-balanced"></i> <span data-i18n="side_by_side_comparison">Comparação Lado a Lado</span></h4>
-<span data-i18n="badge_metagame_benchmark" id="ins-compare-game-tag" style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.06); color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Metagame Benchmark</span>
+<span data-i18n="badge_metagame_benchmark" id="ins-compare-game-tag" style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Metagame Benchmark</span>
 </div>
 <p class="section-desc" data-i18n="side_by_side_desc" style="margin-bottom: 12px; font-size: 11px;">Seus equipamentos e atributos comparados com as recomendações ideais de metagame.</p>
 <div class="comparison-table-wrapper">
@@ -3152,8 +3152,8 @@
 </aside>
 </div>
 <!-- MODAL DE EXPORTAÇÃO DA IMAGEM DA BUILD -->
-<div class="modal-overlay" id="modal-export-card" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: #0f172a; border: 1px solid var(--border-color); border-radius: 16px; width: 92%; max-width: 960px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);">
+<div class="modal-overlay" id="modal-export-card" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 9999; justify-content: center; align-items: center;">
+<div class="modal-card-content" style="background: #16181C; border: 1px solid var(--border-color); border-radius: 8px; width: 92%; max-width: 960px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);">
 <div class="modal-card-header" style="padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.02);">
 <h3 style="margin: 0; font-size: 16px; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
 <i class="fa-solid fa-camera" style="color: #f59e0b;"></i> <span data-i18n="export_modal_title">Card da Build (Imagem Pronta para Compartilhar)</span>
@@ -3165,8 +3165,8 @@
 <div class="typing-loader" style="margin: 0;"><span></span><span></span><span></span></div>
 <span data-i18n="export_generating">Gerando imagem em alta resolução...</span>
 </div>
-<div class="export-preview-wrapper" style="width: 100%; display: flex; justify-content: center; overflow: hidden; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-<img alt="Build Card Preview" decoding="async" height="675" id="export-preview-img" loading="lazy" src="" style="width: 100%; height: auto; display: block; border-radius: 12px;" width="1200"/>
+<div class="export-preview-wrapper" style="width: 100%; display: flex; justify-content: center; overflow: hidden; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+<img alt="Build Card Preview" decoding="async" height="675" id="export-preview-img" loading="lazy" src="" style="width: 100%; height: auto; display: block; border-radius: 8px;" width="1200"/>
 </div>
 </div>
 <div class="modal-card-footer" style="padding: 14px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.02);">
@@ -3183,15 +3183,15 @@
 </div>
 </div>
 <!-- MODAL 1: SIMULADOR DE GACHA / WISH -->
-<div class="modal-overlay" id="modal-gacha" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: #0f172a; border: 1px solid var(--border-color); border-radius: 16px; width: 92%; max-width: 600px; padding: 20px;">
+<div class="modal-overlay" id="modal-gacha" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 9999; justify-content: center; align-items: center;">
+<div class="modal-card-content" style="background: #16181C; border: 1px solid var(--border-color); border-radius: 8px; width: 92%; max-width: 600px; padding: 20px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
 <h3 data-i18n="modal_gacha_title" style="margin: 0; color: #f59e0b; font-size: 18px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Simulador de Gacha</h3>
 <sakuga-button class="sk-sm" onclick="document.getElementById('modal-gacha').style.display='none'" variant="secondary">✕</sakuga-button>
 </div>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
 <div>
-<label data-i18n="modal_gacha_target_game" style="font-size: 12px; color: #94a3b8;">Jogo Alvo:</label>
+<label data-i18n="modal_gacha_target_game" style="font-size: 12px; color: #9BA1AE;">Jogo Alvo:</label>
 <select class="search-input" id="gacha-game-select" style="width: 100%; margin-top: 4px;">
 <option value="genshin">Genshin Impact</option>
 <option value="hsr">Honkai: Star Rail</option>
@@ -3199,22 +3199,22 @@
 </select>
 </div>
 <div>
-<label data-i18n="modal_gacha_current_pity" style="font-size: 12px; color: #94a3b8;">Pity Atual (0-89):</label>
+<label data-i18n="modal_gacha_current_pity" style="font-size: 12px; color: #9BA1AE;">Pity Atual (0-89):</label>
 <sakuga-input class="sk-num-input" id="gacha-pity" inputmode="numeric" label="Pity Atual" max="89" min="0" style="margin-top: 4px;" type="text" value="35"/>
 </div>
 <div>
-<label data-i18n="modal_gacha_5050_state" style="font-size: 12px; color: #94a3b8;">Estado do 50/50:</label>
+<label data-i18n="modal_gacha_5050_state" style="font-size: 12px; color: #9BA1AE;">Estado do 50/50:</label>
 <select class="search-input" id="gacha-guaranteed" style="width: 100%; margin-top: 4px;">
 <option data-i18n="gacha_status_5050_active" value="false">50/50 Ativo (Normal)</option>
 <option data-i18n="gacha_status_guaranteed" value="true">Garantido (Perdeu o 50/50 anterior)</option>
 </select>
 </div>
 <div>
-<label data-i18n="modal_gacha_available_pulls" style="font-size: 12px; color: #94a3b8;">Invocações / Recursos Disponíveis:</label>
+<label data-i18n="modal_gacha_available_pulls" style="font-size: 12px; color: #9BA1AE;">Invocações / Recursos Disponíveis:</label>
 <sakuga-input class="sk-num-input" id="gacha-pulls" inputmode="numeric" label="Tiros Disponiveis" min="1" style="margin-top: 4px;" type="text" value="90"/>
 </div>
 <div style="grid-column: span 2;">
-<label data-i18n="modal_gacha_target_copies" style="font-size: 12px; color: #94a3b8;">Meta de Cópias (C0/E0 a C6/E6):</label>
+<label data-i18n="modal_gacha_target_copies" style="font-size: 12px; color: #9BA1AE;">Meta de Cópias (C0/E0 a C6/E6):</label>
 <select class="search-input" id="gacha-target-copies" style="width: 100%; margin-top: 4px;">
 <option data-i18n="modal_gacha_copy_1" value="1">1 Cópia (C0 / E0)</option>
 <option data-i18n="modal_gacha_copy_2" value="2">2 Cópias (C1 / E1)</option>
@@ -3224,16 +3224,16 @@
 </div>
 </div>
 <sakuga-button class="sk-block sk-sm sk-accent-amber" data-i18n="modal_gacha_btn_simulate" id="btn-run-gacha-sim">Simular 10.000 Tentativas</sakuga-button>
-<div id="gacha-results-box" style="margin-top: 16px; padding: 14px; background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px solid var(--border-color); display: none;">
+<div id="gacha-results-box" style="margin-top: 16px; padding: 14px; background: rgba(255, 255, 255, 0.06); border-radius: 8px; border: 1px solid var(--border-color); display: none;">
 <div data-i18n="modal_gacha_chance" id="gacha-chance-lbl" style="font-size: 14px; font-weight: bold; color: #10b981; margin-bottom: 6px;">Chance de Sucesso: 0%</div>
-<div data-i18n="modal_gacha_avg_pulls" id="gacha-avg-lbl" style="font-size: 12px; color: #94a3b8;">Média de Invocações Gastas: N/A</div>
-<div id="gacha-dist-list" style="margin-top: 10px; font-size: 11px; color: #cbd5e1; display: flex; flex-direction: column; gap: 4px;"></div>
+<div data-i18n="modal_gacha_avg_pulls" id="gacha-avg-lbl" style="font-size: 12px; color: #9BA1AE;">Média de Invocações Gastas: N/A</div>
+<div id="gacha-dist-list" style="margin-top: 10px; font-size: 11px; color: #9BA1AE; display: flex; flex-direction: column; gap: 4px;"></div>
 </div>
 </div>
 </div>
 <!-- MODAL 2: CENTRAL DE FARM DIÁRIO -->
-<div class="modal-overlay" id="modal-farm" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: #0f172a; border: 1px solid var(--border-color); border-radius: 16px; width: 92%; max-width: 650px; padding: 20px;">
+<div class="modal-overlay" id="modal-farm" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 9999; justify-content: center; align-items: center;">
+<div class="modal-card-content" style="background: #16181C; border: 1px solid var(--border-color); border-radius: 8px; width: 92%; max-width: 650px; padding: 20px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
 <h3 data-i18n="modal_farm_center_title" style="margin: 0; color: #10b981; font-size: 18px;"><i class="fa-solid fa-wheat-awn"></i> Planejador de Cultivo Diário</h3>
 <sakuga-button class="sk-sm" onclick="document.getElementById('modal-farm').style.display='none'" variant="secondary">✕</sakuga-button>
@@ -3249,15 +3249,15 @@
 </div>
 </div>
 <!-- MODAL SELETOR DE PERSONAGENS ALVO DO FARM -->
-<div class="modal-overlay" id="modal-farm-char-selector" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); z-index: 10000; justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: #0f172a; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 18px; width: 94%; max-width: 860px; padding: 22px; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.6);">
+<div class="modal-overlay" id="modal-farm-char-selector" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 10000; justify-content: center; align-items: center;">
+<div class="modal-card-content" style="background: #16181C; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; width: 94%; max-width: 860px; padding: 22px; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.6);">
 <!-- Modal Header -->
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
 <div>
 <h3 data-i18n="farm_modal_selector_title" style="margin: 0; color: #10b981; font-size: 19px; display: flex; align-items: center; gap: 8px;">
 <i class="fa-solid fa-bullseye"></i> Escolher Personagens Alvo de Farm
                     </h3>
-<p data-i18n="farm_modal_focus_desc" style="margin: 4px 0 0 0; font-size: 12px; color: #94a3b8;">
+<p data-i18n="farm_modal_focus_desc" style="margin: 4px 0 0 0; font-size: 12px; color: #9BA1AE;">
                         Selecione quais personagens você quer focar no Farm Diário e na Ordem de Serviço de Energia.
                     </p>
 </div>
@@ -3270,19 +3270,19 @@
 <sakuga-button class="filter-btn farm-modal-game-btn sk-xs" data-game="hsr" onclick="window.switchFarmModalGame('hsr')" variant="secondary">Honkai: Star Rail</sakuga-button>
 <sakuga-button class="filter-btn farm-modal-game-btn sk-xs" data-game="zzz" onclick="window.switchFarmModalGame('zzz')" variant="secondary">Zenless Zone Zero</sakuga-button>
 </div>
-<div data-i18n="farm_modal_count_sample" id="farm-modal-selection-count" style="font-size: 12px; font-weight: 700; color: #38bdf8; background: rgba(56,189,248,0.1); padding: 4px 12px; border-radius: 20px; border: 1px solid rgba(56,189,248,0.25);">
+<div data-i18n="farm_modal_count_sample" id="farm-modal-selection-count" style="font-size: 12px; font-weight: 700; color: #38bdf8; background: rgba(56,189,248,0.1); padding: 4px 12px; border-radius: 8px; border: 1px solid rgba(56,189,248,0.25);">
                     0 / 0 selecionados
                 </div>
 </div>
 <!-- Search Bar & Filters Bar -->
-<div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; background: rgba(0,0,0,0.25); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+<div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; background: rgba(0,0,0,0.25); padding: 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.06);">
 <div style="position: relative;">
-<i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 11px; color: #64748b; font-size: 13px;"></i>
+<i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 11px; color: #68707E; font-size: 13px;"></i>
 <sakuga-input id="farm-char-search-input" label="Buscar personagem por nome" oninput="window.filterFarmCharCards()" placeholder="Buscar personagem por nome..." type="search"></sakuga-input>
 </div>
 <!-- Quick Filter Tags & Presets -->
 <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-<span data-i18n="farm_filter_label" style="font-size: 11px; color: #94a3b8; font-weight: 600; margin-right: 4px;">Filtros:</span>
+<span data-i18n="farm_filter_label" style="font-size: 11px; color: #9BA1AE; font-weight: 600; margin-right: 4px;">Filtros:</span>
 <sakuga-button class="farm-filter-pill active sk-xs" data-filter="all" data-i18n="farm_filter_all" onclick="window.setFarmFilterPill('all')" variant="secondary">Todos</sakuga-button>
 <sakuga-button class="farm-filter-pill sk-xs" data-filter="5star" data-i18n="farm_filter_5s" onclick="window.setFarmFilterPill('5star')" variant="secondary">⭐ 5 Estrelas</sakuga-button>
 <sakuga-button class="farm-filter-pill sk-xs" data-filter="4star" data-i18n="farm_filter_4s" onclick="window.setFarmFilterPill('4star')" variant="secondary">⭐ 4 Estrelas</sakuga-button>
@@ -3317,8 +3317,8 @@
 </div>
 </div>
 <!-- MODAL 3: ANALISADOR DE RELÍQUIAS LIXO -->
-<div class="modal-overlay" id="modal-trash-relics" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: #0f172a; border: 1px solid var(--border-color); border-radius: 16px; width: 92%; max-width: 700px; padding: 20px; max-height: 85vh; overflow-y: auto;">
+<div class="modal-overlay" id="modal-trash-relics" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 9999; justify-content: center; align-items: center;">
+<div class="modal-card-content" style="background: #16181C; border: 1px solid var(--border-color); border-radius: 8px; width: 92%; max-width: 700px; padding: 20px; max-height: 85vh; overflow-y: auto;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
 <h3 data-i18n="modal_trash_title" style="margin: 0; color: #ef4444; font-size: 18px;"><i class="fa-solid fa-trash-can"></i> Filtro de Descarte de Equipamentos (Trash Finder)</h3>
 <sakuga-button class="sk-sm" onclick="document.getElementById('modal-trash-relics').style.display='none'" variant="secondary">✕</sakuga-button>
@@ -3334,8 +3334,8 @@
 </div>
 </div>
 <!-- MODAL 4: AUDIT REPORT & TIER LIST DA CONTA -->
-<div class="modal-overlay" id="modal-audit-report" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: #0f172a; border: 1px solid var(--border-color); border-radius: 16px; width: 92%; max-width: 800px; padding: 20px; max-height: 85vh; overflow-y: auto;">
+<div class="modal-overlay" id="modal-audit-report" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 9999; justify-content: center; align-items: center;">
+<div class="modal-card-content" style="background: #16181C; border: 1px solid var(--border-color); border-radius: 8px; width: 92%; max-width: 800px; padding: 20px; max-height: 85vh; overflow-y: auto;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
 <h3 data-i18n="modal_audit_title" style="margin: 0; color: #a855f7; font-size: 18px;"><i class="fa-solid fa-trophy"></i> Tier List &amp; Relatório da Conta</h3>
 <div style="display: flex; align-items: center; gap: 10px;">
@@ -3359,18 +3359,18 @@
 </div>
 </div>
 <!-- MODAL 6: ROAST MY ACCOUNT (HERTA / NOUS IA) -->
-<div class="modal-overlay" id="modal-roast" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(10px); z-index: 9999; justify-content: center; align-items: center;">
-<div class="modal-card-content roast-modal-card" style="background: linear-gradient(145deg, #0f172a, #1e1b4b); border: 1px solid rgba(255, 75, 43, 0.4); border-radius: 20px; width: 92%; max-width: 860px; padding: 24px; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(255, 75, 43, 0.25);">
+<div class="modal-overlay" id="modal-roast" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.88); z-index: 9999; justify-content: center; align-items: center;">
+<div class="modal-card-content roast-modal-card" style="background: #16181C; border: 1px solid rgba(255, 75, 43, 0.4); border-radius: 8px; width: 92%; max-width: 860px; padding: 24px; max-height: 88vh; display: flex; flex-direction: column; box-shadow: none;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 14px; flex-wrap: wrap; gap: 10px;">
 <div style="display: flex; align-items: center; gap: 12px;">
-<div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #ff416c, #ff4b2b); display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; box-shadow: 0 0 15px rgba(255, 75, 43, 0.6);">
+<div style="width: 44px; height: 44px; border-radius: 8px; background: linear-gradient(135deg, #ff416c, #ff4b2b); display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; box-shadow: none;">
 <i class="fa-solid fa-fire-flame-curved"></i>
 </div>
 <div>
 <h3 style="margin: 0; color: #fff; font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-<span data-i18n="roast_modal_title">Roast da Conta</span> <span data-i18n="roast_badge_ai" style="font-size: 11px; background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; padding: 3px 8px; border-radius: 12px; font-weight: 600;">Herta &amp; Nous IA</span>
+<span data-i18n="roast_modal_title">Roast da Conta</span> <span data-i18n="roast_badge_ai" style="font-size: 11px; background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; padding: 3px 8px; border-radius: 8px; font-weight: 600;">Herta &amp; Nous IA</span>
 </h3>
-<span data-i18n="roast_modal_subtitle" style="font-size: 12px; color: #94a3b8;">Julgamento sarcástico e cirúrgico do seu inventário e builds</span>
+<span data-i18n="roast_modal_subtitle" style="font-size: 12px; color: #9BA1AE;">Julgamento sarcástico e cirúrgico do seu inventário e builds</span>
 </div>
 </div>
 <div style="display: flex; align-items: center; gap: 10px;">
@@ -3380,14 +3380,14 @@
 <sakuga-button class="sk-sm" onclick="document.getElementById('modal-roast').style.display='none'" style="width: 32px; display: flex" variant="secondary">✕</sakuga-button>
 </div>
 </div>
-<div id="roast-content-body" style="flex: 1; overflow-y: auto; padding-right: 8px; color: #e2e8f0; font-size: 14px; line-height: 1.6;">
+<div id="roast-content-body" style="flex: 1; overflow-y: auto; padding-right: 8px; color: #F2F4F8; font-size: 14px; line-height: 1.6;">
 <!-- Conteúdo do Roast formatado em Markdown via SSE -->
 </div>
 </div>
 </div>
 <!-- MODAL 5: COMPARATIVO DETALHADO DE BUILD DO PERSONAGEM -->
-<div class="modal-overlay" id="modal-character-diff-detail" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: #0f172a; border: 1px solid rgba(236, 72, 153, 0.4); border-radius: 16px; width: 94%; max-width: 960px; padding: 22px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
+<div class="modal-overlay" id="modal-character-diff-detail" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 9999; justify-content: center; align-items: center;">
+<div class="modal-card-content" style="background: #16181C; border: 1px solid rgba(236, 72, 153, 0.4); border-radius: 8px; width: 94%; max-width: 960px; padding: 22px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
 <div style="display: flex; align-items: center; gap: 12px;">
 <img decoding="async" height="50" id="diff-modal-char-icon" loading="lazy" onerror="this.src='/assets/logo.png'" src="" style="width: 50px; height: 50px; border-radius: 50%; border: 2px solid #ec4899; object-fit: cover;" width="50"/>
@@ -3409,19 +3409,19 @@
 </div>
 </div>
 <!-- MODAL DE EXPORTAÇÃO DO CARD DE COMPARATIVO -->
-<div class="modal-overlay" id="modal-export-diff-card" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(10px); z-index: 10000; justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: #0f172a; border: 1px solid rgba(236, 72, 153, 0.5); border-radius: 16px; width: 94%; max-width: 980px; padding: 22px; max-height: 92vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(0,0,0,0.7); text-align: center;">
+<div class="modal-overlay" id="modal-export-diff-card" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.88); z-index: 10000; justify-content: center; align-items: center;">
+<div class="modal-card-content" style="background: #16181C; border: 1px solid rgba(236, 72, 153, 0.5); border-radius: 8px; width: 94%; max-width: 980px; padding: 22px; max-height: 92vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(0,0,0,0.7); text-align: center;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;">
 <h3 data-i18n="diff_card_modal_title" style="margin: 0; color: #fff; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
 <i class="fa-solid fa-id-card" style="color: #ec4899;"></i> Card de Comparação de Build Gerado
                 </h3>
 <sakuga-button class="sk-sm" onclick="document.getElementById('modal-export-diff-card').style.display='none'" style="width: 32px; display: flex" variant="secondary">✕</sakuga-button>
 </div>
-<div id="diff-card-preview-container" style="margin-bottom: 20px; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.4); padding: 12px; border-radius: 12px; border: 1px dashed rgba(255,255,255,0.15); min-height: 340px;">
+<div id="diff-card-preview-container" style="margin-bottom: 20px; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.4); padding: 12px; border-radius: 8px; border: 1px dashed rgba(255,255,255,0.15); min-height: 340px;">
 <p data-i18n="diff_card_generating_msg" style="color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Gerando imagem do card de comparação...</p>
 </div>
 <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
-<a class="primary-btn" download="comparativo_build.png" id="btn-download-diff-card-png" style="padding: 10px 22px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);">
+<a class="primary-btn" download="comparativo_build.png" id="btn-download-diff-card-png" style="padding: 10px 22px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: none;">
 <i class="fa-solid fa-download"></i> <span data-i18n="diff_export_download">Baixar Imagem PNG (Alta Resolução)</span>
 </a>
 <sakuga-button class="secondary-btn sk-sm" id="btn-copy-diff-card-png" style="display: inline-flex" variant="secondary">
@@ -3465,7 +3465,7 @@
 <!-- INFORMAÇÕES DO PERSONAGEM (NOME, ESTRELAS, BADGE E PITY) -->
 <div style="position: relative; z-index: 3; text-align: center; max-width: 600px; padding: 0 20px;">
 <!-- Badge do Jogo -->
-<div id="wish-card-game-badge" style="display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 3px; color: #fbbf24; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); padding: 4px 18px; border-radius: 20px; margin-bottom: 6px; text-transform: uppercase;">
+<div id="wish-card-game-badge" style="display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 3px; color: #fbbf24; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); padding: 4px 18px; border-radius: 8px; margin-bottom: 6px; text-transform: uppercase;">
                     GENSHIN IMPACT
                 </div>
 <!-- Nome do Personagem -->
@@ -3477,10 +3477,10 @@
                     ★★★★★
                 </div>
 <!-- Badge de Status e Pity -->
-<div data-i18n="wish_status_limited_5s" id="wish-card-status-badge" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #34d399; background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.35); padding: 5px 18px; border-radius: 14px; margin-bottom: 4px;">
+<div data-i18n="wish_status_limited_5s" id="wish-card-status-badge" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #34d399; background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.35); padding: 5px 18px; border-radius: 8px; margin-bottom: 4px;">
 <i class="fa-solid fa-trophy" style="color: #fbbf24;"></i> 5★ LIMITADO ADQUIRIDO!
                 </div>
-<div data-i18n="gacha_anim_pull_indicator_sample" id="wish-card-pity-text" style="font-size: 12px; color: #cbd5e1; text-shadow: 0 2px 6px rgba(0,0,0,0.8);">
+<div data-i18n="gacha_anim_pull_indicator_sample" id="wish-card-pity-text" style="font-size: 12px; color: #9BA1AE; text-shadow: 0 2px 6px rgba(0,0,0,0.8);">
                     Invocação nº 76 • Soft Pity Ativo • Próximo Pity: 0
                 </div>
 </div>
@@ -3489,7 +3489,7 @@
 <span data-i18n="wish_next_item_btn" id="wish-next-btn-label">Próximo Item ➔</span>
 </sakuga-button>
 <!-- BARRA FLUTUANTE DE AÇÕES NA PARTE INFERIOR DA TELA (TIRO ÚNICO) -->
-<div id="wish-single-actions-bar" style="position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 12px; justify-content: center; align-items: center; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.2); padding: 10px 22px; border-radius: 40px; backdrop-filter: blur(16px); box-shadow: 0 15px 35px rgba(0,0,0,0.7);">
+<div id="wish-single-actions-bar" style="position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 12px; justify-content: center; align-items: center; background: #16181C; border: 1px solid rgba(255,255,255,0.2); padding: 10px 22px; border-radius: 8px; box-shadow: 0 15px 35px rgba(0,0,0,0.7);">
 <sakuga-button class="sk-sm sk-pill-rounded" data-i18n="wish_btn_single" onclick="window.startWishAnimation(1)" style="display: flex">
 <i class="fa-solid fa-rotate-right"></i> +1 Invocação
                 </sakuga-button>
@@ -3507,11 +3507,11 @@
 <i class="fa-solid fa-wand-magic-sparkles" style="color: #a855f7;"></i> Resultado das 10 Invocações
             </h2>
 <!-- GRID COM OS 10 ITENS LADO A LADO -->
-<div id="wish-summary-grid-box" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; width: 100%; max-width: 920px; max-height: 65vh; overflow-y: auto; padding: 18px; background: rgba(15, 23, 42, 0.85); border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(20px); box-shadow: 0 25px 60px rgba(0,0,0,0.9);">
+<div id="wish-summary-grid-box" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; width: 100%; max-width: 920px; max-height: 65vh; overflow-y: auto; padding: 18px; background: #16181C; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 25px 60px rgba(0,0,0,0.9);">
 <!-- Renderizado dinamicamente via JS -->
 </div>
 <!-- BARRA DE AÇÕES INFERIOR DA TELA DE RESUMO -->
-<div style="margin-top: 20px; display: flex; gap: 12px; justify-content: center; align-items: center; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.2); padding: 10px 22px; border-radius: 40px; backdrop-filter: blur(16px); box-shadow: 0 15px 35px rgba(0,0,0,0.7);">
+<div style="margin-top: 20px; display: flex; gap: 12px; justify-content: center; align-items: center; background: #16181C; border: 1px solid rgba(255,255,255,0.2); padding: 10px 22px; border-radius: 8px; box-shadow: 0 15px 35px rgba(0,0,0,0.7);">
 <sakuga-button class="sk-sm sk-pill-rounded" data-i18n="gacha_pull_1" onclick="window.startWishAnimation(1)" style="display: flex">
 <i class="fa-solid fa-rotate-right"></i> +1 Invocação
                 </sakuga-button>
@@ -3527,7 +3527,7 @@
 <!-- MODAL DE BLOQUEIO POR PIN LOCAL -->
 <div class="pin-lock-overlay" id="modal-pin-lock" style="display: none;">
 <div class="pin-lock-card">
-<div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #a855f7, #6366f1); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; font-size: 24px; color: #fff; box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);">
+<div style="width: 56px; height: 56px; border-radius: 8px; background: linear-gradient(135deg, #a855f7, #6366f1); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; font-size: 24px; color: #fff; box-shadow: none;">
 <i class="fa-solid fa-lock"></i>
 </div>
 <h2 data-i18n="pin_lock_modal_title" style="margin: 0 0 6px 0; color: #fff; font-size: 22px; font-weight: 800;">Cabeça de Droid Bloqueado</h2>
@@ -3551,16 +3551,16 @@
 </div>
 <!-- MODAL DO SIMULADOR / SANDBOX DE TROCA DE RELÍQUIAS ("E SE EU TROCASSE?") -->
 <div class="pin-lock-overlay" id="modal-relic-sandbox" style="display: none; align-items: center; justify-content: center; z-index: 10050; padding: 16px;">
-<div style="background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 20px; width: 100%; max-width: 960px; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85); backdrop-filter: blur(20px); position: relative;">
+<div style="background: #16181C; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; width: 100%; max-width: 960px; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85); position: relative;">
 <!-- Header do Sandbox -->
 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 14px; margin-bottom: 18px;">
 <div style="display: flex; align-items: center; gap: 12px;">
-<div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.4); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #38bdf8;">
+<div style="width: 44px; height: 44px; border-radius: 8px; background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.4); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #38bdf8;">
 <i class="fa-solid fa-flask"></i>
 </div>
 <div>
 <h3 style="margin: 0; font-size: 18px; color: #fff; font-weight: 800; display: flex; align-items: center; gap: 8px;">
-<span data-i18n="sandbox_modal_title">Sandbox: Simulador de Troca de Peças</span> <span style="font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(56, 189, 248, 0.2); color: #38bdf8; font-weight: 700;">Beta</span>
+<span data-i18n="sandbox_modal_title">Sandbox: Simulador de Troca de Peças</span> <span style="font-size: 11px; padding: 2px 8px; border-radius: 6px; background: rgba(56, 189, 248, 0.2); color: #38bdf8; font-weight: 700;">Beta</span>
 </h3>
 <span data-i18n="sandbox_lead_desc" id="sandbox-char-subtitle" style="font-size: 12px; color: var(--text-muted);">Simule substituição de relíquias e veja a variação no score, RV e breakpoints de combate.</span>
 </div>
@@ -3573,24 +3573,24 @@
 <div style="display: flex; flex-direction: column; gap: 16px;">
 <!-- 1. Escolha do Slot -->
 <div>
-<label data-i18n="sandbox_slot_label" style="font-size: 12px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 6px;">
+<label data-i18n="sandbox_slot_label" style="font-size: 12px; font-weight: 700; color: #9BA1AE; display: block; margin-bottom: 6px;">
 <i class="fa-solid fa-crosshairs" style="color: #38bdf8;"></i> 1. Selecione o Slot para Troca:
                         </label>
-<select class="snap-select" id="sandbox-slot-select" onchange="window.onSandboxSlotChanged()" style="width: 100%; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); color: #fff; font-size: 13px;">
+<select class="snap-select" id="sandbox-slot-select" onchange="window.onSandboxSlotChanged()" style="width: 100%; padding: 8px 12px; border-radius: 6px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); color: #fff; font-size: 13px;">
 <!-- Preenchido via JS -->
 </select>
 </div>
 <!-- 2. Pré-visualização da Peça Atual Equipada -->
-<div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px;">
-<span data-i18n="sandbox_equipped_piece_label" style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 6px;">Peça Atualmente Equipada:</span>
-<div id="sandbox-current-piece-box" style="font-size: 12px; color: #e2e8f0;">
+<div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px;">
+<span data-i18n="sandbox_equipped_piece_label" style="font-size: 11px; font-weight: 700; color: #9BA1AE; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 6px;">Peça Atualmente Equipada:</span>
+<div id="sandbox-current-piece-box" style="font-size: 12px; color: #F2F4F8;">
 <!-- Preenchido via JS -->
 </div>
 </div>
 <!-- 3. Seleção da Peça Candidata / Substituta -->
 <div>
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-<label data-i18n="sandbox_candidate_label" style="font-size: 12px; font-weight: 700; color: #cbd5e1;">
+<label data-i18n="sandbox_candidate_label" style="font-size: 12px; font-weight: 700; color: #9BA1AE;">
 <i class="fa-solid fa-wand-magic-sparkles" style="color: #a855f7;"></i> 2. Peça Candidata (Substituta):
                             </label>
 <div style="display: flex; gap: 4px;">
@@ -3600,12 +3600,12 @@
 </div>
 <!-- Modo Inventário -->
 <div id="sandbox-candidate-inv-box">
-<select class="snap-select" id="sandbox-inventory-select" onchange="window.onSandboxInventoryPieceSelected()" style="width: 100%; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); color: #fff; font-size: 12px;">
+<select class="snap-select" id="sandbox-inventory-select" onchange="window.onSandboxInventoryPieceSelected()" style="width: 100%; padding: 8px 12px; border-radius: 6px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); color: #fff; font-size: 12px;">
 <option data-i18n="sandbox_loading_saved" value="">Carregando peças salvas...</option>
 </select>
 </div>
 <!-- Modo Customizado / Peça Teórica -->
-<div id="sandbox-candidate-custom-box" style="display: none; background: rgba(0,0,0,0.3); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 12px; padding: 12px;">
+<div id="sandbox-candidate-custom-box" style="display: none; background: rgba(0,0,0,0.3); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 8px; padding: 12px;">
 <label data-i18n="sandbox_mainstat_label" style="font-size: 11px; color: #a855f7; display: block; margin-bottom: 4px; font-weight: 600;">Main Stat Desejado:</label>
 <sakuga-input id="sandbox-custom-main" label="Main Stat Desejado" placeholder="Ex: VEL (25) ou Taxa CRIT (32.4%)" style="margin-bottom: 8px;" type="text"></sakuga-input>
 <label data-i18n="sandbox_substats_label" style="font-size: 11px; color: #a855f7; display: block; margin-bottom: 4px; font-weight: 600;">Substatus (Até 4):</label>
@@ -3623,37 +3623,37 @@
                     </sakuga-button>
 </div>
 <!-- Coluna Direita: Painel de Resultados (Antes vs Depois) -->
-<div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+<div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 14px;">
 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
 <h4 data-i18n="sandbox_comparison_header" style="margin: 0; font-size: 14px; color: #fff; font-weight: 700; display: flex; align-items: center; gap: 6px;">
 <i class="fa-solid fa-chart-line" style="color: #34d399;"></i> Comparativo: Antes vs Depois
                         </h4>
-<span id="sandbox-delta-badge" style="display: none; font-size: 11px; font-weight: 800; padding: 2px 10px; border-radius: 12px;"></span>
+<span id="sandbox-delta-badge" style="display: none; font-size: 11px; font-weight: 800; padding: 2px 10px; border-radius: 8px;"></span>
 </div>
 <!-- Cards de Nota (Peça e Build) -->
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-<div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px; text-align: center;">
+<div style="background: #16181C; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 10px; text-align: center;">
 <span data-i18n="sandbox_piece_score_title" style="font-size: 11px; color: var(--text-muted); display: block;">Nota da Peça</span>
 <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px;">
-<span id="sandbox-old-piece-grade" style="font-size: 16px; font-weight: 800; color: #94a3b8;">--</span>
-<i class="fa-solid fa-arrow-right" style="font-size: 11px; color: #64748b;"></i>
+<span id="sandbox-old-piece-grade" style="font-size: 16px; font-weight: 800; color: #9BA1AE;">--</span>
+<i class="fa-solid fa-arrow-right" style="font-size: 11px; color: #68707E;"></i>
 <span id="sandbox-new-piece-grade" style="font-size: 18px; font-weight: 800; color: #38bdf8;">--</span>
 </div>
-<span id="sandbox-piece-score-lbl" style="font-size: 10px; color: #64748b; display: block; margin-top: 2px;">Score: --% ➔ --%</span>
+<span id="sandbox-piece-score-lbl" style="font-size: 10px; color: #68707E; display: block; margin-top: 2px;">Score: --% ➔ --%</span>
 </div>
-<div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px; text-align: center;">
+<div style="background: #16181C; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 10px; text-align: center;">
 <span data-i18n="sandbox_overall_score_title" style="font-size: 11px; color: var(--text-muted); display: block;">Score Geral da Build</span>
 <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px;">
-<span id="sandbox-old-build-grade" style="font-size: 16px; font-weight: 800; color: #94a3b8;">--</span>
-<i class="fa-solid fa-arrow-right" style="font-size: 11px; color: #64748b;"></i>
+<span id="sandbox-old-build-grade" style="font-size: 16px; font-weight: 800; color: #9BA1AE;">--</span>
+<i class="fa-solid fa-arrow-right" style="font-size: 11px; color: #68707E;"></i>
 <span id="sandbox-new-build-grade" style="font-size: 18px; font-weight: 800; color: #34d399;">--</span>
 </div>
-<span id="sandbox-build-score-lbl" style="font-size: 10px; color: #64748b; display: block; margin-top: 2px;">Média: --% ➔ --%</span>
+<span id="sandbox-build-score-lbl" style="font-size: 10px; color: #68707E; display: block; margin-top: 2px;">Média: --% ➔ --%</span>
 </div>
 </div>
 <!-- Lista de Variação de Atributos (Stat Diffs) -->
 <div>
-<span data-i18n="sandbox_numeric_variation" style="font-size: 11px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 6px;">
+<span data-i18n="sandbox_numeric_variation" style="font-size: 11px; font-weight: 700; color: #9BA1AE; display: block; margin-bottom: 6px;">
                             Variação de Atributos Numéricos:
                         </span>
 <div id="sandbox-stat-diffs-container" style="display: flex; flex-wrap: wrap; gap: 6px; min-height: 38px;">
@@ -3662,15 +3662,15 @@
 </div>
 <!-- Feedback de Breakpoints & Speed Tuning -->
 <div>
-<span data-i18n="sandbox_breakpoints_title" style="font-size: 11px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 6px;">
+<span data-i18n="sandbox_breakpoints_title" style="font-size: 11px; font-weight: 700; color: #9BA1AE; display: block; margin-bottom: 6px;">
                             Impacto em Breakpoints &amp; Ações:
                         </span>
-<div id="sandbox-breakpoints-container" style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #e2e8f0; max-height: 140px; overflow-y: auto;">
+<div id="sandbox-breakpoints-container" style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #F2F4F8; max-height: 140px; overflow-y: auto;">
 <!-- Preenchido via JS -->
 </div>
 </div>
 <!-- Diagnóstico de Sinergia -->
-<div id="sandbox-verdict-box" style="margin-top: auto; padding: 10px 14px; border-radius: 10px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); font-size: 12px; color: #e0f2fe; line-height: 1.4;">
+<div id="sandbox-verdict-box" style="margin-top: auto; padding: 10px 14px; border-radius: 6px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); font-size: 12px; color: #e0f2fe; line-height: 1.4;">
 <i class="fa-solid fa-lightbulb" style="color: #38bdf8; margin-right: 4px;"></i>
 <span data-i18n="sandbox_candidate_evaluate_hint" id="sandbox-verdict-text">Selecione uma peça candidata para avaliar se a troca vale a pena antes de gastar recursos in-game.</span>
 </div>
@@ -3684,12 +3684,12 @@
 <div class="pin-lock-overlay" id="modal-sakuga-confirm" style="display: none; z-index: 2147482900; padding: 16px;">
 <div class="pin-lock-card" style="max-width: 440px; text-align: left; padding: 24px;">
 <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-<div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45); display: flex; align-items: center; justify-content: center; color: #fbbf24; font-size: 18px; flex-shrink: 0;">
+<div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45); display: flex; align-items: center; justify-content: center; color: #fbbf24; font-size: 18px; flex-shrink: 0;">
 <i class="fa-solid fa-triangle-exclamation"></i>
 </div>
-<h3 id="sakuga-confirm-title" style="margin: 0; font-size: 17px; color: #f8fafc;">Confirmar Ação</h3>
+<h3 id="sakuga-confirm-title" style="margin: 0; font-size: 17px; color: #F2F4F8;">Confirmar Ação</h3>
 </div>
-<p id="sakuga-confirm-message" style="margin: 0 0 20px 0; font-size: 13.5px; color: #cbd5e1; line-height: 1.55; white-space: pre-line;"></p>
+<p id="sakuga-confirm-message" style="margin: 0 0 20px 0; font-size: 13.5px; color: #9BA1AE; line-height: 1.55; white-space: pre-line;"></p>
 <div style="display: flex; justify-content: flex-end; gap: 10px;">
 <sakuga-button class="sk-sm" id="btn-sakuga-confirm-cancel" variant="secondary">Cancelar</sakuga-button>
 <sakuga-button class="sk-sm sk-accent-danger" id="btn-sakuga-confirm-ok">Confirmar</sakuga-button>

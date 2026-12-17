@@ -35,7 +35,7 @@
 .gacha-banner-patch-badge {
     font-size: 11px;
     padding: 3px 10px;
-    border-radius: 20px;
+    border-radius: 8px;
     background: rgba(245, 158, 11, 0.15);
     color: #fbbf24;
     border: 1px solid rgba(245, 158, 11, 0.4);
@@ -66,7 +66,7 @@
     font-size: 9.5px;
     font-weight: 800;
     padding: 1px 6px;
-    border-radius: 999px;
+    border-radius: 4px;
     background: rgba(245, 158, 11, 0.18);
     color: #fde68a;
     border: 1px solid rgba(245, 158, 11, 0.35);
@@ -122,9 +122,9 @@
     display: flex;
     gap: 10px;
     margin-bottom: 18px;
-    background: rgba(15, 23, 42, 0.6);
+    background: #16181C;
     padding: 6px;
-    border-radius: 12px;
+    border-radius: 8px;
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -135,10 +135,10 @@
     justify-content: center;
     gap: 8px;
     padding: 10px 14px;
-    border-radius: 8px;
+    border-radius: 6px;
     border: 1px solid transparent;
     background: transparent;
-    color: #94a3b8;
+    color: #9BA1AE;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -146,29 +146,29 @@
 }
 
 .gacha-game-pill:hover {
-    color: #f8fafc;
-    background: rgba(255, 255, 255, 0.05);
+    color: #F2F4F8;
+    background: rgba(255, 255, 255, 0.06);
 }
 
 .gacha-game-pill.active[data-game="genshin"] {
     background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.15));
     border-color: rgba(245, 158, 11, 0.5);
     color: #fbbf24;
-    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2);
+    box-shadow: none;
 }
 
 .gacha-game-pill.active[data-game="hsr"] {
     background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(147, 51, 234, 0.15));
     border-color: rgba(168, 85, 247, 0.5);
     color: #c084fc;
-    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.2);
+    box-shadow: none;
 }
 
 .gacha-game-pill.active[data-game="zzz"] {
     background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(8, 145, 178, 0.15));
     border-color: rgba(6, 182, 212, 0.5);
     color: #22d3ee;
-    box-shadow: 0 4px 15px rgba(6, 182, 212, 0.2);
+    box-shadow: none;
 }
 
 
@@ -183,15 +183,15 @@
     background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(8, 145, 178, 0.15));
     border-color: rgba(6, 182, 212, 0.5);
     color: #22d3ee;
-    box-shadow: 0 4px 15px rgba(6, 182, 212, 0.2);
+    box-shadow: none;
 }
 
 /* Card do Personagem Selecionado */
 .gacha-char-hero-card {
     position: relative;
     overflow: hidden;
-    border-radius: 16px;
-    background: rgba(15, 23, 42, 0.85);
+    border-radius: 8px;
+    background: #16181C;
     border: 1px solid rgba(245, 158, 11, 0.25);
     padding: 20px;
     display: flex;
@@ -199,8 +199,7 @@
     gap: 16px;
     margin-bottom: 20px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(12px);
-    transition: all 0.3s ease;
+transition: all 0.3s ease;
 }
 
 .gacha-char-hero-bg {
@@ -222,11 +221,11 @@
     position: relative;
     width: 72px;
     height: 72px;
-    border-radius: 14px;
+    border-radius: 8px;
     overflow: hidden;
-    background: linear-gradient(135deg, #1e293b, #0f172a);
+    background: linear-gradient(135deg, #1E2127, #16181C);
     border: 2px solid #f59e0b;
-    box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+    box-shadow: none;
     flex-shrink: 0;
 }
 
@@ -244,7 +243,7 @@
 .gacha-char-name {
     font-size: 18px;
     font-weight: 700;
-    color: #f8fafc;
+    color: #F2F4F8;
     margin: 0 0 4px 0;
     display: flex;
     align-items: center;
@@ -262,7 +261,7 @@
     align-items: center;
     gap: 6px;
     padding: 4px 10px;
-    border-radius: 20px;
+    border-radius: 8px;
     font-size: 11px;
     font-weight: 600;
     background: rgba(16, 185, 129, 0.15);
@@ -276,11 +275,11 @@
     align-items: center;
     gap: 6px;
     padding: 4px 10px;
-    border-radius: 20px;
+    border-radius: 8px;
     font-size: 11px;
     font-weight: 600;
     background: rgba(148, 163, 184, 0.15);
-    color: #94a3b8;
+    color: #9BA1AE;
     border: 1px solid rgba(148, 163, 184, 0.25);
     margin-top: 6px;
 }
@@ -297,8 +296,8 @@
     padding: 6px 10px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
-    color: #cbd5e1;
+    border-radius: 6px;
+    color: #9BA1AE;
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
@@ -313,13 +312,12 @@
 
 /* Results Display Cards */
 .gacha-result-gauge-card {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.8));
+    background: linear-gradient(135deg, #16181C, #1E2127);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
+    border-radius: 8px;
     padding: 24px;
     text-align: center;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(12px);
 }
 
 .gacha-gauge-val {
@@ -351,8 +349,8 @@
     flex-direction: column;
     gap: 4px;
     padding: 10px 12px;
-    background: rgba(255, 255, 255, 0.03);
-    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, 0.06);
     margin-bottom: 8px;
 }
@@ -361,7 +359,7 @@
     display: flex;
     justify-content: space-between;
     font-size: 12px;
-    color: #e2e8f0;
+    color: #F2F4F8;
 }
 
 .gacha-dist-bar-track {
@@ -381,7 +379,7 @@
 
 .gacha-dist-bar-fill.target-reached {
     background: linear-gradient(90deg, #10b981, #34d399);
-    box-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
+    box-shadow: none;
 }
 
 
@@ -402,12 +400,11 @@
 }
 
 .luck-overview-card {
-    background: rgba(15, 23, 42, 0.7);
+    background: #16181C;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
+    border-radius: 8px;
     padding: 20px;
-    backdrop-filter: blur(12px);
-    position: relative;
+position: relative;
     overflow: visible;
     display: flex;
     flex-direction: column;
@@ -416,13 +413,13 @@
 
 .god-roll-card {
     border-color: rgba(245, 158, 11, 0.4);
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(15, 23, 42, 0.8));
-    box-shadow: 0 4px 20px rgba(245, 158, 11, 0.15);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), #16181C);
+    box-shadow: none;
 }
 
 .cursed-roll-card {
     border-color: rgba(239, 68, 68, 0.3);
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.06), rgba(15, 23, 42, 0.8));
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.06), #16181C);
 }
 
 .luck-gauge-box {
@@ -475,9 +472,9 @@
     align-items: center;
     gap: 12px;
     padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 12px;
+    border-radius: 8px;
     margin-bottom: 8px;
     transition: transform 0.2s, background 0.2s;
 }
@@ -544,7 +541,7 @@
     position: absolute;
     width: 100%;
     height: 100%;
-    background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.4) 0%, rgba(3, 7, 18, 0.98) 100%),
+    background: radial-gradient(ellipse at center, #1E2127 0%, rgba(3, 7, 18, 0.98) 100%),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Ccircle cx='50' cy='100' r='1.5' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='200' cy='50' r='2' fill='%23fbbf24' opacity='0.9'/%3E%3Ccircle cx='350' cy='300' r='1.5' fill='%23a855f7' opacity='0.7'/%3E%3Ccircle cx='120' cy='280' r='2.5' fill='%23fff' opacity='0.5'/%3E%3C/svg%3E");
     background-size: cover, 400px 400px;
     animation: spaceStarsScroll 20s linear infinite;
@@ -566,7 +563,7 @@
     right: -100px;
     width: 300px;
     height: 8px;
-    border-radius: 10px;
+    border-radius: 6px;
     transform: rotate(-35deg);
     opacity: 0;
     pointer-events: none;
@@ -747,8 +744,8 @@
     left: 50%;
     transform: translate(-50%, -50%) scale(0.8);
     padding: 24px 44px;
-    border-radius: 16px;
-    background: rgba(15, 23, 42, 0.95);
+    border-radius: 8px;
+    background: #16181C;
     border: 3px solid #38bdf8;
     box-shadow: 0 0 30px #38bdf8;
     text-align: center;
@@ -817,16 +814,15 @@
    ========================================================================== */
 
 .tracker-banner-card {
-    background: rgba(15, 23, 42, 0.85);
+    background: #16181C;
     border: 1px solid rgba(56, 189, 248, 0.25);
-    border-radius: 16px;
+    border-radius: 8px;
     padding: 18px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    backdrop-filter: blur(8px);
 }
 
 .tracker-banner-card:hover {
@@ -853,7 +849,7 @@
 .tracker-item-avatar-box {
     width: 38px;
     height: 38px;
-    border-radius: 8px;
+    border-radius: 6px;
     overflow: hidden;
     flex-shrink: 0;
     display: flex;
@@ -871,13 +867,13 @@
 
 .tracker-item-avatar-box.rarity-5 {
     border: 2px solid #fbbf24;
-    box-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+    box-shadow: none;
     background: radial-gradient(circle, rgba(251, 191, 36, 0.25) 0%, rgba(0, 0, 0, 0.6) 80%);
 }
 
 .tracker-item-avatar-box.rarity-4 {
     border: 2px solid #c084fc;
-    box-shadow: 0 0 6px rgba(192, 132, 252, 0.4);
+    box-shadow: none;
     background: radial-gradient(circle, rgba(192, 132, 252, 0.2) 0%, rgba(0, 0, 0, 0.6) 80%);
 }
 
@@ -893,14 +889,14 @@
 }
 
 .tracker-history-row {
-    background: rgba(15, 23, 42, 0.65);
+    background: #16181C;
     border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 10px;
+    border-radius: 6px;
     transition: background 0.15s ease, transform 0.15s ease;
 }
 
 .tracker-history-row:hover {
-    background: rgba(30, 41, 59, 0.85);
+    background: #1E2127;
     transform: translateX(2px);
 }
 
@@ -912,7 +908,7 @@
     font-size: 11px;
     font-weight: 800;
     padding: 3px 8px;
-    border-radius: 6px;
+    border-radius: 4px;
     white-space: nowrap;
 }
 
@@ -958,9 +954,9 @@
    ========================================================================== */
 
 .gacha-active-banner-wrapper {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.85) 100%);
+    background: linear-gradient(145deg, #16181C 0%, #1E2127 100%);
     border: 1px solid rgba(245, 158, 11, 0.3);
-    border-radius: 16px;
+    border-radius: 8px;
     padding: 16px;
     margin-bottom: 20px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -977,10 +973,10 @@
 }
 
 .gacha-banner-tab-btn {
-    background: rgba(15, 23, 42, 0.8);
+    background: #16181C;
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 10px;
-    color: #94a3b8;
+    border-radius: 6px;
+    color: #9BA1AE;
     padding: 6px 14px;
     font-size: 12px;
     font-weight: 700;
@@ -993,8 +989,8 @@
 }
 
 .gacha-banner-tab-btn:hover {
-    background: rgba(30, 41, 59, 0.9);
-    color: #f8fafc;
+    background: #1E2127;
+    color: #F2F4F8;
     border-color: rgba(245, 158, 11, 0.5);
     transform: translateY(-1px);
 }
@@ -1003,7 +999,7 @@
     background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.15) 100%);
     border: 1px solid #f59e0b;
     color: #fbbf24;
-    box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+    box-shadow: none;
 }
 
 /* Seletores de Categoria de Banner (Personagens vs Armas/Cones) */
@@ -1016,8 +1012,8 @@
 .gacha-type-pill {
     flex: 1;
     padding: 8px 14px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.04);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: var(--text-muted);
     font-size: 12px;
@@ -1033,20 +1029,20 @@
 .gacha-type-pill:hover {
     background: rgba(245, 158, 11, 0.1);
     border-color: rgba(245, 158, 11, 0.4);
-    color: #f8fafc;
+    color: #F2F4F8;
 }
 
 .gacha-type-pill.active {
     background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.35));
     border-color: #f59e0b;
     color: #fbbf24;
-    box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
+    box-shadow: none;
 }
 
 .gacha-banner-ingame-frame {
     position: relative;
     width: 100%;
-    border-radius: 14px;
+    border-radius: 8px;
     overflow: hidden;
     background: radial-gradient(circle at center, #151d2f 0%, #070a10 100%);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1075,7 +1071,7 @@
 .gacha-banner-ingame-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(0deg, rgba(8, 12, 20, 0.45) 0%, rgba(8, 12, 20, 0.1) 15%, transparent 35%);
+    background: linear-gradient(0deg, #1E2127 0%, #1E2127 15%, transparent 35%);
     pointer-events: none;
 }
 
@@ -1095,14 +1091,13 @@
 
 .gacha-banner-ingame-badge-top {
     position: static;
-    background: rgba(15, 23, 42, 0.85);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(245, 158, 11, 0.5);
+    background: #16181C;
+border: 1px solid rgba(245, 158, 11, 0.5);
     color: #fbbf24;
     font-size: 11px;
     font-weight: 800;
     padding: 4px 10px;
-    border-radius: 20px;
+    border-radius: 8px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     display: inline-flex;
     align-items: center;
@@ -1114,14 +1109,13 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: rgba(15, 23, 42, 0.88);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(56, 189, 248, 0.48);
+    background: #16181C;
+border: 1px solid rgba(56, 189, 248, 0.48);
     color: #e0f2fe;
     font-size: 11px;
     font-weight: 700;
     padding: 4px 10px;
-    border-radius: 20px;
+    border-radius: 8px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     font-variant-numeric: tabular-nums;
     pointer-events: auto;
@@ -1137,7 +1131,7 @@
     border-color: rgba(248, 113, 113, 0.75);
     color: #fecaca;
     background: rgba(69, 10, 10, 0.92);
-    box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+    box-shadow: none;
 }
 
 .gacha-banner-countdown-badge.banner-cd-collab {
@@ -1148,7 +1142,7 @@
 
 .gacha-banner-countdown-badge.banner-cd-expired {
     border-color: rgba(148, 163, 184, 0.4);
-    color: #cbd5e1;
+    color: #9BA1AE;
 }
 
 .gacha-banner-countdown-prefix {
@@ -1177,7 +1171,7 @@
 }
 
 .gacha-banner-tab-cd.banner-cd-expired {
-    color: #94a3b8;
+    color: #9BA1AE;
 }
 
 .gacha-banner-ingame-caption {
@@ -1201,16 +1195,16 @@
 
 .gacha-banner-sub-text {
     font-size: 11px;
-    color: #cbd5e1;
+    color: #9BA1AE;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
 /* Painel de Personagens do Banner (5★ e 4★) */
 .gacha-banner-roster-bar {
     margin-top: 14px;
-    background: rgba(15, 23, 42, 0.7);
+    background: #16181C;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
+    border-radius: 8px;
     padding: 12px 14px;
     display: flex;
     align-items: center;
@@ -1231,8 +1225,8 @@
     height: 52px;
     border-radius: 50%;
     border: 2px solid #f59e0b;
-    box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
-    background: radial-gradient(circle, rgba(245, 158, 11, 0.3) 0%, rgba(15, 23, 42, 0.9) 70%);
+    box-shadow: none;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.3) 0%, #16181C 70%);
     overflow: hidden;
     flex-shrink: 0;
 }
@@ -1296,9 +1290,9 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: rgba(30, 41, 59, 0.85);
+    background: #1E2127;
     border: 1px solid rgba(192, 132, 252, 0.4);
-    border-radius: 24px;
+    border-radius: 8px;
     padding: 3px 10px 3px 4px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     transition: all 0.2s ease;
@@ -1308,7 +1302,7 @@
     border-color: #c084fc;
     background: rgba(51, 65, 85, 0.95);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(192, 132, 252, 0.3);
+    box-shadow: none;
 }
 
 .gacha-banner-4star-img-box {
@@ -1336,7 +1330,7 @@
 .gacha-banner-4star-name {
     font-size: 11px;
     font-weight: 700;
-    color: #f1f5f9;
+    color: #F2F4F8;
     white-space: nowrap;
 }
 
@@ -1493,7 +1487,7 @@
         justify-content: center !important;
         padding: 14px 20px !important;
         font-size: 15px !important;
-        box-shadow: 0 10px 30px rgba(168, 85, 247, 0.6) !important;
+        box-shadow: none !important;
         z-index: 999 !important;
     }
 
@@ -1525,7 +1519,7 @@
         gap: 10px !important;
         max-height: 68vh !important;
         padding: 12px 10px !important;
-        border-radius: 18px !important;
+        border-radius: 8px !important;
         -webkit-overflow-scrolling: touch !important;
     }
 
@@ -1559,7 +1553,7 @@
     align-items: center;
     gap: 6px;
     font-size: 12px;
-    color: #94a3b8;
+    color: #9BA1AE;
     font-weight: 600;
 }
 
@@ -1572,7 +1566,7 @@
     color: #c4b5fd;
     background: rgba(139, 92, 246, 0.12);
     border: 1px solid rgba(139, 92, 246, 0.28);
-    border-radius: 999px;
+    border-radius: 4px;
     padding: 2px 9px;
 }
 
@@ -1607,7 +1601,7 @@
     color: #c4b5fd;
     background: rgba(139, 92, 246, 0.12);
     border: 1px solid rgba(139, 92, 246, 0.25);
-    border-radius: 999px;
+    border-radius: 4px;
     padding: 2px 8px;
     vertical-align: middle;
 }
@@ -1617,8 +1611,8 @@
     align-items: center;
     gap: 5px;
     padding: 3px 8px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.72);
+    border-radius: 4px;
+    background: #16181C;
     border: 1px solid rgba(16, 185, 129, 0.3);
 }
 

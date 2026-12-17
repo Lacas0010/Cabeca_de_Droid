@@ -1485,7 +1485,7 @@ window.exportTeamCardPNG = async function(gameId) {
             scale: 2,
             useCORS: true,
             allowTaint: true,
-            backgroundColor: "#0a0d14",
+            backgroundColor: "#0F1012",
             logging: false,
             onclone: (clonedDoc) => {
                 prepareClonedTeamCard(clonedDoc, gameId, cardEl);
@@ -1551,7 +1551,7 @@ window.copyTeamCardClipboard = async function(gameId) {
             scale: 2,
             useCORS: true,
             allowTaint: true,
-            backgroundColor: "#0a0d14",
+            backgroundColor: "#0F1012",
             logging: false,
             onclone: (clonedDoc) => {
                 prepareClonedTeamCard(clonedDoc, gameId, cardEl);

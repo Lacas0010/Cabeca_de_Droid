@@ -1112,19 +1112,8 @@ async function generateDiffCardCanvas(cData) {
         });
     }
 
-    // Fundo Gradiente Escuro Elegante
-    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-    bgGrad.addColorStop(0, "#0b0f19");
-    bgGrad.addColorStop(0.5, "#0f172a");
-    bgGrad.addColorStop(1, "#180a22");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, width, height);
-
-    // Glow de Destaque Rosa/Violeta
-    const glowGrad = ctx.createRadialGradient(200, 150, 20, 200, 150, 600);
-    glowGrad.addColorStop(0, "rgba(236, 72, 153, 0.18)");
-    glowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = glowGrad;
+    // Fundo Sólido Grafite Fosco (#0F1012)
+    ctx.fillStyle = "#0F1012";
     ctx.fillRect(0, 0, width, height);
 
     // Carrega Imagem do Personagem
@@ -1135,7 +1124,7 @@ async function generateDiffCardCanvas(cData) {
     const diffs = cData.diffs || {};
 
     // 1. CABEÇALHO DO CARD
-    drawRoundedRect(30, 24, width - 60, 110, 16, "rgba(15, 23, 42, 0.8)", "rgba(236, 72, 153, 0.4)", 1.5);
+    drawRoundedRect(30, 24, width - 60, 110, 8, "#16181C", "#2A2E37", 1);
 
     if (charImg) {
         ctx.save();
@@ -1166,21 +1155,21 @@ async function generateDiffCardCanvas(cData) {
     const scoreDiff = diffs.score_diff !== undefined ? diffs.score_diff : (scoreCurr - scorePrev).toFixed(1);
 
     // KPI Badge no Canto do Cabeçalho
-    drawRoundedRect(width - 240, 42, 190, 74, 12, "rgba(236, 72, 153, 0.15)", "rgba(236, 72, 153, 0.4)");
+    drawRoundedRect(width - 240, 42, 190, 74, 6, "#1E2127", "rgba(236, 72, 153, 0.4)");
     ctx.fillStyle = "#ec4899";
-    ctx.font = "bold 11px sans-serif";
+    ctx.font = "bold 11px 'Inter', sans-serif";
     ctx.fillText("EVOLUÇÃO RV (BUILD SCORE)", width - 225, 62);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 20px sans-serif";
+    ctx.fillStyle = "#F2F4F8";
+    ctx.font = "bold 20px 'Inter', sans-serif";
     ctx.fillText(`${scorePrev ? scorePrev + '% ➔ ' : ''}${scoreCurr}%`, width - 225, 90);
     if (parseFloat(scoreDiff) > 0) {
         ctx.fillStyle = "#10b981";
-        ctx.font = "bold 13px sans-serif";
+        ctx.font = "bold 13px 'Inter', sans-serif";
         ctx.fillText(`+${scoreDiff}%`, width - 85, 90);
     }
 
     // 2. SEÇÃO DA ARMA
-    drawRoundedRect(30, 150, 560, 95, 12, "rgba(0, 0, 0, 0.4)", "rgba(255, 255, 255, 0.1)");
+    drawRoundedRect(30, 150, 560, 95, 8, "#16181C", "#2A2E37");
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 13px sans-serif";
 
@@ -1212,7 +1201,7 @@ async function generateDiffCardCanvas(cData) {
     ctx.fillText(`Nv. ${wTarget?.level || 1}`, 368, 213);
 
     // 2.5. SEÇÃO DE HABILIDADES E TALENTOS
-    drawRoundedRect(30, 255, 560, 130, 12, "rgba(0, 0, 0, 0.4)", "rgba(255, 255, 255, 0.1)");
+    drawRoundedRect(30, 255, 560, 130, 8, "#16181C", "#2A2E37");
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 13px sans-serif";
     ctx.fillText("EVOLUÇÃO DE HABILIDADES & TALENTOS", 45, 275);
@@ -1252,7 +1241,7 @@ async function generateDiffCardCanvas(cData) {
             const xPill = col === 0 ? 45 : 315;
             const yPill = 287 + row * 28;
 
-            drawRoundedRect(xPill, yPill, 255, 24, 6, "rgba(15, 23, 42, 0.8)", "rgba(255, 255, 255, 0.05)");
+            drawRoundedRect(xPill, yPill, 255, 24, 4, "#1E2127", "#2A2E37");
 
             const sImg = skillImgMap[sName];
             let xText = xPill + 10;
@@ -1287,7 +1276,7 @@ async function generateDiffCardCanvas(cData) {
     }
 
     // 3. ATRIBUTOS GERAIS
-    drawRoundedRect(30, 395, 560, 435, 12, "rgba(0, 0, 0, 0.4)", "rgba(255, 255, 255, 0.1)");
+    drawRoundedRect(30, 395, 560, 435, 8, "#16181C", "#2A2E37");
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 13px sans-serif";
     ctx.fillText("ATRIBUTOS FINAIS COMPARADOS", 45, 417);
@@ -1306,7 +1295,7 @@ async function generateDiffCardCanvas(cData) {
             const valB = statsBase[k] !== undefined ? String(statsBase[k]) : 'N/A';
             const valT = statsTarget[k] !== undefined ? String(statsTarget[k]) : 'N/A';
 
-            drawRoundedRect(45, yStat, 530, 34, 8, "rgba(15, 23, 42, 0.8)", "rgba(255,255,255,0.05)");
+            drawRoundedRect(45, yStat, 530, 34, 6, "#1E2127", "#2A2E37");
             ctx.fillStyle = "#94a3b8";
             ctx.font = "11px sans-serif";
             ctx.fillText(k, 60, yStat + 21);
@@ -1335,7 +1324,7 @@ async function generateDiffCardCanvas(cData) {
     }
 
     // 4. COMPARATIVO DE ARTEFATOS (PAINEL DIREITO "FOI DESSE PRA ESSE" COM SUBSTATUS)
-    drawRoundedRect(610, 150, 560, 680, 12, "rgba(0, 0, 0, 0.4)", "rgba(255, 255, 255, 0.1)");
+    drawRoundedRect(610, 150, 560, 680, 8, "#16181C", "#2A2E37");
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 13px sans-serif";
     ctx.fillText(isEn ? "ARTIFACTS & RELICS (FROM ➔ TO)" : "ARTEFATOS & RELÍQUIAS (DE ➔ PARA)", 625, 175);
@@ -1354,7 +1343,7 @@ async function generateDiffCardCanvas(cData) {
         const subListB = parseSubstats(rb.sub);
         const subListT = parseSubstats(rt.sub);
 
-        drawRoundedRect(625, yRelic, 530, 98, 10, isReplaced ? "rgba(236, 72, 153, 0.08)" : "rgba(15, 23, 42, 0.8)", isReplaced ? "rgba(236, 72, 153, 0.3)" : "rgba(255, 255, 255, 0.06)");
+        drawRoundedRect(625, yRelic, 530, 98, 6, isReplaced ? "rgba(236, 72, 153, 0.08)" : "#1E2127", isReplaced ? "rgba(236, 72, 153, 0.35)" : "#2A2E37");
 
         ctx.fillStyle = isReplaced ? "#ec4899" : "#38bdf8";
         ctx.font = "bold 11px sans-serif";
@@ -1542,7 +1531,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
     }
 
     container.innerHTML = `
-        <div class="history-compare-card" style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(236, 72, 153, 0.2); border-radius: 14px; padding: 16px 20px; margin-bottom: 24px;">
+        <div class="history-compare-card" style="background: #16181C; border: 1px solid #2A2E37; border-radius: 8px; padding: 16px 20px; margin-bottom: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                 <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
                     <div class="skeleton-line" style="width: 140px; height: 16px;"></div>
@@ -1559,7 +1548,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
         <div class="timeline-stepper" style="position: relative; padding-left: 24px; border-left: 3px solid rgba(236, 72, 153, 0.3); display: flex; flex-direction: column; gap: 28px; margin-left: 10px;">
             ${[1, 2].map(() => `
                 <div class="timeline-item" style="position: relative;">
-                    <div style="position: absolute; left: -33px; top: 18px; width: 16px; height: 16px; border-radius: 50%; background: rgba(56, 189, 248, 0.5); border: 3px solid #0f172a;"></div>
+                    <div style="position: absolute; left: -33px; top: 18px; width: 16px; height: 16px; border-radius: 50%; background: rgba(56, 189, 248, 0.5); border: 3px solid #0F1012;"></div>
                     <div class="skeleton-timeline-card">
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 16px; margin-bottom: 16px;">
                             <div style="width: 45%;">
@@ -1612,7 +1601,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
 
         // Renderiza Barra Superior de Comparativo Customizado
         let compareHeaderHtml = `
-            <div class="overview-card history-compare-card" style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(236, 72, 153, 0.35); border-radius: 14px; padding: 16px 20px; margin-bottom: 24px; backdrop-filter: blur(10px);">
+            <div class="overview-card history-compare-card" style="background: #16181C; border: 1px solid #2A2E37; border-radius: 8px; padding: 16px 20px; margin-bottom: 24px;">
                 <div class="history-compare-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
                     <div class="history-selects-group" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; width: 100%;">
                         <span style="font-size: 14px; font-weight: 700; color: #ec4899; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
@@ -1678,9 +1667,9 @@ window.loadAccountHistory = async (gameId = "hsr") => {
 
                     return `
                         <div class="timeline-item" style="position: relative;">
-                            <div class="timeline-bullet" style="position: absolute; left: -33px; top: 18px; width: 16px; height: 16px; border-radius: 50%; background: ${isLatest ? '#ec4899' : '#38bdf8'}; border: 3px solid #0f172a; box-shadow: 0 0 12px ${isLatest ? 'rgba(236, 72, 153, 0.8)' : 'rgba(56, 189, 248, 0.8)'};"></div>
+                            <div class="timeline-bullet" style="position: absolute; left: -33px; top: 18px; width: 16px; height: 16px; border-radius: 50%; background: ${isLatest ? '#ec4899' : '#38bdf8'}; border: 3px solid #0F1012;"></div>
 
-                            <div class="overview-card timeline-card" style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); border-top: 3px solid ${isLatest ? '#ec4899' : 'rgba(56, 189, 248, 0.6)'}; border-radius: 14px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); backdrop-filter: blur(10px);">
+                            <div class="overview-card timeline-card" style="background: #16181C; border: 1px solid #2A2E37; border-top: 3px solid ${isLatest ? '#ec4899' : 'rgba(56, 189, 248, 0.6)'}; border-radius: 8px; padding: 20px;">
                                 
                                 <div class="timeline-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 16px; margin-bottom: 16px;">
                                     <div>
@@ -1728,9 +1717,9 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                             ${diffs.map((d, dIdx) => {
                                                 const dJson = JSON.stringify(d).replace(/"/g, '&quot;');
                                                 return `
-                                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: rgba(15, 23, 42, 0.9); border: 1px solid ${d.is_new ? 'rgba(245, 158, 11, 0.5)' : 'rgba(255, 255, 255, 0.1)'}; border-radius: 10px; padding: 12px; display: flex; gap: 12px; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+                                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: #1E2127; border: 1px solid ${d.is_new ? 'rgba(234, 179, 8, 0.45)' : '#2A2E37'}; border-radius: 6px; padding: 12px; display: flex; gap: 12px; align-items: center;">
                                                         <div style="position: relative; flex-shrink: 0;">
-                                                            <img src="${d.icon || '/assets/logo.png'}" width="46" height="46" loading="lazy" decoding="async" style="width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid ${d.is_new ? '#f59e0b' : '#38bdf8'}; box-shadow: 0 0 10px ${d.is_new ? 'rgba(245, 158, 11, 0.4)' : 'rgba(56, 189, 248, 0.3)'};" onerror="this.src='/assets/logo.png'">
+                                                            <img src="${d.icon || '/assets/logo.png'}" width="46" height="46" loading="lazy" decoding="async" style="width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid ${d.is_new ? '#EAB308' : '#38bdf8'};" onerror="this.src='/assets/logo.png'">
                                                             ${d.is_new ? `<span style="position: absolute; bottom: -4px; right: -4px; background: #f59e0b; color: #000; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 6px;">NEW</span>` : ''}
                                                         </div>
 
@@ -1776,7 +1765,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                     </summary>
                                     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; margin-top: 14px;">
                                         ${filteredChars.map(c => `
-                                            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; gap: 10px;">
+                                            <div style="background: #1E2127; border: 1px solid #2A2E37; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; gap: 10px;">
                                                 <img src="${c.icon || '/assets/logo.png'}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid ${c.rarity >= 5 ? '#f59e0b' : '#a855f7'};" onerror="this.src='/assets/logo.png'">
                                                 <div style="overflow: hidden; flex: 1; min-width: 0;">
                                                     <strong style="display: block; font-size: 12px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.name}</strong>
@@ -1865,7 +1854,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                 const lvlD = d.diffs ? d.diffs.level_diff : 0;
                                 const rankChg = d.diffs ? d.diffs.rank_changed : false;
                                 return `
-                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: rgba(15, 23, 42, 0.95); border: 1px solid ${d.is_new ? 'rgba(245, 158, 11, 0.6)' : (d.is_modified ? 'rgba(56, 189, 248, 0.4)' : 'rgba(255,255,255,0.06)')}; border-radius: 10px; padding: 12px; display: flex; gap: 12px; align-items: center;">
+                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: #1E2127; border: 1px solid ${d.is_new ? 'rgba(234, 179, 8, 0.5)' : (d.is_modified ? 'rgba(56, 189, 248, 0.4)' : '#2A2E37')}; border-radius: 6px; padding: 12px; display: flex; gap: 12px; align-items: center;">
                                         <img src="${d.icon || '/assets/logo.png'}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid ${d.is_new ? '#f59e0b' : '#38bdf8'};" onerror="this.src='/assets/logo.png'">
                                         <div style="flex: 1; min-width: 0;">
                                             <strong style="display: block; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${d.name}</strong>

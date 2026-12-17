@@ -6,6 +6,18 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [5.12.0] / Release Standalone [v1.8.0] - 2026-12-17
+
+### Alterado
+- **Redesign Visual — Cliente Desktop Gamer (`static/style.css`, `static/css/team_card.css`, `static/css/endgame_strategy.css`, `static/css/gacha.css`, `static/css/help_security.css`, `static/index.html`):**
+  - Adoção de paleta grafite/carvão fosca em 4 degraus (`#0F1012`, `#16181C`, `#1E2127`, `#262A33`) com bordas sólidas de `1px` (`#2A2E37`), destaque superior sutil e remoção completa de glassmorphism (`backdrop-filter: blur`), fundos azul-marinho/slate e brilhos neon em cards, botões, badges e inputs.
+  - Compactação geométrica para escala desktop (`8px` cards/modais, `6px` sub-cards/botões/inputs, `4px` badges/tags), tipografia `Inter` com hierarquia `#F2F4F8` / `#9BA1AE` / `#68707E` e alinhamento numérico global via `font-variant-numeric: tabular-nums`.
+  - Refatoração dos badges de raridade e rank (`4★` / `Rank A` roxo, `5★` / `Rank S` dourado, além de `SSS`, `SS`, `B`, `C`, `D`) para estilo de tag fosco/sólido e preservação limpa do indicador de cor elemental, mantendo todos os efeitos e animações do **Sakuga VFX** intactos.
+- **Fidelidade na Exportação de Cards (`static/js/modules/card_exporter.js`, `static/js/modules/chat_rag.js`, `static/js/modules/build_comparator.js`):**
+  - Atualização dos geradores Canvas 2D (Build Card, Tier List e Comparativo) e `html2canvas` (Team Card) para superfícies sólidas `#0F1012` / `#16181C` / `#1E2127`, degradê base sólido em `#16181C` sobre a splash art e badges semânticos de alto contraste sem artefatos de transparência.
+
+---
+
 ## [5.11.0] / Release Standalone [v1.7.0] - 2026-12-17
 
 ### Adicionado

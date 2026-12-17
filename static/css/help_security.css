@@ -16,15 +16,14 @@
    PRIMEIROS PASSOS (QUICKSTART STEPPER) — COMO USAR
    ========================================================================== */
 .help-quickstart-panel {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(30, 27, 75, 0.42), rgba(6, 78, 59, 0.25));
+    background: linear-gradient(145deg, #16181C, rgba(30, 27, 75, 0.42), rgba(6, 78, 59, 0.25));
     border: 1px solid rgba(56, 189, 248, 0.24);
-    border-radius: 20px;
+    border-radius: 8px;
     padding: 24px 26px;
     display: flex;
     flex-direction: column;
     gap: 18px;
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.38);
-    backdrop-filter: blur(16px);
 }
 
 .help-quickstart-header {
@@ -47,7 +46,7 @@
     background: rgba(56, 189, 248, 0.14);
     border: 1px solid rgba(56, 189, 248, 0.32);
     padding: 3px 10px;
-    border-radius: 999px;
+    border-radius: 4px;
     margin-bottom: 8px;
 }
 
@@ -58,9 +57,9 @@
 }
 
 .help-step-card {
-    background: rgba(15, 23, 42, 0.68);
+    background: #16181C;
     border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 14px;
+    border-radius: 8px;
     padding: 16px;
     display: flex;
     flex-direction: column;
@@ -87,7 +86,7 @@
 .help-step-num {
     width: 28px;
     height: 28px;
-    border-radius: 8px;
+    border-radius: 6px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -136,10 +135,10 @@
     font-size: 10.5px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-weight: 700;
-    color: #e2e8f0;
+    color: #F2F4F8;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 5px;
+    border-radius: 4px;
 }
 
 .help-quickstart-tip {
@@ -147,7 +146,7 @@
     align-items: flex-start;
     gap: 10px;
     padding: 11px 14px;
-    border-radius: 12px;
+    border-radius: 8px;
     background: rgba(245, 158, 11, 0.08);
     border: 1px solid rgba(245, 158, 11, 0.26);
     font-size: 12px;
@@ -170,12 +169,11 @@
 .help-hero-banner {
     background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(16, 185, 129, 0.1), rgba(245, 158, 11, 0.15));
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 20px;
+    border-radius: 8px;
     padding: 24px 28px;
     position: relative;
     overflow: visible;
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(16px);
 }
 
 .help-hero-header {
@@ -213,7 +211,7 @@
     padding: 10px 16px 10px 38px;
     background: rgba(0, 0, 0, 0.45);
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 12px;
+    border-radius: 8px;
     color: var(--text-primary);
     font-size: 13px;
     outline: none;
@@ -222,7 +220,7 @@
 
 .help-search-input:focus {
     border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    box-shadow: none;
     background: rgba(0, 0, 0, 0.6);
 }
 
@@ -247,7 +245,7 @@
     font-size: 12px;
     font-weight: 600;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--border-color);
     color: var(--text-secondary);
     cursor: pointer;
@@ -262,7 +260,7 @@
     background: rgba(99, 102, 241, 0.2);
     border-color: #6366f1;
     color: #a5b4fc;
-    box-shadow: 0 0 12px rgba(99, 102, 241, 0.25);
+    box-shadow: none;
 }
 
 .help-cards-grid {
@@ -274,7 +272,7 @@
 .help-card {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 16px;
+    border-radius: 8px;
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -282,7 +280,6 @@
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     overflow: visible;
-    backdrop-filter: blur(12px);
 }
 
 .help-card:hover {
@@ -301,7 +298,7 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
     padding: 3px 8px;
-    border-radius: 6px;
+    border-radius: 4px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: var(--text-muted);
@@ -317,7 +314,7 @@
 .help-card-icon {
     width: 38px;
     height: 38px;
-    border-radius: 10px;
+    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -350,9 +347,9 @@
     font-size: 10px;
     padding: 2px 7px;
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.06);
     color: var(--text-muted);
-    border: 1px solid rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .help-card-details {
@@ -362,7 +359,7 @@
     line-height: 1.6;
     padding: 12px;
     background: rgba(0, 0, 0, 0.3);
-    border-radius: 8px;
+    border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     margin-bottom: 14px;
 }
@@ -379,16 +376,16 @@
     gap: 8px;
     margin-top: auto;
     padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.04);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .help-action-btn {
     padding: 6px 12px;
     font-size: 11px;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: 6px;
     border: 1px solid var(--border-color);
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.06);
     color: var(--text-primary);
     cursor: pointer;
     transition: all 0.2s ease;
@@ -468,7 +465,7 @@
     background: rgba(255, 75, 43, 0.1);
     border-left: 4px solid #ff4b2b;
     padding: 10px 14px;
-    border-radius: 4px 8px 8px 4px;
+    border-radius: 4px 6px 6px 4px;
     margin: 12px 0;
     font-style: italic;
     color: #fca5a5;
@@ -514,17 +511,17 @@
     border: 1px solid rgba(16, 185, 129, 0.4);
     color: #34d399;
     padding: 8px 16px;
-    border-radius: 25px;
+    border-radius: 8px;
     font-size: 12px;
     font-weight: 700;
     margin-bottom: 12px;
-    box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+    box-shadow: none;
 }
 
 .security-card-box {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.7));
+    background: linear-gradient(145deg, #16181C, #1E2127);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 14px;
+    border-radius: 8px;
     padding: 16px 20px;
     margin-bottom: 18px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
@@ -533,7 +530,7 @@
 .security-masked-preview {
     background: rgba(0, 0, 0, 0.4);
     border: 1px dashed rgba(16, 185, 129, 0.4);
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 10px 14px;
     font-family: 'Consolas', 'Courier New', monospace;
     font-size: 12px;
@@ -549,7 +546,7 @@
 .privacy-table-container {
     overflow-x: auto;
     margin-top: 14px;
-    border-radius: 10px;
+    border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -561,17 +558,17 @@
 }
 
 .privacy-table th {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.06);
     padding: 10px 14px;
-    color: #94a3b8;
+    color: #9BA1AE;
     font-weight: 600;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .privacy-table td {
     padding: 10px 14px;
-    color: #e2e8f0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    color: #F2F4F8;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .privacy-table tr:last-child td {
@@ -584,9 +581,8 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.98), #030712 100%);
-    backdrop-filter: blur(15px);
-    z-index: 9999999;
+    background: radial-gradient(circle at center, #16181C, #030712 100%);
+z-index: 9999999;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -595,14 +591,14 @@
 }
 
 .pin-lock-card {
-    background: linear-gradient(145deg, #0f172a, #1e293b);
+    background: linear-gradient(145deg, #16181C, #1E2127);
     border: 1px solid rgba(168, 85, 247, 0.4);
-    border-radius: 24px;
+    border-radius: 8px;
     padding: 32px 28px;
     width: 92%;
     max-width: 420px;
     text-align: center;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(168, 85, 247, 0.25);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
     animation: wishCardPop 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
@@ -616,7 +612,7 @@
 .pin-key-btn {
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
+    border-radius: 8px;
     color: #fff;
     font-size: 20px;
     font-weight: 700;
@@ -649,7 +645,7 @@
 .pin-dot.filled {
     background: #a855f7;
     border-color: #a855f7;
-    box-shadow: 0 0 12px #a855f7;
+    box-shadow: none;
     transform: scale(1.15);
 }
 
@@ -660,7 +656,7 @@
 
     .help-quickstart-panel {
         padding: 16px 14px !important;
-        border-radius: 14px !important;
+        border-radius: 8px !important;
         gap: 14px !important;
     }
 
@@ -680,7 +676,7 @@
 
     .help-hero-banner {
         padding: 16px 14px !important;
-        border-radius: 14px !important;
+        border-radius: 8px !important;
     }
 
     .help-hero-header {
@@ -729,7 +725,7 @@
 
     .help-card {
         padding: 16px 14px !important;
-        border-radius: 14px !important;
+        border-radius: 8px !important;
     }
 
     .help-card-title {
