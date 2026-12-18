@@ -104,6 +104,44 @@ class TestActionBreakpointsSuite(unittest.TestCase):
         self.assertGreater(len(data["breakpoints"]), 0)
         self.assertIn("160.1+ SPD", data["breakpoints"][0]["speed_tuning_tip"])
 
+    def test_localized_display_keys_resolve_er_and_crit_breakpoints(self):
+        """Garante que chaves de exibição do HoYoLAB/Enka (Recarga de Energia, VEL, Taxa CRIT) não caiam em 0.0%."""
+        res_pt = calculate_stat_breakpoints(
+            "genshin",
+            "Bennett",
+            {
+                "Recarga de Energia": "199.3%",
+                "Taxa CRIT": "48.0%",
+                "Dano CRIT": "96.0%",
+            },
+        )
+        er_bp = next(b for b in res_pt["breakpoints"] if "ER" in b["stat"])
+        self.assertEqual(er_bp["current"], "199.3%")
+        self.assertGreater(er_bp["tier_progress"], 0.0)
+
+        res_sub = calculate_stat_breakpoints(
+            "genshin",
+            "Xiangling",
+            {
+                "Recarga de Energia": "139.5%",
+                "Taxa CRIT": "55.0%",
+                "Dano CRIT": "110.0%",
+            },
+        )
+        er_sub = next(b for b in res_sub["breakpoints"] if "ER" in b["stat"])
+        self.assertEqual(er_sub["current"], "139.5%")
+        self.assertGreater(er_sub["tier_progress"], 50.0)
+        self.assertFalse(er_sub["is_reached"])
+
+        res_en = calculate_stat_breakpoints(
+            "genshin",
+            "Furina",
+            {"Energy Recharge": "185.0%"},
+        )
+        er_en = next(b for b in res_en["breakpoints"] if "ER" in b["stat"])
+        self.assertEqual(er_en["current"], "185.0%")
+        self.assertGreater(er_en["tier_progress"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

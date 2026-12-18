@@ -1331,26 +1331,26 @@ function formatFarmingNote(noteStr) {
                 // Header Resumo Duplo: Peças Coringa Protegidas & Peças Lixo
                 html = `
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 20px;">
-                        <div style="padding: 14px 16px; background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(234, 179, 8, 0.10)); border-radius: 10px; border: 1px solid rgba(168, 85, 247, 0.4); box-shadow: 0 4px 15px rgba(168, 85, 247, 0.08);">
+                        <div style="padding: 14px 16px; background: #14161A; border-radius: 0; border: 1px solid #2B303B; border-left: 4px solid #F5B82E; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));">
                             <div style="display: flex; align-items: center; justify-content: space-between;">
-                                <span style="font-size: 15px; font-weight: 700; color: #c084fc; display: flex; align-items: center; gap: 8px;">
-                                    <i class="fa-solid fa-crown" style="color: #fbbf24;"></i> ${data.coringa_count} ${isEn ? "Protected Wildcard Pieces" : "Peças Coringa Protegidas"}
+                                <span style="font-size: 15px; font-weight: 800; color: #F5B82E; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums;">
+                                    <i class="fa-solid fa-crown" style="color: #F5B82E;"></i> ${data.coringa_count} ${isEn ? "Protected Wildcard Pieces" : "Peças Coringa Protegidas"}
                                 </span>
-                                <span style="font-size: 11px; padding: 2px 8px; border-radius: 12px; background: rgba(168, 85, 247, 0.25); color: #e9d5ff; font-weight: 600;">Off-Piece Safe</span>
+                                <span style="font-size: 10.5px; padding: 2px 8px; border-radius: 0; background: rgba(245, 184, 46, 0.16); border: 1px solid rgba(245, 184, 46, 0.45); color: #F5B82E; font-weight: 800; text-transform: uppercase;">Off-Piece Safe</span>
                             </div>
                             <div style="font-size: 12px; color: #cbd5e1; margin-top: 6px; line-height: 1.4;">
                                 ${isEn ? "Double-crit or high Crit Value pieces protected against accidental disposal for universal 2pc+2pc or off-piece builds." : "Peças com Duplo Crítico ou Crit Value superior salvas contra descarte acidental para uso universal ou composições 2pc+2pc / off-piece."}
                             </div>
                         </div>
 
-                        <div style="padding: 14px 16px; background: rgba(239, 68, 68, 0.08); border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.3);">
+                        <div style="padding: 14px 16px; background: #14161A; border-radius: 0; border: 1px solid #2B303B; border-left: 4px solid #ef4444; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));">
                             <div style="display: flex; align-items: center; justify-content: space-between;">
-                                <span style="font-size: 15px; font-weight: 700; color: #ef4444; display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 15px; font-weight: 800; color: #ef4444; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums;">
                                     <i class="fa-solid fa-trash-can"></i> ${data.trash_count} ${isEn ? "Trash Relic(s)" : "Peça(s) Lixo"}
                                 </span>
-                                <span style="font-size: 11px; padding: 2px 8px; border-radius: 12px; background: rgba(239, 68, 68, 0.2); color: #fca5a5; font-weight: 600;">Total: ${data.total_analyzed}</span>
+                                <span style="font-size: 10.5px; padding: 2px 8px; border-radius: 0; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; font-weight: 800; font-variant-numeric: tabular-nums;">TOTAL: ${data.total_analyzed}</span>
                             </div>
-                            <div style="font-size: 12px; color: #94a3b8; margin-top: 6px; line-height: 1.4;">
+                            <div style="font-size: 12px; color: #9BA1AE; margin-top: 6px; line-height: 1.4;">
                                 ${isEn ? "Pieces with zero meta synergy, no crits and multiple flat stats recommended for EXP or salvage." : "Peças sem sinergia com o meta, sem críticos e com múltiplos atributos planos recomendadas para conversão em EXP ou síntese."}
                             </div>
                         </div>
@@ -1361,14 +1361,14 @@ function formatFarmingNote(noteStr) {
                 const coringaList = data.coringa_relics || [];
                 html += `
                     <div style="margin-bottom: 24px;">
-                        <h3 style="font-size: 14px; color: #e2e8f0; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-gem" style="color: #a855f7;"></i> ${isEn ? "Wildcard Treasures & Off-Piece Items Identified" : "Tesouros Coringa & Peças Off-Piece Identificadas"} (${coringaList.length})
+                        <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #F2F4F8; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-gem" style="color: #F5B82E;"></i> ${isEn ? "Wildcard Treasures & Off-Piece Items Identified" : "Tesouros Coringa & Peças Off-Piece Identificadas"} (${coringaList.length})
                         </h3>
                 `;
 
                 if (coringaList.length === 0) {
                     html += `
-                        <div style="padding: 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px dashed rgba(255,255,255,0.1); font-size: 12px; color: #94a3b8;">
+                        <div style="padding: 12px; background: #14161A; border-radius: 0; border: 1px dashed #2B303B; font-size: 12px; color: #9BA1AE;">
                             Nenhuma peça com Duplo Crítico ou Crit Value extremo identificada no momento.
                         </div>
                     `;
@@ -1376,42 +1376,42 @@ function formatFarmingNote(noteStr) {
                     html += `<div style="display: flex; flex-direction: column; gap: 10px;">`;
                     coringaList.forEach(r => {
                         const cvBadge = r.crit_value 
-                            ? `<span style="padding: 2px 8px; border-radius: 6px; background: rgba(234, 179, 8, 0.15); border: 1px solid rgba(234, 179, 8, 0.4); color: #fde047; font-weight: 700; font-size: 11px;">CV: ${r.crit_value}</span>` 
+                            ? `<span style="padding: 2px 8px; border-radius: 0; background: rgba(245, 184, 46, 0.16); border: 1px solid #F5B82E; color: #F5B82E; font-weight: 800; font-size: 11px; font-variant-numeric: tabular-nums;">CV: ${r.crit_value}</span>` 
                             : "";
                         const charBadge = r.character_name 
-                            ? `<span style="font-size: 11px; color: #a78bfa; background: rgba(167, 139, 250, 0.1); padding: 2px 6px; border-radius: 4px;"><i class="fa-solid fa-user-check" style="margin-right: 4px;"></i>${r.character_name}</span>`
+                            ? `<span style="font-size: 11px; color: var(--game-accent, #38D6FF); background: var(--game-accent-soft, rgba(56, 214, 255, 0.12)); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.35)); padding: 2px 6px; border-radius: 0;"><i class="fa-solid fa-user-check" style="margin-right: 4px;"></i>${r.character_name}</span>`
                             : "";
                         const iconImg = r.icon 
-                            ? `<img src="${r.icon}" width="36" height="36" loading="lazy" decoding="async" style="width: 36px; height: 36px; border-radius: 6px; object-fit: cover; border: 1px solid rgba(168, 85, 247, 0.3); background: rgba(0,0,0,0.4);" alt="${r.name}">` 
-                            : `<div style="width: 36px; height: 36px; border-radius: 6px; background: rgba(168, 85, 247, 0.15); display: flex; align-items: center; justify-content: center; color: #c084fc;"><i class="fa-solid fa-shield-halved"></i></div>`;
+                            ? `<img src="${r.icon}" width="36" height="36" loading="lazy" decoding="async" style="width: 36px; height: 36px; border-radius: 0; object-fit: cover; border: 1px solid rgba(245, 184, 46, 0.45); background: #0D0E11;" alt="${r.name}">` 
+                            : `<div style="width: 36px; height: 36px; border-radius: 0; background: #0D0E11; border: 1px solid rgba(245, 184, 46, 0.45); display: flex; align-items: center; justify-content: center; color: #F5B82E;"><i class="fa-solid fa-shield-halved"></i></div>`;
 
                         // Destaque nos substatus
                         const subFormatted = (r.substats || []).map(s => {
                             if (/crit|taxa|dano|vel|spd/i.test(s)) {
-                                return `<span style="color: #fde047; font-weight: 600;">${s}</span>`;
+                                return `<span style="color: #F5B82E; font-weight: 700;">${s}</span>`;
                             }
                             return `<span>${s}</span>`;
                         }).join(" • ");
 
                         html += `
-                            <div style="padding: 12px 14px; background: rgba(15, 23, 42, 0.7); border-radius: 8px; border: 1px solid rgba(168, 85, 247, 0.25); display: flex; gap: 12px; align-items: center; transition: all 0.2s ease;">
+                            <div class="trash-rpg-row" style="padding: 12px 14px; background: #14161A; border-radius: 0; border: 1px solid #2B303B; border-left: 3px solid #F5B82E; display: flex; gap: 12px; align-items: center; transition: border-color 0.18s ease;">
                                 ${iconImg}
                                 <div style="flex: 1; min-width: 0;">
                                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
                                         <div style="display: flex; align-items: center; gap: 8px;">
-                                            <strong style="color: #ffffff; font-size: 13px;">${r.name}</strong>
-                                            <span style="color: #94a3b8; font-size: 12px;">(${r.slot})</span>
+                                            <strong style="color: #F2F4F8; font-size: 13px;">${r.name}</strong>
+                                            <span style="color: #9BA1AE; font-size: 12px;">(${r.slot})</span>
                                             ${charBadge}
                                         </div>
                                         <div style="display: flex; align-items: center; gap: 6px;">
                                             ${cvBadge}
-                                            <span style="padding: 2px 8px; border-radius: 9999px; background: linear-gradient(90deg, rgba(168, 85, 247, 0.3), rgba(234, 179, 8, 0.2)); border: 1px solid rgba(168, 85, 247, 0.4); color: #f5d0fe; font-size: 11px; font-weight: 600;">${r.coringa_tier}</span>
+                                            <span style="padding: 2px 9px; border-radius: 0; background: #1B1E24; border: 1px solid #F5B82E; color: #F5B82E; font-size: 10.5px; font-weight: 800; transform: skewX(-10deg); display: inline-block;"><span style="display:inline-block; transform: skewX(10deg);">${r.coringa_tier}</span></span>
                                         </div>
                                     </div>
                                     <div style="margin-top: 4px; font-size: 12px; color: #cbd5e1;">
-                                        <span style="color: #38bdf8; font-weight: 600;">${isEn ? "Main:" : "Principal:"}</span> ${r.main_stat} | <span style="color: #94a3b8;">Sub:</span> ${subFormatted || (isEn ? "None" : "Nenhum")}
+                                        <span style="color: var(--game-accent, #38D6FF); font-weight: 700;">${isEn ? "Main:" : "Principal:"}</span> ${r.main_stat} | <span style="color: #9BA1AE;">Sub:</span> ${subFormatted || (isEn ? "None" : "Nenhum")}
                                     </div>
-                                    <div style="margin-top: 4px; font-size: 11px; color: #a3e635; display: flex; align-items: center; gap: 4px;">
+                                    <div style="margin-top: 4px; font-size: 11px; color: #34d399; display: flex; align-items: center; gap: 4px;">
                                         <i class="fa-solid fa-shield" style="font-size: 10px;"></i> ${r.reason}
                                     </div>
                                 </div>
@@ -1426,36 +1426,36 @@ function formatFarmingNote(noteStr) {
                 const trashList = data.trash_relics || [];
                 html += `
                     <div>
-                        <h3 style="font-size: 14px; color: #e2e8f0; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                        <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #F2F4F8; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
                             <i class="fa-solid fa-recycle" style="color: #ef4444;"></i> ${isEn ? "Trash Pieces Recommended for Salvage" : "Peças Lixo Recomendadas para Desmanche"} (${trashList.length})
                         </h3>
                 `;
 
                 if (trashList.length === 0) {
-                    html += `<div style="font-size:13px; color:#10b981; padding: 12px; background: rgba(16, 185, 129, 0.08); border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3);"><i class="fa-solid fa-circle-check" style="margin-right: 6px;"></i> ${isEn ? "No trash relics detected! Your inventory is clean." : "Nenhuma relíquia lixo detectada! Seu inventário está limpo."}</div>`;
+                    html += `<div style="font-size:13px; color:#10b981; padding: 12px; background: rgba(16, 185, 129, 0.08); border-radius: 0; border: 1px solid rgba(16, 185, 129, 0.35);"><i class="fa-solid fa-circle-check" style="margin-right: 6px;"></i> ${isEn ? "No trash relics detected! Your inventory is clean." : "Nenhuma relíquia lixo detectada! Seu inventário está limpo."}</div>`;
                 } else {
                     html += `<div style="display: flex; flex-direction: column; gap: 10px;">`;
                     trashList.forEach(r => {
                         const iconImg = r.icon 
-                            ? `<img src="${r.icon}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 6px; object-fit: cover; border: 1px solid rgba(239, 68, 68, 0.3); background: rgba(0,0,0,0.4);" alt="${r.name}">` 
-                            : `<div style="width: 34px; height: 34px; border-radius: 6px; background: rgba(239, 68, 68, 0.15); display: flex; align-items: center; justify-content: center; color: #f87171;"><i class="fa-solid fa-trash-can"></i></div>`;
+                            ? `<img src="${r.icon}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 0; object-fit: cover; border: 1px solid rgba(239, 68, 68, 0.4); background: #0D0E11;" alt="${r.name}">` 
+                            : `<div style="width: 34px; height: 34px; border-radius: 0; background: #0D0E11; border: 1px solid rgba(239, 68, 68, 0.4); display: flex; align-items: center; justify-content: center; color: #f87171;"><i class="fa-solid fa-trash-can"></i></div>`;
                         const charBadge = r.character_name 
-                            ? `<span style="font-size: 11px; color: #94a3b8; background: rgba(255, 255, 255, 0.05); padding: 2px 6px; border-radius: 4px;">Em: ${r.character_name}</span>`
+                            ? `<span style="font-size: 11px; color: #9BA1AE; background: #1B1E24; border: 1px solid #2B303B; padding: 2px 6px; border-radius: 0;">Em: ${r.character_name}</span>`
                             : "";
 
                         html += `
-                            <div style="padding:12px; background:rgba(15,23,42,0.6); border-radius:8px; border:1px solid rgba(255,255,255,0.06); font-size:13px; display: flex; gap: 12px; align-items: center;">
+                            <div class="trash-rpg-row" style="padding:12px; background:#14161A; border-radius:0; border:1px solid #2B303B; border-left: 3px solid #ef4444; font-size:13px; display: flex; gap: 12px; align-items: center;">
                                 ${iconImg}
                                 <div style="flex: 1; min-width: 0;">
                                     <div style="display:flex; justify-content:space-between; align-items: center;">
                                         <div style="display: flex; align-items: center; gap: 8px;">
-                                            <strong style="color:#ffffff;">${r.name} (${r.slot})</strong>
+                                            <strong style="color:#F2F4F8;">${r.name} (${r.slot})</strong>
                                             ${charBadge}
                                         </div>
-                                        <span style="color:#ef4444; font-weight:bold; font-size:12px;">${r.main_stat}</span>
+                                        <span style="color:#ef4444; font-weight:800; font-size:12px;">${r.main_stat}</span>
                                     </div>
-                                    <div style="color:#94a3b8; font-size:12px; margin-top:4px;">${isEn ? "Substats:" : "Substatus:"} ${r.substats ? r.substats.join(", ") : (isEn ? "None" : "Nenhum")}</div>
-                                    <div style="color:#f59e0b; font-size:12px; margin-top:3px;"><i class="fa-solid fa-circle-exclamation" style="margin-right: 4px;"></i> Motivo: ${r.reason}</div>
+                                    <div style="color:#9BA1AE; font-size:12px; margin-top:4px;">${isEn ? "Substats:" : "Substatus:"} ${r.substats ? r.substats.join(", ") : (isEn ? "None" : "Nenhum")}</div>
+                                    <div style="color:#F5B82E; font-size:12px; margin-top:3px;"><i class="fa-solid fa-circle-exclamation" style="margin-right: 4px;"></i> Motivo: ${r.reason}</div>
                                 </div>
                             </div>
                         `;
@@ -1465,6 +1465,7 @@ function formatFarmingNote(noteStr) {
                 html += `</div>`;
             }
             body.innerHTML = html;
+            window.UiMotion?.applyStagger?.(body, ".trash-rpg-row", 10);
         } catch (e) {
             console.error("Erro ao analisar relíquias:", e);
             body.innerHTML = `
@@ -1556,49 +1557,49 @@ function formatFarmingNote(noteStr) {
             }
             
             let html = `
-                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:20px;">
-                    <div style="padding:12px; background:rgba(255,255,255,0.03); border-radius:10px; text-align:center; border:1px solid var(--border-color);">
-                        <span style="font-size:12px; color:#94a3b8;">${isEn ? "Total Characters" : "Total Personagens"}</span>
-                        <h3 style="margin:4px 0 0 0; color:#38bdf8; font-size:20px;">${data.total_characters}</h3>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:20px; font-variant-numeric: tabular-nums;">
+                    <div style="padding:12px; background:#14161A; border-radius:0; text-align:center; border:1px solid #2B303B; border-top: 2px solid var(--game-accent, #38D6FF);">
+                        <span style="font-size:11px; color:#9BA1AE; text-transform:uppercase; font-weight:700;">${isEn ? "Total Characters" : "Total Personagens"}</span>
+                        <h3 style="margin:4px 0 0 0; color:var(--game-accent, #38D6FF); font-size:22px; font-weight:900;">${data.total_characters}</h3>
                     </div>
-                    <div style="padding:12px; background:rgba(255,255,255,0.03); border-radius:10px; text-align:center; border:1px solid var(--border-color);">
-                        <span style="font-size:12px; color:#94a3b8;">${isEn ? "Average RV Grade" : "Média de Nota RV"}</span>
-                        <h3 style="margin:4px 0 0 0; color:#f59e0b; font-size:20px;">${data.avg_rv}%</h3>
+                    <div style="padding:12px; background:#14161A; border-radius:0; text-align:center; border:1px solid #2B303B; border-top: 2px solid #F5B82E;">
+                        <span style="font-size:11px; color:#9BA1AE; text-transform:uppercase; font-weight:700;">${isEn ? "Average RV Grade" : "Média de Nota RV"}</span>
+                        <h3 style="margin:4px 0 0 0; color:#F5B82E; font-size:22px; font-weight:900;">${data.avg_rv}%</h3>
                     </div>
-                    <div style="padding:12px; background:rgba(255,255,255,0.03); border-radius:10px; text-align:center; border:1px solid var(--border-color);">
-                        <span style="font-size:12px; color:#94a3b8;">${isEn ? "S/SSS Builds" : "Builds Nota S/SSS"}</span>
-                        <h3 style="margin:4px 0 0 0; color:#10b981; font-size:20px;">${data.s_count}</h3>
+                    <div style="padding:12px; background:#14161A; border-radius:0; text-align:center; border:1px solid #2B303B; border-top: 2px solid #22C55E;">
+                        <span style="font-size:11px; color:#9BA1AE; text-transform:uppercase; font-weight:700;">${isEn ? "S/SSS Builds" : "Builds Nota S/SSS"}</span>
+                        <h3 style="margin:4px 0 0 0; color:#22C55E; font-size:22px; font-weight:900;">${data.s_count}</h3>
                     </div>
                 </div>
-                <h4 style="margin:0 0 12px 0; color:#a855f7; font-size:16px;">🏆 ${isEn ? "Character Tier List by RV Grade" : "Tier List dos seus Personagens por Nota RV"}</h4>
+                <h4 style="margin:0 0 12px 0; color:var(--game-accent, #38D6FF); font-size:14px; text-transform:uppercase; letter-spacing:0.06em; font-weight:800;">🏆 ${isEn ? "Character Tier List by RV Grade" : "Tier List dos seus Personagens por Nota RV"}</h4>
             `;
 
-            const tierColors = { "S+": "#ef4444", "S": "#f59e0b", "A": "#10b981", "B": "#38bdf8", "C/D": "#94a3b8", "Sem Equipamento": "#64748b" };
+            const tierColors = { "S+": "#ef4444", "S": "#F5B82E", "A": "#10b981", "B": "#38D6FF", "C/D": "#9BA1AE", "Sem Equipamento": "#68707E" };
             const tierList = data.tier_list || {};
 
             for (const [tier, chars] of Object.entries(tierList)) {
                 if (tier === "Sem Equipamento" && (!chars || chars.length === 0)) continue;
                 const isUnequipped = tier === "Sem Equipamento";
-                const color = tierColors[tier] || '#94a3b8';
+                const color = tierColors[tier] || '#9BA1AE';
                 const badgeLabel = isUnequipped ? '<i class="fa-solid fa-box-open" style="font-size:16px;"></i>' : tier;
                 html += `
-                    <div style="display:flex; align-items:center; gap:14px; margin-bottom:12px; padding:12px; background:rgba(15,23,42,0.6); border-radius:12px; border:1px solid rgba(255,255,255,0.06);">
-                        <div style="width:54px; min-width:54px; height:54px; background:${color}; color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; border-radius:10px; font-size:${isUnequipped ? '14px' : '18px'}; box-shadow: 0 4px 12px ${color}44;" title="${isUnequipped ? 'Sem Equipamentos' : tier}">${badgeLabel}</div>
+                    <div class="audit-tier-band" style="display:flex; align-items:center; gap:14px; margin-bottom:12px; padding:12px; background:#14161A; border-radius:0; border:1px solid #2B303B; border-left: 3px solid ${color};">
+                        <div class="audit-tier-stamp" style="width:62px; min-width:62px; height:58px; background:${color}; color:#0D0E11; font-weight:900; display:flex; align-items:center; justify-content:center; border-radius:0; transform:skewX(-10deg); font-size:${isUnequipped ? '15px' : '22px'}; box-shadow: 3px 3px 0 rgba(0,0,0,0.45);" title="${isUnequipped ? 'Sem Equipamentos' : tier}"><span style="transform:skewX(10deg); display:inline-block;">${badgeLabel}</span></div>
                         <div style="display:flex; flex-wrap:wrap; gap:10px; flex:1; align-items:center;">
                 `;
                 if (!chars || chars.length === 0) {
-                    html += `<span style="font-size:13px; color:#64748b; font-style:italic;">${isEn ? "No characters in this category" : "Nenhum personagem nesta categoria"}</span>`;
+                    html += `<span style="font-size:13px; color:#68707E; font-style:italic;">${isEn ? "No characters in this category" : "Nenhum personagem nesta categoria"}</span>`;
                 } else {
                     chars.forEach(c => {
                         const iconSrc = c.icon || '';
-                        const iconHtml = iconSrc ? `<img src="${iconSrc}" alt="${c.name}" width="52" height="52" loading="lazy" decoding="async" style="width:52px; height:52px; border-radius:10px; object-fit:cover; border:2px solid ${color}; background:rgba(0,0,0,0.5); flex-shrink:0;" onerror="this.style.display='none'">` : '';
+                        const iconHtml = iconSrc ? `<img src="${iconSrc}" alt="${c.name}" width="52" height="52" loading="lazy" decoding="async" style="width:52px; height:52px; border-radius:0; object-fit:cover; border:2px solid ${color}; background:#0D0E11; flex-shrink:0;" onerror="this.style.display='none'">` : '';
                         html += `
-                            <div style="display:flex; align-items:center; gap:10px; padding:8px 14px; background:rgba(255,255,255,0.06); border-radius:10px; border:1px solid rgba(255,255,255,0.1); min-height:64px; transition:all 0.2s ease;" onmouseover="this.style.borderColor='${color}'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.transform='none'">
+                            <div class="audit-char-chip" style="display:flex; align-items:center; gap:10px; padding:8px 14px; background:#1B1E24; border-radius:0; clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); border:1px solid #2B303B; min-height:64px; transition:border-color 0.16s ease, transform 0.16s ease;" onmouseover="this.style.borderColor='${color}'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='#2B303B'; this.style.transform='none'">
                                 ${iconHtml}
                                 <div style="display:flex; flex-direction:column; justify-content:center;">
-                                    <strong style="color:#ffffff; font-size:13px; font-weight:600; line-height:1.2;">${typeof formatCharacterName === 'function' ? formatCharacterName(c.name) : c.name}</strong>
-                                    <div style="display:flex; align-items:center; gap:6px; margin-top:3px;">
-                                        ${isUnequipped ? `<span style="color:#94a3b8; font-size:11px; font-weight:500;">Sem Equipamento</span>` : `<span style="color:${color}; font-weight:700; font-size:12px;">${c.score.toFixed(1)}%</span><span style="font-size:10px; color:#ffffff; font-weight:bold; background:rgba(255,255,255,0.12); padding:1px 6px; border-radius:4px;">${c.grade}</span>`}
+                                    <strong style="color:#F2F4F8; font-size:13px; font-weight:700; line-height:1.2;">${typeof formatCharacterName === 'function' ? formatCharacterName(c.name) : c.name}</strong>
+                                    <div style="display:flex; align-items:center; gap:6px; margin-top:3px; font-variant-numeric:tabular-nums;">
+                                        ${isUnequipped ? `<span style="color:#9BA1AE; font-size:11px; font-weight:500;">Sem Equipamento</span>` : `<span style="color:${color}; font-weight:800; font-size:12px;">${c.score.toFixed(1)}%</span><span style="font-size:10px; color:#F2F4F8; font-weight:800; background:#0D0E11; border:1px solid #2B303B; padding:1px 6px; border-radius:0;">${c.grade}</span>`}
                                     </div>
                                 </div>
                             </div>
@@ -1608,6 +1609,7 @@ function formatFarmingNote(noteStr) {
                 html += `</div></div>`;
             }
             body.innerHTML = html;
+            window.UiMotion?.applyStagger(body, ".audit-tier-band", 12);
         } catch (e) {
             console.error("Erro ao gerar auditoria:", e);
             body.innerHTML = `
@@ -1763,14 +1765,15 @@ function formatFarmingNote(noteStr) {
         });
     }
 
-    // Auto-carregamento inicial de dados quando as abas são ativadas
+    // Auto-carregamento fallback (apenas se navigation.js unificado não estiver presente)
     document.querySelectorAll(".nav-btn").forEach(btn => {
         btn.addEventListener("click", () => {
+            if (typeof window.navigateToHudTab === "function") return;
             const tab = btn.getAttribute("data-tab");
-            if (tab === "farm") window.loadFarmData(document.getElementById("farm-game-tabs")?.value || "genshin", "tab-farm-content-body");
-            if (tab === "trash") window.loadTrashRelics(document.getElementById("trash-game-tabs")?.value || "hsr", "tab-trash-relics-body");
-            if (tab === "audit") window.loadAuditReport(document.getElementById("audit-game-tabs")?.value || "hsr", "tab-audit-report-body");
-            if (tab === "history") window.loadAccountHistory(document.getElementById("history-game-tabs")?.value || "hsr");
+            if (tab === "farm") window.loadFarmData(document.getElementById("farm-game-tabs")?.value || window.activeGlobalGame || "genshin", "tab-farm-content-body");
+            if (tab === "trash") window.loadTrashRelics(document.getElementById("trash-game-tabs")?.value || window.activeGlobalGame || "hsr", "tab-trash-relics-body");
+            if (tab === "audit") window.loadAuditReport(document.getElementById("audit-game-tabs")?.value || window.activeGlobalGame || "hsr", "tab-audit-report-body");
+            if (tab === "history") window.loadAccountHistory(document.getElementById("history-game-tabs")?.value || window.activeGlobalGame || "hsr");
         });
     });
 
@@ -2274,33 +2277,33 @@ window.renderAccountGapsResult = function(data) {
 
     // 1. Header KPI
     let html = `
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-bottom: 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-bottom: 20px; font-variant-numeric: tabular-nums;">
             <!-- CARD DE PONTUAÇÃO DE SAÚDE DA CONTA -->
-            <div style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.6)); border: 1px solid ${color}44; border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 18px; position: relative; overflow: hidden; box-shadow: 0 4px 20px ${color}15;">
-                <div style="position: absolute; right: -15px; bottom: -15px; font-size: 90px; color: ${color}0d; pointer-events: none; font-weight: 900;">${grade}</div>
-                <div style="width: 75px; height: 75px; border-radius: 50%; border: 4px solid ${color}; display: flex; flex-direction: column; align-items: center; justify-content: center; background: ${color}15; flex-shrink: 0;">
-                    <span style="font-size: 22px; font-weight: 800; color: ${color}; line-height: 1;">${score}</span>
-                    <span style="font-size: 9px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-top: 2px;">/100</span>
+            <div style="background: #14161A; border: 1px solid #2B303B; border-left: 4px solid ${color}; border-radius: 0; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); padding: 20px; display: flex; align-items: center; gap: 18px; position: relative; overflow: hidden; box-shadow: 4px 4px 0 rgba(0,0,0,0.45);">
+                <div style="position: absolute; right: -10px; bottom: -15px; font-size: 86px; color: ${color}12; pointer-events: none; font-weight: 900;">${grade}</div>
+                <div style="width: 72px; height: 72px; border-radius: 0; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); border: 2px solid ${color}; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0D0E11; flex-shrink: 0;">
+                    <span class="gaps-health-score-val" style="font-size: 24px; font-weight: 900; color: ${color}; line-height: 1;">${score}</span>
+                    <span style="font-size: 9px; color: #9BA1AE; text-transform: uppercase; font-weight: 800; margin-top: 2px;">/100</span>
                 </div>
                 <div>
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                        <span style="background: ${color}22; color: ${color}; border: 1px solid ${color}66; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;">RANK ${grade}</span>
-                        <h3 style="margin: 0; font-size: 16px; color: var(--text-primary);">Saúde da Conta</h3>
+                        <span style="background: ${color}22; color: ${color}; border: 1px solid ${color}; padding: 2px 8px; border-radius: 0; font-size: 11px; font-weight: 800;">RANK ${grade}</span>
+                        <h3 style="margin: 0; font-size: 16px; color: var(--text-primary); font-weight: 800;">Saúde da Conta</h3>
                     </div>
                     <p style="margin: 0; font-size: 12px; color: var(--text-secondary); line-height: 1.4;">${label}</p>
                 </div>
             </div>
 
             <!-- CARD PRONTIDÃO DE ENDGAME -->
-            <div style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.6)); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="background: #14161A; border: 1px solid #2B303B; border-left: 4px solid var(--game-accent, #38D6FF); border-radius: 0; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 4px 4px 0 rgba(0,0,0,0.45);">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                     <div>
-                        <span style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">Prontidão de Endgame</span>
-                        <h4 style="margin: 0; font-size: 17px; color: #38bdf8; display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 11px; color: #9BA1AE; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">Prontidão de Endgame</span>
+                        <h4 style="margin: 0; font-size: 17px; color: var(--game-accent, #38D6FF); display: flex; align-items: center; gap: 8px;">
                             <i class="fa-solid fa-swords"></i> ${data.endgame_readiness?.status || '1/2 Equipes'}
                         </h4>
                     </div>
-                    <span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;">
+                    <span style="background: var(--game-accent-soft, rgba(56, 214, 255, 0.14)); color: var(--game-accent, #38D6FF); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.4)); padding: 3px 10px; border-radius: 0; font-size: 11px; font-weight: 800;">
                         ${data.built_characters} / ${data.total_characters} Prontos
                     </span>
                 </div>
@@ -2312,25 +2315,25 @@ window.renderAccountGapsResult = function(data) {
     // 2. Grid de Arquétipos
     html += `
         <div style="margin-bottom: 24px;">
-            <h4 style="margin: 0 0 12px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: #cbd5e1; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-shield-cat" style="color: #a855f7;"></i> Cobertura de Arquétipos
+            <h4 style="margin: 0 0 12px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #F2F4F8; display: flex; align-items: center; gap: 8px; font-weight: 800;">
+                <i class="fa-solid fa-shield-cat" style="color: var(--game-accent, #38D6FF);"></i> Cobertura de Arquétipos
             </h4>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px;">
     `;
 
     (data.archetypes_summary || []).forEach(arch => {
         const charListHtml = (arch.owned_characters && arch.owned_characters.length > 0)
-            ? arch.owned_characters.map(c => `<span style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); padding: 2px 7px; border-radius: 6px; font-size: 11px; color: #e2e8f0;">${c}</span>`).join(" ")
+            ? arch.owned_characters.map(c => `<span style="background: #1B1E24; border: 1px solid #2B303B; padding: 2px 7px; border-radius: 0; font-size: 11px; color: #F2F4F8;">${c}</span>`).join(" ")
             : `<span style="color: #fca5a5; font-size: 11px; font-style: italic;">${isEn ? "None identified" : "Nenhum identificado"}</span>`;
 
         html += `
-            <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="gaps-rpg-card" style="background: #14161A; border: 1px solid #2B303B; border-top: 2px solid ${arch.status_color || 'var(--game-accent, #38D6FF)'}; border-radius: 0; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; font-variant-numeric: tabular-nums;">
                 <div>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <span style="font-size: 13px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
-                            <i class="fa-solid ${arch.icon || 'fa-star'}" style="color: ${arch.status_color || '#38bdf8'};"></i> ${arch.title}
+                        <span style="font-size: 13px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid ${arch.icon || 'fa-star'}" style="color: ${arch.status_color || 'var(--game-accent, #38D6FF)'};"></i> ${arch.title}
                         </span>
-                        <span style="background: ${arch.status_color}22; color: ${arch.status_color}; border: 1px solid ${arch.status_color}55; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 700;">
+                        <span style="background: ${arch.status_color}22; color: ${arch.status_color}; border: 1px solid ${arch.status_color}; padding: 2px 7px; border-radius: 0; font-size: 10px; font-weight: 800;">
                             ${arch.status} (${arch.owned_count}/${arch.target_count})
                         </span>
                     </div>
@@ -2465,6 +2468,10 @@ window.renderAccountGapsResult = function(data) {
     `;
 
     bodyEl.innerHTML = html;
+    const scoreEl = bodyEl.querySelector(".gaps-health-score-val");
+    if (scoreEl && window.UiMotion?.animateCountUp && Number.isFinite(Number(score))) {
+        window.UiMotion.animateCountUp(scoreEl, Number(score), { duration: 240, decimals: 0 });
+    }
 };
 
 window.consultAiAccountGaps = async function(customQuestion) {
@@ -2629,12 +2636,12 @@ window.loadMorningBriefing = async function() {
             }
 
             html += `
-                <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="briefing-rpg-card" style="background: #1B1E24; border: 1px solid #2B303B; border-left: 3px solid var(--game-accent, #38D6FF); border-radius: 0; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <span style="font-size: 13px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
+                        <span style="font-size: 13px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
                             <span>${g.icon}</span> ${g.game_name}
                         </span>
-                        <span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 700;">
+                        <span style="background: var(--game-accent-soft, rgba(56, 214, 255, 0.14)); color: var(--game-accent, #38D6FF); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.35)); font-size: 10px; padding: 2px 7px; border-radius: 0; font-weight: 800; font-variant-numeric: tabular-nums;">
                             ${g.characters_count} chars
                         </span>
                     </div>
@@ -2652,20 +2659,20 @@ window.loadMorningBriefing = async function() {
         // 2. Card de Metas de Gacha Forecast
         if (data.gacha_goals && data.gacha_goals.length > 0) {
             let goalsHtml = data.gacha_goals.map(gl => `
-                <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.25); padding: 6px 8px; border-radius: 6px; margin-bottom: 4px; font-size: 11px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; background: #0D0E11; border: 1px solid #2B303B; padding: 6px 8px; border-radius: 0; margin-bottom: 4px; font-size: 11px; font-variant-numeric: tabular-nums;">
                     <strong style="color: #f8fafc;">${gl.character_name} (${gl.target_rank_str})</strong>
                     <span style="color: ${gl.success_rate >= 75 ? '#34d399' : '#fbbf24'}; font-weight: 800;">${gl.success_rate}% (${gl.target_days}d)</span>
                 </div>
             `).join("");
 
             html += `
-                <div style="background: linear-gradient(135deg, rgba(168, 85, 247, 0.12), rgba(15, 23, 42, 0.7)); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="briefing-rpg-card" style="background: #1B1E24; border: 1px solid #2B303B; border-left: 3px solid var(--game-accent, #F5B82E); border-radius: 0; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                            <span style="font-size: 13px; font-weight: 700; color: #c084fc; display: flex; align-items: center; gap: 6px;">
+                            <span style="font-size: 13px; font-weight: 800; color: var(--game-accent, #F5B82E); display: flex; align-items: center; gap: 6px;">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i> ${gachaTitle}
                             </span>
-                            <span style="font-size: 10px; color: var(--text-muted);">Monte Carlo</span>
+                            <span style="font-size: 10px; color: var(--text-muted); font-variant-numeric: tabular-nums;">Monte Carlo</span>
                         </div>
                         <div>${goalsHtml}</div>
                     </div>
@@ -2716,16 +2723,16 @@ window.loadMorningBriefing = async function() {
             }
 
             html += `
-                <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(15, 23, 42, 0.7)); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="briefing-rpg-card" style="background: #1B1E24; border: 1px solid #2B303B; border-left: 3px solid #F59E0B; border-radius: 0; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                            <span style="font-size: 13px; font-weight: 700; color: #fbbf24; display: flex; align-items: center; gap: 6px;">
+                            <span style="font-size: 13px; font-weight: 800; color: #fbbf24; display: flex; align-items: center; gap: 6px;">
                                 <i class="fa-solid fa-cube"></i> ${craftTitle}
                             </span>
-                            <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 700;">${highPrioText}</span>
+                            <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 10px; padding: 2px 7px; border-radius: 0; font-weight: 800; text-transform: uppercase;">${highPrioText}</span>
                         </div>
                         <div style="font-size: 12px; color: #e2e8f0; line-height: 1.4;">
-                            ${craftVerb} <strong>${displaySlotName}</strong> (${displayMainStat}) ${forWord} <strong style="color: #38bdf8;">${tc.character_name}</strong>.
+                            ${craftVerb} <strong>${displaySlotName}</strong> (${displayMainStat}) ${forWord} <strong style="color: var(--game-accent, #38D6FF);">${tc.character_name}</strong>.
                             <div style="color: #34d399; font-size: 11px; margin-top: 4px;"><strong>${gainText}</strong> ${displayGain}</div>
                         </div>
                     </div>
@@ -2738,8 +2745,8 @@ window.loadMorningBriefing = async function() {
 
         if (!html.trim()) {
             gridEl.innerHTML = `
-                <div class="empty-state-box" style="grid-column: 1 / -1; padding: 36px 20px; text-align: center; background: rgba(15, 23, 42, 0.6); border: 1px dashed rgba(56, 189, 248, 0.3); border-radius: 14px;">
-                    <i class="fa-solid fa-sun" style="font-size: 28px; color: #38bdf8; margin-bottom: 10px; display: inline-block;"></i>
+                <div class="empty-state-box" style="grid-column: 1 / -1; padding: 36px 20px; text-align: center; background: #14161A; border: 1px dashed #2B303B; border-radius: 0;">
+                    <i class="fa-solid fa-sun" style="font-size: 28px; color: var(--game-accent, #38D6FF); margin-bottom: 10px; display: inline-block;"></i>
                     <h4 style="color: var(--text-primary); font-size: 16px; font-weight: 700; margin-bottom: 6px;">Resumo Diário da Conta</h4>
                     <p style="color: var(--text-secondary); font-size: 13px; max-width: 460px; margin: 0 auto 16px auto; line-height: 1.5;">Esta tela consolida as recomendações diárias de gasto de energia e tarefas prioritárias de todos os seus jogos para hoje.</p>
                     <sakuga-button class="sk-sm" onclick="document.querySelector('[data-tab=farm]')?.click();">
@@ -2751,6 +2758,7 @@ window.loadMorningBriefing = async function() {
         }
 
         gridEl.innerHTML = html;
+        window.UiMotion?.applyStagger?.(gridEl, ".briefing-rpg-card", 8);
 
     } catch (err) {
         console.error("Erro ao carregar Morning Briefing:", err);
@@ -2874,17 +2882,17 @@ window.loadCraftRecommendations = async function(gameId) {
         }
 
         let html = `
-            <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(15, 23, 42, 0.9)); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+            <div style="background: #14161A; border: 1px solid #2B303B; border-left: 4px solid #F5B82E; border-radius: 0; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); padding: 18px; margin-bottom: 20px;">
                 <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
-                    <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(245, 158, 11, 0.2); display: flex; align-items: center; justify-content: center; color: #fbbf24; font-size: 18px;">
+                    <div style="width: 36px; height: 36px; border-radius: 0; background: rgba(245, 184, 46, 0.16); border: 1px solid rgba(245, 184, 46, 0.45); display: flex; align-items: center; justify-content: center; color: #F5B82E; font-size: 18px;">
                         <i class="fa-solid ${data.crafting_item_icon || 'fa-cube'}"></i>
                     </div>
                     <div>
-                        <h3 style="margin: 0; font-size: 16px; color: var(--text-primary);">${data.crafting_item_name}</h3>
+                        <h3 style="margin: 0; font-size: 16px; color: var(--text-primary); font-weight: 800;">${data.crafting_item_name}</h3>
                         <span style="font-size: 11px; color: var(--text-muted);">${isEn ? "Recommendations based on worst pieces of meta characters in your Roster" : "Recomendações baseadas nas piores peças dos personagens meta do seu Roster"}</span>
                     </div>
                 </div>
-                <div style="font-size: 12px; color: #cbd5e1; line-height: 1.5; background: rgba(0,0,0,0.25); padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 12px; color: #cbd5e1; line-height: 1.5; background: #0D0E11; padding: 10px 12px; border-radius: 0; border: 1px solid #2B303B;">
                     ${typeof marked !== "undefined" ? marked.parse(data.summary_tip || '') : data.summary_tip}
                 </div>
             </div>
@@ -2893,27 +2901,25 @@ window.loadCraftRecommendations = async function(gameId) {
         `;
 
         (data.recommendations || []).forEach(rec => {
-            const substatsHtml = (rec.recommended_substats || []).map(s => `<span style="background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; font-size: 10px; color: #cbd5e1;">${s}</span>`).join(" ");
+            const substatsHtml = (rec.recommended_substats || []).map(s => `<span style="background: #1B1E24; border: 1px solid #2B303B; padding: 2px 6px; border-radius: 0; font-size: 10px; color: #cbd5e1;">${s}</span>`).join(" ");
 
             html += `
-                <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="craft-rec-card" style="background: #14161A; border: 1px solid #2B303B; border-top: 2px solid var(--game-accent, #F5B82E); border-radius: 0; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); padding: 16px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 4px 4px 0 rgba(0,0,0,0.42);">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                ${rec.character_icon ? `<img src="${rec.character_icon}" width="32" height="32" loading="lazy" decoding="async" style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid #fbbf24;" alt="${rec.character_name}">` : ''}
+                                ${rec.character_icon ? `<img src="${rec.character_icon}" width="32" height="32" loading="lazy" decoding="async" style="width: 32px; height: 32px; border-radius: 0; border: 1px solid #F5B82E; background: #0D0E11;" alt="${rec.character_name}">` : ''}
                                 <strong style="font-size: 15px; color: var(--text-primary);">${rec.character_name}</strong>
                             </div>
-                            <span style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #020617; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 10px;">
-                                #${rec.priority_rank} ${rec.urgency}
-                            </span>
+                            <span style="background: #F5B82E; color: #0D0E11; font-size: 10px; font-weight: 900; padding: 2px 9px; border-radius: 0; transform: skewX(-10deg); display: inline-block;"><span style="display:inline-block; transform:skewX(10deg);">#${rec.priority_rank} ${rec.urgency}</span></span>
                         </div>
 
-                        <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.04);">
+                        <div style="background: #1B1E24; padding: 10px; border-radius: 0; margin-bottom: 10px; border: 1px solid #2B303B;">
                             <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">${isEn ? "Target Set & Slot:" : "Set & Slot Alvo:"}</div>
-                            <div style="font-size: 13px; font-weight: 700; color: #f8fafc; margin-bottom: 6px;">
-                                <i class="fa-solid ${rec.slot_icon || 'fa-gem'}" style="color: #fbbf24; margin-right: 4px;"></i> ${rec.target_set_name} • ${rec.slot_name}
+                            <div style="font-size: 13px; font-weight: 700; color: #F2F4F8; margin-bottom: 6px;">
+                                <i class="fa-solid ${rec.slot_icon || 'fa-gem'}" style="color: #F5B82E; margin-right: 4px;"></i> ${rec.target_set_name} • ${rec.slot_name}
                             </div>
-                            <div style="font-size: 12px; color: #38bdf8; font-weight: 700; margin-bottom: 6px;">
+                            <div style="font-size: 12px; color: var(--game-accent, #38D6FF); font-weight: 700; margin-bottom: 6px;">
                                 🎯 ${isEn ? "Main Stat:" : "Atributo Principal:"} ${rec.recommended_main_stat}
                             </div>
                             <div style="display: flex; flex-wrap: wrap; gap: 4px;">${substatsHtml}</div>
@@ -2934,6 +2940,7 @@ window.loadCraftRecommendations = async function(gameId) {
 
         html += `</div>`;
         bodyEl.innerHTML = html;
+        window.UiMotion?.applyStagger(bodyEl, ".craft-rec-card", 12);
 
     } catch (err) {
         console.error("Erro ao carregar recomendações de craft:", err);

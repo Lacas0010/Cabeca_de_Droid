@@ -1,0 +1,2075 @@
+/* ==========================================================================
+   RPG ACTION-CUT HIGH-CONTRAST MATTE REVAMP (Persona 3 Reload / ZZZ Menu)
+   Zero Glassmorphism / Zero Blur / Dynamic Per-Game Accent / GPU Motion
+   ========================================================================== */
+
+:root {
+    --rpg-bg: #0D0E11;
+    --rpg-surface: #14161A;
+    --rpg-surface-2: #1B1E24;
+    --rpg-surface-3: #242832;
+    --rpg-border: #2B303B;
+    --rpg-border-strong: #3C4352;
+    --rpg-shadow-hard: 3px 3px 0 rgba(0, 0, 0, 0.55);
+
+    --game-accent: #F5B82E;
+    --game-accent-strong: #D99B16;
+    --game-accent-muted: rgba(245, 184, 46, 0.14);
+    --game-accent-soft: rgba(245, 184, 46, 0.14);
+    --game-accent-border: rgba(245, 184, 46, 0.58);
+    --game-accent-fg: #0D0E11;
+    --game-stripe: #4F46E5;
+    --game-accent-secondary: #4F46E5;
+    --game-watermark: "STAR RAIL";
+
+    --rpg-cut-lg: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    --rpg-cut-md: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    --rpg-cut-sm: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    --chamfer-sm: var(--rpg-cut-sm);
+    --chamfer-md: var(--rpg-cut-md);
+    --chamfer-lg: var(--rpg-cut-lg);
+    --chamfer-tab: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    --chamfer-badge: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+
+html[data-active-game="hsr"] {
+    --game-accent: #F5B82E;
+    --game-accent-strong: #D99B16;
+    --game-accent-muted: rgba(245, 184, 46, 0.14);
+    --game-accent-soft: rgba(245, 184, 46, 0.14);
+    --game-accent-border: rgba(245, 184, 46, 0.62);
+    --game-accent-fg: #0D0E11;
+    --game-stripe: #4F46E5;
+    --game-accent-secondary: #4F46E5;
+    --game-watermark: "STAR RAIL";
+    --sk-acc: #F5B82E;
+    --sk-fill: #F5B82E;
+    --sk-tick: #F5B82E;
+    --sk-pri: #4F46E5;
+}
+
+html[data-active-game="genshin"] {
+    --game-accent: #38D6FF;
+    --game-accent-strong: #0EA5E9;
+    --game-accent-muted: rgba(56, 214, 255, 0.14);
+    --game-accent-soft: rgba(56, 214, 255, 0.14);
+    --game-accent-border: rgba(56, 214, 255, 0.62);
+    --game-accent-fg: #08121A;
+    --game-stripe: #0284C7;
+    --game-accent-secondary: #0284C7;
+    --game-watermark: "GENSHIN";
+    --sk-acc: #38D6FF;
+    --sk-fill: #38D6FF;
+    --sk-tick: #38D6FF;
+    --sk-pri: #0284C7;
+}
+
+html[data-active-game="zzz"] {
+    --game-accent: #FF7A1A;
+    --game-accent-strong: #EA580C;
+    --game-accent-muted: rgba(255, 122, 26, 0.15);
+    --game-accent-soft: rgba(255, 122, 26, 0.15);
+    --game-accent-border: rgba(255, 122, 26, 0.65);
+    --game-accent-fg: #0D0E11;
+    --game-stripe: #FACC15;
+    --game-accent-secondary: #FACC15;
+    --game-watermark: "ZENLESS";
+    --sk-acc: #FF7A1A;
+    --sk-fill: #FF7A1A;
+    --sk-tick: #FF7A1A;
+    --sk-pri: #FF7A1A;
+}
+
+/* ==========================================================================
+   BASE SHELL & STRUCTURAL STAGE
+   ========================================================================== */
+body {
+    background-color: var(--rpg-bg);
+    color: #F2F4F8;
+    font-family: var(--font-ui);
+}
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    position: relative;
+    background: var(--rpg-bg);
+}
+
+.rpg-bg-stage {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.rpg-bg-stage::before {
+    content: "";
+    position: absolute;
+    inset: -40px;
+    background-image:
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 28px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+    background-size: 100% 100%, 160px 160px;
+    transform: translate3d(var(--bg-parallax-x, 0px), 0, 0);
+}
+
+.rpg-bg-stage::after {
+    content: var(--game-watermark);
+    position: absolute;
+    right: -18px;
+    bottom: -16px;
+    font-family: 'Outfit', 'Inter', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(7rem, 15vw, 14rem);
+    line-height: 0.84;
+    letter-spacing: 0.05em;
+    color: var(--game-accent);
+    opacity: 0.04;
+    transform: translate3d(var(--bg-parallax-x, 0px), 0, 0) skewX(-10deg) rotate(-5deg);
+    user-select: none;
+}
+
+/* ==========================================================================
+   TOP UNIFIED HUD (SLANTED CARTRIDGES + TACTICAL ACTION TABS)
+   ========================================================================== */
+.top-hud {
+    position: relative;
+    z-index: 40;
+    flex-shrink: 0;
+    background: var(--rpg-surface);
+    border-bottom: 1px solid var(--rpg-border);
+    box-shadow: 0 2px 0 0 var(--game-accent);
+    transition: box-shadow 0.2s ease;
+}
+
+.top-hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 54px;
+    padding: 6px 14px;
+}
+
+.hud-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.hud-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    padding: 4px 8px 4px 4px;
+    border-radius: 2px;
+    transition: background-color 0.15s ease;
+}
+
+.hud-brand:hover {
+    background: var(--rpg-surface-2);
+}
+
+.hud-brand .brand-logo {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    display: block;
+}
+
+.hud-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+.hud-brand-title {
+    font-family: 'Outfit', var(--font-ui);
+    font-size: 14px;
+    font-weight: 800;
+    color: #F2F4F8;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+.hud-brand-sub {
+    display: none;
+    font-size: 10px;
+    font-weight: 600;
+    color: #68707E;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+}
+
+@media (min-width: 1620px) {
+    .hud-brand-sub {
+        display: block;
+    }
+}
+
+.hud-game-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
+    clip-path: var(--rpg-cut-sm);
+}
+
+sakuga-button.hud-game-btn::part(button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    min-height: 28px;
+    font-family: var(--font-ui);
+    font-style: normal;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: #9BA1AE;
+    box-shadow: none;
+    transform: skewX(-10deg);
+}
+
+sakuga-button.hud-game-btn:hover::part(button) {
+    background: var(--rpg-surface-2);
+    color: #F2F4F8;
+    border-color: var(--rpg-border-strong);
+}
+
+sakuga-button.hud-game-btn.active::part(button) {
+    background: var(--game-accent);
+    color: var(--game-accent-fg);
+    border-color: var(--game-accent);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+.hud-skew-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transform: skewX(10deg);
+}
+
+.hud-game-icon {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    display: block;
+}
+
+.hud-main-nav {
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    gap: 6px;
+    padding: 2px 6px;
+    flex: 1 1 0%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    position: relative;
+    z-index: 1;
+}
+
+.hud-main-nav::-webkit-scrollbar {
+    display: none;
+}
+
+sakuga-button.hud-nav-btn::part(button) {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 9px;
+    min-height: 32px;
+    font-family: var(--font-ui);
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 0;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
+    color: #9BA1AE;
+    white-space: nowrap;
+    box-shadow: none;
+    transform: skewX(-10deg);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+sakuga-button.hud-nav-btn:hover::part(button) {
+    background: var(--rpg-surface-3);
+    color: #F2F4F8;
+    border-color: var(--rpg-border-strong);
+}
+
+sakuga-button.hud-nav-btn.active::part(button) {
+    background: var(--game-accent);
+    color: var(--game-accent-fg);
+    border-color: var(--game-accent);
+    font-weight: 800;
+    box-shadow: var(--rpg-shadow-hard);
+}
+
+.hud-nav-num {
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    font-weight: 900;
+    opacity: 0.78;
+    letter-spacing: 0.04em;
+}
+
+sakuga-button.hud-nav-btn.active .hud-nav-num {
+    opacity: 1;
+}
+
+.hud-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.sidebar-quick-search-btn.hud-search-btn {
+    width: auto;
+}
+
+.sidebar-quick-search-btn.hud-search-btn::part(button) {
+    min-height: 32px;
+    padding: 4px 10px;
+    background: #0F1012;
+    border: 1px solid #2A2E37;
+    border-radius: 0;
+    clip-path: var(--chamfer-sm);
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9BA1AE;
+    gap: 7px;
+}
+
+.sidebar-quick-search-btn.hud-search-btn:hover::part(button) {
+    background: #1E2127;
+    border-color: var(--game-accent-border);
+    color: #F2F4F8;
+}
+
+.sidebar-quick-search-btn.hud-search-btn .quick-search-trigger-text {
+    display: none;
+}
+
+.hud-icon-btn {
+    position: relative;
+}
+
+sakuga-button.hud-sys-btn::part(button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 4px 9px;
+    background: #1E2127;
+    border: 1px solid #2A2E37;
+    border-radius: 0;
+    clip-path: var(--chamfer-sm);
+    font-family: var(--font-ui);
+    font-style: normal;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #9BA1AE;
+    box-shadow: none;
+}
+
+sakuga-button.hud-sys-btn:hover::part(button) {
+    background: #262A33;
+    color: #F2F4F8;
+    border-color: var(--game-accent-border);
+}
+
+sakuga-button.hud-sys-btn.active::part(button) {
+    background: var(--game-accent-soft);
+    border-color: var(--game-accent);
+    color: var(--game-accent);
+}
+
+.hud-codes-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    background: #F59E0B;
+    color: #0F1012;
+    clip-path: var(--chamfer-badge);
+}
+
+sakuga-button.hud-sync-btn {
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+.hud-sync-btn::part(button) {
+    min-height: 32px !important;
+    padding: 4px 10px !important;
+    border-radius: 0 !important;
+    clip-path: var(--chamfer-sm);
+    font-style: normal !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    background: var(--game-accent) !important;
+    border-color: var(--game-accent) !important;
+    color: var(--game-accent-fg) !important;
+}
+
+.hud-conn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    min-height: 32px;
+    background: #0F1012;
+    border: 1px solid #2A2E37;
+    font-size: 11px;
+    font-weight: 600;
+    color: #9BA1AE;
+    white-space: nowrap;
+}
+
+.hud-conn-pill .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.hud-conn-pill .status-dot.online {
+    background: #22C55E;
+}
+
+.hud-conn-pill .status-dot.offline {
+    background: #F59E0B;
+}
+
+.hud-lang-pill {
+    display: inline-flex;
+    align-items: center;
+    background: #0F1012;
+    border: 1px solid #2A2E37;
+    padding: 2px;
+    gap: 2px;
+    clip-path: var(--chamfer-sm);
+}
+
+.hud-lang-pill sakuga-button.lang-btn::part(button) {
+    min-height: 26px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+    font-weight: 800;
+    font-style: normal;
+    border-radius: 0;
+    clip-path: var(--chamfer-sm);
+}
+
+.hud-lang-pill sakuga-button.lang-btn.active::part(button) {
+    background: var(--game-accent);
+    border-color: var(--game-accent);
+    color: var(--game-accent-fg);
+}
+
+sakuga-button.hud-version-btn::part(button) {
+    min-height: 32px;
+    padding: 3px 8px;
+    background: #0F1012;
+    border: 1px solid #2A2E37;
+    border-radius: 0;
+    clip-path: var(--chamfer-sm);
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 700;
+    color: #9BA1AE;
+}
+
+sakuga-button.hud-version-btn:hover::part(button) {
+    border-color: var(--game-accent-border);
+    color: #F2F4F8;
+}
+
+.hud-version-btn .version-badge {
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+.hud-mobile-controls {
+    display: none;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Mobile Utility Drawer */
+.hud-mobile-drawer {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(300px, 86vw);
+    z-index: 2100;
+    background: #16181C;
+    border-left: 2px solid var(--game-accent);
+    padding: 16px;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hud-mobile-drawer.open {
+    display: flex;
+    transform: translateX(0);
+}
+
+.hud-mobile-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #2A2E37;
+}
+
+.hud-mobile-drawer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.hud-mobile-drawer-list sakuga-button::part(button) {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 9px 12px;
+    font-style: normal;
+    font-size: 13px;
+    font-weight: 700;
+    background: #1E2127;
+    border: 1px solid #2A2E37;
+    border-radius: 0;
+    clip-path: var(--chamfer-sm);
+}
+
+/* ==========================================================================
+   MAIN CONTENT AREA & CONTEXTUAL SUB-BARS
+   ========================================================================== */
+.main-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px 24px 36px;
+    position: relative;
+    z-index: 1;
+    background: transparent;
+}
+
+.hud-context-subbar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #16181C;
+    border: 1px solid #2A2E37;
+    border-left: 3px solid var(--game-accent);
+    padding: 8px 12px;
+    margin-bottom: 16px;
+}
+
+.hud-context-subbar.active {
+    display: flex;
+}
+
+.hud-subbar-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+sakuga-button.hud-subtab-btn::part(button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    min-height: 32px;
+    font-family: var(--font-ui);
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 0;
+    clip-path: var(--chamfer-badge);
+    background: #1E2127;
+    border: 1px solid #2A2E37;
+    color: #9BA1AE;
+    box-shadow: none;
+}
+
+sakuga-button.hud-subtab-btn:hover::part(button) {
+    background: #262A33;
+    color: #F2F4F8;
+}
+
+sakuga-button.hud-subtab-btn.active::part(button) {
+    background: var(--game-accent);
+    border-color: var(--game-accent);
+    color: var(--game-accent-fg);
+    font-weight: 800;
+}
+
+.hud-subbar-game-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: #0F1012;
+    border: 1px solid var(--game-accent-border);
+    color: var(--game-accent);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    clip-path: var(--chamfer-badge);
+}
+
+.hud-synced-game-selector {
+    display: none !important;
+}
+
+/* ==========================================================================
+   MATTE RPG CARDS, STAGE BANNERS, BADGES & BUTTONS
+   ========================================================================== */
+.overview-card,
+.config-section,
+.inspector-card,
+.help-card,
+.help-quickstart-panel,
+.help-hero-banner,
+.endgame-view-wrapper,
+.endgame-overview-mode-card,
+.endgame-active-mode-pane,
+.team-builder-header,
+.team-roster-selector-card,
+.gacha-char-hero-card,
+.gacha-result-gauge-card {
+    background: var(--rpg-surface) !important;
+    border: 1px solid var(--rpg-border) !important;
+    border-radius: 2px !important;
+    box-shadow: var(--rpg-shadow-hard) !important;
+}
+
+.overview-card,
+.inspector-card,
+.endgame-active-mode-pane,
+.endgame-overview-mode-card {
+    clip-path: var(--rpg-cut-md);
+}
+
+.game-banner {
+    position: relative !important;
+    overflow: hidden !important;
+    background: var(--rpg-surface) !important;
+    border: 1px solid var(--rpg-border) !important;
+    border-left: 4px solid var(--game-accent) !important;
+    border-radius: 0 !important;
+    clip-path: var(--rpg-cut-lg);
+    padding: 16px 24px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin-bottom: 14px !important;
+    box-shadow: var(--rpg-shadow-hard) !important;
+}
+
+.game-banner::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 88px;
+    width: 14px;
+    background: var(--game-stripe);
+    opacity: 0.45;
+    transform: skewX(-18deg);
+    pointer-events: none;
+}
+
+.game-banner[data-stage-num]::after {
+    content: attr(data-stage-num);
+    position: absolute;
+    right: 18px;
+    bottom: -14px;
+    font-family: 'Outfit', 'Inter', sans-serif;
+    font-size: clamp(3.6rem, 6vw, 5.4rem);
+    font-weight: 900;
+    font-style: italic;
+    line-height: 0.85;
+    letter-spacing: -0.03em;
+    color: var(--game-accent);
+    opacity: 0.085;
+    pointer-events: none;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.game-banner .banner-overlay {
+    position: relative !important;
+    z-index: 2;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+.game-banner h2 {
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    color: #F2F4F8 !important;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.game-banner p {
+    font-size: 12.5px !important;
+    color: #9BA1AE !important;
+    margin-top: 3px;
+}
+
+.char-grade-badge,
+.badge-relic-sss,
+.badge-relic-ss,
+.badge-relic-s,
+.badge-relic-a,
+.badge-relic-b,
+.badge-relic-c,
+.badge-relic-d,
+.meta-tier-badge {
+    border-radius: 0 !important;
+    clip-path: var(--chamfer-badge);
+    font-variant-numeric: tabular-nums;
+}
+
+.char-grade-badge {
+    transform: skewX(-10deg);
+    padding: 2px 8px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+}
+
+sakuga-button.primary-btn::part(button),
+sakuga-button.action-btn::part(button) {
+    border-radius: 0;
+    clip-path: var(--rpg-cut-sm);
+    font-style: normal;
+}
+
+/* ==========================================================================
+   01 INÍCIO — ASYMMETRIC 2-COLUMN TACTICAL LAYOUT
+   ========================================================================== */
+.home-rpg-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.home-col-primary,
+.home-col-tactical {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+#tab-home .energy-monitor-card,
+#tab-home #home-morning-briefing-widget,
+#tab-home #home-reset-radar-card,
+#tab-home .farm-order-card,
+#tab-home .start-guide-card {
+    margin: 0 !important;
+}
+
+#tab-home .overview-grid {
+    margin: 0 !important;
+    gap: 12px;
+}
+
+.energy-box.is-clickable,
+.overview-card.game-card.is-clickable {
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.energy-box.is-clickable:hover,
+.overview-card.game-card.is-clickable:hover {
+    transform: translateY(-2px);
+    background: #1E2127 !important;
+    border-color: var(--game-accent-border) !important;
+}
+
+.energy-grid.energy-strips-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.energy-box.energy-strip-row {
+    background: var(--rpg-surface-2) !important;
+    border: 1px solid var(--rpg-border) !important;
+    border-top: 1px solid var(--rpg-border) !important;
+    border-left: 4px solid var(--game-accent-border) !important;
+    border-radius: 0 !important;
+    clip-path: var(--chamfer-sm);
+    padding: 12px 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    text-align: left !important;
+    gap: 8px !important;
+}
+
+.energy-box.energy-strip-row.genshin-theme {
+    border-left-color: var(--color-genshin, #38D6FF) !important;
+}
+
+.energy-box.energy-strip-row.hsr-theme {
+    border-left-color: var(--color-hsr, #F5B82E) !important;
+}
+
+.energy-box.energy-strip-row.zzz-theme {
+    border-left-color: var(--color-zzz, #FF7A1A) !important;
+}
+
+.energy-strip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.energy-strip-row .energy-box-header {
+    width: auto !important;
+    justify-content: flex-start !important;
+    padding-bottom: 0 !important;
+}
+
+.energy-strip-readout {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.energy-strip-row .energy-value {
+    position: static !important;
+    transform: none !important;
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    color: #F2F4F8 !important;
+    line-height: 1 !important;
+    letter-spacing: -0.02em;
+}
+
+.energy-strip-row .energy-time {
+    font-size: 11px !important;
+    color: #9BA1AE !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    text-align: right;
+}
+
+.energy-strip-row .energy-daily-notes-slot {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-start;
+    margin-top: 2px;
+}
+
+.energy-strip-row .dn-pill {
+    border-radius: 0 !important;
+    clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+    background: #0D0E11 !important;
+    border-color: #2B303B !important;
+}
+
+.rpg-energy-meter {
+    width: 100%;
+    margin: 0;
+}
+
+.rpg-energy-bar-track {
+    position: relative;
+    width: 100%;
+    height: 12px;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    overflow: hidden;
+    transform: skewX(-12deg);
+}
+
+.rpg-energy-bar-fill {
+    width: 100%;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: var(--game-accent);
+}
+
+.energy-box.genshin-theme .rpg-energy-bar-fill {
+    background: var(--color-genshin, #38D6FF);
+}
+
+.energy-box.hsr-theme .rpg-energy-bar-fill {
+    background: var(--color-hsr, #F5B82E);
+}
+
+.energy-box.zzz-theme .rpg-energy-bar-fill {
+    background: var(--color-zzz, #FF7A1A);
+}
+
+.rpg-energy-bar-fill.is-full {
+    background: #22C55E !important;
+}
+
+.rpg-energy-bar-ticks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(10% - 2px),
+        #0D0E11 calc(10% - 2px),
+        #0D0E11 10%
+    );
+}
+
+.energy-box.hsr-theme .energy-resource-icon-wrap {
+    border-color: rgba(245, 184, 46, 0.45) !important;
+    background: rgba(245, 184, 46, 0.14) !important;
+}
+
+.energy-box.genshin-theme .energy-resource-icon-wrap {
+    border-color: rgba(56, 214, 255, 0.45) !important;
+    background: rgba(56, 214, 255, 0.14) !important;
+}
+
+.energy-box.zzz-theme .energy-resource-icon-wrap {
+    border-color: rgba(255, 122, 26, 0.45) !important;
+    background: rgba(255, 122, 26, 0.14) !important;
+}
+
+.energy-value,
+.endgame-countdown-value,
+.gacha-gauge-val,
+.ins-roster-counter,
+.hud-nav-num {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   02 PERSONAGENS — COMPACT TOOLBAR, SYNC POPOVER & HOVER POP-OUT
+   ========================================================================== */
+.control-panel {
+    background: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
+    border-left: 3px solid var(--game-accent);
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: 2px;
+    gap: 10px;
+}
+
+.sync-scope-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.sync-scope-popover {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 60;
+    min-width: 190px;
+    padding: 10px 12px;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--game-accent-border);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sync-scope-popover.open {
+    display: flex;
+}
+
+.char-card {
+    background: var(--rpg-surface) !important;
+    border: 1px solid var(--rpg-border) !important;
+    border-top: 2px solid var(--game-accent-border) !important;
+    border-radius: 2px !important;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background-color 0.16s ease !important;
+}
+
+.char-card:hover {
+    transform: translateY(-3px) scale(1.012);
+    background: var(--rpg-surface-2) !important;
+    border-color: var(--game-accent) !important;
+}
+
+.char-rank-badge {
+    border-radius: 0 !important;
+    clip-path: var(--chamfer-badge);
+    background: #0F1012 !important;
+    border-color: #2A2E37 !important;
+}
+
+.gallery-mode-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ==========================================================================
+   03 ENDGAME — CLEAN TOP MISSION BOARD (LEFT RAIL + VS MAIN STAGE)
+   ========================================================================== */
+.tab-pane.mode-endgame > .game-banner,
+.tab-pane.mode-endgame > .control-panel,
+.tab-pane.mode-endgame > .sync-logger,
+.tab-pane.mode-endgame > .game-subnav-bar {
+    display: none !important;
+}
+
+.endgame-mission-board {
+    display: grid;
+    grid-template-columns: 268px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.endgame-mode-rail {
+    background: #16181C;
+    border: 1px solid #2A2E37;
+    border-top: 2px solid var(--game-accent);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.endgame-rail-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #9BA1AE;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #2A2E37;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.endgame-mode-rail .endgame-mode-tab-btn {
+    width: 100%;
+}
+
+.endgame-mode-rail sakuga-button.endgame-mode-tab-btn::part(button) {
+    width: 100%;
+    justify-content: space-between;
+    padding: 10px 11px;
+    background: #1E2127;
+    border: 1px solid #2A2E37;
+    border-radius: 0;
+    clip-path: var(--chamfer-sm);
+    font-style: normal;
+    text-align: left;
+}
+
+.endgame-mode-rail sakuga-button.endgame-mode-tab-btn.active::part(button) {
+    background: var(--game-accent-soft);
+    border-color: var(--game-accent);
+    color: #F2F4F8;
+}
+
+.endgame-rail-btn-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+}
+
+.endgame-rail-btn-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.endgame-rail-btn-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.endgame-rail-cd {
+    font-size: 10px;
+    font-weight: 700;
+    color: #9BA1AE;
+    font-variant-numeric: tabular-nums;
+}
+
+.endgame-mission-stage {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* ==========================================================================
+   FULL-SCREEN BUILD INSPECTOR + DIAGONAL SPLASH ART STRIP + ROSTER STRIP
+   ========================================================================== */
+.inspector-overlay {
+    background: var(--rpg-bg) !important;
+}
+
+.build-inspector {
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    transform: translateY(16px) !important;
+    border-radius: 0 !important;
+    border: none !important;
+    background: var(--rpg-bg) !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+}
+
+.build-inspector.open {
+    transform: translateY(0) !important;
+}
+
+.inspector-stage-shell {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.inspector-splash-pane {
+    position: relative;
+    width: clamp(410px, 38vw, 570px);
+    height: 100%;
+    padding-left: clamp(22px, 2.2vw, 38px);
+    flex-shrink: 0;
+    background: var(--rpg-bg);
+    overflow: hidden;
+}
+
+.inspector-splash-pane::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.025) 0 1px,
+        transparent 1px 22px
+    );
+}
+
+.inspector-splash-ribbon {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.inspector-splash-clip {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--rpg-surface);
+    clip-path: polygon(16% 0, 100% 0, 84% 100%, 0% 100%);
+    overflow: hidden;
+}
+
+.inspector-splash-art-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--rpg-surface);
+}
+
+.ins-splash-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 16%;
+    display: block;
+    background: var(--rpg-surface);
+}
+
+.ins-splash-img.is-portrait-fallback {
+    object-fit: contain;
+    object-position: center 26%;
+    padding: 28px 18% 150px 14%;
+}
+
+.inspector-splash-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(
+        to top,
+        #0D0E11 0%,
+        #0D0E11 22%,
+        rgba(13, 14, 17, 0.88) 44%,
+        rgba(13, 14, 17, 0.18) 68%,
+        rgba(13, 14, 17, 0) 82%
+    );
+}
+
+.inspector-splash-identity {
+    position: absolute;
+    left: 5%;
+    right: 17%;
+    bottom: 0;
+    z-index: 3;
+    padding: 20px 18px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ins-splash-top-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ins-splash-grade-stamp {
+    position: static !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    font-size: 12px !important;
+    padding: 3px 10px !important;
+}
+
+.ins-splash-game-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border-strong);
+    color: var(--game-accent);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    clip-path: var(--chamfer-badge);
+}
+
+.inspector-splash-identity #ins-name {
+    font-family: 'Outfit', var(--font-ui);
+    font-size: clamp(22px, 2.2vw, 30px);
+    font-weight: 900;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: #F2F4F8;
+    margin: 0;
+}
+
+.inspector-splash-edge {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.inspector-splash-edge line {
+    stroke: var(--ins-el-color, var(--game-accent));
+    transition: stroke 200ms ease;
+}
+
+.inspector-splash-edge .splash-edge-left {
+    stroke-width: 2px;
+    opacity: 0.72;
+}
+
+.inspector-splash-edge .splash-edge-right {
+    stroke-width: 3px;
+    opacity: 1;
+}
+
+.inspector-content-pane {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--rpg-bg);
+}
+
+.inspector-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 20px;
+    background: var(--rpg-surface);
+    border-bottom: 1px solid var(--rpg-border);
+    flex-shrink: 0;
+    min-height: 52px;
+}
+
+.inspector-toolbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 8px 20px;
+    background: #131519;
+    border-bottom: 1px solid var(--rpg-border);
+    flex-shrink: 0;
+}
+
+.inspector-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+sakuga-button.inspector-back-btn::part(button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    min-height: 34px;
+    background: #1E2127;
+    border: 1px solid var(--game-accent-border);
+    border-radius: 0;
+    clip-path: var(--chamfer-sm);
+    color: #F2F4F8;
+    font-family: var(--font-ui);
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+sakuga-button.inspector-back-btn:hover::part(button) {
+    background: var(--game-accent);
+    color: var(--game-accent-fg);
+}
+
+.inspector-strip-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+sakuga-button.ins-nav-arrow-btn::part(button) {
+    width: 30px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #1E2127;
+    border: 1px solid #2A2E37;
+    border-radius: 0;
+    clip-path: var(--chamfer-badge);
+    color: #9BA1AE;
+    font-style: normal;
+}
+
+sakuga-button.ins-nav-arrow-btn:hover::part(button) {
+    border-color: var(--game-accent);
+    color: #F2F4F8;
+}
+
+.inspector-roster-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 2px 4px;
+    scrollbar-width: none;
+}
+
+.inspector-roster-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.ins-strip-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px 3px 4px;
+    background: #1E2127;
+    border: 1px solid #2A2E37;
+    clip-path: var(--chamfer-badge);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
+}
+
+.ins-strip-item:hover {
+    background: #262A33;
+    border-color: rgba(255, 255, 255, 0.24);
+    transform: translateY(-1px);
+}
+
+.ins-strip-item.active {
+    background: var(--game-accent-soft);
+    border-color: var(--game-accent);
+}
+
+.ins-strip-item img {
+    width: 26px;
+    height: 26px;
+    object-fit: cover;
+    object-position: top center;
+    background: #0F1012;
+    display: block;
+}
+
+.ins-strip-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: #F2F4F8;
+    max-width: 90px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ins-roster-counter {
+    font-size: 11px;
+    font-weight: 800;
+    color: #9BA1AE;
+    padding: 0 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.build-inspector .inspector-tabs {
+    padding: 0;
+    background: transparent;
+    border-bottom: none;
+}
+
+.build-inspector .inspector-body {
+    padding: 18px 22px 36px;
+}
+
+.build-inspector .inspector-panel {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.build-inspector .inspector-grid-layout {
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    gap: 16px;
+}
+
+/* ==========================================================================
+   MODALS & QUICK SEARCH MATTE CHAMFERED STANDARDIZATION
+   ========================================================================== */
+.modal-card-content,
+.pin-lock-card,
+.quick-search-modal {
+    background: var(--rpg-surface) !important;
+    border: 1px solid var(--rpg-border) !important;
+    border-top: 2px solid var(--game-accent) !important;
+    border-radius: 0 !important;
+    clip-path: var(--rpg-cut-lg);
+    box-shadow: var(--rpg-shadow-hard) !important;
+}
+
+.modal-overlay,
+.pin-lock-overlay,
+.quick-search-overlay {
+    background: rgba(9, 10, 13, 0.88) !important;
+}
+
+/* ==========================================================================
+   PHASE 2 — DEEP COMPONENT REDESIGN (HOME, PERSONAGENS, INSPECTOR & RADAR)
+   ========================================================================== */
+#tab-home .overview-card.game-card {
+    border-radius: 0 !important;
+    clip-path: var(--rpg-cut-md);
+    background: #14161A !important;
+    border: 1px solid #2B303B !important;
+    border-left-width: 4px !important;
+    padding: 14px 16px !important;
+    gap: 12px !important;
+    position: relative;
+}
+
+#tab-home .overview-card.game-card.zzz-theme { border-left-color: var(--color-zzz) !important; }
+#tab-home .overview-card.game-card.genshin-theme { border-left-color: var(--color-genshin) !important; }
+#tab-home .overview-card.game-card.hsr-theme { border-left-color: var(--color-hsr) !important; }
+
+#tab-home .overview-card.game-card .stat-box {
+    background: #1B1E24;
+    border: 1px solid #2B303B;
+    border-radius: 0;
+    padding: 8px 10px;
+}
+
+#tab-home .overview-card.game-card .stat-number {
+    font-variant-numeric: tabular-nums;
+}
+
+#tab-home #home-reset-radar-card,
+#tab-home .reset-radar-cycle-pills,
+#tab-home .reset-radar-item,
+#tab-home .reset-radar-item-timer,
+#tab-home .reset-radar-status,
+#tab-home .reset-radar-meta-pill,
+#tab-home .reset-radar-emblem {
+    border-radius: 0 !important;
+}
+
+#tab-home .reset-radar-item {
+    background: #1B1E24 !important;
+    border: 1px solid #2B303B !important;
+    clip-path: var(--chamfer-sm);
+}
+
+/* Gallery List Rows & Chamfered Filter Pills */
+.char-card.char-list-row {
+    background: #14161A !important;
+    border: 1px solid #2B303B !important;
+    border-left-width: 4px !important;
+    border-radius: 0 !important;
+    clip-path: var(--chamfer-sm);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35) !important;
+}
+
+.char-card.char-list-row:hover {
+    background: #1B1E24 !important;
+    border-color: var(--game-accent) !important;
+    transform: translateX(3px);
+}
+
+.filter-pill,
+.view-toggle-btn,
+.elem-filter-chip,
+.attr-filter-chip {
+    border-radius: 0 !important;
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+}
+
+/* Build Inspector Interior: Unified --char-element-accent & Sharp RPG Sheet */
+#build-inspector .inspector-card {
+    background: #14161A !important;
+    border: 1px solid #2B303B !important;
+    border-top: 2px solid var(--char-element-accent, var(--game-accent)) !important;
+    border-radius: 0 !important;
+    clip-path: var(--rpg-cut-md);
+}
+
+#build-inspector .inspector-card h4 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #2B303B;
+    color: #F2F4F8;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+#build-inspector .inspector-card h4 i {
+    color: var(--char-element-accent, var(--game-accent));
+}
+
+#build-inspector .stat-card {
+    background: #1B1E24 !important;
+    border: 1px solid #2B303B !important;
+    border-radius: 0 !important;
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+}
+
+#build-inspector .stat-value {
+    font-variant-numeric: tabular-nums;
+}
+
+#build-inspector .stat-card--crit {
+    background: rgba(245, 184, 46, 0.09) !important;
+    border-color: rgba(245, 184, 46, 0.35) !important;
+}
+
+#build-inspector .rank-node--active {
+    background: color-mix(in srgb, var(--char-element-accent, var(--game-accent)) 14%, #14161A) !important;
+    border-color: var(--char-element-accent, var(--game-accent)) !important;
+}
+
+#build-inspector .rank-icon-frame {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 0;
+}
+
+#build-inspector .rank-icon-img {
+    width: 30px;
+    height: 30px;
+}
+
+#build-inspector .rank-node-pos {
+    color: var(--char-element-accent, var(--game-accent));
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+#build-inspector .rank-node-name {
+    display: none;
+}
+
+#build-inspector .weapon-box,
+#build-inspector .set-badge,
+#build-inspector .overall-build-banner {
+    border-radius: 0 !important;
+    border-color: #2B303B;
+}
+
+#build-inspector .relic-piece-row {
+    background: #1B1E24 !important;
+    border: 1px solid #2B303B !important;
+    border-left: 4px solid #4B5563 !important;
+    border-radius: 0 !important;
+    clip-path: var(--chamfer-sm);
+}
+
+#build-inspector .relic-piece-row[data-relic-grade="sss"] { border-left-color: #F5B82E !important; }
+#build-inspector .relic-piece-row[data-relic-grade="s+"] { border-left-color: #EF4444 !important; }
+#build-inspector .relic-piece-row[data-relic-grade="s"] { border-left-color: #F97316 !important; }
+#build-inspector .relic-piece-row[data-relic-grade="a"] { border-left-color: #A855F7 !important; }
+#build-inspector .relic-piece-row[data-relic-grade="b"] { border-left-color: #38D6FF !important; }
+#build-inspector .relic-piece-row[data-relic-grade="c"] { border-left-color: #22C55E !important; }
+#build-inspector .relic-piece-row[data-relic-grade="d"] { border-left-color: #6B7280 !important; }
+
+#build-inspector .inspector-body.is-loading-build .inspector-panel {
+    opacity: 0.72;
+}
+
+/* 03 ENDGAME & TEAM MATCHER MATTE CHAMFERED BOARD */
+.endgame-stage-card,
+.endgame-team-node,
+.team-matcher-card,
+.team-matcher-slot,
+.team-matcher-sub-chip,
+.endgame-buff-chip,
+.endgame-summary-chip,
+.endgame-metric-chip,
+.endgame-mode-meta-header,
+.endgame-view-toggle-group,
+.endgame-game-badge {
+    border-radius: 0 !important;
+}
+
+.endgame-stage-card,
+.team-matcher-card {
+    background: #14161A !important;
+    border: 1px solid #2B303B !important;
+    border-left: 3px solid var(--game-accent) !important;
+    clip-path: var(--rpg-cut-md);
+}
+
+.endgame-team-node,
+.team-matcher-slot,
+.team-matcher-sub-chip {
+    background: #1B1E24 !important;
+    border: 1px solid #2B303B !important;
+}
+
+.matcher-rank-stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 7px;
+    background: var(--game-accent);
+    color: var(--game-accent-fg);
+    font-size: 11px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    transform: skewX(-10deg);
+    margin-right: 4px;
+}
+
+.team-match-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    border-radius: 0 !important;
+    clip-path: var(--chamfer-sm);
+    padding: 6px 10px !important;
+}
+
+.matcher-compat-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.matcher-compat-track {
+    width: 112px;
+    height: 5px;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    overflow: hidden;
+}
+
+.matcher-compat-fill {
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    background: var(--game-accent);
+}
+
+.matcher-compat-fill.pct-100 { background: #22C55E; }
+.matcher-compat-fill.pct-75 { background: #38D6FF; }
+.matcher-compat-fill.pct-mid { background: #F5B82E; }
+
+/* 04 GACHA TRACKER SOFT PITY GAUGE, SLANTED STAMP & TIER CHIPS */
+.tracker-status-stamp {
+    font-size: 10px;
+    font-weight: 900;
+    padding: 3px 9px;
+    transform: skewX(-10deg);
+    display: inline-block;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+}
+
+.tracker-status-stamp > span {
+    display: inline-block;
+    transform: skewX(10deg);
+}
+
+.tracker-pity-track {
+    position: relative;
+    width: 100%;
+    height: 10px;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    overflow: visible;
+}
+
+.tracker-pity-fill {
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tracker-soft-pity-marker {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    background: #EF4444;
+    z-index: 3;
+    pointer-events: auto;
+}
+
+.tracker-soft-pity-marker::after {
+    content: "SOFT";
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8px;
+    font-weight: 900;
+    color: #F87171;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+}
+
+.tracker-pity-tag {
+    border-radius: 0 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.tracker-pity-tag.pity-tier-early {
+    background: rgba(34, 197, 94, 0.16) !important;
+    border: 1px solid #22C55E !important;
+    color: #4ADE80 !important;
+}
+
+.tracker-pity-tag.pity-tier-mid {
+    background: rgba(245, 184, 46, 0.18) !important;
+    border: 1px solid #F5B82E !important;
+    color: #F5B82E !important;
+}
+
+.tracker-pity-tag.pity-tier-hard {
+    background: rgba(239, 68, 68, 0.18) !important;
+    border: 1px solid #EF4444 !important;
+    color: #F87171 !important;
+}
+
+/* LUCK INDEX GOD ROLL / CURSED ROLL CHAMFERED SHOWCASE */
+.god-roll-card {
+    border: 1px solid #F5B82E !important;
+    border-left: 4px solid #F5B82E !important;
+    background: #14161A !important;
+}
+
+.cursed-roll-card {
+    border: 1px solid #EF4444 !important;
+    border-left: 4px solid #EF4444 !important;
+    background: #14161A !important;
+}
+
+/* ==========================================================================
+   VIEW TRANSITIONS & REDUCED MOTION
+   ========================================================================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 170ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Reduced Motion Contract Mirror (full enforcement in rpg_motion.css) */
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ==========================================================================
+   RESPONSIVE HUD & SCREENS (<= 1580px, <= 1240px, <= 768px)
+   ========================================================================== */
+@media (max-width: 1580px) {
+    .hud-conn-pill .status-text,
+    .sidebar-quick-search-btn.hud-search-btn .quick-search-trigger-text,
+    #hud-btn-codes > span[data-i18n],
+    #btn-sync-all .btn-text {
+        display: none;
+    }
+}
+
+@media (max-width: 1480px) {
+    .top-hud-row {
+        gap: 6px;
+        padding: 6px 10px;
+    }
+
+    .sidebar-quick-search-btn.hud-search-btn .quick-search-kbd {
+        display: none;
+    }
+
+    sakuga-button.hud-nav-btn::part(button) {
+        padding: 5px 8px;
+        font-size: 11.5px;
+    }
+
+    sakuga-button.hud-game-btn::part(button) {
+        padding: 4px 7px;
+        font-size: 11px;
+    }
+
+    .hud-main-nav {
+        gap: 4px;
+    }
+}
+
+@media (max-width: 1320px) {
+    .hud-brand-sub {
+        display: none;
+    }
+
+    .top-hud-row {
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 8px;
+    }
+
+    .hud-main-nav {
+        order: 3;
+        flex: 1 1 100%;
+        width: 100%;
+        justify-content: safe center;
+        padding-top: 6px;
+        border-top: 1px solid #2A2E37;
+    }
+
+    .home-rpg-grid,
+    .endgame-mission-board {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 1360px) {
+    .build-inspector .inspector-grid-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 960px) {
+    .inspector-stage-shell {
+        flex-direction: column;
+    }
+
+    .inspector-splash-pane {
+        width: 100%;
+        height: 220px;
+        padding-left: 0;
+        border-bottom: 2px solid var(--ins-el-color, var(--game-accent));
+    }
+
+    .inspector-splash-clip {
+        clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
+    }
+
+    .inspector-splash-edge {
+        display: none;
+    }
+
+    .inspector-splash-identity {
+        left: 0;
+        right: 0;
+        padding: 12px 16px 20px;
+    }
+
+    .inspector-content-pane {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        padding: 12px 12px 28px;
+    }
+
+    .hud-brand-text,
+    .hud-right {
+        display: none;
+    }
+
+    .hud-mobile-controls {
+        display: inline-flex;
+        margin-left: auto;
+    }
+
+    .hud-game-switcher {
+        padding: 2px;
+    }
+
+    sakuga-button.hud-game-btn::part(button) {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+
+    sakuga-button.hud-nav-btn::part(button) {
+        padding: 5px 10px;
+        font-size: 11.5px;
+    }
+
+    .inspector-topbar {
+        padding: 8px 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .inspector-strip-nav {
+        order: 3;
+        width: 100%;
+    }
+
+    .inspector-toolbar-row {
+        padding: 8px 12px;
+    }
+
+    .build-inspector .inspector-body {
+        padding: 12px 12px 28px;
+    }
+}

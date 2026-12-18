@@ -71,6 +71,149 @@ function getZzzPrydwenSlug(name) {
     return clean.replace(/\s+/g, '-').replace(/_/g, '-');
 }
 
+/**
+ * Resolve a lista ordenada de candidatas de Splash Art / Vertical Painting / Gacha Art
+ * para exibição no Build Inspector e no exportador de cards, com fallback para retrato.
+ */
+function resolveCharacterSplashCandidates(char, gameId) {
+    const g = String(gameId || "hsr").toLowerCase();
+    const gameFallback = `/assets/${g}_icon.png`;
+    if (!char) {
+        return { splashCandidates: [], portraitFallback: gameFallback, gameFallback };
+    }
+
+    const toProxyUrl = (u) => {
+        if (!u || typeof u !== "string") return "";
+        const trimmed = u.trim();
+        if (!trimmed || trimmed.includes("undefined")) return "";
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            return `/api/proxy_image?url=${encodeURIComponent(trimmed)}`;
+        }
+        return trimmed;
+    };
+
+    const splashCandidates = [];
+    const seen = new Set();
+    const pushCand = (u) => {
+        const finalUrl = toProxyUrl(u);
+        if (finalUrl && !seen.has(finalUrl)) {
+            seen.add(finalUrl);
+            splashCandidates.push(finalUrl);
+        }
+    };
+
+    const directFallback = char.portrait || char.splash_art || char.eidolon_art || char.gacha_art || char.draw || char.art_url || char.gacha_card || char.gacha_slice || char.display_image || char.image || char.banner_icon || "";
+
+    if (g === "hsr") {
+        const rawGacha = String(char.gacha_art || char.splash_art || char.portrait || "");
+        const charNameLower = String(char.name || "").toLowerCase();
+        const artUrlStr = `${char.icon || ""} ${char.gacha_art || ""} ${char.portrait || ""} ${char.splash_art || ""}`.toLowerCase();
+
+        let effectiveId = null;
+        if (char.id && /^\d+$/.test(String(char.id).trim())) {
+            effectiveId = String(char.id).trim();
+        } else if (char.character_id && /^\d+$/.test(String(char.character_id).trim())) {
+            effectiveId = String(char.character_id).trim();
+        }
+        if (!effectiveId && window.globalRoster && Array.isArray(window.globalRoster[g])) {
+            const found = window.globalRoster[g].find(c =>
+                c && (c.name === char.name || (char.name && c.name && c.name.toLowerCase().trim() === char.name.toLowerCase().trim()))
+            );
+            if (found && (found.id || found.character_id)) {
+                effectiveId = String(found.id || found.character_id);
+            }
+        }
+        if (!effectiveId) {
+            const skinMatch = artUrlStr.match(/(?:avatar_(?:skin_)?image|character_(?:portrait|preview))\/[^\s"']*?\/?(150[1-9]|151[0-5]|1414|\d{4})(?:@|\.|\/|$)/);
+            if (skinMatch) effectiveId = skinMatch[1];
+        }
+
+        if (rawGacha.includes("avatar_skin_image")) {
+            pushCand(rawGacha);
+        } else if (effectiveId === "1505" || effectiveId === "1501" || charNameLower.includes("evanescia") || charNameLower.includes("sparxie")) {
+            const actId = (effectiveId === "1505" || charNameLower.includes("evanescia")) ? "1505" : "1501";
+            pushCand(`https://act-webstatic.hoyoverse.com/game_record/hkrpg/custom/avatar_skin_image/${actId}@2x.png`);
+        } else if (effectiveId) {
+            pushCand(`https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/${effectiveId}.png`);
+            pushCand(`https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_preview/${effectiveId}.png`);
+        }
+
+        if (char.name) {
+            const rawClean = char.name.replace(/\s*\(.*?\)/g, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+            const slug = rawClean.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+            const strippedSlug = slug.replace(/^(aeon|skin)-+/, "");
+            pushCand(`https://cdn.prydwen.gg/images/honkai-star-rail/characters/${slug}_full.webp`);
+            pushCand(`https://cdn.prydwen.gg/images/honkai-star-rail/characters/${strippedSlug}_full.webp`);
+            pushCand(`https://cdn.prydwen.gg/images/honkai-star-rail/characters/${slug}_card.webp`);
+            pushCand(`https://cdn.prydwen.gg/images/honkai-star-rail/characters/${strippedSlug}_card.webp`);
+        }
+        pushCand(char.portrait);
+        pushCand(char.splash_art);
+        pushCand(char.gacha_art);
+        pushCand(char.eidolon_art);
+    } else if (g === "zzz") {
+        const iconStr = String(char.icon || "");
+        const gArtStr = String(char.gacha_art || "");
+        const checkStr = iconStr + " " + gArtStr + " " + String(char.splash_art || "");
+        const skinMatch = checkStr.match(/(?:role_square_avatar|role_vertical_painting)_(\d+)_(\d{7,})\.png/);
+        if (skinMatch) {
+            pushCand(`https://act-webstatic.hoyoverse.com/game_record/zzzv2/role_vertical_painting/role_vertical_painting_${skinMatch[1]}_${skinMatch[2]}.png`);
+        }
+        if (gArtStr && !gArtStr.includes("role_square_avatar")) {
+            pushCand(gArtStr);
+        }
+        const zzzSlug = getZzzPrydwenSlug(char.name);
+        if (zzzSlug) {
+            pushCand(`https://cdn.prydwen.gg/images/zenless-zone-zero/characters/${zzzSlug}_full.webp`);
+        }
+        const idMatch = iconStr.match(/role_square_avatar_(\d+)/);
+        const zzzId = String(char.id || (idMatch ? idMatch[1] : "")).trim();
+        if (zzzId && /^\d{4,}$/.test(zzzId)) {
+            pushCand(`https://act-webstatic.hoyoverse.com/game_record/zzzv2/role_vertical_painting/role_vertical_painting_${zzzId}.png`);
+        }
+        pushCand(directFallback);
+    } else if (g === "genshin") {
+        const unwrapProxy = (u) => {
+            const s = String(u || "").trim();
+            if (s.startsWith("/api/proxy_image?url=")) {
+                try { return decodeURIComponent(s.slice("/api/proxy_image?url=".length)); } catch (_) {}
+            }
+            return s;
+        };
+        const checkIcon = char.gacha_art || char.icon || directFallback || "";
+        let rawCheck = unwrapProxy(checkIcon);
+        try {
+            rawCheck = decodeURIComponent(rawCheck);
+        } catch (_) {}
+        rawCheck = rawCheck.replace(/\.png\.png$/i, ".png").replace(/\/(UI_AvatarIcon_|UI_Gacha_AvatarImg_|UI_Costume_)ide_/, "/$1");
+        if (rawCheck.includes("UI_AvatarIcon_")) {
+            if (rawCheck.includes("Costume")) {
+                const costumeMatch = rawCheck.match(/(UI_AvatarIcon_[A-Za-z0-9_]+Costume[A-Za-z0-9_]*)/);
+                if (costumeMatch) {
+                    const costumeArt = costumeMatch[1].replace("UI_AvatarIcon_", "UI_Costume_");
+                    pushCand(`https://enka.network/ui/${costumeArt}.png`);
+                }
+                pushCand(rawCheck.replace("UI_AvatarIcon_", "UI_Costume_"));
+            } else {
+                pushCand(rawCheck.replace("UI_AvatarIcon_", "UI_Gacha_AvatarImg_"));
+            }
+        } else if (rawCheck.includes("UI_Costume_")) {
+            pushCand(rawCheck);
+        }
+        if (char.gacha_art && String(char.gacha_art).includes("UI_Gacha_AvatarIcon_")) {
+            pushCand(unwrapProxy(char.gacha_art).replace("UI_Gacha_AvatarIcon_", "UI_Gacha_AvatarImg_"));
+        }
+        pushCand(directFallback);
+    } else {
+        pushCand(directFallback);
+    }
+
+    const portraitFallback = toProxyUrl(char.icon) || gameFallback;
+    return { splashCandidates, portraitFallback, gameFallback };
+}
+
+window.resolveCharacterSplashCandidates = resolveCharacterSplashCandidates;
+
 // ==========================================
 // GERADOR DE CARD DE BUILD EM ALTA RESOLUÇÃO (PNG)
 // ==========================================
@@ -105,6 +248,27 @@ async function generateBuildCardCanvas(char, gameId) {
     const isEn = Boolean(window.isEn);
     const elemKey = (char.element || "").toLowerCase();
     const theme = elemColors[elemKey] || elemColors.physical;
+
+    function drawChamferRect(x, y, w, h, cut = 10, fillStyle, strokeStyle, lineWidth = 1) {
+        const c = Math.max(0, Math.min(cut, Math.min(w, h) / 3));
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + w - c, y);
+        ctx.lineTo(x + w, y + c);
+        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x + c, y + h);
+        ctx.lineTo(x, y + h - c);
+        ctx.closePath();
+        if (fillStyle) {
+            ctx.fillStyle = fillStyle;
+            ctx.fill();
+        }
+        if (strokeStyle) {
+            ctx.strokeStyle = strokeStyle;
+            ctx.lineWidth = lineWidth;
+            ctx.stroke();
+        }
+    }
 
     function drawRoundedRect(x, y, w, h, r, fillStyle, strokeStyle, lineWidth = 1) {
         ctx.beginPath();
@@ -146,9 +310,19 @@ async function generateBuildCardCanvas(char, gameId) {
 
     const logoImg = (await loadImage("/assets/logo.png")) || (await loadImage("/assets/logo.webp")) || (await loadImage("/assets/logo.ico"));
 
-    // 1. Fundo do Banner Landscape (16:9) — Cliente Desktop Gamer (#0F1012 sólido)
-    ctx.fillStyle = "#0F1012";
+    // 1. Fundo do Banner Landscape (16:9) — Menu de RPG Fosco (#0D0E11 sólido + linhas técnicas sutis)
+    ctx.fillStyle = "#0D0E11";
     ctx.fillRect(0, 0, width, height);
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.025)";
+    ctx.lineWidth = 1;
+    for (let lx = -height; lx < width + height; lx += 36) {
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx - height * 0.45, height);
+        ctx.stroke();
+    }
+    ctx.restore();
 
     // Dados de notas e contagem de peças
     const overallGrade = (char.overall_grade || "N/A").toUpperCase();
@@ -169,12 +343,13 @@ async function generateBuildCardCanvas(char, gameId) {
     const gc = gradeColors[overallGrade] || gradeColors["N/A"];
 
     // ==========================================
-    // 2. HERO COLUMN CONTINUA (COLUNA DA ESQUERDA)
+    // 2. HERO COLUMN CONTINUA (FAIXA DIAGONAL RPG NA ESQUERDA)
     // ==========================================
     const hx = 30, hy = 25, hw = 390, hh = 615;
-    
-    // Container base da Hero Column (#16181C fosco + borda 1px #2A2E37 + raio 8px)
-    drawRoundedRect(hx, hy, hw, hh, 8, "#16181C", "#2A2E37", 1);
+    const heroSlant = 24;
+
+    // Container base da Hero Column (#14161A fosco chanfrado + borda 1px #2B303B)
+    drawChamferRect(hx, hy, hw, hh, 14, "#14161A", "#2B303B", 1);
 
     // Carregamento da Splash Art / Gacha Art / Eidolon Art
     let splashUrl = char.portrait || char.splash_art || char.eidolon_art || char.gacha_art || char.draw || char.art_url || char.gacha_card || char.gacha_slice || char.display_image || char.image || char.banner_icon;
@@ -358,11 +533,11 @@ async function generateBuildCardCanvas(char, gameId) {
     if (charImg) {
         ctx.save();
         ctx.beginPath();
-        if (ctx.roundRect) {
-            ctx.roundRect(hx + 1, hy + 1, hw - 2, hh - 2, 7);
-        } else {
-            ctx.rect(hx + 1, hy + 1, hw - 2, hh - 2);
-        }
+        ctx.moveTo(hx + 1, hy + 1);
+        ctx.lineTo(hx + hw - 1, hy + 1);
+        ctx.lineTo(hx + hw - heroSlant, hy + hh - 1);
+        ctx.lineTo(hx + 1, hy + hh - 1);
+        ctx.closePath();
         ctx.clip();
 
         const imgW = charImg.width;
@@ -373,7 +548,7 @@ async function generateBuildCardCanvas(char, gameId) {
 
         if (isAvatarFallback) {
             // RENDERING LIMPO PARA FALLBACK DE AVATAR (SEM GLOW NEON)
-            ctx.fillStyle = "#16181C";
+            ctx.fillStyle = "#14161A";
             ctx.fillRect(hx, hy, hw, hh);
 
             const avatarRadius = 90;
@@ -411,26 +586,36 @@ async function generateBuildCardCanvas(char, gameId) {
             ctx.drawImage(charImg, 0, 0, imgW, imgH, drawX, drawY, drawW, drawH);
         }
 
-        // Degradê suave superior para leitura do header (cor do card #16181C)
+        // Degradê sólido superior para leitura do header (#14161A)
         const topGlow = ctx.createLinearGradient(hx, hy, hx, hy + 135);
-        topGlow.addColorStop(0, "rgba(22, 24, 28, 0.88)");
+        topGlow.addColorStop(0, "rgba(20, 22, 26, 0.90)");
         topGlow.addColorStop(1, "transparent");
         ctx.fillStyle = topGlow;
         ctx.fillRect(hx, hy, hw, 135);
 
-        // Degradê suave e sólido vindo da base na mesma cor do card (#16181C)
+        // Degradê sólido vindo da base na cor do card (#14161A)
         const bottomGlow = ctx.createLinearGradient(hx, hy + 190, hx, hy + hh);
         bottomGlow.addColorStop(0, "transparent");
-        bottomGlow.addColorStop(0.55, "rgba(22, 24, 28, 0.82)");
-        bottomGlow.addColorStop(0.74, "#16181C");
-        bottomGlow.addColorStop(1, "#16181C");
+        bottomGlow.addColorStop(0.55, "rgba(20, 22, 26, 0.85)");
+        bottomGlow.addColorStop(0.74, "#14161A");
+        bottomGlow.addColorStop(1, "#14161A");
         ctx.fillStyle = bottomGlow;
         ctx.fillRect(hx, hy + 190, hw, hh - 190);
 
-        // Indicador sólido limpo com a cor do elemento do personagem no topo do card
+        // Indicador sólido no topo do card
         ctx.fillStyle = theme.primary;
         ctx.fillRect(hx, hy, hw, 3);
 
+        ctx.restore();
+
+        // Filete diagonal elemental de corte na borda direita da faixa de Splash Art
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(hx + hw - 1, hy + 1);
+        ctx.lineTo(hx + hw - heroSlant, hy + hh - 1);
+        ctx.strokeStyle = theme.primary;
+        ctx.lineWidth = 3;
+        ctx.stroke();
         ctx.restore();
     } else {
         ctx.font = "bold 64px 'Inter', sans-serif";
@@ -498,8 +683,8 @@ async function generateBuildCardCanvas(char, gameId) {
     const rkNodeH = 34;
     const rkNodeW = Math.floor((rkTotalW - 5 * 6) / 6); // ~56px
 
-    // Placa sólida e opaca da barra de Constelação/Eidolon
-    drawRoundedRect(rkBoxX - 4, rkBoxY - 4, rkTotalW + 8, rkNodeH + 8, 6, "#16181C", "#2A2E37", 1);
+    // Placa sólida e chanfrada da barra de Constelação/Eidolon
+    drawChamferRect(rkBoxX - 4, rkBoxY - 4, rkTotalW + 8, rkNodeH + 8, 8, "#14161A", "#2B303B", 1);
 
     cardRanks.slice(0, 6).forEach((rk, idx) => {
         const pos = rk.pos || (idx + 1);
@@ -509,7 +694,7 @@ async function generateBuildCardCanvas(char, gameId) {
         const rkImg = rankImgs[idx];
 
         if (isUnlocked) {
-            drawRoundedRect(nx, ny, rkNodeW, rkNodeH, 4, "rgba(234, 179, 8, 0.14)", "rgba(234, 179, 8, 0.48)", 1);
+            drawChamferRect(nx, ny, rkNodeW, rkNodeH, 5, "rgba(234, 179, 8, 0.14)", "rgba(234, 179, 8, 0.55)", 1);
             
             if (rkImg) {
                 ctx.save();
@@ -534,7 +719,7 @@ async function generateBuildCardCanvas(char, gameId) {
             ctx.fillStyle = "#34d399";
             ctx.fill();
         } else {
-            drawRoundedRect(nx, ny, rkNodeW, rkNodeH, 4, "#1E2127", "#2A2E37", 1);
+            drawChamferRect(nx, ny, rkNodeW, rkNodeH, 5, "#1B1E24", "#2B303B", 1);
 
             if (rkImg) {
                 ctx.save();
@@ -596,20 +781,35 @@ async function generateBuildCardCanvas(char, gameId) {
         ctx.fill();
     }
 
-    // Badge de Nota Geral no canto superior direito da Hero Column (estilo tag sólido)
-    drawRoundedRect(hx + hw - 106, hy + 16, 90, 42, 4, "#16181C", gc.border, 1);
-    drawRoundedRect(hx + hw - 106, hy + 16, 90, 42, 4, gc.bg, gc.border, 1);
+    // Badge de Nota Geral no canto superior direito da Hero Column (carimbo inclinado estilo RPG)
+    ctx.save();
+    const gbX = hx + hw - 108, gbY = hy + 16, gbW = 92, gbH = 42;
+    ctx.beginPath();
+    ctx.moveTo(gbX + 8, gbY);
+    ctx.lineTo(gbX + gbW, gbY);
+    ctx.lineTo(gbX + gbW - 8, gbY + gbH);
+    ctx.lineTo(gbX, gbY + gbH);
+    ctx.closePath();
+    ctx.fillStyle = "#14161A";
+    ctx.fill();
+    ctx.fillStyle = gc.bg;
+    ctx.fill();
+    ctx.strokeStyle = gc.border;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
     ctx.font = "bold 12.5px 'Inter', sans-serif";
     ctx.fillStyle = gc.text;
     ctx.textAlign = "center";
     const gradeLabel = overallGrade === "N/A" ? "N/A" : `NOTA ${overallGrade}`;
-    ctx.fillText(gradeLabel, hx + hw - 61, hy + 34);
+    ctx.fillText(gradeLabel, gbX + gbW / 2, gbY + 18);
 
     ctx.font = "600 10px 'Inter', sans-serif";
     ctx.fillStyle = "#F2F4F8";
     const scoreLabel = overallGrade === "N/A" ? "SEM EQUIP." : `${overallScore} pts`;
-    ctx.fillText(scoreLabel, hx + hw - 61, hy + 49);
+    ctx.fillText(scoreLabel, gbX + gbW / 2 - 2, gbY + 33);
     ctx.textAlign = "left";
+    ctx.restore();
 
     // ==========================================
     // 2.3 PAINEL DE STATUS FINAIS (COMBAT STATS) — Opaco & Compacto
@@ -622,8 +822,8 @@ async function generateBuildCardCanvas(char, gameId) {
         const statsPanelH = 92;
         const statsPanelY = hy + hh - 276;
 
-        drawRoundedRect(statsPanelX, statsPanelY, statsPanelW, statsPanelH, 6,
-            "#16181C", "#2A2E37", 1);
+        drawChamferRect(statsPanelX, statsPanelY, statsPanelW, statsPanelH, 8,
+            "#14161A", "#2B303B", 1);
 
         ctx.font = "bold 9px 'Inter', sans-serif";
         ctx.fillStyle = "#9BA1AE";
@@ -652,9 +852,9 @@ async function generateBuildCardCanvas(char, gameId) {
             const isRec = isStatRecommendedForChar(key, char);
             const val = charStats[key];
 
-            const cardBg = isRec ? "rgba(234, 179, 8, 0.10)" : "#1E2127";
-            const cardBorder = isRec ? "rgba(234, 179, 8, 0.38)" : "#2A2E37";
-            drawRoundedRect(cx, cy, cellW - 4, cellH - 4, 4, cardBg, cardBorder, 1);
+            const cardBg = isRec ? "rgba(234, 179, 8, 0.10)" : "#1B1E24";
+            const cardBorder = isRec ? "rgba(234, 179, 8, 0.38)" : "#2B303B";
+            drawChamferRect(cx, cy, cellW - 4, cellH - 4, 5, cardBg, cardBorder, 1);
 
             ctx.font = "600 8px 'Inter', sans-serif";
             ctx.fillStyle = isRec ? "#EAB308" : "#68707E";
@@ -683,7 +883,7 @@ async function generateBuildCardCanvas(char, gameId) {
     const kw = hw - 24;
     const kh = 50;
 
-    drawRoundedRect(kx, ky, kw, kh, 6, "#16181C", "#2A2E37", 1);
+    drawChamferRect(kx, ky, kw, kh, 8, "#14161A", "#2B303B", 1);
 
     let skillsMainTitle = "TALENTOS";
     let skillsSubTitle = "HABILIDADES";
@@ -696,7 +896,7 @@ async function generateBuildCardCanvas(char, gameId) {
     }
 
     ctx.font = "bold 9px 'Inter', sans-serif";
-    ctx.fillStyle = "#D8B4FE";
+    ctx.fillStyle = theme.primary;
     ctx.fillText(skillsMainTitle, kx + 12, ky + 19);
 
     ctx.font = "600 8px 'Inter', sans-serif";
@@ -716,9 +916,9 @@ async function generateBuildCardCanvas(char, gameId) {
             const skLvl = parseInt(sk.level) || 1;
             const isBoosted = skLvl >= 10;
 
-            const cardBorder = isBoosted ? "rgba(234, 179, 8, 0.48)" : "#2A2E37";
-            const cardBg = isBoosted ? "rgba(234, 179, 8, 0.12)" : "#1E2127";
-            drawRoundedRect(sx, sy, skW, 38, 4, cardBg, cardBorder, 1);
+            const cardBorder = isBoosted ? "rgba(234, 179, 8, 0.55)" : "#2B303B";
+            const cardBg = isBoosted ? "rgba(234, 179, 8, 0.12)" : "#1B1E24";
+            drawChamferRect(sx, sy, skW, 38, 5, cardBg, cardBorder, 1);
 
             if (skImg) {
                 ctx.drawImage(skImg, sx + (skW - 24) / 2, sy + 3, 24, 24);
@@ -729,11 +929,10 @@ async function generateBuildCardCanvas(char, gameId) {
             const badgeH = 13;
             const badgeX = sx + (skW - badgeW) / 2;
             const badgeY = sy + 23;
-            const badgeBg = isBoosted ? "#16181C" : "#16181C";
-            drawRoundedRect(badgeX, badgeY, badgeW, badgeH, 4, badgeBg, isBoosted ? "rgba(234, 179, 8, 0.6)" : "rgba(168, 85, 247, 0.55)", 1);
+            drawChamferRect(badgeX, badgeY, badgeW, badgeH, 3, "#14161A", isBoosted ? "rgba(234, 179, 8, 0.65)" : theme.primary, 1);
 
             ctx.font = "bold 9px 'Inter', sans-serif";
-            ctx.fillStyle = isBoosted ? "#FDE047" : "#D8B4FE";
+            ctx.fillStyle = isBoosted ? "#FDE047" : theme.primary;
             ctx.textAlign = "center";
             ctx.fillText(`Nv.${skLvl}`, badgeX + badgeW / 2, badgeY + 10);
             ctx.textAlign = "left";
@@ -748,7 +947,7 @@ async function generateBuildCardCanvas(char, gameId) {
     // 2.5 CARD DA ARMA ACOPLADO NA BASE DA HERO COLUMN
     // ==========================================
     const wx = hx + 12, wy = hy + hh - 120, ww = hw - 24, wh = 56;
-    drawRoundedRect(wx, wy, ww, wh, 6, "#1E2127", "#2A2E37", 1);
+    drawChamferRect(wx, wy, ww, wh, 8, "#1B1E24", "#2B303B", 1);
 
     const weapon = char.weapon;
     if (weapon && weapon.name) {
@@ -801,16 +1000,18 @@ async function generateBuildCardCanvas(char, gameId) {
             const relicGrade = (r.grade || "D").toUpperCase();
             const rgc = gradeColors[relicGrade] || gradeColors.D;
 
-            // Linha horizontal base (#16181C + borda #2A2E37 + raio 8px)
-            drawRoundedRect(rowX, rowY, rw, rowH, 8, "#16181C", "#2A2E37", 1);
+            // Linha horizontal base chanfrada (#14161A + borda #2B303B + tarja lateral RV de 4px)
+            drawChamferRect(rowX, rowY, rw, rowH, 10, "#14161A", "#2B303B", 1);
+            ctx.fillStyle = rgc.border;
+            ctx.fillRect(rowX, rowY, 4, rowH - 10);
 
             // Bloco 1: Ícone + Slot + Nome
             const iconBoxSize = 46;
             const iconBoxY = rowY + (rowH - iconBoxSize) / 2;
-            drawRoundedRect(rowX + 10, iconBoxY, iconBoxSize, iconBoxSize, 6, "#1E2127", "#2A2E37", 1);
+            drawChamferRect(rowX + 12, iconBoxY, iconBoxSize, iconBoxSize, 6, "#1B1E24", "#2B303B", 1);
 
             if (rImg) {
-                ctx.drawImage(rImg, rowX + 12, iconBoxY + 2, 42, 42);
+                ctx.drawImage(rImg, rowX + 14, iconBoxY + 2, 42, 42);
             }
 
             const slotName = r.slot ? (r.slot.length > 12 ? r.slot.substring(0,12) : r.slot) : `Peça ${i+1}`;
@@ -832,7 +1033,7 @@ async function generateBuildCardCanvas(char, gameId) {
             const mainW = Math.max(140, Math.min(170, measuredMainW));
             const mainH = 32;
             const mainY = rowY + (rowH - mainH) / 2;
-            drawRoundedRect(rowX + 210, mainY, mainW, mainH, 6, "rgba(234, 179, 8, 0.12)", "rgba(234, 179, 8, 0.38)", 1);
+            drawChamferRect(rowX + 210, mainY, mainW, mainH, 6, "rgba(234, 179, 8, 0.12)", "rgba(234, 179, 8, 0.42)", 1);
             
             let mainFontSize = 12;
             ctx.font = `bold ${mainFontSize}px 'Inter', sans-serif`;
@@ -892,7 +1093,7 @@ async function generateBuildCardCanvas(char, gameId) {
                     const pillBg = isPriority ? "#262A33" : "#1E2127";
                     const pillBorder = isPriority ? "rgba(255, 255, 255, 0.14)" : "#2A2E37";
 
-                    drawRoundedRect(px, py, pillW, pillH, 4, pillBg, pillBorder, 1);
+                    drawChamferRect(px, py, pillW, pillH, 4, pillBg, pillBorder, 1);
 
                     if (val) {
                         ctx.font = "bold 10px 'Inter', sans-serif";
@@ -939,17 +1140,17 @@ async function generateBuildCardCanvas(char, gameId) {
                         ctx.fillText(label.length > 17 ? label.substring(0, 16) + "." : label, px + 6, py + 15);
                     }
                 } else {
-                    drawRoundedRect(px, py, pillW, pillH, 4, "#1E2127", "#2A2E37", 1);
+                    drawChamferRect(px, py, pillW, pillH, 4, "#1B1E24", "#2B303B", 1);
                 }
             }
 
-            // Bloco 4: RV Score / Grade Badge no extremo direito (acabamento tag sólido)
+            // Bloco 4: RV Score / Grade Badge no extremo direito (selo chanfrado sólido)
             const scoreW = 78;
             const scoreH = 36;
             const scoreX = rowX + rw - scoreW - 12;
             const scoreY = rowY + (rowH - scoreH) / 2;
 
-            drawRoundedRect(scoreX, scoreY, scoreW, scoreH, 4, rgc.bg, rgc.border, 1);
+            drawChamferRect(scoreX, scoreY, scoreW, scoreH, 6, rgc.bg, rgc.border, 1);
             ctx.font = "bold 13px 'Inter', sans-serif";
             ctx.fillStyle = rgc.text;
             ctx.textAlign = "center";
@@ -962,7 +1163,7 @@ async function generateBuildCardCanvas(char, gameId) {
 
         } else {
             // Linha vazia
-            drawRoundedRect(rowX, rowY, rw, rowH, 8, "#16181C", "#2A2E37", 1);
+            drawChamferRect(rowX, rowY, rw, rowH, 10, "#14161A", "#2B303B", 1);
             ctx.font = "italic 12px 'Inter', sans-serif";
             ctx.fillStyle = "#68707E";
             ctx.textAlign = "center";

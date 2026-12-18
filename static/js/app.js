@@ -3,21 +3,22 @@
 // ==========================================================================
 
 // Importação ordenada dos módulos desacoplados
-import "./modules/i18n.js?v=37.0";
+import "./modules/i18n.js?v=41.0";
+import "./modules/ui_motion.js?v=2.1";
 import "./modules/api_client.js?v=32.0";
 import "./modules/modal.js?v=25.0";
-import "./modules/navigation.js?v=27.0";
-import "./modules/config_manager.js?v=28.0";
-import "./modules/sync_manager.js?v=28.0";
-import "./modules/endgame.js?v=31.0";
-import "./modules/roster.js?v=35.0";
+import "./modules/navigation.js?v=29.0";
+import "./modules/config_manager.js?v=29.0";
+import "./modules/sync_manager.js?v=31.0";
+import "./modules/endgame.js?v=34.0";
+import "./modules/roster.js?v=39.0";
 import "./modules/roster_charts.js?v=1.0";
-import "./modules/card_exporter.js?v=3.0";
-import "./modules/build_comparator.js?v=36.0";
+import "./modules/card_exporter.js?v=5.0";
+import "./modules/build_comparator.js?v=39.0";
 import "./modules/chat_rag.js?v=27.0";
-import "./modules/farming.js?v=30.0";
+import "./modules/farming.js?v=33.0";
 import "./modules/updater_ui.js?v=3.0";
-import "./modules/quick_search.js?v=1.0";
+import "./modules/quick_search.js?v=3.0";
 
 // Módulos pesados carregados sob demanda via import() dinâmico:
 // gacha_sim.js e gacha_tracker.js são carregados apenas quando a aba Gacha/Sorte for ativada ou em idle
@@ -25,8 +26,8 @@ let _gachaModulesPromise = null;
 window.loadGachaModules = function() {
     if (!_gachaModulesPromise) {
         _gachaModulesPromise = Promise.all([
-            import("./modules/gacha_sim.js?v=32.0"),
-            import("./modules/gacha_tracker.js?v=27.0")
+            import("./modules/gacha_sim.js?v=35.0"),
+            import("./modules/gacha_tracker.js?v=28.0")
         ]).then(() => {
             console.log("[PERF] Módulos de Gacha carregados dinamicamente sob demanda.");
         }).catch(err => {

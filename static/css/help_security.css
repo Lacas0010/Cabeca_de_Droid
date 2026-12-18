@@ -16,14 +16,14 @@
    PRIMEIROS PASSOS (QUICKSTART STEPPER) — COMO USAR
    ========================================================================== */
 .help-quickstart-panel {
-    background: linear-gradient(145deg, #16181C, rgba(30, 27, 75, 0.42), rgba(6, 78, 59, 0.25));
-    border: 1px solid rgba(56, 189, 248, 0.24);
-    border-radius: 8px;
+    background: #16181C;
+    border: 1px solid #2A2E37;
+    border-top: 2px solid var(--game-accent, #38bdf8);
+    border-radius: 4px;
     padding: 24px 26px;
     display: flex;
     flex-direction: column;
     gap: 18px;
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.38);
 }
 
 .help-quickstart-header {
@@ -219,7 +219,7 @@
 }
 
 .help-search-input:focus {
-    border-color: #6366f1;
+    border-color: var(--game-accent, #F5B82E);
     box-shadow: none;
     background: rgba(0, 0, 0, 0.6);
 }
@@ -243,10 +243,11 @@
 .help-pill {
     padding: 7px 14px;
     font-size: 12px;
-    font-weight: 600;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--border-color);
+    font-weight: 700;
+    border-radius: 0;
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+    background: #1B1E24;
+    border: 1px solid #2B303B;
     color: var(--text-secondary);
     cursor: pointer;
     transition: all 0.2s ease;
@@ -257,9 +258,9 @@
 
 .help-pill:hover,
 .help-pill.active {
-    background: rgba(99, 102, 241, 0.2);
-    border-color: #6366f1;
-    color: #a5b4fc;
+    background: var(--game-accent, #F5B82E);
+    border-color: var(--game-accent, #F5B82E);
+    color: var(--game-accent-fg, #0D0E11);
     box-shadow: none;
 }
 

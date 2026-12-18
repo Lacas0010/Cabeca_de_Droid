@@ -1,0 +1,692 @@
+/* ==========================================================================
+   RPG ACTION-CUT MOTION SYSTEM (GPU-Only 60fps Choreography)
+   Properties animated exclusively: transform, opacity, clip-path, stroke-dashoffset
+   Zero glassmorphism / Zero blur
+   ========================================================================== */
+
+:root {
+    --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+    --bg-parallax-x: 0px;
+}
+
+/* ==========================================================================
+   1. DOUBLE DIAGONAL ACTION-CUT WIPE (GAME SWITCH)
+   ========================================================================== */
+.rpg-game-wipe {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9500;
+    overflow: hidden;
+    background: transparent !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+.rpg-game-wipe .wipe-blade {
+    position: absolute;
+    top: -12vh;
+    bottom: -12vh;
+    left: 0;
+    width: 132vw;
+    pointer-events: none;
+    transform: translate3d(-145%, 0, 0) skewX(-16deg);
+    will-change: transform;
+}
+
+.rpg-game-wipe .wipe-blade-accent {
+    background: var(--wipe-accent, var(--game-accent));
+    z-index: 1;
+}
+
+.rpg-game-wipe .wipe-blade-dark {
+    background: #0D0E11;
+    border-left: 4px solid var(--wipe-accent, var(--game-accent));
+    border-right: 4px solid var(--wipe-accent, var(--game-accent));
+    z-index: 2;
+}
+
+.rpg-game-wipe.is-wiping .wipe-blade-accent {
+    animation: rpgActionBladeAccent 280ms var(--motion-ease-snap) forwards;
+}
+
+.rpg-game-wipe.is-wiping .wipe-blade-dark {
+    animation: rpgActionBladeDark 250ms var(--motion-ease-out) 35ms both;
+}
+
+@keyframes rpgActionBladeAccent {
+    0% {
+        transform: translate3d(-140%, 0, 0) skewX(-16deg);
+    }
+    46% {
+        transform: translate3d(-10%, 0, 0) skewX(-16deg);
+    }
+    100% {
+        transform: translate3d(140%, 0, 0) skewX(-16deg);
+    }
+}
+
+@keyframes rpgActionBladeDark {
+    0% {
+        transform: translate3d(-145%, 0, 0) skewX(-16deg);
+    }
+    45% {
+        transform: translate3d(-12%, 0, 0) skewX(-16deg);
+    }
+    100% {
+        transform: translate3d(145%, 0, 0) skewX(-16deg);
+    }
+}
+
+/* ==========================================================================
+   2. BACKGROUND STAGE PARALLAX & MAIN TAB DIRECTIONAL SLIDE
+   ========================================================================== */
+.rpg-bg-stage::before,
+.rpg-bg-stage::after {
+    transition: transform 280ms var(--motion-ease-out), color 220ms ease, opacity 220ms ease;
+    will-change: transform;
+}
+
+.tab-pane.is-tab-enter-right {
+    animation: rpgTabEnterRight 210ms var(--motion-ease-out) both;
+}
+
+.tab-pane.is-tab-enter-left {
+    animation: rpgTabEnterLeft 210ms var(--motion-ease-out) both;
+}
+
+@keyframes rpgTabEnterRight {
+    from {
+        opacity: 0;
+        transform: translate3d(26px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes rpgTabEnterLeft {
+    from {
+        opacity: 0;
+        transform: translate3d(-26px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.game-banner.is-banner-reveal {
+    animation: rpgBannerReveal 240ms var(--motion-ease-out) both;
+}
+
+@keyframes rpgBannerReveal {
+    from {
+        opacity: 0.35;
+        clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+    }
+    to {
+        opacity: 1;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+}
+
+/* ==========================================================================
+   3. SLIDING INK BAR & SUB-TAB CROSS-SLIDE
+   ========================================================================== */
+.hud-subbar-tabs,
+.inspector-tabs-segmented {
+    position: relative;
+}
+
+.rpg-ink-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    height: 2px;
+    background: var(--game-accent);
+    transform-origin: 0 50%;
+    transform: translate3d(0, 0, 0) scaleX(0);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    transition: transform 200ms var(--motion-ease-out), opacity 140ms ease;
+    z-index: 3;
+}
+
+sakuga-tabs.sk-game-subnav::part(indicator),
+#gacha-subnav-tabs::part(indicator) {
+    background: var(--game-accent);
+    transition: transform 200ms var(--motion-ease-out);
+}
+
+.game-subview.is-subview-enter-right,
+.gacha-subview.is-subview-enter-right,
+.inspector-panel.is-subview-enter-right {
+    animation: rpgSubviewRight 180ms var(--motion-ease-out) both;
+}
+
+.game-subview.is-subview-enter-left,
+.gacha-subview.is-subview-enter-left,
+.inspector-panel.is-subview-enter-left {
+    animation: rpgSubviewLeft 180ms var(--motion-ease-out) both;
+}
+
+@keyframes rpgSubviewRight {
+    from {
+        opacity: 0;
+        transform: translate3d(18px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes rpgSubviewLeft {
+    from {
+        opacity: 0;
+        transform: translate3d(-18px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* ==========================================================================
+   4. FULL-SCREEN BUILD INSPECTOR: ELEMENTAL SLASH, CUT-IN & RADAR REVEAL
+   ========================================================================== */
+.ins-element-slash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    overflow: hidden;
+}
+
+.ins-element-slash::before {
+    content: "";
+    position: absolute;
+    top: -15%;
+    bottom: -15%;
+    left: 0;
+    width: 44%;
+    background: var(--ins-el-color, var(--game-accent));
+    opacity: 0;
+    transform: translate3d(-140%, 0, 0) skewX(-18deg);
+    will-change: transform, opacity;
+}
+
+.ins-element-slash.is-slashing::before {
+    animation: rpgElementSlash 260ms var(--motion-ease-snap) forwards;
+}
+
+@keyframes rpgElementSlash {
+    0% {
+        opacity: 0.34;
+        transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    }
+    45% {
+        opacity: 0.24;
+        transform: translate3d(25%, 0, 0) skewX(-18deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(260%, 0, 0) skewX(-18deg);
+    }
+}
+
+.build-inspector.is-ins-opening .inspector-splash-clip {
+    animation: rpgSplashStripDrop 240ms var(--motion-ease-snap) both;
+}
+
+.build-inspector.is-ins-opening .inspector-splash-edge {
+    animation: rpgSplashEdgeDrop 240ms var(--motion-ease-snap) both;
+}
+
+.build-inspector.is-ins-opening .ins-splash-img {
+    animation: rpgSplashSettle 260ms var(--motion-ease-out) both;
+}
+
+.build-inspector.is-ins-opening .inspector-splash-identity {
+    animation: rpgInsColLeft 220ms var(--motion-ease-out) 40ms both;
+}
+
+.build-inspector.is-ins-opening .inspector-col--left {
+    animation: rpgInsColLeft 220ms var(--motion-ease-out) both;
+}
+
+.build-inspector.is-ins-opening .inspector-col--right {
+    animation: rpgInsColRight 230ms var(--motion-ease-out) 30ms both;
+}
+
+@keyframes rpgSplashStripDrop {
+    from {
+        opacity: 0.35;
+        transform: translate3d(16px, -18px, 0);
+        clip-path: polygon(16% 0, 100% 0, 100% 0, 16% 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        clip-path: polygon(16% 0, 100% 0, 84% 100%, 0% 100%);
+    }
+}
+
+@keyframes rpgSplashBannerDrop {
+    from {
+        opacity: 0.35;
+        transform: translate3d(0, -14px, 0);
+        clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
+    }
+}
+
+@media (max-width: 960px) {
+    .build-inspector.is-ins-opening .inspector-splash-clip {
+        animation-name: rpgSplashBannerDrop;
+    }
+}
+
+@keyframes rpgSplashEdgeDrop {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -100%, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes rpgSplashSettle {
+    from {
+        transform: scale(1.06);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes rpgInsColLeft {
+    from {
+        opacity: 0;
+        transform: translate3d(-28px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes rpgInsColRight {
+    from {
+        opacity: 0;
+        transform: translate3d(28px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.build-inspector.is-cut-in-next .ins-splash-img,
+.build-inspector.is-cut-in-next .inspector-splash-identity {
+    animation: rpgSplashCutInNext 200ms var(--motion-ease-out) both;
+}
+
+.build-inspector.is-cut-in-prev .ins-splash-img,
+.build-inspector.is-cut-in-prev .inspector-splash-identity {
+    animation: rpgSplashCutInPrev 200ms var(--motion-ease-out) both;
+}
+
+.build-inspector.is-cut-in-next .inspector-body {
+    animation: rpgCutInStageNext 180ms var(--motion-ease-out) both;
+}
+
+.build-inspector.is-cut-in-prev .inspector-body {
+    animation: rpgCutInStagePrev 180ms var(--motion-ease-out) both;
+}
+
+@keyframes rpgSplashCutInNext {
+    from {
+        opacity: 0.2;
+        transform: translate3d(34px, 0, 0) scale(1.05);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes rpgSplashCutInPrev {
+    from {
+        opacity: 0.2;
+        transform: translate3d(-34px, 0, 0) scale(1.05);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes rpgCutInStageNext {
+    from {
+        opacity: 0.25;
+        transform: translate3d(20px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes rpgCutInStagePrev {
+    from {
+        opacity: 0.25;
+        transform: translate3d(-20px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* Meta Radar SVG Center-Out Expand & Benchmark Bar Scale */
+#panel-compare.is-radar-reveal .meta-radar-player-poly {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rpgRadarPolyExpand 300ms var(--motion-ease-out) both;
+}
+
+@keyframes rpgRadarPolyExpand {
+    from {
+        opacity: 0.25;
+        transform: scale(0.08);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+#panel-compare.is-radar-reveal .meta-radar-mini-fill,
+#panel-compare.is-radar-reveal .meta-radar-gauge-fill,
+#panel-compare.is-radar-reveal .meta-score-bar-fill {
+    transform-origin: left center;
+    animation: rpgBarScaleX 260ms var(--motion-ease-out) both;
+}
+
+/* ==========================================================================
+   5. SMART CAPPED STAGGER (22ms STEP, MAX 12 ITEMS)
+   ========================================================================== */
+.rpg-stagger-item {
+    animation: rpgStaggerIn 200ms var(--motion-ease-out) both;
+    animation-delay: calc(min(var(--stagger-i, 0), 11) * 22ms);
+}
+
+@keyframes rpgStaggerIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* ==========================================================================
+   6. TELEMETRY BARS, TACTILE BUTTONS, TOOLTIPS & METALLIC SHEEN (ZERO BLUR)
+   ========================================================================== */
+.rpg-energy-bar-fill {
+    transform-origin: left center;
+    transition: transform 280ms var(--motion-ease-out);
+    will-change: transform;
+}
+
+.gacha-dist-bar-fill.is-bar-anim {
+    transform-origin: left center;
+    animation: rpgBarScaleX 260ms var(--motion-ease-out) both;
+    animation-delay: calc(min(var(--bar-i, 0), 8) * 28ms);
+}
+
+.skill-progress-bar,
+.tracker-pity-fill,
+.matcher-compat-fill,
+.rpg-anim-bar {
+    will-change: transform, clip-path;
+    animation: rpgClipRevealRight 280ms var(--motion-ease-out) both;
+}
+
+@keyframes rpgClipRevealRight {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes rpgBarScaleX {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+sakuga-button {
+    transition: transform 110ms var(--motion-ease-snap);
+}
+
+sakuga-button:active {
+    transform: scale(0.97);
+}
+
+.rpg-sweep-btn,
+sakuga-button.primary-btn,
+sakuga-button.action-btn,
+sakuga-button.hud-sync-btn,
+sakuga-button.sync-game-btn,
+#btn-run-gacha-sim {
+    position: relative;
+    overflow: hidden;
+}
+
+.rpg-sweep-btn::before,
+sakuga-button.primary-btn::before,
+sakuga-button.action-btn::before,
+sakuga-button.hud-sync-btn::before,
+sakuga-button.sync-game-btn::before,
+#btn-run-gacha-sim::before {
+    content: "";
+    position: absolute;
+    inset: -2px auto -2px -40%;
+    width: 38%;
+    background: rgba(255, 255, 255, 0.16);
+    transform: translate3d(-120%, 0, 0) skewX(-20deg);
+    transition: transform 260ms var(--motion-ease-out);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.rpg-sweep-btn:hover::before,
+sakuga-button.primary-btn:hover::before,
+sakuga-button.action-btn:hover::before,
+sakuga-button.hud-sync-btn:hover::before,
+sakuga-button.sync-game-btn:hover::before,
+#btn-run-gacha-sim:hover::before {
+    transform: translate3d(420%, 0, 0) skewX(-20deg);
+}
+
+.relic-slot-tooltip,
+.equip-hover-tooltip,
+.hoyo-custom-tooltip {
+    transition: opacity 110ms var(--motion-ease-out), transform 110ms var(--motion-ease-out);
+}
+
+.char-card .char-avatar {
+    transition: transform 170ms var(--motion-ease-out);
+    will-change: transform;
+}
+
+.char-card:hover .char-avatar {
+    transform: translate3d(0, -3px, 0) scale(1.06);
+}
+
+/* Metallic Diagonal Sheen on God Roll & SSS Badges (Pure Transform, No Blur) */
+.luck-overview-card.god-roll-card,
+.char-grade-badge.badge-sss,
+.overall-badge.badge-sss,
+.rpg-sheen-badge {
+    position: relative;
+    overflow: hidden;
+}
+
+.luck-overview-card.god-roll-card::after,
+.char-grade-badge.badge-sss::after,
+.overall-badge.badge-sss::after,
+.rpg-sheen-badge::after {
+    content: "";
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: -50%;
+    width: 38%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+    transform: translate3d(-120%, 0, 0) skewX(-22deg);
+    animation: rpgMetallicSheen 4.4s var(--motion-ease-out) infinite;
+    pointer-events: none;
+}
+
+@keyframes rpgMetallicSheen {
+    0%, 72% {
+        transform: translate3d(-120%, 0, 0) skewX(-22deg);
+    }
+    100% {
+        transform: translate3d(420%, 0, 0) skewX(-22deg);
+    }
+}
+
+/* ==========================================================================
+   7. MODALS & CTRL+K SLIDING HIGHLIGHT
+   ========================================================================== */
+.modal-overlay.open .modal-card-content,
+.quick-search-overlay.open .quick-search-modal,
+.pin-lock-overlay.open .pin-lock-card {
+    position: relative;
+    animation: rpgModalEnter 180ms var(--motion-ease-out) both;
+}
+
+.modal-overlay.open .modal-card-content::before,
+.quick-search-overlay.open .quick-search-modal::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--game-accent);
+    transform-origin: left center;
+    animation: rpgBarScaleX 240ms var(--motion-ease-out) both;
+    pointer-events: none;
+    z-index: 4;
+}
+
+@keyframes rpgModalEnter {
+    from {
+        opacity: 0;
+        transform: scale(0.97) translate3d(0, 6px, 0);
+        clip-path: polygon(0 0, 88% 0, 100% 14px, 100% 100%, 14px 100%, 0 88%);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translate3d(0, 0, 0);
+        clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+}
+
+#quick-search-results {
+    position: relative;
+}
+
+.qs-active-highlight {
+    position: absolute;
+    top: 0;
+    left: 6px;
+    right: 6px;
+    height: 44px;
+    border-left: 3px solid var(--game-accent);
+    background: var(--game-accent-muted, rgba(245, 184, 46, 0.14));
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    will-change: transform, height, opacity;
+    transition: transform 140ms var(--motion-ease-out), height 140ms var(--motion-ease-out), opacity 110ms ease;
+}
+
+#quick-search-results .quick-search-item {
+    position: relative;
+    z-index: 1;
+}
+
+/* ==========================================================================
+   8. STRICT REDUCED MOTION BYPASS
+   ========================================================================== */
+html[data-motion="reduced"] .rpg-game-wipe,
+html[data-motion="reduced"] .ins-element-slash,
+html[data-motion="reduced"] .luck-overview-card.god-roll-card::after,
+html[data-motion="reduced"] .char-grade-badge.badge-sss::after,
+html[data-motion="reduced"] .overall-badge.badge-sss::after,
+html[data-motion="reduced"] .rpg-sheen-badge::after {
+    display: none !important;
+    animation: none !important;
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+}
+
+html[data-motion="reduced"] .rpg-bg-stage::before,
+html[data-motion="reduced"] .rpg-bg-stage::after {
+    transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rpg-game-wipe,
+    .ins-element-slash,
+    .luck-overview-card.god-roll-card::after,
+    .char-grade-badge.badge-sss::after,
+    .overall-badge.badge-sss::after,
+    .rpg-sheen-badge::after {
+        display: none !important;
+        animation: none !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+
+    .rpg-bg-stage::before,
+    .rpg-bg-stage::after {
+        transform: none !important;
+    }
+}

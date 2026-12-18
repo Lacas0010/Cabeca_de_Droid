@@ -14,14 +14,16 @@
 }
 
 .team-builder-header {
-    background: var(--surface-panel, #16181C);
-    border: 1px solid var(--border-subtle, #2A2E37);
-    border-radius: var(--radius-card, 6px);
+    background: var(--rpg-surface, #16181C);
+    border: 1px solid var(--rpg-border, #2A2E37);
+    border-top: 2px solid var(--game-accent, #38D6FF);
+    border-radius: 0;
+    clip-path: var(--rpg-cut-md, polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)));
     padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    box-shadow: var(--inset-top-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.06));
+    box-shadow: none;
 }
 
 .team-builder-title-row {
@@ -92,9 +94,9 @@
 }
 
 .team-name-input {
-    background: var(--surface-inset, #1E2127);
-    border: 1px solid var(--border-subtle, #2A2E37);
-    border-radius: var(--radius-control, 4px);
+    background: var(--rpg-surface-2, #1E2127);
+    border: 1px solid var(--rpg-border, #2A2E37);
+    border-radius: 0;
     padding: 8px 14px;
     color: var(--text-primary, #F2F4F8);
     font-size: 14px;
@@ -115,10 +117,12 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: var(--surface-inset, #1E2127);
-    border: 1px solid var(--border-subtle, #2A2E37);
+    background: var(--rpg-surface-2, #1E2127);
+    border: 1px solid var(--rpg-border, #2A2E37);
+    border-left: 3px solid var(--game-accent, #38D6FF);
     padding: 5px 12px;
-    border-radius: var(--radius-badge, 4px);
+    border-radius: 0;
+    clip-path: var(--chamfer-sm, polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)));
 }
 
 .counter-label {
@@ -130,15 +134,17 @@
     font-family: var(--font-ui, 'Inter', sans-serif);
     font-variant-numeric: tabular-nums;
     font-size: 13px;
-    font-weight: 700;
-    color: #38bdf8;
+    font-weight: 800;
+    color: var(--game-accent, #38D6FF);
 }
 
 /* --- Grade de Seleção de Personagens Obtidos --- */
 .team-roster-selector-card {
-    background: var(--surface-panel, #16181C);
-    border: 1px solid var(--border-subtle, #2A2E37);
-    border-radius: var(--radius-card, 6px);
+    background: var(--rpg-surface, #16181C);
+    border: 1px solid var(--rpg-border, #2A2E37);
+    border-left: 3px solid var(--game-accent, #38D6FF);
+    border-radius: 0;
+    clip-path: var(--rpg-cut-md, polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)));
     box-shadow: var(--inset-top-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.06));
     padding: 14px;
     display: flex;
@@ -189,9 +195,10 @@
 .team-picker-item {
     width: 76px;
     flex-shrink: 0;
-    background: var(--surface-inset, #1E2127);
-    border: 1px solid var(--border-subtle, #2A2E37);
-    border-radius: var(--radius-control, 4px);
+    background: var(--rpg-surface-2, #1E2127);
+    border: 1px solid var(--rpg-border, #2A2E37);
+    border-radius: 0;
+    clip-path: var(--chamfer-sm, polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)));
     padding: 6px;
     display: flex;
     flex-direction: column;
@@ -218,7 +225,7 @@
 .team-picker-avatar-box {
     width: 50px;
     height: 50px;
-    border-radius: var(--radius-control, 4px);
+    border-radius: 0;
     background: var(--surface-canvas, #0F1012);
     overflow: hidden;
     position: relative;
@@ -337,9 +344,10 @@
     width: 1200px;
     min-width: 1200px;
     /* Largura estrita para estabilidade matemática de renderização */
-    background: #0F1012;
-    border: 1px solid #2A2E37;
-    border-radius: 6px;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    border-top: 3px solid var(--game-accent, #38D6FF);
+    border-radius: 0;
     box-shadow: none;
     padding: 20px;
     display: flex;
@@ -379,11 +387,12 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    padding: 4px 10px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #F2F4F8;
+    padding: 4px 12px;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    background: var(--game-accent-soft, rgba(56, 214, 255, 0.14));
+    border: 1px solid var(--game-accent, #38D6FF);
+    color: var(--game-accent, #38D6FF);
     white-space: nowrap;
 }
 
@@ -453,9 +462,10 @@
 
 /* Sub-card do Personagem com Splash Art em Camadas */
 .team-char-subcard {
-    background: #16181C;
-    border: 1px solid #2A2E37;
-    border-radius: 6px;
+    background: #14161A;
+    border: 1px solid #2B303B;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
     padding: 12px 10px 10px;
     display: flex;
     flex-direction: column;
@@ -463,8 +473,8 @@
     min-width: 0;
     position: relative;
     overflow: hidden;
-    transition: border-color 0.2s ease;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     contain: paint;
 }
 
@@ -480,8 +490,20 @@
     left: 0;
     right: 0;
     height: 3px;
-    background: var(--char-elem-color, #38BDF8);
+    background: var(--char-elem-color, var(--game-accent, #38D6FF));
     z-index: 3;
+}
+
+.team-char-subcard::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 12px;
+    width: 18px;
+    height: 3px;
+    background: #0D0E11;
+    transform: skewX(-28deg);
+    z-index: 4;
 }
 
 /* Splash Art no Fundo do Card Todo */
@@ -677,9 +699,10 @@
 /* Slot Vazio Placeholder */
 .empty-slot-card {
     min-height: 480px;
-    border: 1px dashed #2A2E37;
-    border-radius: 6px;
-    background: #16181C;
+    border: 1px dashed #2B303B;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    background: #14161A;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -716,9 +739,10 @@
 
 /* Bloco de Arma / Equipamento */
 .subcard-equip-strip {
-    background: #1E2127;
-    border: 1px solid #2A2E37;
-    border-radius: 4px;
+    background: #1B1E24;
+    border: 1px solid #2B303B;
+    border-left: 2px solid var(--equip-border, var(--game-accent, #38D6FF));
+    border-radius: 0;
     padding: 5px 8px;
     display: flex;
     align-items: center;
@@ -786,9 +810,9 @@
 
 /* Bloco de Relíquias / Artefatos / Discos com Ícone do Set */
 .subcard-relic-box {
-    background: #1E2127;
-    border: 1px solid #2A2E37;
-    border-radius: 4px;
+    background: #1B1E24;
+    border: 1px solid #2B303B;
+    border-radius: 0;
     padding: 6px 8px;
     display: flex;
     flex-direction: column;
@@ -928,9 +952,9 @@
 }
 
 .subcard-stat-cell {
-    background: #1E2127;
-    border: 1px solid #2A2E37;
-    border-radius: 4px;
+    background: #1B1E24;
+    border: 1px solid #2B303B;
+    border-radius: 0;
     padding: 3px 2px;
     display: flex;
     flex-direction: column;
@@ -972,7 +996,7 @@
 }
 
 .subcard-stat-val.highlight {
-    color: #38BDF8;
+    color: var(--game-accent, #38D6FF);
 }
 
 .subcard-stat-val.crit {

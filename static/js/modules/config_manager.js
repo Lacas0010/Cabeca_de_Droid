@@ -26,13 +26,16 @@ async function fetchConfig() {
             ? (config.cookies_preview || "")
             : (secStatus?.cookies_summary?.preview || "");
         
-        // 0. Idioma
+        // 0. Idioma & Animações
         if (config.language) {
             const langSelect = document.getElementById("cfg-app-language");
             if (langSelect) langSelect.value = config.language;
             if (!localStorage.getItem("app_lang") && window.setLanguage) {
                 window.setLanguage(config.language);
             }
+        }
+        if (typeof window.setupUiMotionPreference === "function") {
+            window.setupUiMotionPreference();
         }
 
         // 2. Máscara de Cookies (Zero-Exposure de tokens no frontend)

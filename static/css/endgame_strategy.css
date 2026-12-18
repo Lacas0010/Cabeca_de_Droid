@@ -80,10 +80,9 @@ overflow-x: auto;
    ========================================================================== */
 .endgame-view-wrapper {
     background: #16181C;
-border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
+    border: 1px solid #2A2E37;
+    border-radius: 4px;
     padding: 16px 18px;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
     margin-bottom: 20px;
     position: relative;
     overflow: visible;
@@ -101,26 +100,26 @@ border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .endgame-view-wrapper.hsr-theme {
-    border-color: rgba(168, 85, 247, 0.3);
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+    border-color: rgba(245, 184, 46, 0.35);
+    box-shadow: none;
 }
 
 .endgame-view-wrapper.hsr-theme::before {
-    background: linear-gradient(90deg, #a855f7, #ec4899, #6366f1);
+    background: linear-gradient(90deg, var(--color-hsr, #F5B82E), #F59E0B);
 }
 
 .endgame-view-wrapper.genshin-theme {
-    border-color: rgba(6, 182, 212, 0.3);
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+    border-color: rgba(56, 214, 255, 0.35);
+    box-shadow: none;
 }
 
 .endgame-view-wrapper.genshin-theme::before {
-    background: linear-gradient(90deg, #06b6d4, #3b82f6, #10b981);
+    background: linear-gradient(90deg, var(--color-genshin, #38D6FF), #0EA5E9);
 }
 
 .endgame-view-wrapper.zzz-theme {
-    border-color: rgba(245, 158, 11, 0.3);
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+    border-color: rgba(255, 122, 26, 0.35);
+    box-shadow: none;
 }
 
 .endgame-view-wrapper.zzz-theme::before {
@@ -159,21 +158,21 @@ border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .hsr-theme .endgame-game-badge {
-    background: rgba(168, 85, 247, 0.18);
-    color: #d8b4fe;
-    border: 1px solid rgba(168, 85, 247, 0.35);
+    background: rgba(245, 184, 46, 0.16);
+    color: var(--color-hsr, #F5B82E);
+    border: 1px solid rgba(245, 184, 46, 0.42);
 }
 
 .genshin-theme .endgame-game-badge {
-    background: rgba(6, 182, 212, 0.18);
-    color: #67e8f9;
-    border: 1px solid rgba(6, 182, 212, 0.35);
+    background: rgba(56, 214, 255, 0.16);
+    color: var(--color-genshin, #38D6FF);
+    border: 1px solid rgba(56, 214, 255, 0.42);
 }
 
 .zzz-theme .endgame-game-badge {
-    background: rgba(245, 158, 11, 0.18);
-    color: #fcd34d;
-    border: 1px solid rgba(245, 158, 11, 0.35);
+    background: rgba(255, 122, 26, 0.16);
+    color: var(--color-zzz, #FF7A1A);
+    border: 1px solid rgba(255, 122, 26, 0.42);
 }
 
 .endgame-master-title {
@@ -216,9 +215,9 @@ border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .endgame-summary-chip.purple {
-    color: #c084fc;
-    background: rgba(192, 132, 252, 0.1);
-    border-color: rgba(192, 132, 252, 0.3);
+    color: var(--game-accent, #F5B82E);
+    background: var(--game-accent-soft, rgba(245, 184, 46, 0.14));
+    border-color: var(--game-accent-border, rgba(245, 184, 46, 0.42));
 }
 
 .endgame-view-toggle-group {
@@ -300,20 +299,20 @@ border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .hsr-theme .endgame-mode-tab-btn.active {
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(126, 34, 206, 0.4));
-    border-color: rgba(168, 85, 247, 0.5);
+    background: rgba(245, 184, 46, 0.18);
+    border-color: var(--color-hsr, #F5B82E);
     box-shadow: none;
 }
 
 .genshin-theme .endgame-mode-tab-btn.active {
-    background: linear-gradient(135deg, rgba(6, 182, 212, 0.3), rgba(14, 116, 144, 0.4));
-    border-color: rgba(6, 182, 212, 0.5);
+    background: rgba(56, 214, 255, 0.18);
+    border-color: var(--color-genshin, #38D6FF);
     box-shadow: none;
 }
 
 .zzz-theme .endgame-mode-tab-btn.active {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(180, 83, 9, 0.4));
-    border-color: rgba(245, 158, 11, 0.5);
+    background: rgba(255, 122, 26, 0.18);
+    border-color: var(--color-zzz, #FF7A1A);
     box-shadow: none;
 }
 
@@ -405,9 +404,9 @@ border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .endgame-metric-chip.purple-rounds {
-    color: #c084fc;
-    border-color: rgba(192, 132, 252, 0.35);
-    background: rgba(192, 132, 252, 0.08);
+    color: var(--game-accent, #F5B82E);
+    border-color: var(--game-accent-border, rgba(245, 184, 46, 0.42));
+    background: var(--game-accent-soft, rgba(245, 184, 46, 0.12));
 }
 
 .endgame-metric-chip.emerald-time {
@@ -724,9 +723,9 @@ border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .endgame-team-perf-pill.is-cycles {
-    color: #c084fc;
-    border-color: rgba(192, 132, 252, 0.32);
-    background: rgba(192, 132, 252, 0.09);
+    color: var(--game-accent, #F5B82E);
+    border-color: var(--game-accent-border, rgba(245, 184, 46, 0.4));
+    background: var(--game-accent-soft, rgba(245, 184, 46, 0.12));
 }
 
 .endgame-team-perf-pill.is-score {
@@ -762,18 +761,18 @@ border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .hsr-theme .endgame-side-dot {
-    background: #a855f7;
-    color: #a855f7;
+    background: var(--color-hsr, #F5B82E);
+    color: var(--color-hsr, #F5B82E);
 }
 
 .genshin-theme .endgame-side-dot {
-    background: #06b6d4;
-    color: #06b6d4;
+    background: var(--color-genshin, #38D6FF);
+    color: var(--color-genshin, #38D6FF);
 }
 
 .zzz-theme .endgame-side-dot {
-    background: #f59e0b;
-    color: #f59e0b;
+    background: var(--color-zzz, #FF7A1A);
+    color: var(--color-zzz, #FF7A1A);
 }
 
 .endgame-chars-row {
@@ -1753,8 +1752,8 @@ color: var(--text-primary, #F2F4F8);
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--color-genshin, #38bdf8), var(--color-hsr, #a855f7), var(--color-zzz, #f59e0b));
-    opacity: 0.85;
+    background: linear-gradient(90deg, var(--color-genshin, #38D6FF), var(--color-hsr, #F5B82E), var(--color-zzz, #FF7A1A));
+    opacity: 0.9;
 }
 
 .reset-radar-header {
@@ -1950,15 +1949,15 @@ color: var(--text-primary, #F2F4F8);
 }
 
 .reset-radar-item.game-hsr {
-    border-left: 3px solid var(--color-hsr, #a855f7);
+    border-left: 3px solid var(--color-hsr, #F5B82E);
 }
 
 .reset-radar-item.game-genshin {
-    border-left: 3px solid var(--color-genshin, #38bdf8);
+    border-left: 3px solid var(--color-genshin, #38D6FF);
 }
 
 .reset-radar-item.game-zzz {
-    border-left: 3px solid var(--color-zzz, #f59e0b);
+    border-left: 3px solid var(--color-zzz, #FF7A1A);
 }
 
 .reset-radar-item.is-completed {
@@ -2197,15 +2196,15 @@ color: var(--text-primary, #F2F4F8);
 }
 
 .banner-reset-item.game-genshin {
-    border-left: 3px solid var(--color-genshin, #38bdf8);
+    border-left: 3px solid var(--color-genshin, #38D6FF);
 }
 
 .banner-reset-item.game-hsr {
-    border-left: 3px solid var(--color-hsr, #a855f7);
+    border-left: 3px solid var(--color-hsr, #F5B82E);
 }
 
 .banner-reset-item.game-zzz {
-    border-left: 3px solid var(--color-zzz, #f59e0b);
+    border-left: 3px solid var(--color-zzz, #FF7A1A);
 }
 
 .banner-reset-item.is-ending-soon {

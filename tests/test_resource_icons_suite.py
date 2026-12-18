@@ -107,7 +107,7 @@ class TestResourceIconsSuite(unittest.TestCase):
             'id="daily-notes-slot-genshin"',
             'id="daily-notes-slot-hsr"',
             'id="daily-notes-slot-zzz"',
-            "energy-ring-emblem",
+            "energy-strip-row",
             "gacha-pulls-ticket-icon",
             "gacha-form-grid-2",
             "gacha-action-grid-3",

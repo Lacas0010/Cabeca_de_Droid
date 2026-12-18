@@ -22,20 +22,23 @@ function setupSyncControls() {
 
     // Sincronização global (todos os 3 jogos)
     const syncAllBtn = document.getElementById("btn-sync-all");
-    syncAllBtn.addEventListener("click", () => {
-        syncAllBtn.disabled = true;
-        syncAllBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sincronização em Lote Iniciada';
-        
-        triggerSync("zzz", true, true, true);
-        triggerSync("genshin", true, true, true);
-        triggerSync("hsr", true, true, true);
-        
-        setTimeout(() => {
-            syncAllBtn.disabled = false;
-            syncAllBtn.innerHTML = '<i class="fa-solid fa-rotate"></i> Sincronização Global';
-            if (typeof syncAllBtn.done === "function") syncAllBtn.done();
-        }, 8000);
-    });
+    if (syncAllBtn) {
+        syncAllBtn.addEventListener("click", () => {
+            syncAllBtn.disabled = true;
+            syncAllBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span class="btn-text">${window.isEn ? "Syncing..." : "Sincronizando..."}</span>`;
+            
+            triggerSync("zzz", true, true, true);
+            triggerSync("genshin", true, true, true);
+            triggerSync("hsr", true, true, true);
+            
+            setTimeout(() => {
+                syncAllBtn.disabled = false;
+                const label = window.t ? window.t("hud_btn_sync_short", "Sincronizar") : "Sincronizar";
+                syncAllBtn.innerHTML = `<i class="fa-solid fa-rotate"></i> <span class="btn-text" data-i18n="hud_btn_sync_short">${label}</span>`;
+                if (typeof syncAllBtn.done === "function") syncAllBtn.done();
+            }, 8000);
+        });
+    }
 }
 
 async function triggerSync(gameId, run_roster, run_guides, run_meta) {
@@ -614,7 +617,7 @@ function updateEnergyCircle(gameId, current, max, remainText, fullAtText = "") {
     const ring = document.getElementById(`ring-${gameId}`);
     const valEl = document.getElementById(`lbl-${gameId}-val`);
     const timeEl = document.getElementById(`lbl-${gameId}-time`);
-    if (!ring || !valEl || !timeEl) return;
+    if (!valEl || !timeEl) return;
     
     valEl.innerText = `${current}/${max}`;
     if (fullAtText) {
@@ -624,8 +627,16 @@ function updateEnergyCircle(gameId, current, max, remainText, fullAtText = "") {
     }
     
     const pct = Math.min(Math.max(current / max, 0), 1);
-    const offset = 213.6 - (pct * 213.6);
-    ring.style.strokeDashoffset = offset;
+    if (ring) {
+        const offset = 213.6 - (pct * 213.6);
+        ring.style.strokeDashoffset = offset;
+    }
+
+    const barFill = document.getElementById(`energy-bar-fill-${gameId}`);
+    if (barFill) {
+        barFill.style.transform = `scaleX(${pct.toFixed(4)})`;
+        barFill.classList.toggle("is-full", pct >= 0.99);
+    }
 }
 
 // ==========================================================================

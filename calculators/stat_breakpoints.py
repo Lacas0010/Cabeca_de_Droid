@@ -125,21 +125,81 @@ def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict) -> dic
     breakpoints = []
     benchmarks, profile, guide_target = _get_dynamic_char_context(game_id, char_name)
 
+    stats_norm: Dict[str, Any] = {}
+    for sk, sv in (stats or {}).items():
+        if sv is None:
+            continue
+        nk = _norm_key(sk)
+        if nk and nk not in stats_norm:
+            stats_norm[nk] = sv
+
     def _parse_val(k_list, default=0.0):
         for k in k_list:
-            if k in stats and stats[k] is not None:
-                parsed = parse_stat_number(stats[k])
+            raw_val = None
+            if k in (stats or {}) and stats[k] is not None:
+                raw_val = stats[k]
+            else:
+                nk = _norm_key(k)
+                if nk in stats_norm:
+                    raw_val = stats_norm[nk]
+            if raw_val is not None:
+                parsed = parse_stat_number(raw_val)
                 if parsed is not None:
                     return float(parsed)
         return default
 
-    speed = _parse_val(["speed", "spd", "velocidade"])
-    ehr = _parse_val(["ehr", "effect_hit_rate", "taxa_acerto_efeito"])
-    er = _parse_val(["er", "err", "energy_recharge", "recarga_energia", "recarga"])
-    crit_rate = _parse_val(["crit_rate", "crit_pct", "taxa_critica", "taxa_crit"])
-    crit_dmg = _parse_val(["crit_dmg", "crit_dmg_pct", "dano_critico", "dano_crit"])
+    speed = _parse_val(["speed", "spd", "vel", "velocidade"])
+    ehr = _parse_val([
+        "ehr",
+        "effect_hit_rate",
+        "effect hit rate",
+        "taxa_acerto_efeito",
+        "taxa de acerto de efeito",
+        "acerto de efeito",
+        "efetividade de acerto",
+    ])
+    er = _parse_val([
+        "er",
+        "err",
+        "energy_recharge",
+        "energy recharge",
+        "recarga_energia",
+        "recarga de energia",
+        "recarga",
+        "regen energia",
+        "regeneracao de energia",
+        "taxa de regeneracao de energia",
+        "energia recarga",
+    ])
+    crit_rate = _parse_val([
+        "crit_rate",
+        "crit rate",
+        "crit_pct",
+        "taxa_critica",
+        "taxa critica",
+        "taxa_crit",
+        "taxa crit",
+    ])
+    crit_dmg = _parse_val([
+        "crit_dmg",
+        "crit dmg",
+        "crit damage",
+        "crit_dmg_pct",
+        "dano_critico",
+        "dano critico",
+        "dano_crit",
+        "dano crit",
+    ])
     impact = _parse_val(["impact", "impacto"])
-    ap = _parse_val(["anomaly_prof", "anomaly_proficiency", "proficiencia_anomalia", "ap"])
+    ap = _parse_val([
+        "anomaly_prof",
+        "anomaly_proficiency",
+        "anomaly proficiency",
+        "proficiencia_anomalia",
+        "proficiencia de anomalia",
+        "proficiencia em anomalia",
+        "ap",
+    ])
 
     speed_av = round(10000.0 / speed, 1) if speed > 0 else None
     cycles_summary = None

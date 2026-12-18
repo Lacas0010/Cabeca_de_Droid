@@ -54,7 +54,7 @@ class TestQuickSearchAndEtapa6AuditSuite(unittest.TestCase):
         self.assertIn("quick_search_placeholder:", i18n_js)
 
         app_js = (STATIC_DIR / "js" / "app.js").read_text(encoding="utf-8")
-        self.assertIn('import "./modules/quick_search.js?v=1.0";', app_js)
+        self.assertIn('import "./modules/quick_search.js?v=3.0";', app_js)
         self.assertIn("setupQuickSearch();", app_js)
 
 

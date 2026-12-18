@@ -1,0 +1,321 @@
+import re
+import unittest
+from pathlib import Path
+from bs4 import BeautifulSoup
+
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+STATIC_DIR = ROOT_DIR / "static"
+CSS_DIR = STATIC_DIR / "css"
+MODULES_DIR = STATIC_DIR / "js" / "modules"
+
+
+class TestRpgUiRevampSuite(unittest.TestCase):
+    """Testes de contrato e regressão do revamp UI/UX RPG Fosco de Alto Contraste."""
+
+    def test_top_hud_global_game_switcher_and_6_tabs_without_native_buttons(self):
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("<button", html)
+
+        soup = BeautifulSoup(html, "html.parser")
+        self.assertIsNotNone(soup.find(id="top-hud"))
+        self.assertIsNotNone(soup.find(id="hud-game-switcher"))
+        self.assertIsNotNone(soup.find(id="home-energy-section"))
+
+        game_btns = soup.select("#hud-game-switcher [data-global-game]")
+        self.assertEqual([b.get("data-global-game") for b in game_btns], ["zzz", "genshin", "hsr"])
+
+        nav_btns = soup.select("#hud-main-nav [data-hud-tab]")
+        self.assertEqual(
+            [b.get("data-hud-tab") for b in nav_btns],
+            ["home", "characters", "endgame", "gacha", "farm-gear", "tier-history"],
+        )
+
+        # Sub-barras e ações de sistema
+        for required_id in (
+            "farm-gear-subbar",
+            "tier-history-subbar",
+            "btn-open-quick-search",
+            "btn-open-quick-search-mobile",
+            "hud-btn-codes",
+            "hud-codes-badge",
+            "btn-sync-all",
+            "api-status-dot",
+            "api-status-text",
+            "hud-btn-config",
+            "hud-btn-help",
+            "app-version-badge",
+            "btn-check-updates",
+            "hud-mobile-drawer",
+            "legacy-nav-bridge",
+        ):
+            self.assertIsNotNone(soup.find(id=required_id), f"Missing HUD/shell element #{required_id}")
+
+    def test_all_critical_dom_ids_preserved(self):
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        soup = BeautifulSoup(html, "html.parser")
+        required_ids = [
+            "tab-home",
+            "home-energy-section",
+            "tab-zzz",
+            "tab-genshin",
+            "tab-hsr",
+            "view-gallery-zzz",
+            "view-gallery-genshin",
+            "view-gallery-hsr",
+            "view-endgame-zzz",
+            "view-endgame-genshin",
+            "view-endgame-hsr",
+            "view-charts-zzz",
+            "view-charts-genshin",
+            "view-charts-hsr",
+            "view-teamcard-zzz",
+            "view-teamcard-genshin",
+            "view-teamcard-hsr",
+            "endgame-container-zzz",
+            "endgame-container-genshin",
+            "endgame-container-hsr",
+            "tab-gacha",
+            "gacha-view-sim",
+            "gacha-view-forecast",
+            "gacha-view-goals",
+            "gacha-view-tracker",
+            "tab-farm",
+            "tab-trash",
+            "trash-view-finder",
+            "trash-view-craft",
+            "tab-luck",
+            "tab-audit",
+            "audit-view-tierlist",
+            "audit-view-gaps",
+            "tab-history",
+            "tab-codes",
+            "tab-config",
+            "tab-help",
+            "build-inspector",
+            "inspector-overlay",
+            "panel-build",
+            "panel-compare",
+            "quick-search-overlay",
+            "modal-export-card",
+            "modal-relic-sandbox",
+            "modal-farm-char-selector",
+            "modal-character-diff-detail",
+            "modal-export-diff-card",
+            "modal-sakuga-updater",
+            "modal-pin-lock",
+        ]
+        for dom_id in required_ids:
+            self.assertIsNotNone(soup.find(id=dom_id), f"Critical ID #{dom_id} missing in index.html")
+
+    def test_matte_rpg_design_tokens_zero_blur_and_motion_css(self):
+        rpg_css = (CSS_DIR / "rpg_revamp.css").read_text(encoding="utf-8")
+        motion_css = (CSS_DIR / "rpg_motion.css").read_text(encoding="utf-8")
+        style_css = (STATIC_DIR / "style.css").read_text(encoding="utf-8")
+
+        # Zero backdrop-filter / blur glassmorphism
+        self.assertNotIn("backdrop-filter", rpg_css)
+        self.assertNotIn("backdrop-filter", motion_css)
+        self.assertNotIn("backdrop-filter", style_css)
+
+        # Tokens por jogo + geometria chanfrada + inclinação + tabular-nums
+        for token in (
+            'html[data-active-game="hsr"]',
+            'html[data-active-game="genshin"]',
+            'html[data-active-game="zzz"]',
+            "--game-accent:",
+            "--game-accent-strong:",
+            "--game-accent-muted:",
+            "--game-accent-fg:",
+            "--game-stripe:",
+            "clip-path:",
+            "skewX(-10deg)",
+            "skewX(10deg)",
+            "data-stage-num",
+            "tabular-nums",
+            'html[data-motion="reduced"]',
+            "@media (prefers-reduced-motion: reduce)",
+            "::view-transition-old(root)",
+            ".endgame-mission-board",
+            ".inspector-roster-strip",
+            ".rpg-energy-bar-fill",
+        ):
+            self.assertIn(token, rpg_css)
+
+        for motion_tok in (
+            ".wipe-blade-accent",
+            ".wipe-blade-dark",
+            ".rpg-ink-bar",
+            ".ins-element-slash",
+            ".meta-radar-player-poly",
+            ".rpg-stagger-item",
+            ".qs-active-highlight",
+            'html[data-motion="reduced"]',
+            "@media (prefers-reduced-motion: reduce)",
+        ):
+            self.assertIn(motion_tok, motion_css)
+
+    def test_fullscreen_inspector_strip_and_keyboard_navigation(self):
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="inspector-roster-strip"', html)
+        self.assertIn('id="btn-ins-prev-char"', html)
+        self.assertIn('id="btn-ins-next-char"', html)
+        self.assertIn('id="ins-roster-counter"', html)
+
+        roster_js = (MODULES_DIR / "roster.js").read_text(encoding="utf-8")
+        self.assertIn("window.filteredRoster", roster_js)
+        self.assertIn("renderInspectorRosterStrip", roster_js)
+        self.assertIn("navigateInspectorChar", roster_js)
+        self.assertIn("ArrowLeft", roster_js)
+        self.assertIn("ArrowRight", roster_js)
+        self.assertIn("is-cut-in-next", roster_js)
+        self.assertIn("is-cut-in-prev", roster_js)
+
+    def test_motion_preference_config_and_i18n_wiring(self):
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="cfg-ui-motion"', html)
+        self.assertIn('data-i18n="cfg_motion_full"', html)
+        self.assertIn('data-i18n="cfg_motion_reduced"', html)
+
+        nav_js = (MODULES_DIR / "navigation.js").read_text(encoding="utf-8")
+        self.assertIn("setUiMotion", nav_js)
+        self.assertIn("getUiMotion", nav_js)
+        self.assertIn("startViewTransition", nav_js)
+        self.assertIn("setGlobalGame", nav_js)
+        self.assertIn("navigateToHudTab", nav_js)
+
+        sakuga_btn = (STATIC_DIR / "vendor" / "sakuga-vfx" / "button.js").read_text(encoding="utf-8")
+        self.assertIn("dataset?.motion === 'reduced'", sakuga_btn)
+
+        i18n_js = (MODULES_DIR / "i18n.js").read_text(encoding="utf-8")
+        for key in ("cfg_motion_title", "cfg_motion_full", "cfg_motion_reduced", "hud_nav_home", "hud_nav_characters"):
+            self.assertEqual(len(re.findall(rf"\b{key}\s*:", i18n_js)), 2, f"Key {key} must appear in both PT and EN")
+
+    def test_action_cut_motion_module_and_html_hooks(self):
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        soup = BeautifulSoup(html, "html.parser")
+
+        self.assertIn("css/rpg_motion.css?v=2.2", html)
+        self.assertIn("css/rpg_revamp.css?v=4.0", html)
+
+        # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
+        app_container = soup.select_one("div.app-container")
+        self.assertIsNotNone(app_container)
+        main_content = app_container.find("main", class_="main-content", recursive=False)
+        self.assertIsNotNone(main_content, "main.main-content MUST be a direct child of .app-container (no stray </div>!)")
+        for shell_id in ("top-hud", "tab-home", "build-inspector"):
+            self.assertIsNotNone(app_container.find(id=shell_id), f"#{shell_id} must stay inside .app-container")
+        self.assertIsNotNone(soup.select_one("#rpg-game-wipe .wipe-blade-accent"))
+        self.assertIsNotNone(soup.select_one("#rpg-game-wipe .wipe-blade-dark"))
+        self.assertIsNotNone(soup.find(id="ins-element-slash"))
+        for g in ("genshin", "hsr", "zzz"):
+            self.assertIsNotNone(soup.find(id=f"energy-bar-fill-{g}"))
+        for b in soup.select(".game-banner[data-stage-num]"):
+            self.assertTrue(len(b.get("data-stage-num", "").strip()) > 0)
+        self.assertGreaterEqual(len(soup.select(".hud-skew-inner")), 9)
+
+        ui_motion = (MODULES_DIR / "ui_motion.js").read_text(encoding="utf-8")
+        for fn in (
+            "runGameWipe",
+            "_wipeSeq",
+            "clearTimeout",
+            "animateTabTransition",
+            "updateInkBar",
+            "animateSubview",
+            "applyStagger",
+            "animateCountUp",
+            "setInspectorElementColor",
+            "triggerElementSlash",
+            "syncQuickSearchHighlight",
+            "isReducedMotion",
+        ):
+            self.assertIn(fn, ui_motion)
+
+        app_js = (STATIC_DIR / "js" / "app.js").read_text(encoding="utf-8")
+        self.assertIn('import "./modules/ui_motion.js?v=2.1";', app_js)
+
+        comp_js = (MODULES_DIR / "build_comparator.js").read_text(encoding="utf-8")
+        self.assertIn("meta-radar-player-poly", comp_js)
+        self.assertIn("animateCountUp", comp_js)
+
+    def test_fullscreen_inspector_diagonal_splash_strip(self):
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        soup = BeautifulSoup(html, "html.parser")
+        self.assertNotIn("<button", html)
+
+        inspector = soup.find(id="build-inspector")
+        self.assertIsNotNone(inspector)
+        self.assertIsNone(inspector.find(id="ins-avatar"))
+        for req_id in (
+            "inspector-splash-pane",
+            "ins-splash-art-wrap",
+            "ins-splash-img",
+            "ins-splash-identity",
+            "ins-splash-grade",
+            "ins-splash-game-tag",
+            "ins-name",
+            "ins-meta",
+        ):
+            self.assertIsNotNone(inspector.find(id=req_id), f"Missing #{req_id} inside #build-inspector")
+        self.assertIsNotNone(inspector.select_one(".inspector-splash-ribbon"))
+        self.assertIsNotNone(inspector.select_one(".inspector-splash-clip"))
+        self.assertIsNotNone(inspector.select_one(".inspector-splash-edge line.splash-edge-left"))
+        self.assertIsNotNone(inspector.select_one(".inspector-splash-edge line.splash-edge-right"))
+
+        exporter_js = (MODULES_DIR / "card_exporter.js").read_text(encoding="utf-8")
+        self.assertIn("function resolveCharacterSplashCandidates", exporter_js)
+        self.assertIn("window.resolveCharacterSplashCandidates", exporter_js)
+
+        roster_js = (MODULES_DIR / "roster.js").read_text(encoding="utf-8")
+        self.assertIn("loadInspectorSplashArt", roster_js)
+        self.assertIn("updateInspectorSplashGrade", roster_js)
+        self.assertIn("resolveCharacterSplashCandidates", roster_js)
+
+        rpg_css = (CSS_DIR / "rpg_revamp.css").read_text(encoding="utf-8")
+        self.assertIn("polygon(16% 0, 100% 0, 84% 100%, 0% 100%)", rpg_css)
+        self.assertNotIn("backdrop-filter", rpg_css)
+
+        motion_css = (CSS_DIR / "rpg_motion.css").read_text(encoding="utf-8")
+        self.assertIn("rpgSplashStripDrop", motion_css)
+        self.assertIn("rpgSplashCutInNext", motion_css)
+        self.assertNotIn("backdrop-filter", motion_css)
+
+    def test_phase2_interior_redesign_and_card_exporter_contracts(self):
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        soup = BeautifulSoup(html, "html.parser")
+
+        # HUD enxuto em 1080p ("Farm", "Tier List")
+        farm_tab_lbl = soup.select_one('[data-hud-tab="farm-gear"] [data-i18n="hud_nav_farm_gear"]')
+        tier_tab_lbl = soup.select_one('[data-hud-tab="tier-history"] [data-i18n="hud_nav_tier_history"]')
+        self.assertIsNotNone(farm_tab_lbl)
+        self.assertIsNotNone(tier_tab_lbl)
+        self.assertEqual(farm_tab_lbl.get_text(strip=True), "Farm")
+        self.assertEqual(tier_tab_lbl.get_text(strip=True), "Tier List")
+
+        # 01 Início: barras HP/SP horizontais no lugar dos anéis SVG circulares
+        energy_section = soup.find(id="home-energy-section")
+        self.assertIsNotNone(energy_section)
+        self.assertEqual(len(energy_section.select("svg.progress-ring")), 0)
+        self.assertEqual(len(energy_section.select(".energy-strip-row")), 3)
+
+        # 02 Personagens: Constelações em strip 6-colunas + acento elemental unificado
+        style_css = (STATIC_DIR / "style.css").read_text(encoding="utf-8")
+        self.assertIn("grid-template-columns: repeat(6, minmax(0, 1fr))", style_css)
+        ui_motion_js = (MODULES_DIR / "ui_motion.js").read_text(encoding="utf-8")
+        self.assertIn("--char-element-accent", ui_motion_js)
+
+        # 03 Endgame / 04 Gacha Tracker / Canvas 2D Build Card
+        endgame_js = (MODULES_DIR / "endgame.js").read_text(encoding="utf-8")
+        self.assertIn("matcher-rank-stamp", endgame_js)
+        self.assertIn("matcher-compat-track", endgame_js)
+
+        tracker_js = (MODULES_DIR / "gacha_tracker.js").read_text(encoding="utf-8")
+        self.assertIn("tracker-soft-pity-marker", tracker_js)
+        self.assertIn("pity-tier-early", tracker_js)
+
+        exporter_js = (MODULES_DIR / "card_exporter.js").read_text(encoding="utf-8")
+        self.assertIn("function drawChamferRect", exporter_js)
+
+
+if __name__ == "__main__":
+    unittest.main()

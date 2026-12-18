@@ -1,7 +1,7 @@
 {
   "game_id": "genshin",
   "source": "Yatta API (PT-BR)",
-  "updated_at": "2026-12-07T15:36:09.618210",
+  "updated_at": "2026-12-18T11:11:20.656478",
   "weapons": {
     "laminasemfio": {
       "id": "11101",
@@ -1005,12 +1005,18 @@
       ]
     },
     "sabredapontaestelar": {
-      "id": "390003",
+      "id": "11521",
       "name": "Sabre da Ponta Estelar",
-      "rarity": 4,
-      "passive_name": "",
-      "desc": "",
-      "ranks": {},
+      "rarity": 5,
+      "passive_name": "Caminho da Viagem",
+      "desc": "#Quando ao Viajante equipar e atingir o inimigo, aumenta o ATQ em 16% por 8s e regenera 3 de Energia Elemental para ao Viajante. Esse efeito pode ser desencadeado uma vez a cada 5s. Pode ser ativado mesmo quando o personagem não está em campo.",
+      "ranks": {
+        "1": "#Quando ao Viajante equipar e atingir o inimigo, aumenta o ATQ em 16% por 8s e regenera 3 de Energia Elemental para ao Viajante. Esse efeito pode ser desencadeado uma vez a cada 5s. Pode ser ativado mesmo quando o personagem não está em campo.",
+        "2": "#Quando ao Viajante equipar, seu Dano CRIT aumenta em 6% para cada Elemento com o qual elaele ressoou. Além disso, quando o ataque dao Viajante atinge um inimigo, aumenta seu ATQ em 20% por 8s, e regenera 3 de Energia Elemental para ao Viajante. Esse efeito pode ser desencadeado uma vez a cada 5s. Pode ser ativado mesmo quando o personagem não está em campo.",
+        "3": "#Quando ao Viajante equipar, seu Dano CRIT aumenta em 6% para cada Elemento com o qual elaele ressoou. Além disso, quando o ataque dao Viajante atinge um inimigo, aumenta seu ATQ em 24% por 8s, e regenera 5 de Energia Elemental para ao Viajante. Esse efeito pode ser desencadeado uma vez a cada 5s. Isso pode ser ativado mesmo quando o personagem não está em campo.",
+        "4": "#Quando ao Viajante equipar, seu Dano CRIT aumenta em 6% para cada Elemento com o qual elaele ressoou. Além disso, quando o ataque dao Viajante atinge um inimigo, aumenta seu ATQ em 32% por 8s, e regenera 5 de Energia Elemental para ao Viajante. Esse efeito pode ser desencadeado uma vez a cada 5s. Isso pode ser ativado mesmo quando o personagem não está em campo.",
+        "5": "#Quando ao Viajante equipar, seu Dano CRIT aumenta em 6% para cada Elemento com o qual elaele ressoou. Além disso, quando o ataque dao Viajante atinge um inimigo, aumenta seu ATQ em 40% por 8s, e regenera 5 de Energia Elemental para ao Viajante. Esse efeito pode ser desencadeado uma vez a cada 5s. Isso pode ser ativado mesmo quando o personagem não está em campo."
+      },
       "aliases": [
         "Exaiphanes Blade"
       ]

@@ -1119,6 +1119,33 @@ const TRANSLATIONS = {
         tracker_opt_weapon_event: "Arma / Cone / Motor",
         tracker_page_one: "Página 1",
 
+        // HUD RPG, Sub-abas & Preferências
+        hud_nav_home: "Início",
+        hud_nav_characters: "Personagens",
+        hud_nav_endgame: "Endgame",
+        hud_nav_gacha: "Gacha",
+        hud_nav_farm_gear: "Farm",
+        hud_nav_tier_history: "Tier List",
+        hud_btn_codes: "Códigos",
+        hud_btn_sync_short: "Sincronizar",
+        subnav_gallery: "Galeria",
+        subnav_farm_daily: "Farm Diário",
+        subnav_discard: "Descarte",
+        subnav_craft: "Síntese",
+        subnav_luck: "Luck Index",
+        subnav_tierlist: "Tier List",
+        subnav_gaps: "Lacunas",
+        subnav_timeline: "Linha do Tempo",
+        sync_scope_btn: "Escopo",
+        ins_btn_back: "Voltar",
+        ins_prev_char: "Personagem anterior (←)",
+        ins_next_char: "Próximo personagem (→)",
+        cfg_motion_title: "Animações da Interface",
+        cfg_motion_desc: "Alterna cortina diagonal de jogo, descida da faixa de Splash Art, slide direcional, cut-in, cascata, count-up e sweeps.",
+        cfg_motion_full: "Completas",
+        cfg_motion_reduced: "Reduzidas",
+        cfg_motion_note: "Respeita automaticamente a preferência de movimento reduzido do sistema."
+
 
         },
     en: {
@@ -2221,6 +2248,33 @@ const TRANSLATIONS = {
         tracker_opt_standard: "Standard / Wanderlust",
         tracker_opt_weapon_event: "Weapon / Cone / Engine",
         tracker_page_one: "Page 1",
+
+        // RPG HUD, Sub-tabs & Preferences
+        hud_nav_home: "Home",
+        hud_nav_characters: "Characters",
+        hud_nav_endgame: "Endgame",
+        hud_nav_gacha: "Gacha",
+        hud_nav_farm_gear: "Farm",
+        hud_nav_tier_history: "Tier List",
+        hud_btn_codes: "Codes",
+        hud_btn_sync_short: "Sync All",
+        subnav_gallery: "Gallery",
+        subnav_farm_daily: "Daily Farm",
+        subnav_discard: "Discard",
+        subnav_craft: "Synthesis",
+        subnav_luck: "Luck Index",
+        subnav_tierlist: "Tier List",
+        subnav_gaps: "Gaps",
+        subnav_timeline: "Timeline",
+        sync_scope_btn: "Scope",
+        ins_btn_back: "Back",
+        ins_prev_char: "Previous character (←)",
+        ins_next_char: "Next character (→)",
+        cfg_motion_title: "Interface Animations",
+        cfg_motion_desc: "Toggle diagonal game wipes, Splash Art strip drop, directional slides, character cut-in, card stagger, count-up, and sweeps.",
+        cfg_motion_full: "Full",
+        cfg_motion_reduced: "Reduced",
+        cfg_motion_note: "Automatically respects your OS reduced-motion setting."
 
 
         }

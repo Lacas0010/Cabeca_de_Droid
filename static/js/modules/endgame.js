@@ -852,17 +852,16 @@ function renderEndgame(gameId, data) {
         </div>
     `;
 
-    // 2. BARRA DE SELEÇÃO DE MODOS (SEGMENTED TABS)
-    let pillsHtml = `<div class="endgame-mode-selector-bar">`;
-    
-    // Botão Visão Geral
-    pillsHtml += `
-        <sakuga-button variant="secondary" class="endgame-mode-tab-btn sk-xs ${currentView === 'all' ? 'active' : ''}" data-mode-idx="all" data-game="${gameId}">
-            <i class="fa-solid fa-list-ul"></i>
-            <span>${isEn ? "All Modes" : "Todos os Modos"}</span>
-            <span class="tab-star-pill">${starsDisplay}</span>
-        </sakuga-button>
-    `;
+    // 2. TRILHO ESQUERDO DE SELEÇÃO DE MODOS (QUEST RAIL)
+    const schedMap = {};
+    (data.reset_schedules || []).forEach(s => {
+        if (s && s.id) schedMap[s.id] = s;
+    });
+    let railHtml = `<aside class="endgame-mode-rail">
+        <div class="endgame-rail-title">
+            <span>${isEn ? "Active Modes" : "Modos Ativos"}</span>
+            <span>${starsDisplay}</span>
+        </div>`;
 
     data.modes.forEach((mode, idx) => {
         const displayName = formatEndgameModeName(mode.name);
@@ -871,17 +870,32 @@ function renderEndgame(gameId, data) {
         if (mode.stars !== null && mode.stars !== undefined && mode.stars !== "?") {
             starPill = `<span class="tab-star-pill">⭐ ${mode.stars}${mode.max_stars ? `/${mode.max_stars}` : ''}</span>`;
         }
+        const sched = schedMap[mode.id];
+        let cdHtml = "";
+        if (sched && sched.reset_at && typeof formatEndgameCountdown === "function") {
+            const cd = formatEndgameCountdown(sched.reset_at, isEn);
+            cdHtml = `<span class="endgame-rail-cd endgame-countdown-value" data-reset-at="${_escapeEndgameHtml(sched.reset_at)}">${cd.text}</span>`;
+        }
 
         const isActive = (currentView === "single" && idx === currentIdx) ? "active" : "";
-        pillsHtml += `
+        railHtml += `
             <sakuga-button variant="secondary" class="endgame-mode-tab-btn sk-xs ${isActive}" data-mode-idx="${idx}" data-game="${gameId}">
-                ${iconHtml}
-                <span>${displayName}</span>
-                ${starPill}
+                <span class="endgame-rail-btn-inner">
+                    <span class="endgame-rail-btn-main">${iconHtml}<span>${displayName}</span></span>
+                    <span class="endgame-rail-btn-meta">${starPill}${cdHtml}</span>
+                </span>
             </sakuga-button>
         `;
     });
-    pillsHtml += `</div>`;
+
+    railHtml += `
+        <sakuga-button variant="secondary" class="endgame-mode-tab-btn sk-xs ${currentView === 'all' ? 'active' : ''}" data-mode-idx="all" data-game="${gameId}">
+            <span class="endgame-rail-btn-inner">
+                <span class="endgame-rail-btn-main"><i class="fa-solid fa-list-ul"></i><span>${isEn ? "All Modes" : "Todos os Modos"}</span></span>
+                <span class="tab-star-pill">${starsDisplay}</span>
+            </span>
+        </sakuga-button>
+    </aside>`;
 
     // 3. CONTEÚDO PRINCIPAL (VISÃO INDIVIDUAL OU VISÃO GERAL)
     let contentHtml = "";
@@ -964,10 +978,11 @@ function renderEndgame(gameId, data) {
     const resetStripHtml = renderEndgameResetStrip(data.reset_schedules || [], gameId);
 
     if (currentView === "team_matcher") {
-        container.innerHTML = masterHeaderHtml + resetStripHtml + `<div id="team-matcher-container-${gameId}"><div class="endgame-loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Loading team compatibility..." : "Carregando compatibilidade de equipes..."}</div></div>`;
+        container.innerHTML = `<div class="endgame-mission-board">${railHtml}<div class="endgame-mission-stage">${masterHeaderHtml}${resetStripHtml}<div id="team-matcher-container-${gameId}"><div class="endgame-loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Loading team compatibility..." : "Carregando compatibilidade de equipes..."}</div></div></div></div>`;
         renderTeamMatcher(gameId);
     } else {
-        container.innerHTML = masterHeaderHtml + resetStripHtml + pillsHtml + contentHtml;
+        container.innerHTML = `<div class="endgame-mission-board">${railHtml}<div class="endgame-mission-stage">${masterHeaderHtml}${resetStripHtml}${contentHtml}</div></div>`;
+        window.UiMotion?.applyStagger(container, ".endgame-team-node, .endgame-overview-mode-card", 12);
     }
     ensureEndgameCountdownTicker();
 
@@ -1101,19 +1116,21 @@ function renderTeamMatcherContent(gameId, container, data) {
     }
 
     let cardsHtml = `<div class="team-matcher-grid" style="margin-top: 16px;">`;
-    data.teams.forEach(team => {
-        cardsHtml += renderTeamMatchCard(team, gameId);
+    data.teams.forEach((team, idx) => {
+        cardsHtml += renderTeamMatchCard(team, gameId, idx + 1);
     });
     cardsHtml += `</div>`;
 
     container.innerHTML = `<div class="team-matcher-section">${filterBarHtml}${cardsHtml}</div>`;
+    window.UiMotion?.applyStagger?.(container, ".team-matcher-card", 10);
     setupTeamMatcherEvents(gameId, container);
 }
 
-function renderTeamMatchCard(team, gameId) {
+function renderTeamMatchCard(team, gameId, rankIndex = 1) {
     const isReady100 = team.match_percentage === 100;
     const badgeClass = isReady100 ? "pct-100" : (team.match_percentage >= 75 ? "pct-75" : "pct-mid");
     const badgeIcon = isReady100 ? "fa-circle-check" : "fa-shield-halved";
+    const compatPct = Math.min(100, Math.max(0, Number(team.match_percentage) || 0));
 
     const statusText = isReady100 ? (isEn ? "Complete Team" : "Equipe Completa") : `${team.owned_count}/${team.total_count} ${isEn ? "Members" : "Membros"}`;
 
@@ -1196,17 +1213,23 @@ function renderTeamMatchCard(team, gameId) {
             <div class="team-matcher-card-header">
                 <div class="team-matcher-title-box">
                     <h4>
-                        <i class="fa-solid fa-users" style="color: #38bdf8; font-size: 14px;"></i> ${team.team_name}
+                        <span class="matcher-rank-stamp">#${rankIndex}</span>
+                        <i class="fa-solid fa-users" style="color: var(--game-accent, #38D6FF); font-size: 13px;"></i> ${team.team_name}
                     </h4>
                     <div class="team-matcher-meta-chips">
                         <span class="endgame-summary-chip cyan"><i class="fa-solid fa-location-crosshairs"></i> ${formatEndgameModeName(team.mode)}</span>
                         ${team.tier_or_rank ? `<span class="endgame-summary-chip gold"><i class="fa-solid fa-trophy"></i> ${team.tier_or_rank}</span>` : ''}
-                        ${team.avg_performance ? `<span class="endgame-summary-chip purple"><i class="fa-solid fa-gauge-high"></i> ${team.avg_performance}</span>` : ''}
+                        ${team.avg_performance ? `<span class="endgame-summary-chip"><i class="fa-solid fa-gauge-high"></i> ${team.avg_performance}</span>` : ''}
                         ${team.usage_rate ? `<span class="endgame-summary-chip"><i class="fa-solid fa-chart-simple"></i> ${isEn ? "Usage:" : "Uso:"} ${team.usage_rate}</span>` : ''}
                     </div>
                 </div>
                 <div class="team-match-badge ${badgeClass}" title="${isEn ? 'Direct compatibility of owned characters' : 'Compatibilidade direta de personagens possuídos'}">
-                    <i class="fa-solid ${badgeIcon}"></i> ${team.match_percentage}% (${statusText})
+                    <div class="matcher-compat-head">
+                        <i class="fa-solid ${badgeIcon}"></i> <span>${compatPct}%</span> <small>(${statusText})</small>
+                    </div>
+                    <div class="matcher-compat-track" aria-hidden="true">
+                        <div class="matcher-compat-fill ${badgeClass}" style="transform: scaleX(${(compatPct / 100).toFixed(4)})"></div>
+                    </div>
                 </div>
             </div>
 
@@ -1533,9 +1556,14 @@ function navigateToBannerSimulator(gameId, characterName) {
     const cleanGame = String(gameId || "genshin").toLowerCase().trim();
     const targetChar = String(characterName || "").trim();
 
-    const gachaNavBtn = document.querySelector('.nav-btn[data-tab="gacha"]');
-    if (gachaNavBtn) {
-        gachaNavBtn.click();
+    if (typeof window.setGlobalGame === "function" && ["zzz", "genshin", "hsr"].includes(cleanGame)) {
+        window.setGlobalGame(cleanGame, { animate: false, refreshActiveTab: false });
+    }
+    if (typeof window.navigateToHudTab === "function") {
+        window.navigateToHudTab("gacha");
+    } else {
+        const gachaNavBtn = document.querySelector('.nav-btn[data-tab="gacha"]');
+        if (gachaNavBtn) gachaNavBtn.click();
     }
 
     const applyTarget = () => {
@@ -1555,34 +1583,16 @@ function navigateToEndgameMode(gameId, modeId) {
     const cleanGame = String(gameId || "").toLowerCase().trim();
     if (!["hsr", "genshin", "zzz"].includes(cleanGame)) return;
 
-    // 1. Ativa a aba principal do jogo
-    const navBtn = document.querySelector(`.nav-btn[data-tab="${cleanGame}"]`);
-    if (navBtn) {
-        navBtn.click();
+    if (typeof window.setGlobalGame === "function") {
+        window.setGlobalGame(cleanGame, { animate: false, refreshActiveTab: false });
     }
-
-    // 2. Seleciona a sub-aba Endgame no componente sakuga-tabs e ativa o subview
-    const section = document.getElementById(`tab-${cleanGame}`);
-    if (section) {
-        const tabsEl = section.querySelector(`sakuga-tabs.sk-game-subnav[data-game="${cleanGame}"]`);
-        if (tabsEl) {
-            const opts = Array.from(tabsEl.querySelectorAll("option"));
-            const endgameIdx = opts.findIndex(o => o.value === "endgame");
-            if (endgameIdx >= 0) {
-                tabsEl.selected = endgameIdx;
-            }
-        }
-        section.querySelectorAll(".game-subnav-btn").forEach(b => {
-            b.classList.toggle("active", b.getAttribute("data-view") === "endgame");
-        });
-    }
-    if (typeof window.activateGameSubview === "function") {
-        window.activateGameSubview(cleanGame, "endgame");
+    if (typeof window.navigateToHudTab === "function") {
+        window.navigateToHudTab("endgame", { gameId: cleanGame });
     } else {
-        const subEl = document.getElementById(`view-endgame-${cleanGame}`);
-        if (section && subEl) {
-            section.querySelectorAll(".game-subview").forEach(v => v.classList.remove("active"));
-            subEl.classList.add("active");
+        const navBtn = document.querySelector(`.nav-btn[data-tab="${cleanGame}"]`);
+        if (navBtn) navBtn.click();
+        if (typeof window.activateGameSubview === "function") {
+            window.activateGameSubview(cleanGame, "endgame");
         }
     }
 

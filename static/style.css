@@ -157,15 +157,15 @@
     --rank-d-text: #9BA1AE;
 
     /* Cores de Jogo */
-    --color-zzz: #f59e0b;
-    --color-genshin: #10b981;
-    --color-hsr: #6366f1;
+    --color-zzz: #FF7A1A;
+    --color-genshin: #38D6FF;
+    --color-hsr: #F5B82E;
     --color-danger: #ef4444;
     --color-success: #22c55e;
 
     /* Tokens do Gráfico Radar Meta (#build-inspector) */
-    --radar-player-stroke: #38bdf8;
-    --radar-player-fill: #6366f1;
+    --radar-player-stroke: #38D6FF;
+    --radar-player-fill: var(--game-accent, #38D6FF);
     --radar-target-stroke: var(--color-zzz);
     --radar-grid-stroke: rgba(155, 161, 174, 0.22);
     --radar-status-ok: #10b981;
@@ -177,16 +177,16 @@
     --sk-card: #1E2127;
     --sk-ink: #F2F4F8;
     --sk-dim: #9BA1AE;
-    --sk-soft: rgba(168, 85, 247, 0.24);
-    --sk-pri: #7C3AED;
-    --sk-pri-ink: #FFFFFF;
-    --sk-acc: #EC4899;
-    --sk-on-pri: #FFFFFF;
+    --sk-soft: var(--game-accent-muted, rgba(245, 184, 46, 0.16));
+    --sk-pri: var(--game-accent, #F5B82E);
+    --sk-pri-ink: var(--game-accent-fg, #0D0E11);
+    --sk-acc: var(--game-accent, #F5B82E);
+    --sk-on-pri: var(--game-accent-fg, #0D0E11);
     --sk-track: #262A33;
-    --sk-fill: #38BDF8;
-    --sk-tick: #38BDF8;
-    --sk-btn-line: rgba(168, 85, 247, 0.55);
-    --sk-alt-line: #2A2E37;
+    --sk-fill: var(--game-accent, #F5B82E);
+    --sk-tick: var(--game-accent, #F5B82E);
+    --sk-btn-line: var(--game-accent-border, rgba(245, 184, 46, 0.55));
+    --sk-alt-line: #2B303B;
     --sk-bw: 1px;
     --sk-r: 6px;
     --sk-sh: 0 2px 6px rgba(0, 0, 0, 0.35);
@@ -493,16 +493,16 @@ transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezie
 }
 
 .sync-all-btn {
-    background: linear-gradient(135deg, #6366f1, #3b82f6);
+    background: var(--game-accent, #F5B82E);
     border: none;
-    color: white;
+    color: var(--game-accent-fg, #0D0E11);
     padding: 12px;
-    border-radius: 6px;
+    border-radius: 0;
     font-family: 'Outfit', sans-serif;
-    font-weight: 600;
+    font-weight: 800;
     cursor: pointer;
     transition: all 0.2s ease;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    text-shadow: none;
 }
 
 .sync-all-btn:hover {
@@ -1977,19 +1977,22 @@ border-radius: 8px;
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    border-radius: 6px;
-    background: rgba(56, 189, 248, 0.08);
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    color: #38bdf8;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    background: var(--game-accent-soft, rgba(56, 214, 255, 0.1));
+    border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.4));
+    color: var(--game-accent, #38D6FF);
     font-size: 11px;
-    font-weight: 600;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .char-card.char-list-row:hover .char-list-btn-inspect {
-    background: rgba(56, 189, 248, 0.18);
-    border-color: rgba(56, 189, 248, 0.5);
-    color: #7dd3fc;
+    background: var(--game-accent, #38D6FF);
+    border-color: var(--game-accent, #38D6FF);
+    color: var(--game-accent-fg, #0D0E11);
 }
 
 .char-list-chevron {
@@ -2112,24 +2115,25 @@ box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
 .chat-msg.user .msg-avatar {
-    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    background: var(--game-accent, #F5B82E);
+    color: var(--game-accent-fg, #0D0E11);
 }
 
 .msg-content {
-    background-color: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background-color: #14161A;
+    border: 1px solid #2B303B;
     padding: 14px 18px;
-    border-radius: 4px 8px 8px 8px;
+    border-radius: 2px;
     font-size: 14px;
     line-height: 1.6;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    box-shadow: none;
 }
 
 .chat-msg.user .msg-content {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%);
-    border-color: rgba(99, 102, 241, 0.25);
+    background: var(--game-accent-muted, rgba(245, 184, 46, 0.14));
+    border-color: var(--game-accent-border, rgba(245, 184, 46, 0.55));
     color: var(--text-primary);
-    border-radius: 8px 4px 8px 8px;
+    border-radius: 2px;
     box-shadow: none;
 }
 
@@ -2229,13 +2233,14 @@ box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
 .chat-send-btn {
-    background: linear-gradient(135deg, #3b82f6, #6366f1);
-    color: white;
+    background: var(--game-accent, #F5B82E);
+    color: var(--game-accent-fg, #0D0E11);
     border: none;
     padding: 0 24px;
-    border-radius: 6px;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
     font-family: 'Outfit', sans-serif;
-    font-weight: 600;
+    font-weight: 800;
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -3796,13 +3801,13 @@ transition: all 0.3s ease;
 }
 
 .energy-box.hsr-theme .dn-pill.dn-info {
-    background: rgba(168, 85, 247, 0.13);
-    border-color: rgba(168, 85, 247, 0.34);
+    background: rgba(245, 184, 46, 0.13);
+    border-color: rgba(245, 184, 46, 0.36);
 }
 
 .energy-box.hsr-theme .dn-pill.dn-info .dn-pill-icon,
 .energy-box.hsr-theme .dn-pill.dn-info .dn-pill-val {
-    color: #d8b4fe;
+    color: var(--color-hsr, #F5B82E);
 }
 
 @media (max-width: 768px) {
@@ -5746,23 +5751,33 @@ position: sticky;
 
 .ranks-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
     width: 100%;
     min-width: 0;
+}
+
+@media (max-width: 1100px) {
+    .ranks-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 .rank-node-card {
     position: relative;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 6px;
-    background: #16181C;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    padding: 8px 6px;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    background: #14161A;
+    border: 1px solid #2B303B;
     box-sizing: border-box;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
     cursor: pointer;
     min-width: 0;
     max-width: 100%;
@@ -5925,9 +5940,9 @@ position: sticky;
     height: 40px;
     min-width: 40px;
     flex-shrink: 0;
-    border-radius: 6px;
-    background: rgba(0, 0, 0, 0.4);
-    border: 1.5px solid rgba(168, 85, 247, 0.3);
+    border-radius: 0;
+    background: #0D0E11;
+    border: 1.5px solid var(--char-element-accent, var(--game-accent, #38D6FF));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -5973,12 +5988,12 @@ position: sticky;
 
 .skill-type-tag {
     font-size: 9px;
-    font-weight: 600;
+    font-weight: 700;
     padding: 1px 6px;
-    border-radius: 4px;
-    background: rgba(168, 85, 247, 0.15);
-    color: #c084fc;
-    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--char-element-accent, var(--game-accent, #38D6FF)) 15%, #14161A);
+    color: var(--char-element-accent, var(--game-accent, #38D6FF));
+    border: 1px solid color-mix(in srgb, var(--char-element-accent, var(--game-accent, #38D6FF)) 40%, transparent);
     white-space: nowrap;
     flex-shrink: 0;
 }
@@ -5998,12 +6013,13 @@ position: sticky;
     align-items: center;
     gap: 4px;
     font-size: 11px;
-    font-weight: 700;
-    color: #c084fc;
-    background: rgba(168, 85, 247, 0.12);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--char-element-accent, var(--game-accent, #38D6FF));
+    background: color-mix(in srgb, var(--char-element-accent, var(--game-accent, #38D6FF)) 14%, #0D0E11);
     padding: 1px 6px;
-    border-radius: 4px;
-    border: 1px solid rgba(168, 85, 247, 0.25);
+    border-radius: 0;
+    border: 1px solid color-mix(in srgb, var(--char-element-accent, var(--game-accent, #38D6FF)) 38%, transparent);
     white-space: nowrap;
     flex-shrink: 0;
 }
@@ -6018,22 +6034,24 @@ position: sticky;
     flex: 1;
     min-width: 0;
     max-width: 100%;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 2px;
+    height: 5px;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    border-radius: 0;
     overflow: hidden;
 }
 
 .skill-progress-bar {
     height: 100%;
     max-width: 100%;
-    border-radius: 2px;
-    background: linear-gradient(90deg, #a855f7, #c084fc);
-    transition: width 0.3s ease;
+    border-radius: 0;
+    background: var(--char-element-accent, var(--game-accent, #38D6FF));
+    transform-origin: left center;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s ease;
 }
 
 .skill-level--boosted+.skill-progress-track .skill-progress-bar {
-    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    background: #F5B82E;
 }
 
 /* ==========================================================================
@@ -6045,10 +6063,12 @@ position: sticky;
     max-width: 380px;
     min-width: 220px;
     padding: 12px 14px;
-    border-radius: 8px;
-    background: #16181C;
-border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.75);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    background: #14161A;
+    border: 1px solid #2B303B;
+    border-top: 2px solid var(--game-accent, #38D6FF);
+    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.65);
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
@@ -6476,14 +6496,14 @@ sakuga-button.endgame-empty-action-btn {
 }
 
 sakuga-button.sync-all-btn {
-    --sk-card: rgba(99, 102, 241, 0.92);
-    --sk-btn-line: rgba(129, 140, 248, 0.95);
-    --sk-btn-sh: 0 4px 18px rgba(99, 102, 241, 0.35);
+    --sk-card: var(--game-accent, #F5B82E);
+    --sk-btn-line: var(--game-accent, #F5B82E);
+    --sk-btn-sh: none;
 }
 sakuga-button.sync-all-btn::part(button) {
-    background: linear-gradient(135deg, #6366f1, #3b82f6);
-    color: #ffffff;
-    border-color: rgba(129, 140, 248, 0.85);
+    background: var(--game-accent, #F5B82E);
+    color: var(--game-accent-fg, #0D0E11);
+    border-color: var(--game-accent, #F5B82E);
 }
 
 sakuga-button.sk-nav-btn {
@@ -6552,13 +6572,14 @@ sakuga-button.view-mode-btn::part(button),
 sakuga-button.btn-toggle-audit::part(button),
 sakuga-button.btn-clear-filters::part(button),
 sakuga-button.ins-tab-btn::part(button) {
-    background: #16181C;
-    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: #1B1E24;
+    border: 1px solid #2B303B;
     color: #9BA1AE;
     padding: 5px 11px;
     font-size: 11.5px;
-    font-weight: 600;
-    border-radius: 6px;
+    font-weight: 700;
+    border-radius: 0;
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
     box-shadow: none;
 }
 
@@ -6581,11 +6602,19 @@ sakuga-button.audit-game-tab.active::part(button),
 sakuga-button.endgame-view-toggle-btn.active::part(button),
 sakuga-button.endgame-mode-tab-btn.active::part(button),
 sakuga-button.view-mode-btn.active::part(button),
-sakuga-button.lang-btn.active::part(button),
+sakuga-button.lang-btn.active::part(button) {
+    background: var(--game-accent, #F5B82E);
+    border-color: var(--game-accent, #F5B82E);
+    color: var(--game-accent-fg, #0D0E11);
+    font-weight: 800;
+    box-shadow: none;
+}
+
 sakuga-button.ins-tab-btn.active::part(button) {
-    background: rgba(139, 92, 246, 0.28);
-    border-color: #a855f7;
-    color: #ffffff;
+    background: var(--char-element-accent, var(--game-accent, #F5B82E));
+    border-color: var(--char-element-accent, var(--game-accent, #F5B82E));
+    color: #0D0E11;
+    font-weight: 800;
     box-shadow: none;
 }
 
@@ -6593,21 +6622,23 @@ sakuga-button.ins-tab-btn.active::part(button) {
     padding: 6px 14px;
     min-height: 32px;
     font-size: 12px;
-    border-radius: 6px;
+    border-radius: 0;
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
     background: transparent;
     border-color: transparent;
     color: var(--text-secondary);
 }
 
 .inspector-tabs-segmented sakuga-button.ins-tab-btn:hover::part(button) {
-    background: rgba(255, 255, 255, 0.07);
+    background: #242832;
     color: var(--text-primary);
 }
 
 .inspector-tabs-segmented sakuga-button.ins-tab-btn.active::part(button) {
-    background: rgba(139, 92, 246, 0.28);
-    border-color: rgba(168, 85, 247, 0.85);
-    color: #ffffff;
+    background: var(--char-element-accent, var(--game-accent, #F5B82E));
+    border-color: var(--char-element-accent, var(--game-accent, #F5B82E));
+    color: #0D0E11;
+    font-weight: 800;
     box-shadow: none;
 }
 
@@ -6654,8 +6685,8 @@ sakuga-input.sk-pin-input::part(input) {
     text-align: center;
     letter-spacing: 12px;
     padding: 10px 16px;
-    border-radius: 8px;
-    border-color: rgba(168, 85, 247, 0.45);
+    border-radius: 2px;
+    border-color: var(--game-accent-border, rgba(245, 184, 46, 0.55));
 }
 
 sakuga-progress.sk-sync-progress::part(progress) {
@@ -6684,10 +6715,10 @@ sakuga-input.sk-inline-input {
 }
 
 sakuga-input::part(input) {
-    background: #16181C;
+    background: #14161A;
     color: var(--sk-ink);
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    border-radius: 6px;
+    border: 1px solid #2B303B;
+    border-radius: 0;
     padding: 9px 14px;
     font-size: 13px;
     font-weight: 500;
@@ -6707,10 +6738,10 @@ sakuga-tabs {
 }
 
 sakuga-tabs::part(tabs) {
-    background: #16181C;
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+    background: #14161A;
+    border: 1px solid #2B303B;
+    border-radius: 0;
+    box-shadow: none;
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
@@ -6723,8 +6754,8 @@ sakuga-tabs::part(tab) {
 }
 
 sakuga-tabs::part(indicator) {
-    background: rgba(139, 92, 246, 0.32);
-    border-color: #a855f7;
+    background: var(--game-accent-muted, rgba(245, 184, 46, 0.2));
+    border-color: var(--game-accent, #F5B82E);
 }
 
 sakuga-checkbox {
@@ -6737,9 +6768,9 @@ sakuga-checkbox {
 sakuga-checkbox::part(box) {
     width: 24px;
     height: 24px;
-    border-radius: 6px;
-    background: #16181C;
-    border: 2px solid rgba(148, 163, 184, 0.45);
+    border-radius: 2px;
+    background: #14161A;
+    border: 2px solid #3C4352;
     box-shadow: none;
 }
 
@@ -6878,9 +6909,9 @@ sakuga-tooltip.sk-inline-tip {
     text-align: left;
     padding: 24px;
     overflow: visible !important;
-    background: var(--sk-surface, var(--bg-card, #16181C));
-    border: 1px solid rgba(99, 102, 241, 0.35);
-    box-shadow: none;
+    background: var(--rpg-surface, #14161A);
+    border: 1px solid var(--game-accent-border, rgba(245, 184, 46, 0.55));
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
 }
 
 .updater-modal-header {
@@ -6893,13 +6924,14 @@ sakuga-tooltip.sk-inline-tip {
 .updater-icon-badge {
     width: 44px;
     height: 44px;
-    border-radius: 8px;
-    background: rgba(99, 102, 241, 0.18);
-    border: 1px solid rgba(99, 102, 241, 0.45);
+    border-radius: 0;
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+    background: var(--game-accent-muted, rgba(245, 184, 46, 0.14));
+    border: 1px solid var(--game-accent-border, rgba(245, 184, 46, 0.55));
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--sk-primary, #818cf8);
+    color: var(--game-accent, #F5B82E);
     font-size: 18px;
     flex-shrink: 0;
 }
@@ -7485,6 +7517,11 @@ sakuga-tooltip.sk-inline-tip {
 .char-lvl,
 .char-rank-badge,
 .char-grade-badge,
+.energy-value,
+.endgame-countdown-value,
+.gacha-gauge-val,
+.ins-roster-counter,
+.hud-nav-num,
 .sub-value,
 .sub-score,
 .relic-score,

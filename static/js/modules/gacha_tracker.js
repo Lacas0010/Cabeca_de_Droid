@@ -162,6 +162,7 @@ window.loadGachaTracker = async function(gameId) {
                 : [data.character_banner, data.weapon_banner, data.standard_banner].filter(Boolean);
 
             bannersContainer.innerHTML = bannerList.map(b => renderBannerCardHtml(gid, b)).join("");
+            window.UiMotion?.applyStagger?.(bannersContainer, ".tracker-banner-card", 8);
         }
 
         // 3. Carrega o Histórico Detalhado Paginado
@@ -198,21 +199,21 @@ function renderBannerCardHtml(gameId, banner) {
 
     // Determina ícone, cores e badges por categoria
     let iconClass = "fa-user-astronaut";
-    let iconColor = "#38bdf8";
+    let iconColor = "var(--game-accent, #38D6FF)";
     let customCardClass = "";
     let badgeText = "50/50";
     let badgeBg = "rgba(251, 191, 36, 0.15)";
-    let badgeBorder = "rgba(251, 191, 36, 0.35)";
+    let badgeBorder = "rgba(251, 191, 36, 0.45)";
     let badgeColor = "#fbbf24";
-    let progressBarBg = "linear-gradient(90deg, #38bdf8, #818cf8)";
+    let progressBarBg = "var(--game-accent, #38D6FF)";
 
     if (cat === "character") {
         iconClass = "fa-user-astronaut";
-        iconColor = "#38bdf8";
+        iconColor = "var(--game-accent, #38D6FF)";
         if (banner.is_guaranteed) {
             badgeText = "GARANTIDO (100%)";
-            badgeBg = "rgba(52, 211, 153, 0.2)";
-            badgeBorder = "rgba(52, 211, 153, 0.5)";
+            badgeBg = "rgba(34, 197, 94, 0.18)";
+            badgeBorder = "#22C55E";
             badgeColor = "#34d399";
         } else {
             badgeText = "50/50 EM DISPUTA";
@@ -223,69 +224,70 @@ function renderBannerCardHtml(gameId, banner) {
         customCardClass = "tracker-banner-collab";
         if (banner.is_guaranteed) {
             badgeText = "GARANTIDO (100%)";
-            badgeBg = "rgba(52, 211, 153, 0.2)";
-            badgeBorder = "rgba(52, 211, 153, 0.5)";
+            badgeBg = "rgba(34, 197, 94, 0.18)";
+            badgeBorder = "#22C55E";
             badgeColor = "#34d399";
         } else {
             badgeText = "COLLAB 50/50";
             badgeBg = "rgba(239, 68, 68, 0.2)";
-            badgeBorder = "rgba(239, 68, 68, 0.4)";
+            badgeBorder = "#ef4444";
             badgeColor = "#f87171";
         }
-        progressBarBg = "linear-gradient(90deg, #f87171, #fb923c)";
+        progressBarBg = "#f87171";
     } else if (cat === "weapon") {
         iconClass = "fa-wand-magic-sparkles";
         iconColor = "#c084fc";
         badgeText = gameId === "zzz" ? "75/25 MOTOR" : "75/25 CONE";
         badgeBg = "rgba(192, 132, 252, 0.15)";
-        badgeBorder = "rgba(192, 132, 252, 0.35)";
+        badgeBorder = "rgba(192, 132, 252, 0.45)";
         badgeColor = "#c084fc";
-        progressBarBg = "linear-gradient(90deg, #c084fc, #ec4899)";
+        progressBarBg = "var(--game-accent, #F5B82E)";
     } else if (cat === "bangboo") {
         iconClass = "fa-robot";
         iconColor = "#fbbf24";
         customCardClass = "tracker-banner-bangboo";
         badgeText = "100% GARANTIDO";
         badgeBg = "rgba(234, 179, 8, 0.2)";
-        badgeBorder = "rgba(234, 179, 8, 0.5)";
+        badgeBorder = "#eab308";
         badgeColor = "#fbbf24";
-        progressBarBg = "linear-gradient(90deg, #eab308, #f59e0b)";
+        progressBarBg = "#F5B82E";
     } else if (cat === "beginner") {
         iconClass = "fa-graduation-cap";
         iconColor = "#34d399";
         customCardClass = "tracker-banner-beginner";
         badgeText = gameId === "genshin" ? "20% OFF (NOELLE)" : "5★ GARANTIDO";
-        badgeBg = "rgba(52, 211, 153, 0.2)";
-        badgeBorder = "rgba(52, 211, 153, 0.5)";
+        badgeBg = "rgba(34, 197, 94, 0.18)";
+        badgeBorder = "#22C55E";
         badgeColor = "#34d399";
-        progressBarBg = "linear-gradient(90deg, #10b981, #34d399)";
+        progressBarBg = "#10b981";
     } else if (cat === "chronicled") {
         iconClass = "fa-book-bookmark";
         iconColor = "#e879f9";
         customCardClass = "tracker-banner-chronicled";
         badgeText = "ORÁCULO REGIONAL";
-        badgeBg = "rgba(232, 121, 249, 0.2)";
-        badgeBorder = "rgba(232, 121, 249, 0.4)";
+        badgeBg = "rgba(232, 121, 249, 0.18)";
+        badgeBorder = "rgba(232, 121, 249, 0.45)";
         badgeColor = "#e879f9";
-        progressBarBg = "linear-gradient(90deg, #e879f9, #a855f7)";
+        progressBarBg = "#e879f9";
     } else {
         iconClass = "fa-compass";
-        iconColor = "#94a3b8";
+        iconColor = "#9BA1AE";
         badgeText = "PERMANENTE";
         badgeBg = "rgba(255, 255, 255, 0.08)";
-        badgeBorder = "rgba(255, 255, 255, 0.2)";
+        badgeBorder = "#2B303B";
         badgeColor = "#cbd5e1";
-        progressBarBg = "linear-gradient(90deg, #94a3b8, #cbd5e1)";
+        progressBarBg = "#9BA1AE";
     }
 
     // Alerta de Soft Pity ativo
     if (currentPity >= softStart) {
-        progressBarBg = "linear-gradient(90deg, #f59e0b, #fbbf24)";
+        progressBarBg = "#F59E0B";
     }
+    const softLeftPct = Math.min(98, Math.max(5, Math.round((softStart / cap) * 100)));
 
     const softText = banner.next_soft_pity_in > 0
         ? (isEn ? `${banner.next_soft_pity_in} pulls until Soft Pity (${softStart})` : `Faltam ${banner.next_soft_pity_in} tiros para o Soft Pity (${softStart})`)
-        : (isEn ? `🔥 Soft Pity Active! (+ accelerated rate)` : `🔥 Soft Pity Ativo! (+ chance acelerada)`);
+        : (isEn ? `Soft Pity Active! (+ accelerated rate)` : `Soft Pity Ativo! (+ chance acelerada)`);
 
     // Histórico dos 5★ com Miniatura
     const recents = banner.recent_five_stars || [];
@@ -296,23 +298,25 @@ function renderBannerCardHtml(gameId, banner) {
         recentsHtml = recents.map(f => {
             const winColor = f.is_win_5050 ? "#34d399" : "#f87171";
             const winLabel = f.is_win_5050 ? "Vitória" : "50/50 Perdido";
+            const pVal = Number(f.pity) || 0;
+            const pityTierCls = pVal <= 40 ? "pity-tier-early" : (pVal >= softStart ? "pity-tier-hard" : "pity-tier-mid");
             const imgTag = f.icon
                 ? `<img src="${f.icon}" alt="${f.name}" width="32" height="32" loading="lazy" decoding="async" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';"><i class="fa-solid fa-star" style="display: none; color: #fbbf24; font-size: 14px;"></i>`
                 : `<i class="fa-solid fa-star" style="color: #fbbf24; font-size: 14px;"></i>`;
 
             return `
-                <div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <div class="tracker-recent-row" style="background: #1B1E24; border: 1px solid #2B303B; border-radius: 0; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                     <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
-                        <div class="tracker-item-avatar-box rarity-5" style="width: 32px; height: 32px;">
+                        <div class="tracker-item-avatar-box rarity-5" style="width: 32px; height: 32px; border-radius: 0;">
                             ${imgTag}
                         </div>
                         <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                            <strong style="color: #fbbf24; font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis;">${f.name}</strong>
+                            <strong style="color: #F5B82E; font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis;">${f.name}</strong>
                             <span style="font-size: 10px; color: var(--text-muted);">${f.time ? f.time.split(' ')[0] : ''}</span>
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-                        <span class="tracker-pity-tag pity-gold">Pity ${f.pity}</span>
+                        <span class="tracker-pity-tag ${pityTierCls}">Pity ${f.pity}</span>
                         ${cat === 'character' || cat === 'collab' ? `<span style="font-size: 10px; font-weight: 700; color: ${winColor};">${winLabel}</span>` : ''}
                     </div>
                 </div>
@@ -322,39 +326,40 @@ function renderBannerCardHtml(gameId, banner) {
 
     return `
         <div class="tracker-banner-card ${customCardClass}">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 13px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <span style="font-size: 13px; font-weight: 800; color: #F2F4F8; display: flex; align-items: center; gap: 6px;">
                     <i class="fa-solid ${iconClass}" style="color: ${iconColor};"></i> ${banner.display_name}
                 </span>
-                <span style="font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 10px; background: ${badgeBg}; border: 1px solid ${badgeBorder}; color: ${badgeColor};">
-                    ${badgeText}
+                <span class="tracker-status-stamp" style="background: ${badgeBg}; border: 1px solid ${badgeBorder}; color: ${badgeColor};">
+                    <span>${badgeText}</span>
                 </span>
             </div>
 
             <!-- Contador de Pity Gigante -->
-            <div style="text-align: center; padding: 10px 0;">
-                <span style="font-size: 11px; color: var(--text-muted); display: block; text-transform: uppercase;">Pity Atual Acumulado</span>
-                <div style="font-size: 42px; font-weight: 900; color: #fff; line-height: 1.1; margin: 4px 0;">
-                    <span>${currentPity}</span><span style="font-size: 20px; color: #64748b;"> / ${cap}</span>
+            <div style="text-align: center; padding: 8px 0;">
+                <span style="font-size: 10.5px; color: var(--text-muted); display: block; text-transform: uppercase; letter-spacing: 0.06em;">Pity Atual Acumulado</span>
+                <div style="font-size: 40px; font-weight: 900; color: #F2F4F8; line-height: 1.1; margin: 4px 0; font-variant-numeric: tabular-nums;">
+                    <span>${currentPity}</span><span style="font-size: 20px; color: #68707E;"> / ${cap}</span>
                 </div>
-                <span style="font-size: 11px; color: #94a3b8;">${softText}</span>
+                <span style="font-size: 11px; color: #9BA1AE;">${softText}</span>
             </div>
 
-            <!-- Barra de Progresso do Pity -->
-            <div style="width: 100%; height: 8px; background: rgba(0,0,0,0.5); border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
-                <div style="width: ${pct}%; height: 100%; background: ${progressBarBg}; border-radius: 10px; transition: width 0.4s ease;"></div>
+            <!-- Barra de Progresso do Pity com Marcador de Soft Pity -->
+            <div class="tracker-pity-track" title="Soft Pity: ${softStart}/${cap}">
+                <div class="tracker-pity-fill" style="background: ${progressBarBg}; transform: scaleX(${(pct / 100).toFixed(4)});"></div>
+                <div class="tracker-soft-pity-marker" style="left: ${softLeftPct}%;" title="Soft Pity (${softStart})"></div>
             </div>
 
             <!-- Estatísticas Resumidas do Banner -->
-            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.25); border-radius: 8px; padding: 6px 10px; font-size: 11px;">
-                <span style="color: var(--text-muted);">Total: <strong style="color: #fff;">${banner.total_pulls}</strong></span>
-                <span style="color: var(--text-muted);">5★: <strong style="color: #fbbf24;">${banner.five_stars_count}</strong></span>
-                <span style="color: var(--text-muted);">Média: <strong style="color: #38bdf8;">${banner.avg_five_star_pity || '--'}</strong></span>
+            <div style="display: flex; justify-content: space-between; align-items: center; background: #0D0E11; border: 1px solid #2B303B; border-radius: 0; padding: 6px 10px; font-size: 11px; font-variant-numeric: tabular-nums;">
+                <span style="color: var(--text-muted);">Total: <strong style="color: #F2F4F8;">${banner.total_pulls}</strong></span>
+                <span style="color: var(--text-muted);">5★: <strong style="color: #F5B82E;">${banner.five_stars_count}</strong></span>
+                <span style="color: var(--text-muted);">Média: <strong style="color: var(--game-accent, #38D6FF);">${banner.avg_five_star_pity || '--'}</strong></span>
             </div>
 
             <!-- Histórico dos Últimos 5★ com Miniaturas -->
-            <div style="margin-top: 6px;">
-                <span style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; display: block; margin-bottom: 6px;">
+            <div style="margin-top: 4px;">
+                <span style="font-size: 11px; font-weight: 700; color: #9BA1AE; text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 6px;">
                     Últimos 5★ Obtidos:
                 </span>
                 <div style="display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto;">

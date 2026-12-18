@@ -84,18 +84,19 @@
     ];
 
     const APP_TABS_INDEX = [
-        { tab: "home", titlePt: "Início (Dashboard)", titleEn: "Home (Dashboard)", subPt: "Monitor de Energia, Daily Notes e Radar de Resets", subEn: "Energy Monitor, Daily Notes & Reset Radar", fa: "fa-house", color: "#38bdf8", keywords: "home inicio dashboard energia resina radar resets daily notes" },
-        { tab: "genshin", titlePt: "Genshin Impact", titleEn: "Genshin Impact", subPt: "Galeria, Builds, Artefatos e Endgame", subEn: "Gallery, Builds, Artifacts & Endgame", img: "/assets/genshin_icon.png", keywords: "genshin impact roster galeria personagens artefatos" },
-        { tab: "hsr", titlePt: "Honkai: Star Rail", titleEn: "Honkai: Star Rail", subPt: "Galeria, Relíquias, Cones de Luz e Endgame", subEn: "Gallery, Relics, Light Cones & Endgame", img: "/assets/hsr_icon.png", keywords: "hsr honkai star rail roster galeria reliquias cones" },
-        { tab: "zzz", titlePt: "Zenless Zone Zero", titleEn: "Zenless Zone Zero", subPt: "Agentes, Discos, Motores-W e Endgame", subEn: "Agents, Discs, W-Engines & Endgame", img: "/assets/zzz_icon.png", keywords: "zzz zenless zone zero agentes discos motores" },
-        { tab: "gacha", titlePt: "Simulador de Gacha", titleEn: "Gacha Simulator", subPt: "Banners Ativos, Monte Carlo, Forecast e Histórico", subEn: "Active Banners, Monte Carlo, Forecast & History", fa: "fa-wand-magic-sparkles", color: "#f59e0b", keywords: "gacha simulador banner pity forecast metas tiros gemas jades" },
-        { tab: "farm", titlePt: "Central de Farm", titleEn: "Farm Hub", subPt: "Domínios abertos hoje e checklist diário", subEn: "Today's open domains & daily checklist", fa: "fa-wheat-awn", color: "#10b981", keywords: "farm central dominios materiais talentos hoje" },
-        { tab: "trash", titlePt: "Filtro de Descarte", titleEn: "Gear Discard Filter", subPt: "Identificar relíquias, artefatos e discos descartáveis", subEn: "Spot fodder relics, artifacts & drive discs", fa: "fa-trash-can", color: "#ef4444", keywords: "trash descarte lixo filtro artefatos reliquias discos" },
-        { tab: "luck", titlePt: "Índice de Sorte", titleEn: "Luck Index", subPt: "Eficiência de rolamentos e estatísticas de pulls", subEn: "Roll efficiency & pull statistics", fa: "fa-clover", color: "#10b981", keywords: "luck sorte eficiencia pulls 50/50 historico" },
-        { tab: "audit", titlePt: "Tier List & Audit", titleEn: "Tier List & Audit", subPt: "Auditoria de builds e ranking do metagame", subEn: "Build audit & metagame tier list", fa: "fa-trophy", color: "#a855f7", keywords: "tier list audit auditoria meta ranking builds" },
-        { tab: "history", titlePt: "Linha do Tempo (Evolução)", titleEn: "Timeline (Evolution)", subPt: "Histórico de evolução da conta e builds", subEn: "Account & build progression history", fa: "fa-chart-line", color: "#ec4899", keywords: "history linha tempo evolucao snapshot historico" },
+        { tab: "home", titlePt: "01 Início (Dashboard)", titleEn: "01 Home (Dashboard)", subPt: "Monitor de Energia, Daily Notes e Radar de Resets", subEn: "Energy Monitor, Daily Notes & Reset Radar", fa: "fa-house", color: "#38bdf8", keywords: "home inicio dashboard energia resina radar resets daily notes" },
+        { tab: "genshin", titlePt: "02 Personagens · Genshin Impact", titleEn: "02 Characters · Genshin Impact", subPt: "Galeria, Builds, Artefatos e Estatísticas", subEn: "Gallery, Builds, Artifacts & Stats", img: "/assets/genshin_icon.png", keywords: "genshin impact roster galeria personagens artefatos" },
+        { tab: "hsr", titlePt: "02 Personagens · Honkai: Star Rail", titleEn: "02 Characters · Honkai: Star Rail", subPt: "Galeria, Relíquias, Cones de Luz e Estatísticas", subEn: "Gallery, Relics, Light Cones & Stats", img: "/assets/hsr_icon.png", keywords: "hsr honkai star rail roster galeria reliquias cones" },
+        { tab: "zzz", titlePt: "02 Personagens · Zenless Zone Zero", titleEn: "02 Characters · Zenless Zone Zero", subPt: "Agentes, Discos, Motores-W e Estatísticas", subEn: "Agents, Discs, W-Engines & Stats", img: "/assets/zzz_icon.png", keywords: "zzz zenless zone zero agentes discos motores" },
+        { tab: "gacha", titlePt: "04 Gacha (Simulador & Pity)", titleEn: "04 Gacha (Simulator & Pity)", subPt: "Banners Ativos, Monte Carlo 10k, Forecast e Tracker", subEn: "Active Banners, Monte Carlo 10k, Forecast & Tracker", fa: "fa-wand-magic-sparkles", color: "#f59e0b", keywords: "gacha simulador banner pity forecast metas tiros gemas jades" },
+        { tab: "farm", titlePt: "05 Farm & Peças · Farm Diário", titleEn: "05 Farm & Gear · Daily Farm", subPt: "Domínios abertos hoje e checklist diário", subEn: "Today's open domains & daily checklist", fa: "fa-wheat-awn", color: "#10b981", keywords: "farm central dominios materiais talentos hoje" },
+        { tab: "trash", titlePt: "05 Farm & Peças · Descarte & Síntese", titleEn: "05 Farm & Gear · Discard & Synthesis", subPt: "Peças off-piece protegidas, descarte e síntese", subEn: "Off-piece safe gear, discard & synthesis", fa: "fa-trash-can", color: "#ef4444", keywords: "trash descarte lixo filtro sintese artefatos reliquias discos" },
+        { tab: "luck", titlePt: "05 Farm & Peças · Luck Index", titleEn: "05 Farm & Gear · Luck Index", subPt: "God Roll, Cursed Roll e eficiência de rolamentos", subEn: "God Roll, Cursed Roll & roll efficiency", fa: "fa-clover", color: "#10b981", keywords: "luck sorte eficiencia pulls god roll cursed roll" },
+        { tab: "audit", titlePt: "06 Tier List & Histórico · Tier List", titleEn: "06 Tier List & History · Tier List", subPt: "Tier list do elenco por Roll Value (RV)", subEn: "Roster tier list by Roll Value (RV)", fa: "fa-trophy", color: "#a855f7", keywords: "tier list audit auditoria meta ranking builds" },
+        { tab: "gaps", titlePt: "06 Tier List & Histórico · Lacunas", titleEn: "06 Tier List & History · Gaps", subPt: "Cobertura de arquétipos, elementos e gargalos", subEn: "Archetype coverage, elements & bottlenecks", fa: "fa-puzzle-piece", color: "#38bdf8", keywords: "lacunas gaps arquetipos cobertura elementos" },
+        { tab: "history", titlePt: "06 Tier List & Histórico · Linha do Tempo", titleEn: "06 Tier List & History · Timeline", subPt: "Snapshots e evolução de builds", subEn: "Snapshots & build progression", fa: "fa-chart-line", color: "#ec4899", keywords: "history linha tempo evolucao snapshot historico" },
         { tab: "codes", titlePt: "Códigos Promocionais", titleEn: "Redeem Codes", subPt: "Códigos ativos e resgate automático", subEn: "Active promo codes & auto-redeem", fa: "fa-gift", color: "#f59e0b", keywords: "codes codigos promocionais gemas jades policromos resgate" },
-        { tab: "config", titlePt: "Configurações", titleEn: "Settings", subPt: "Contas HoYoLAB, credenciais e webhooks", subEn: "HoYoLAB accounts, credentials & webhooks", fa: "fa-gear", color: "#94a3b8", keywords: "config configuracoes settings cookies conta uid pin webhook" },
+        { tab: "config", titlePt: "Configurações", titleEn: "Settings", subPt: "Contas HoYoLAB, animações, PIN e webhooks", subEn: "HoYoLAB accounts, animations, PIN & webhooks", fa: "fa-gear", color: "#94a3b8", keywords: "config configuracoes settings animacoes cookies conta uid pin webhook" },
         { tab: "help", titlePt: "Como Usar", titleEn: "How to Use", subPt: "Guia rápido e segurança do aplicativo", subEn: "Quick guide & app security", fa: "fa-circle-question", color: "#38bdf8", keywords: "help ajuda tutorial como usar seguranca" },
     ];
 
@@ -191,13 +192,14 @@
                     keywords: `${char.name} ${displayName} ${gid} ${gMeta.full} ${elem} ${role} ${rank} build inspector`,
                     defaultPriority: (Number(char.rarity) === 5 || String(char.rarity).toUpperCase() === "S") ? 35 : 20,
                     action: () => {
-                        const navBtn = document.querySelector(`.nav-btn[data-tab="${gid}"]`);
-                        if (navBtn) navBtn.click();
-                        if (typeof window.activateGameSubview === "function") {
-                            const section = document.getElementById(`tab-${gid}`);
-                            const tabsEl = section?.querySelector(`sakuga-tabs.sk-game-subnav[data-game="${gid}"]`);
-                            if (tabsEl) tabsEl.selected = 0;
-                            window.activateGameSubview(gid, "gallery");
+                        if (typeof window.setGlobalGame === "function") {
+                            window.setGlobalGame(gid, { animate: false, refreshActiveTab: false });
+                        }
+                        if (typeof window.navigateToHudTab === "function") {
+                            window.navigateToHudTab("characters", { gameId: gid, subview: "gallery", keepInspector: true });
+                        } else {
+                            const navBtn = document.querySelector(`.nav-btn[data-tab="${gid}"]`);
+                            if (navBtn) navBtn.click();
                         }
                         if (typeof window.inspectCharacter === "function") {
                             window.inspectCharacter(gid, char);
@@ -383,6 +385,11 @@
                 if (!Number.isNaN(idx)) _executeItem(idx);
             });
         });
+
+        const initialActive = listEl.querySelector(".quick-search-item.active");
+        if (initialActive && window.UiMotion?.syncQuickSearchHighlight) {
+            requestAnimationFrame(() => window.UiMotion.syncQuickSearchHighlight(listEl, initialActive));
+        }
     }
 
     function _setActiveIndex(nextIdx, shouldScroll = true) {
@@ -391,15 +398,22 @@
         const total = _filteredItems.length;
         _activeIndex = ((nextIdx % total) + total) % total;
 
+        let activeEl = null;
         listEl.querySelectorAll(".quick-search-item").forEach((el) => {
             const idx = parseInt(el.getAttribute("data-qs-idx"), 10);
             const isActive = idx === _activeIndex;
             el.classList.toggle("active", isActive);
             el.setAttribute("aria-selected", isActive ? "true" : "false");
-            if (isActive && shouldScroll) {
-                el.scrollIntoView({ block: "nearest" });
+            if (isActive) {
+                activeEl = el;
+                if (shouldScroll) {
+                    el.scrollIntoView({ block: "nearest" });
+                }
             }
         });
+        if (activeEl && window.UiMotion?.syncQuickSearchHighlight) {
+            window.UiMotion.syncQuickSearchHighlight(listEl, activeEl);
+        }
     }
 
     function _executeItem(idx) {

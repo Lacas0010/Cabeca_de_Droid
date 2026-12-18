@@ -11,26 +11,46 @@ function setupInspectorTabs() {
     const btnCompare = document.getElementById("ins-tab-compare");
     const panelBuild = document.getElementById("panel-build");
     const panelCompare = document.getElementById("panel-compare");
-    
+    const tabsWrap = document.querySelector(".inspector-tabs-segmented");
+
     if (!btnBuild || !btnCompare) return;
-    
+
+    const syncInk = (activeBtn) => {
+        if (tabsWrap && window.UiMotion?.updateInkBar) {
+            window.UiMotion.updateInkBar(tabsWrap, activeBtn);
+            requestAnimationFrame(() => window.UiMotion?.updateInkBar(tabsWrap, activeBtn));
+        }
+    };
+
     btnBuild.addEventListener("click", () => {
+        const wasActive = btnBuild.classList.contains("active");
         btnBuild.classList.add("active");
         btnCompare.classList.remove("active");
-        
+
         panelBuild.style.display = "block";
         panelCompare.style.display = "none";
+        syncInk(btnBuild);
+        if (!wasActive) {
+            window.UiMotion?.animateSubview(panelBuild, -1);
+        }
     });
-    
+
     btnCompare.addEventListener("click", () => {
+        const wasActive = btnCompare.classList.contains("active");
         btnCompare.classList.add("active");
         btnBuild.classList.remove("active");
-        
+
         panelBuild.style.display = "none";
         panelCompare.style.display = "block";
-        
+        syncInk(btnCompare);
+        if (!wasActive) {
+            window.UiMotion?.animateSubview(panelCompare, 1);
+        }
+
         loadBuildComparison();
     });
+
+    syncInk(btnCompare.classList.contains("active") ? btnCompare : btnBuild);
 }
 
 // ==========================================================================
@@ -110,6 +130,11 @@ function renderMetaRadarChart(metaRadar, gameId) {
     const t = (k, fb) => (window.t ? window.t(k) : fb);
 
     card.style.display = "block";
+    card.classList.remove("is-radar-animate");
+    if (!window.isFullMotion || window.isFullMotion()) {
+        void card.offsetWidth;
+        card.classList.add("is-radar-animate");
+    }
 
     // Pill de resumo no cabeçalho do Radar (apenas contagem real de metas atingidas, sem %)
     if (summaryPill) {
@@ -234,7 +259,7 @@ function renderMetaRadarChart(metaRadar, gameId) {
                 ${ringsSvg}
                 ${spokesSvg}
                 <text x="${metaTagX.toFixed(1)}" y="${metaTagY.toFixed(1)}" font-size="8.5" font-weight="700" fill="var(--radar-target-stroke, #f59e0b)" opacity="0.9">Meta</text>
-                <polygon points="${playerPts}" fill="url(#insRadarPlayerGrad)" stroke="${strokeColor}" stroke-width="2.2" stroke-linejoin="round"></polygon>
+                <polygon class="meta-radar-player-poly" points="${playerPts}" fill="url(#insRadarPlayerGrad)" stroke="${strokeColor}" stroke-width="2.2" stroke-linejoin="round"></polygon>
                 ${verticesSvg}
                 ${labelsSvg}
             </svg>
@@ -944,8 +969,18 @@ async function loadBuildComparison() {
         
         if (scoreCard && tierBadge && scorePctEl && scoreBar && feedbackList) {
             scoreCard.style.display = "block";
-            scorePctEl.textContent = `${finalScorePct}%`;
+            if (window.UiMotion?.animateCountUp) {
+                window.UiMotion.animateCountUp(scorePctEl, finalScorePct, { duration: 240, decimals: 0, suffix: "%" });
+            } else {
+                scorePctEl.textContent = `${finalScorePct}%`;
+            }
             scoreBar.style.width = `${finalScorePct}%`;
+            const panelCompare = document.getElementById("panel-compare");
+            if (panelCompare) {
+                panelCompare.classList.remove("is-radar-reveal");
+                void panelCompare.offsetWidth;
+                panelCompare.classList.add("is-radar-reveal");
+            }
             
             if (finalScorePct >= 85) {
                 tierBadge.textContent = "S-Tier";
@@ -1674,14 +1709,14 @@ window.loadAccountHistory = async (gameId = "hsr") => {
 
                     return `
                         <div class="timeline-item" style="position: relative;">
-                            <div class="timeline-bullet" style="position: absolute; left: -33px; top: 18px; width: 16px; height: 16px; border-radius: 50%; background: ${isLatest ? '#ec4899' : '#38bdf8'}; border: 3px solid #0F1012;"></div>
+                            <div class="timeline-bullet" style="position: absolute; left: -33px; top: 18px; width: 14px; height: 14px; border-radius: 0; transform: rotate(45deg); background: ${isLatest ? 'var(--game-accent, #F5B82E)' : '#38D6FF'}; border: 2px solid #0D0E11;"></div>
 
-                            <div class="overview-card timeline-card" style="background: #16181C; border: 1px solid #2A2E37; border-top: 3px solid ${isLatest ? '#ec4899' : 'rgba(56, 189, 248, 0.6)'}; border-radius: 8px; padding: 20px;">
+                            <div class="overview-card timeline-card" style="background: #14161A; border: 1px solid #2B303B; border-top: 3px solid ${isLatest ? 'var(--game-accent, #F5B82E)' : '#2B303B'}; border-radius: 0; padding: 20px; font-variant-numeric: tabular-nums;">
                                 
-                                <div class="timeline-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 16px; margin-bottom: 16px;">
+                                <div class="timeline-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-bottom: 1px solid #2B303B; padding-bottom: 16px; margin-bottom: 16px;">
                                     <div>
                                         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                            <span style="font-size: 11px; font-weight: 700; background: ${isLatest ? 'linear-gradient(135deg, #ec4899, #8b5cf6)' : 'rgba(255,255,255,0.1)'}; color: #fff; padding: 3px 10px; border-radius: 12px;">
+                                            <span style="font-size: 11px; font-weight: 800; background: ${isLatest ? 'var(--game-accent, #F5B82E)' : '#1B1E24'}; color: ${isLatest ? 'var(--game-accent-fg, #0D0E11)' : '#F2F4F8'}; border: 1px solid ${isLatest ? 'var(--game-accent, #F5B82E)' : '#2B303B'}; padding: 3px 10px; border-radius: 0;">
                                                 Snapshot #${snapshotNum} ${isLatest ? ' (Mais Recente)' : ''}
                                             </span>
                                             <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> ${item.created_at}</span>
@@ -1692,29 +1727,29 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                     </div>
 
                                     <div class="timeline-stats-boxes" style="display: flex; gap: 14px; flex-wrap: wrap;">
-                                        <div class="timeline-stat-box" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06); padding: 8px 14px; border-radius: 10px; text-align: center; flex: 1; min-width: 90px;">
+                                        <div class="timeline-stat-box" style="background: #1B1E24; border: 1px solid #2B303B; padding: 8px 14px; border-radius: 0; text-align: center; flex: 1; min-width: 90px;">
                                             <span style="display: block; font-size: 10px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Personagens</span>
-                                            <strong style="font-size: 15px; color: #38bdf8;">${item.character_count}</strong>
+                                            <strong style="font-size: 15px; color: var(--game-accent, #38D6FF);">${item.character_count}</strong>
                                             <span style="font-size: 10px; color: var(--text-muted); display: block;"> (${details.five_stars || 0}★ 5★ / ${details.four_stars || 0}★ 4★)</span>
                                             ${item.delta_chars > 0 ? `<span style="font-size: 10px; color: #10b981; font-weight: 700; display: block;">+${item.delta_chars} novos</span>` : ''}
                                         </div>
-                                        <div class="timeline-stat-box" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06); padding: 8px 14px; border-radius: 10px; text-align: center; flex: 1; min-width: 90px;">
+                                        <div class="timeline-stat-box" style="background: #1B1E24; border: 1px solid #2B303B; padding: 8px 14px; border-radius: 0; text-align: center; flex: 1; min-width: 90px;">
                                             <span style="display: block; font-size: 10px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Média Build (RV)</span>
                                             <strong style="font-size: 15px; color: #10b981;">${item.average_build_score}%</strong>
                                             ${item.delta_avg_score > 0 ? `<span style="font-size: 10px; color: #10b981; font-weight: 700; display: block;">+${item.delta_avg_score}%</span>` : (item.delta_avg_score < 0 ? `<span style="font-size: 10px; color: #ef4444; font-weight: 700; display: block;">${item.delta_avg_score}%</span>` : '')}
                                         </div>
-                                        <div class="timeline-stat-box" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06); padding: 8px 14px; border-radius: 10px; text-align: center; flex: 1; min-width: 90px;">
+                                        <div class="timeline-stat-box" style="background: #1B1E24; border: 1px solid #2B303B; padding: 8px 14px; border-radius: 0; text-align: center; flex: 1; min-width: 90px;">
                                             <span style="display: block; font-size: 10px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Prontidão Endgame</span>
-                                            <strong style="font-size: 15px; color: #f59e0b;">${readiness}%</strong>
+                                            <strong style="font-size: 15px; color: #F5B82E;">${readiness}%</strong>
                                             <span style="font-size: 10px; color: var(--text-muted); display: block;">${details.endgame_ready_count || 0} prontos</span>
                                         </div>
                                     </div>
                                 </div>
 
                                 ${diffs.length > 0 ? `
-                                    <div style="background: rgba(236, 72, 153, 0.05); border: 1px solid rgba(236, 72, 153, 0.2); border-radius: 12px; padding: 14px; margin-bottom: 16px;">
+                                    <div style="background: #1B1E24; border: 1px solid #2B303B; border-left: 3px solid var(--game-accent, #F5B82E); border-radius: 0; padding: 14px; margin-bottom: 16px;">
                                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
-                                            <span style="font-size: 13px; font-weight: 700; color: #ec4899; display: flex; align-items: center; gap: 6px;">
+                                            <span style="font-size: 13px; font-weight: 800; color: var(--game-accent, #F5B82E); display: flex; align-items: center; gap: 6px;">
                                                 <i class="fa-solid fa-chart-line"></i> Alterações e Evoluções Detectadas (${diffs.length})
                                             </span>
                                             <span style="font-size: 11px; color: var(--text-muted);">Clique no card para expandir a build completa</span>
@@ -1724,10 +1759,10 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                             ${diffs.map((d, dIdx) => {
                                                 const dJson = JSON.stringify(d).replace(/"/g, '&quot;');
                                                 return `
-                                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: #1E2127; border: 1px solid ${d.is_new ? 'rgba(234, 179, 8, 0.45)' : '#2A2E37'}; border-radius: 6px; padding: 12px; display: flex; gap: 12px; align-items: center;">
+                                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: #14161A; border: 1px solid ${d.is_new ? '#F5B82E' : '#2B303B'}; border-radius: 0; padding: 12px; display: flex; gap: 12px; align-items: center;">
                                                         <div style="position: relative; flex-shrink: 0;">
-                                                            <img src="${d.icon || '/assets/logo.png'}" width="46" height="46" loading="lazy" decoding="async" style="width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid ${d.is_new ? '#EAB308' : '#38bdf8'};" onerror="this.src='/assets/logo.png'">
-                                                            ${d.is_new ? `<span style="position: absolute; bottom: -4px; right: -4px; background: #f59e0b; color: #000; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 6px;">NEW</span>` : ''}
+                                                            <img src="${d.icon || '/assets/logo.png'}" width="46" height="46" loading="lazy" decoding="async" style="width: 46px; height: 46px; border-radius: 0; object-fit: cover; border: 2px solid ${d.is_new ? '#F5B82E' : 'var(--game-accent, #38D6FF)'}; background: #0D0E11;" onerror="this.src='/assets/logo.png'">
+                                                            ${d.is_new ? `<span style="position: absolute; bottom: -4px; right: -4px; background: #F5B82E; color: #0D0E11; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 0;">NEW</span>` : ''}
                                                         </div>
 
                                                         <div style="flex: 1; min-width: 0;">
@@ -1822,29 +1857,29 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                     : rawCDiffs;
 
                 let resHtml = `
-                    <div style="background: rgba(236, 72, 153, 0.08); border: 1px solid rgba(236, 72, 153, 0.3); border-radius: 14px; padding: 18px; margin-bottom: 24px;">
+                    <div style="background: #14161A; border: 1px solid #2B303B; border-left: 4px solid var(--game-accent, #F5B82E); border-radius: 0; padding: 18px; margin-bottom: 24px; font-variant-numeric: tabular-nums;">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
-                            <h3 style="margin: 0; font-size: 15px; color: #ec4899; display: flex; align-items: center; gap: 8px; word-break: break-word;">
-                                <i class="fa-solid fa-code-compare"></i> Resultado da Comparação (Snapshot #${cData.snap_a.id} ➔ Snapshot #${cData.snap_b.id})
+                            <h3 style="margin: 0; font-size: 15px; color: var(--game-accent, #F5B82E); display: flex; align-items: center; gap: 8px; word-break: break-word;">
+                                <i class="fa-solid fa-code-compare"></i> BASE // COMPARADO (Snapshot #${cData.snap_a.id} ➔ #${cData.snap_b.id})
                             </h3>
                             <span style="font-size: 11px; color: var(--text-muted); display: block;">${cData.snap_a.created_at} ➔ ${cData.snap_b.created_at}</span>
                         </div>
 
                         <!-- KPIs Comparativos -->
                         <div class="diff-modal-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 10px; margin-bottom: 16px;">
-                            <div style="background: rgba(0,0,0,0.3); padding: 10px 6px; border-radius: 8px; text-align: center;">
+                            <div style="background: #1B1E24; border: 1px solid #2B303B; padding: 10px 6px; border-radius: 0; text-align: center;">
                                 <span style="font-size: 9px; color: var(--text-secondary); text-transform: uppercase; display: block;">Personagens</span>
-                                <strong style="display: block; font-size: 13px; color: #38bdf8;">${cData.snap_a.character_count} ➔ ${cData.snap_b.character_count}</strong>
+                                <strong style="display: block; font-size: 13px; color: var(--game-accent, #38D6FF);">${cData.snap_a.character_count} ➔ ${cData.snap_b.character_count}</strong>
                                 ${sumDiff.delta_chars > 0 ? `<span class="diff-badge-gain" style="font-size: 9px;">+${sumDiff.delta_chars} novos</span>` : ''}
                             </div>
-                            <div style="background: rgba(0,0,0,0.3); padding: 10px 6px; border-radius: 8px; text-align: center;">
+                            <div style="background: #1B1E24; border: 1px solid #2B303B; padding: 10px 6px; border-radius: 0; text-align: center;">
                                 <span style="font-size: 9px; color: var(--text-secondary); text-transform: uppercase; display: block;">Score Médio (RV)</span>
                                 <strong style="display: block; font-size: 13px; color: #10b981;">${cData.snap_a.average_build_score}% ➔ ${cData.snap_b.average_build_score}%</strong>
                                 ${sumDiff.delta_avg_score > 0 ? `<span class="diff-badge-gain" style="font-size: 9px;">+${sumDiff.delta_avg_score}%</span>` : (sumDiff.delta_avg_score < 0 ? `<span class="diff-badge-loss" style="font-size: 9px;">${sumDiff.delta_avg_score}%</span>` : '')}
                             </div>
-                            <div style="background: rgba(0,0,0,0.3); padding: 10px 6px; border-radius: 8px; text-align: center;">
+                            <div style="background: #1B1E24; border: 1px solid #2B303B; padding: 10px 6px; border-radius: 0; text-align: center;">
                                 <span style="font-size: 9px; color: var(--text-secondary); text-transform: uppercase; display: block;">Prontidão Endgame</span>
-                                <strong style="display: block; font-size: 13px; color: #f59e0b;">${cData.snap_a.endgame_readiness_pct}% ➔ ${cData.snap_b.endgame_readiness_pct}%</strong>
+                                <strong style="display: block; font-size: 13px; color: #F5B82E;">${cData.snap_a.endgame_readiness_pct}% ➔ ${cData.snap_b.endgame_readiness_pct}%</strong>
                                 ${sumDiff.delta_readiness > 0 ? `<span class="diff-badge-gain" style="font-size: 9px;">+${sumDiff.delta_readiness}%</span>` : ''}
                             </div>
                         </div>
@@ -1852,7 +1887,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                         <!-- Lista de Cards de Personagens para Abrir Modal -->
                         <div style="font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px;">
                             <span><i class="fa-solid fa-users-gear"></i> Todos os Personagens no Período (${cDiffs.length})</span>
-                            <span style="font-size: 11px; color: #ec4899; font-weight: 400;">★ Clique em qualquer card para expandir a build completa</span>
+                            <span style="font-size: 11px; color: var(--game-accent, #F5B82E); font-weight: 400;">★ Clique em qualquer card para expandir a build completa</span>
                         </div>
                         <div class="timeline-diff-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px;">
                             ${cDiffs.map(d => {
@@ -1861,8 +1896,8 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                 const lvlD = d.diffs ? d.diffs.level_diff : 0;
                                 const rankChg = d.diffs ? d.diffs.rank_changed : false;
                                 return `
-                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: #1E2127; border: 1px solid ${d.is_new ? 'rgba(234, 179, 8, 0.5)' : (d.is_modified ? 'rgba(56, 189, 248, 0.4)' : '#2A2E37')}; border-radius: 6px; padding: 12px; display: flex; gap: 12px; align-items: center;">
-                                        <img src="${d.icon || '/assets/logo.png'}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid ${d.is_new ? '#f59e0b' : '#38bdf8'};" onerror="this.src='/assets/logo.png'">
+                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: #1B1E24; border: 1px solid ${d.is_new ? '#F5B82E' : (d.is_modified ? 'var(--game-accent, #38D6FF)' : '#2B303B')}; border-radius: 0; padding: 12px; display: flex; gap: 12px; align-items: center;">
+                                        <img src="${d.icon || '/assets/logo.png'}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 0; object-fit: cover; border: 2px solid ${d.is_new ? '#F5B82E' : 'var(--game-accent, #38D6FF)'}; background: #0D0E11;" onerror="this.src='/assets/logo.png'">
                                         <div style="flex: 1; min-width: 0;">
                                             <strong style="display: block; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${d.name}</strong>
                                             <div style="display: flex; gap: 6px; font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
@@ -1953,6 +1988,17 @@ window.loadPromoCodes = async (gameId = "hsr") => {
         history.forEach(h => {
             historyMap[h.code.toUpperCase()] = h;
         });
+
+        const pendingCount = codes.filter(c => c && c.code && !historyMap[String(c.code).toUpperCase()]).length;
+        const codesBadge = document.getElementById("hud-codes-badge");
+        if (codesBadge) {
+            if (pendingCount > 0) {
+                codesBadge.textContent = String(pendingCount);
+                codesBadge.style.display = "inline-flex";
+            } else {
+                codesBadge.style.display = "none";
+            }
+        }
 
         if (!codes.length && !history.length) {
             container.innerHTML = `

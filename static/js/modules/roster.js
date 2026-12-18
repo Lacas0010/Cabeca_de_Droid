@@ -795,8 +795,8 @@ async function _loadRosterImpl(gameId) {
                 : `Sincronizar Personagens de ${gName} Agora`;
 
             gallery.innerHTML = `
-                <div class="empty-state-box" style="grid-column: 1 / -1; padding: 48px 24px; text-align: center; background: rgba(15, 23, 42, 0.6); border: 1px dashed rgba(255, 255, 255, 0.15); border-radius: 16px; margin: 16px 0;">
-                    <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(56, 189, 248, 0.15); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; color: #38bdf8; font-size: 24px;">
+                <div class="empty-state-box" style="grid-column: 1 / -1; padding: 48px 24px; text-align: center; background: #16181C; border: 1px dashed #2A2E37; border-radius: 4px; margin: 16px 0;">
+                    <div style="width: 56px; height: 56px; border-radius: 4px; background: var(--game-accent-soft); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--game-accent); font-size: 24px;">
                         <i class="fa-solid fa-users"></i>
                     </div>
                     <h3 style="color: var(--text-primary); font-size: 18px; font-weight: 700; margin-bottom: 8px;">${emptyTitle}</h3>
@@ -806,6 +806,8 @@ async function _loadRosterImpl(gameId) {
                     </sakuga-button>
                 </div>
             `;
+            window.filteredRoster = window.filteredRoster || { zzz: [], genshin: [], hsr: [] };
+            window.filteredRoster[gameId] = [];
             return;
         }
         
@@ -1061,6 +1063,8 @@ async function _loadRosterImpl(gameId) {
 
             // 2. Aplica Ordenação Inteligente
             const sorted = sortCharacters(filtered, activeSort);
+            window.filteredRoster = window.filteredRoster || { zzz: [], genshin: [], hsr: [] };
+            window.filteredRoster[gameId] = sorted;
 
             // 3. Atualiza Contador de Resultados em Tempo Real
             const counterEl = document.getElementById(`roster-counter-${gameId}`);
@@ -1144,8 +1148,11 @@ async function _loadRosterImpl(gameId) {
                 return;
             }
             
-            sorted.forEach(char => {
+            sorted.forEach((char, cardIdx) => {
                 const card = document.createElement("div");
+                if (cardIdx < 15 && (!window.isFullMotion || window.isFullMotion())) {
+                    card.style.setProperty("--stagger-i", String(cardIdx));
+                }
                 
                 // Normaliza o elemento para a classe CSS de borda colorida
                 const elemKey = (char.element || "").toLowerCase();
@@ -1338,7 +1345,6 @@ async function _loadRosterImpl(gameId) {
                     `;
                 }
                 
-                // Clique para abrir detalhes no Build Inspector lateral
                 card.addEventListener("click", () => {
                     inspectCharacter(gameId, char);
                 });
@@ -1347,6 +1353,7 @@ async function _loadRosterImpl(gameId) {
             });
             // Um único reflow em vez de um por personagem
             gallery.appendChild(frag);
+            window.UiMotion?.applyStagger(gallery, ".char-card", 12);
         };
         
         _rosterRenderers[gameId] = renderCards;
@@ -1748,7 +1755,177 @@ if (typeof document !== "undefined") {
 let _inspectController = null;
 let _inspectReqId = 0;
 
-async function inspectCharacter(gameId, char) {
+function getInspectorRosterList(gameId, activeChar) {
+    const filtered = (window.filteredRoster && Array.isArray(window.filteredRoster[gameId]))
+        ? window.filteredRoster[gameId]
+        : [];
+    const activeKey = String(activeChar?.name || "").toLowerCase();
+    if (filtered.length > 0 && filtered.some(c => String(c?.name || "").toLowerCase() === activeKey)) {
+        return filtered;
+    }
+    return (typeof globalRoster !== "undefined" && Array.isArray(globalRoster[gameId]))
+        ? globalRoster[gameId]
+        : [];
+}
+
+function renderInspectorRosterStrip(gameId, activeChar) {
+    const stripEl = document.getElementById("inspector-roster-strip");
+    const counterEl = document.getElementById("ins-roster-counter");
+    const prevBtn = document.getElementById("btn-ins-prev-char");
+    const nextBtn = document.getElementById("btn-ins-next-char");
+    if (!stripEl) return;
+
+    const list = getInspectorRosterList(gameId, activeChar);
+    const activeName = String(activeChar?.name || "").toLowerCase();
+    const activeIdx = list.findIndex(c => String(c?.name || "").toLowerCase() === activeName);
+
+    if (counterEl) {
+        counterEl.textContent = list.length > 0 && activeIdx >= 0
+            ? `${activeIdx + 1} / ${list.length}`
+            : `${list.length > 0 ? 1 : 0} / ${list.length}`;
+    }
+    if (prevBtn) prevBtn.disabled = list.length <= 1;
+    if (nextBtn) nextBtn.disabled = list.length <= 1;
+
+    const defaultFallback = `/assets/${gameId}_icon.png`;
+    stripEl.innerHTML = list.map((c, idx) => {
+        const isActive = idx === activeIdx;
+        const disp = typeof formatCharacterName === "function" ? formatCharacterName(c.name) : c.name;
+        let iconSrc = c.icon || defaultFallback;
+        if (iconSrc.startsWith("http://") || iconSrc.startsWith("https://")) {
+            iconSrc = `/api/proxy_image?url=${encodeURIComponent(iconSrc)}&w=64&format=webp`;
+        }
+        return `
+            <div class="ins-strip-item ${isActive ? "active" : ""}" data-strip-idx="${idx}" title="${escapeHtml(disp)}" role="button" tabindex="0">
+                <img src="${escapeHtml(iconSrc)}" alt="${escapeHtml(disp)}" width="26" height="26" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${defaultFallback}';"/>
+                <span class="ins-strip-name">${escapeHtml(disp)}</span>
+            </div>
+        `;
+    }).join("");
+
+    stripEl.querySelectorAll(".ins-strip-item").forEach(item => {
+        const openItem = () => {
+            const idx = parseInt(item.getAttribute("data-strip-idx"), 10);
+            if (Number.isNaN(idx) || !list[idx] || idx === activeIdx) return;
+            const dir = idx > activeIdx ? "next" : "prev";
+            inspectCharacter(gameId, list[idx], { direction: dir, preserveTab: true });
+        };
+        item.addEventListener("click", openItem);
+        item.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openItem();
+            }
+        });
+    });
+
+    const activeEl = stripEl.querySelector(".ins-strip-item.active");
+    if (activeEl && typeof activeEl.scrollIntoView === "function") {
+        requestAnimationFrame(() => {
+            activeEl.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+        });
+    }
+}
+
+function navigateInspectorChar(delta) {
+    const inspector = document.getElementById("build-inspector");
+    if (!inspector || !inspector.classList.contains("open")) return;
+    const gameId = window.currentInspectorGameId || activeInspectGame;
+    const curChar = window.currentInspectorChar || activeInspectChar;
+    if (!gameId || !curChar) return;
+    const list = getInspectorRosterList(gameId, curChar);
+    if (list.length <= 1) return;
+    const curName = String(curChar.name || "").toLowerCase();
+    const curIdx = list.findIndex(c => String(c?.name || "").toLowerCase() === curName);
+    const safeIdx = curIdx >= 0 ? curIdx : 0;
+    const nextIdx = (safeIdx + delta + list.length) % list.length;
+    inspectCharacter(gameId, list[nextIdx], {
+        direction: delta >= 0 ? "next" : "prev",
+        preserveTab: true,
+    });
+}
+
+function updateInspectorSplashGrade(gradeRaw, eqCount = 0, gameId = "hsr") {
+    const gradeBadge = document.getElementById("ins-splash-grade");
+    const gameTag = document.getElementById("ins-splash-game-tag");
+    if (gameTag) {
+        gameTag.textContent = String(gameId || "hsr").toUpperCase();
+    }
+    if (!gradeBadge) return;
+    const raw = String(gradeRaw || "N/A").trim().toUpperCase();
+    const isUnequipped = eqCount === 0 || !raw || raw === "N/A" || raw === "—";
+    const finalGrade = isUnequipped ? "N/A" : raw;
+    const cls = isUnequipped ? "badge-na" : `badge-${finalGrade.toLowerCase()}`;
+    gradeBadge.className = `ins-splash-grade-stamp char-grade-badge ${cls}`;
+    gradeBadge.textContent = finalGrade === "N/A" ? "—" : finalGrade;
+}
+
+const _failedSplashUrls = new Set();
+const _resolvedSplashCache = new Map();
+
+function loadInspectorSplashArt(char, gameId, reqId) {
+    const splashImg = document.getElementById("ins-splash-img");
+    if (!splashImg) return;
+
+    const resolved = typeof window.resolveCharacterSplashCandidates === "function"
+        ? window.resolveCharacterSplashCandidates(char, gameId)
+        : {
+            splashCandidates: [],
+            portraitFallback: char?.icon || `/assets/${gameId}_icon.png`,
+            gameFallback: `/assets/${gameId}_icon.png`,
+        };
+
+    const { splashCandidates, portraitFallback, gameFallback } = resolved;
+    const cacheKey = `${gameId}:${char?.id || char?.name || ""}`;
+    const cachedUrl = _resolvedSplashCache.get(cacheKey);
+    if (cachedUrl) {
+        splashImg.classList.remove("is-portrait-fallback");
+        splashImg.onerror = function() {
+            this.onerror = null;
+            this.classList.add("is-portrait-fallback");
+            this.src = portraitFallback || gameFallback;
+        };
+        splashImg.src = cachedUrl;
+        return;
+    }
+
+    // Aplica imediatamente o retrato em fallback para nunca exibir tela quebrada enquanto baixa a Splash Art
+    splashImg.classList.add("is-portrait-fallback");
+    splashImg.onerror = function() {
+        this.onerror = null;
+        this.src = gameFallback;
+    };
+    splashImg.src = portraitFallback || gameFallback;
+
+    const filteredCandidates = (splashCandidates || []).filter(u => u && !_failedSplashUrls.has(u));
+    if (filteredCandidates.length === 0) return;
+
+    const tryNextCandidate = (idx) => {
+        if (reqId !== _inspectReqId || idx >= filteredCandidates.length) return;
+        const candUrl = filteredCandidates[idx];
+        const loader = new Image();
+        loader.onload = () => {
+            _resolvedSplashCache.set(cacheKey, candUrl);
+            if (reqId !== _inspectReqId) return;
+            splashImg.classList.remove("is-portrait-fallback");
+            splashImg.onerror = function() {
+                this.onerror = null;
+                this.classList.add("is-portrait-fallback");
+                this.src = portraitFallback || gameFallback;
+            };
+            splashImg.src = candUrl;
+        };
+        loader.onerror = () => {
+            _failedSplashUrls.add(candUrl);
+            tryNextCandidate(idx + 1);
+        };
+        loader.src = candUrl;
+    };
+
+    tryNextCandidate(0);
+}
+
+async function inspectCharacter(gameId, char, opts = {}) {
     if (_inspectController) {
         _inspectController.abort();
     }
@@ -1758,8 +1935,37 @@ async function inspectCharacter(gameId, char) {
 
     const inspector = document.getElementById("build-inspector");
     const inspectorOverlay = document.getElementById("inspector-overlay");
-    if (inspector) inspector.classList.add("open");
-    if (inspectorOverlay) inspectorOverlay.classList.add("active");
+    const wasOpen = Boolean(inspector && inspector.classList.contains("open"));
+    const revealInspector = () => {
+        if (inspector) {
+            inspector.classList.remove("is-cut-in-next", "is-cut-in-prev", "is-ins-opening");
+            inspector.classList.add("open");
+            if (window.UiMotion?.isFullMotion()) {
+                void inspector.offsetWidth;
+                if (wasOpen && opts.direction) {
+                    inspector.classList.add(opts.direction === "prev" ? "is-cut-in-prev" : "is-cut-in-next");
+                } else if (!wasOpen) {
+                    inspector.classList.add("is-ins-opening");
+                }
+            }
+        }
+        if (inspectorOverlay) inspectorOverlay.classList.add("active");
+    };
+
+    if (!wasOpen && window.UiMotion?.isFullMotion() && typeof document.startViewTransition === "function") {
+        try {
+            document.startViewTransition(revealInspector);
+        } catch (_) {
+            revealInspector();
+        }
+    } else {
+        revealInspector();
+    }
+
+    window.UiMotion?.setInspectorElementColor?.(char.element || "");
+    if (!wasOpen) {
+        window.UiMotion?.triggerElementSlash(char.element || "");
+    }
     if (window.SakugaFX?.clearTransient) {
         window.SakugaFX.clearTransient();
         requestAnimationFrame(() => window.SakugaFX?.clearTransient?.());
@@ -1768,21 +1974,24 @@ async function inspectCharacter(gameId, char) {
     activeInspectGame = gameId;
     activeInspectChar = char;
 
-    // Força reset para a aba de build
     const btnBuild = document.getElementById("ins-tab-build");
-    if (btnBuild) btnBuild.click();
-    
-    const defaultFallback = `/assets/${gameId}_icon.png`;
-    const insAvatarEl = document.getElementById("ins-avatar");
-    if (insAvatarEl) {
-        insAvatarEl.src = char.icon || defaultFallback;
-        insAvatarEl.onerror = function() {
-            this.onerror = null;
-            this.src = defaultFallback;
-        };
+    const btnCompare = document.getElementById("ins-tab-compare");
+    const keepCompare = opts.preserveTab && btnCompare && btnCompare.classList.contains("active");
+    if (!keepCompare && btnBuild) {
+        btnBuild.click();
     }
+    
+    loadInspectorSplashArt(char, gameId, reqId);
+    const initialEq = char.equipped_pieces !== undefined
+        ? char.equipped_pieces
+        : ((char.relics || char.artifacts || char.discs || []).length);
+    updateInspectorSplashGrade(char.overall_grade, initialEq, gameId);
     window.currentInspectorChar = char;
     window.currentInspectorGameId = gameId;
+    renderInspectorRosterStrip(gameId, char);
+    if (keepCompare && typeof window.loadBuildComparison === "function") {
+        window.loadBuildComparison();
+    }
 
     
     document.getElementById("ins-name").innerText = typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name;
@@ -1925,12 +2134,64 @@ async function inspectCharacter(gameId, char) {
         btnCalculateAsc.innerText = isEn ? "Calculate" : "Calcular";
     };
     
-    // Exibe esqueleto de loading na área de detalhes
-    document.getElementById("ins-relic-sets").innerHTML = isEn ? "Loading sets..." : "Carregando conjuntos...";
-    document.getElementById("ins-stats-grid").innerHTML = isEn ? "Loading stats..." : "Carregando atributos...";
-    document.getElementById("ins-relic-pieces").innerHTML = isEn ? "Loading piece breakdown..." : "Carregando detalhes das peças...";
+    // Limpa e exibe skeletons em TODA a coluna direita para eliminar flash do personagem anterior na troca
+    const insBodyEl = inspector?.querySelector(".inspector-body");
+    if (insBodyEl) insBodyEl.classList.add("is-loading-build");
+
+    const skWeaponName = document.getElementById("ins-weapon-name");
+    const skWeaponMeta = document.getElementById("ins-weapon-meta");
+    const skWeaponIcon = document.getElementById("ins-weapon-icon");
+    const skWeaponDetail = document.getElementById("ins-weapon-detail") || document.querySelector("#panel-build .weapon-detail");
+    const skWeaponHint = document.getElementById("ins-weapon-hint");
+    if (skWeaponName) skWeaponName.textContent = isEn ? "Loading weapon..." : "Carregando equipamento...";
+    if (skWeaponMeta) skWeaponMeta.textContent = "...";
+    if (skWeaponIcon) skWeaponIcon.src = `/assets/${gameId}_icon.png`;
+    if (skWeaponHint) skWeaponHint.style.display = "none";
+    if (skWeaponDetail) {
+        skWeaponDetail.classList.remove("weapon-detail--interactive");
+        skWeaponDetail.removeAttribute("data-hoyo-tooltip");
+        skWeaponDetail.removeAttribute("title");
+    }
+
+    const skRanksBadge = document.getElementById("ins-ranks-badge");
+    const skRanksGrid = document.getElementById("ins-ranks-grid");
+    if (skRanksBadge) skRanksBadge.textContent = "—";
+    if (skRanksGrid) {
+        skRanksGrid.innerHTML = Array(6).fill('<div class="skeleton-box" style="height: 54px;"></div>').join("");
+    }
+
+    const skSkillsCount = document.getElementById("ins-skills-count");
+    const skSkillsGrid = document.getElementById("ins-skills-grid");
+    if (skSkillsCount) skSkillsCount.textContent = "";
+    if (skSkillsGrid) {
+        skSkillsGrid.innerHTML = Array(4).fill('<div class="skeleton-box" style="height: 46px;"></div>').join("");
+    }
+
+    const skStatsCount = document.getElementById("ins-stats-count");
+    const skStatsGrid = document.getElementById("ins-stats-grid");
+    if (skStatsCount) skStatsCount.textContent = "";
+    if (skStatsGrid) {
+        skStatsGrid.innerHTML = Array(6).fill('<div class="skeleton-box" style="height: 42px;"></div>').join("");
+    }
+
+    const skBenchCard = document.getElementById("ins-benchmarks-card");
+    const skBenchList = document.getElementById("ins-benchmarks-list");
+    if (skBenchCard) skBenchCard.style.display = "none";
+    if (skBenchList) skBenchList.innerHTML = "";
+
+    const skBpCard = document.getElementById("ins-breakpoints-card");
+    const skBpList = document.getElementById("ins-breakpoints-list");
+    if (skBpCard) skBpCard.style.display = "none";
+    if (skBpList) skBpList.innerHTML = "";
+
+    const skRelicSets = document.getElementById("ins-relic-sets");
+    const skRelicPieces = document.getElementById("ins-relic-pieces");
+    if (skRelicSets) skRelicSets.innerHTML = '<div class="skeleton-line" style="width: 75%; height: 22px;"></div>';
+    if (skRelicPieces) {
+        skRelicPieces.innerHTML = Array(3).fill('<div class="skeleton-box" style="height: 76px;"></div>').join("");
+    }
     
-    // Abre a aba lateral
+    // Abre o Build Inspector full-screen
     inspector.classList.add("open");
     if (window.SakugaFX?.clearTransient) {
         window.SakugaFX.clearTransient();
@@ -1941,6 +2202,7 @@ async function inspectCharacter(gameId, char) {
         const res = await fetch(`/api/build/${gameId}/${encodeURIComponent(char.name)}`, { signal });
         const build = await res.json();
         if (reqId !== _inspectReqId || signal.aborted) return;
+        if (insBodyEl) insBodyEl.classList.remove("is-loading-build");
         
         // 0. Renderiza Constelações / Eidolons / Mindscapes
         const ranksCardEl = document.getElementById("ins-ranks-card");
@@ -2495,32 +2757,32 @@ async function inspectCharacter(gameId, char) {
                     bpBadge.textContent = bpData.cycles_summary || `${bpData.breakpoints.length} Metas de Combate`;
                 }
                 bpList.innerHTML = bpData.breakpoints.map(b => {
-                    const statusColor = b.is_reached ? "#10b981" : "#f59e0b";
+                    const statusColor = b.is_reached ? "#10b981" : "var(--char-element-accent, var(--game-accent, #38D6FF))";
                     const statusIcon = b.is_reached ? '<i class="fa-solid fa-circle-check"></i>' : '<i class="fa-solid fa-clock"></i>';
                     const barWidth = b.tier_progress !== undefined && b.tier_progress !== null ? Math.min(100, Math.max(0, b.tier_progress)) : 100;
-                    const barColor = b.is_reached ? "linear-gradient(90deg, #10b981, #34d399)" : "linear-gradient(90deg, #38bdf8, #818cf8)";
+                    const barColor = b.is_reached ? "#10b981" : "var(--char-element-accent, var(--game-accent, #38D6FF))";
                     
                     const tuningHtml = b.speed_tuning_tip ? `
-                        <div style="font-size: 11px; color: #cbd5e1; background: rgba(0,0,0,0.3); border-left: 2px solid #38bdf8; padding: 5px 8px; border-radius: 4px; margin-top: 6px; line-height: 1.4;">
-                            <i class="fa-solid fa-lightbulb" style="color: #fbbf24; margin-right: 4px;"></i><strong>${isEn ? "Tactical Sync:" : "Sincronia Tática:"}</strong> ${b.speed_tuning_tip}
+                        <div style="font-size: 11px; color: #cbd5e1; background: #0D0E11; border: 1px solid #2B303B; border-left: 2px solid var(--char-element-accent, var(--game-accent, #38D6FF)); padding: 6px 8px; border-radius: 0; margin-top: 6px; line-height: 1.4;">
+                            <i class="fa-solid fa-lightbulb" style="color: #F5B82E; margin-right: 4px;"></i><strong>${isEn ? "Tactical Sync:" : "Sincronia Tática:"}</strong> ${b.speed_tuning_tip}
                         </div>
                     ` : "";
 
                     return `
-                        <div style="padding: 10px 12px; background: rgba(15, 23, 42, 0.6); border-radius: 8px; border: 1px solid rgba(255,255,255,0.06);">
+                        <div class="bp-rpg-card" style="padding: 10px 12px; background: #1B1E24; border-radius: 0; border: 1px solid #2B303B; border-left: 3px solid ${barColor}; font-variant-numeric: tabular-nums;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                <span style="font-weight: 600; color: #ffffff; font-size: 12px;">${b.stat}</span>
-                                <span style="font-size: 12px; font-weight: 700; color: #38bdf8;">${b.current}</span>
+                                <span style="font-weight: 700; color: #F2F4F8; font-size: 12px;">${b.stat}</span>
+                                <span style="font-size: 12.5px; font-weight: 800; color: ${barColor}; font-variant-numeric: tabular-nums;">${b.current}</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: ${statusColor}; margin-bottom: 6px;">
                                 <span>${statusIcon}</span>
                                 <span>${b.status}</span>
                             </div>
-                            <div style="width: 100%; height: 5px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; margin-bottom: 6px;">
-                                <div style="width: ${barWidth}%; height: 100%; background: ${barColor}; border-radius: 4px; transition: width 0.3s ease;"></div>
+                            <div style="width: 100%; height: 6px; background: #0D0E11; border: 1px solid #2B303B; border-radius: 0; overflow: hidden; margin-bottom: 6px;">
+                                <div class="rpg-anim-bar" style="width: 100%; height: 100%; background: ${barColor}; transform-origin: left center; transform: scaleX(${(barWidth / 100).toFixed(4)}); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);"></div>
                             </div>
-                            <div style="font-size: 11px; color: #94a3b8; display: flex; justify-content: space-between;">
-                                <span><i class="fa-solid fa-bullseye" style="margin-right: 4px; color: #eab308;"></i>${b.next_goal}</span>
+                            <div style="font-size: 11px; color: #9BA1AE; display: flex; justify-content: space-between;">
+                                <span><i class="fa-solid fa-bullseye" style="margin-right: 4px; color: #F5B82E;"></i>${b.next_goal}</span>
                             </div>
                             ${tuningHtml}
                         </div>
@@ -2543,6 +2805,7 @@ async function inspectCharacter(gameId, char) {
         const isUnequipped = eqCount === 0 || rawGrade === "N/A";
         const overallGrade = isUnequipped ? "N/A" : rawGrade;
         const gradeClass = isUnequipped ? "badge-na" : `badge-${overallGrade.toLowerCase()}`;
+        updateInspectorSplashGrade(overallGrade, eqCount, gameId);
         const equippedInfo = ` (${eqCount}/${maxSlots} peças equipadas)`;
         const badgeContent = isUnequipped ? (isEn ? `No Gear (${eqCount}/${maxSlots})` : `Sem Equipamentos (${eqCount}/${maxSlots})`) : `${overallGrade} (${overallScore} pts)`;
         
@@ -2591,8 +2854,8 @@ async function inspectCharacter(gameId, char) {
                 const rawIcon = (equivalentLocalPiece && equivalentLocalPiece.icon) ? equivalentLocalPiece.icon : (piece.icon || cachedPiecePath);
                 
                 const iconHtml = `
-                    <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; overflow: hidden; position: relative;">
-                        <img class="relic-piece-icon" src="${rawIcon}" width="36" height="36" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" style="width: 100%; height: 100%; object-fit: cover;" alt="${piece.slot || ''}">
+                    <div style="width: 38px; height: 38px; border-radius: 0; background: #0D0E11; border: 1px solid #2B303B; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; overflow: hidden; position: relative;">
+                        <img class="relic-piece-icon" src="${rawIcon}" width="38" height="38" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" style="width: 100%; height: 100%; object-fit: cover;" alt="${piece.slot || ''}">
                         <div style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 16px;">${slotIconHtml}</div>
                     </div>
                 `;
@@ -2672,6 +2935,7 @@ async function inspectCharacter(gameId, char) {
                 
                 let pGrade = (equivalentLocalPiece && equivalentLocalPiece.grade) || piece.grade;
                 let pScore = (equivalentLocalPiece && equivalentLocalPiece.score !== undefined) ? equivalentLocalPiece.score : (piece.score !== undefined ? piece.score : 0);
+                row.setAttribute("data-relic-grade", String(pGrade || "na").toLowerCase());
                 let gradeHtml = "";
                 if (pGrade && pGrade !== "N/A") {
                     gradeHtml = `<span class="badge-relic badge-relic-${pGrade.toLowerCase()}">${pGrade}</span><span style="font-size: 10px; color: var(--text-secondary); margin-left: 6px; font-weight: 500;">Score: ${pScore}</span>`;
@@ -2696,6 +2960,7 @@ async function inspectCharacter(gameId, char) {
                 `;
                 piecesList.appendChild(row);
             });
+            window.UiMotion?.applyStagger(piecesList, ".relic-piece-row", 12);
         } else {
             const emptyPiecesEl = document.createElement("span");
             emptyPiecesEl.className = "text-muted";
@@ -2709,6 +2974,10 @@ async function inspectCharacter(gameId, char) {
         document.getElementById("ins-relic-sets").innerHTML = "Erro ao carregar.";
         document.getElementById("ins-stats-grid").innerHTML = "Erro ao carregar.";
         document.getElementById("ins-relic-pieces").innerHTML = "Erro ao carregar.";
+    } finally {
+        if (reqId === _inspectReqId && insBodyEl) {
+            insBodyEl.classList.remove("is-loading-build");
+        }
     }
 }
 
@@ -2717,14 +2986,39 @@ const btnCloseInspector = document.getElementById("btn-close-inspector");
 if (btnCloseInspector) btnCloseInspector.addEventListener("click", _closeIns);
 const inspectorOverlay = document.getElementById("inspector-overlay");
 if (inspectorOverlay) inspectorOverlay.addEventListener("click", _closeIns);
+const btnInsPrevChar = document.getElementById("btn-ins-prev-char");
+if (btnInsPrevChar) btnInsPrevChar.addEventListener("click", () => navigateInspectorChar(-1));
+const btnInsNextChar = document.getElementById("btn-ins-next-char");
+if (btnInsNextChar) btnInsNextChar.addEventListener("click", () => navigateInspectorChar(1));
 
-// Fechar modal ao pressionar a tecla Escape
+function _hasOpenSubModalAboveInspector() {
+    const qs = document.getElementById("quick-search-overlay");
+    if (qs && qs.classList.contains("open")) return true;
+    const modals = document.querySelectorAll(".modal-overlay, .pin-lock-overlay");
+    for (const m of modals) {
+        if (m.id === "inspector-overlay") continue;
+        if (m.style.display && m.style.display !== "none") return true;
+    }
+    return false;
+}
+
+// Navegação por setas (← / →) e fechar com Escape no Build Inspector full-screen
 window.addEventListener("keydown", (e) => {
+    const inspector = document.getElementById("build-inspector");
+    if (!inspector || !inspector.classList.contains("open")) return;
+    if (_hasOpenSubModalAboveInspector()) return;
+
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "SAKUGA-INPUT") return;
+
     if (e.key === "Escape") {
-        const inspector = document.getElementById("build-inspector");
-        if (inspector && inspector.classList.contains("open")) {
-            _closeIns();
-        }
+        _closeIns();
+    } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        navigateInspectorChar(-1);
+    } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        navigateInspectorChar(1);
     }
 });
 
@@ -2752,6 +3046,7 @@ if (typeof cleanHoyoverseText !== 'undefined') window.cleanHoyoverseText = clean
 if (typeof escapeHtml !== 'undefined') window.escapeHtml = escapeHtml;
 if (typeof hoyoTooltipInitialized !== 'undefined') window.hoyoTooltipInitialized = hoyoTooltipInitialized;
 if (typeof inspectCharacter !== 'undefined') window.inspectCharacter = inspectCharacter;
+if (typeof navigateInspectorChar !== 'undefined') window.navigateInspectorChar = navigateInspectorChar;
 if (typeof inspectorOverlay !== 'undefined') window.inspectorOverlay = inspectorOverlay;
 if (typeof loadRoster !== 'undefined') window.loadRoster = loadRoster;
 if (typeof setupHoyoCustomTooltip !== 'undefined') window.setupHoyoCustomTooltip = setupHoyoCustomTooltip;
