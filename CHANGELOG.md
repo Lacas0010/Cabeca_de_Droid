@@ -6,6 +6,29 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [6.0.0] / Release Standalone [v2.0.0] - 2026-12-18
+
+### Adicionado
+- **Arquitetura de Navegação em HUD Superior (`static/index.html`, `static/js/app.js`, `static/js/modules/i18n.js`, `static/css/rpg_motion.css`):**
+  - Substituição da sidebar fixa por HUD superior unificado com seletor global de jogo em blocos inclinados (`ZZZ` | `Genshin` | `HSR`), 6 abas principais (`01 Início`, `02 Personagens`, `03 Endgame`, `04 Gacha`, `05 Farm`, `06 Tier List`), busca rápida (`Ctrl+K`), atalhos de Códigos, Sync Global, idioma `PT`/`EN`, Configurações e Updater, além de drawer responsivo para viewports estreitos.
+- **Sistema de Animações GPU & Preferência de Movimento (`static/css/rpg_motion.css`, `static/js/modules/ui_motion.js`):**
+  - Cortina diagonal dupla (*action-cut wipe*) na troca de jogo, slide direcional entre abas com *ink bar* deslizante nas sub-abas, cascata com teto de `260ms`, *count-up* numérico, View Transitions API com fallback CSS e seletor `Completas` / `Reduzidas` em `#tab-config` persistido em `localStorage` (`data-motion`).
+
+### Alterado
+- **Redesign Visual "Menu de RPG / Action-Cut" (`static/style.css`, `static/css/team_card.css`, `static/css/endgame_strategy.css`, `static/css/gacha.css`, `static/css/help_security.css`):**
+  - Remoção de `border-radius` arredondados de dashboard e roxo/índigo hardcoded em favor de cantos chanfrados (`clip-path`), tarjas laterais sólidas, Stage Banners numerados (`01`–`06`), marca d'água tipográfica por jogo e variáveis dinâmicas de acento (`--game-accent`, `--char-element-accent`).
+  - **Início (`#tab-home`):** layout assimétrico em 2 colunas com barras segmentadas estilo HP/SP no Monitor de Energia, banners chanfrados das 3 contas, Resumo Diário e Radar de Resets.
+  - **Build Inspector em Tela Cheia (`#build-inspector`):** abertura imersiva com faixa diagonal esquerda para a Splash Art oficial, faixa horizontal superior de troca rápida e navegação por setas `←`/`→` com *cut-in*, constelações/eidolons/mindscapes compactos em linha e acento elemental dinâmico.
+  - **Endgame, Gacha, Farm & Tier List:** trilho de modos e blocos de confronto VS no Endgame, barras e rank stamps no Team Matcher, marcadores de Soft Pity e chips early/hard no tracker UIGF/SRGF, vitrine **God Roll** vs. **Cursed Roll** no Luck Index e selos inclinados (`SSS`–`D`) na Tier List.
+  - **Card da Build Exportado (`static/js/modules/card_exporter.js`):** adoção da faixa diagonal de Splash Art, `drawChamferRect` nas peças, selo inclinado de nota geral e filete elemental mantendo saída `2400 × 1350 px`.
+
+### Corrigido
+- **Breakpoints de Recarga de Energia (`static/js/modules/roster.js`):** correção no parsing/binding da barra de `Recarga de Energia (ER)` que exibia `0.0%` mesmo com ER acima de `100%`.
+- **Troca Rápida no Build Inspector (`static/js/modules/roster.js`):** limpeza imediata da coluna direita durante `←`/`→` ou clique na strip para evitar mistura visual de arma, talentos e peças do personagem anterior.
+- **Carregamento automático de `06 Tier List` & contraste de sub-abas (`static/js/modules/farming.js`, `static/css/rpg_motion.css`):** disparo automático de `loadAuditReport` ao abrir `Tier List` e destaque sólido da borda ativa nas `sakuga-tabs`.
+
+---
+
 ## [5.13.0] / Release Standalone [v1.9.0] - 2026-12-17
 
 ### Adicionado

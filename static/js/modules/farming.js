@@ -2193,6 +2193,11 @@ window.switchAuditSubView = function(viewName) {
     if (viewName === "tierlist") {
         if (viewTierlist) viewTierlist.style.display = "block";
         if (viewGaps) viewGaps.style.display = "none";
+        const aTabs = document.getElementById("audit-game-tabs");
+        const targetGame = window.currentAuditGameId || aTabs?.value || window.activeGlobalGame || "hsr";
+        if (typeof window.loadAuditReport === "function") {
+            window.loadAuditReport(targetGame, "tab-audit-report-body");
+        }
     } else {
         if (viewTierlist) viewTierlist.style.display = "none";
         if (viewGaps) viewGaps.style.display = "block";

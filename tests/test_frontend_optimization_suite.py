@@ -179,7 +179,7 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         self.assertIn("css/team_card.css?v=2.2", html)
         self.assertIn("style.css?v=43.0", html)
         self.assertIn("css/rpg_revamp.css?v=4.0", html)
-        self.assertIn("css/rpg_motion.css?v=2.2", html)
+        self.assertIn("css/rpg_motion.css?v=2.3", html)
         self.assertIn("js/app.js?v=69.0", html)
 
         gacha_css = _read(CSS_DIR / "gacha.css")
@@ -206,7 +206,7 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
             "card_exporter.js?v=5.0",
             "build_comparator.js?v=39.0",
             "chat_rag.js?v=27.0",
-            "farming.js?v=33.0",
+            "farming.js?v=33.1",
             "quick_search.js?v=3.0",
             "gacha_sim.js?v=35.0",
             "gacha_tracker.js?v=28.0",
