@@ -16,6 +16,25 @@ O **Cabeça de Droid** é um app local feito para analisar builds, acompanhar ga
 > [!NOTE]
 > **Origem do nome:** "Cabeça de Droid" faz referência à lore de *Honkai: Star Rail*: o apelido dado por Herta a **Nous**, o Aeon da Erudição.
 
+<p align="center">
+  <img src="docs/screenshots/01_home.webp" alt="Tela inicial do Cabeça de Droid com Monitor de Energia, Daily Notes e Radar Unificado de Resets" width="100%">
+</p>
+
+---
+
+## Capturas de tela
+
+| Build Inspector (Tela Cheia) | `03 Endgame` — Ciclo Atual (`Cost` & `RV`) |
+| :---: | :---: |
+| ![Build Inspector em tela cheia com Splash Art diagonal, Eidolons e Rastros](docs/screenshots/02_build_inspector.webp) | ![Endgame MoC com 3 lados, selos de Cost, média RV e retratos com badges nos 4 cantos](docs/screenshots/03_endgame_cycle.webp) |
+| **`03 Endgame` — Analytics, MVPs & Núcleos** | **`03 Endgame` — Simulador de Action Value (HSR)** |
+| ![Analytics de Endgame com KPIs, evolução por ciclo em SVG, MVPs e núcleos mais usados](docs/screenshots/04_endgame_analytics.webp) | ![Timeline SVG de Action Value (Ciclo 0 e Ciclo 1) e alertas de breakpoint de VEL](docs/screenshots/05_endgame_av_planner.webp) |
+
+<p align="center">
+  <b><code>04 Gacha</code> — Analytics, Hall da Fama & Evolução do Pity 5★ (MA5)</b><br>
+  <img src="docs/screenshots/06_gacha_hub.webp" alt="Hub de Gacha com Hall da Fama e gráfico SVG de evolução do Pity 5 estrelas com média móvel" width="90%">
+</p>
+
 ---
 
 ## Como baixar e rodar no Windows (`.exe`)

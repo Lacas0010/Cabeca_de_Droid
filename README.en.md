@@ -16,6 +16,25 @@
 > [!NOTE]
 > **Name origin:** "Cabeça de Droid" (Droid Head) comes from *Honkai: Star Rail* lore: Herta's nickname for **Nous**, the Aeon of Erudition.
 
+<p align="center">
+  <img src="docs/screenshots/01_home.webp" alt="Cabeça de Droid Home screen with Energy Monitor, Daily Notes, and Unified Reset Radar" width="100%">
+</p>
+
+---
+
+## Screenshots
+
+| Full-Screen Build Inspector | `03 Endgame` — Current Cycle (`Cost` & `RV`) |
+| :---: | :---: |
+| ![Full-screen Build Inspector with diagonal Splash Art, Eidolons, and Traces](docs/screenshots/02_build_inspector.webp) | ![Endgame MoC with 3 sides, Cost badges, average RV, and 4-corner portrait badges](docs/screenshots/03_endgame_cycle.webp) |
+| **`03 Endgame` — Analytics, MVPs & Cores** | **`03 Endgame` — HSR Action Value Simulator** |
+| ![Endgame Analytics with KPIs, SVG cycle evolution, MVP ranking, and synergy cores](docs/screenshots/04_endgame_analytics.webp) | ![HSR Action Value SVG timeline (Cycle 0 and Cycle 1) and SPD breakpoint alerts](docs/screenshots/05_endgame_av_planner.webp) |
+
+<p align="center">
+  <b><code>04 Gacha</code> — Analytics, Hall of Fame & 5★ Pity Evolution (MA5)</b><br>
+  <img src="docs/screenshots/06_gacha_hub.webp" alt="Gacha Hub with Hall of Fame and 5-star Pity Evolution SVG chart with moving average" width="90%">
+</p>
+
 ---
 
 ## How to download and run on Windows (`.exe`)
