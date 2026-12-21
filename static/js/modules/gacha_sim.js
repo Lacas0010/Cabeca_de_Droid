@@ -1323,6 +1323,25 @@ window.runGachaSimulation = async function() {
             );
         }
 
+        const verdictStamp = document.getElementById("tab-gacha-verdict-stamp");
+        if (verdictStamp) {
+            const sr = Number(data.success_rate) || 0;
+            let vCls = "is-red";
+            let vTxt = isEn ? "RISKY" : "ARRISCADO";
+            if (sr >= 95) { vCls = "is-green"; vTxt = isEn ? "LOCKED" : "SEGURO"; }
+            else if (sr >= 75) { vCls = "is-accent"; vTxt = isEn ? "FAVORED" : "FAVORÁVEL"; }
+            else if (sr >= 45) { vCls = "is-amber"; vTxt = "50/50"; }
+            verdictStamp.className = `rpg-stamp ${vCls}`;
+            verdictStamp.innerHTML = `<span>${vTxt}</span>`;
+        }
+
+        const pctMap = data.percentiles || null;
+        [["tab-gacha-p25", "p25"], ["tab-gacha-p50", "p50"], ["tab-gacha-p75", "p75"], ["tab-gacha-p90", "p90"]].forEach(([elId, key]) => {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            el.innerText = pctMap && pctMap[key] !== undefined && pctMap[key] !== null ? `${pctMap[key]}` : "—";
+        });
+
         const summaryEl = document.getElementById("tab-gacha-target-summary");
         const terms = window.getGachaTerms(gameId, bannerType);
 
@@ -1954,7 +1973,7 @@ window.renderGachaForecastResult = function(data) {
 
     if (listEl) {
         const items = [
-            { icon: "fa-solid fa-wallet", color: "#a855f7", label: `Saldo Atual Guardado`, pulls: inc.current_pulls, gems: inc.current_gems_equiv },
+            { icon: "fa-solid fa-wallet", color: "var(--game-accent, #F5B82E)", label: isEn ? "Current Saved Pulls" : "Saldo Atual Guardado", pulls: inc.current_pulls, gems: inc.current_gems_equiv },
             { icon: "fa-solid fa-calendar-check", color: "#38bdf8", label: inc.daily_f2p?.label, pulls: inc.daily_f2p?.pulls, gems: inc.daily_f2p?.gems },
             ...(inc.daily_pass?.active ? [{ icon: "fa-solid fa-moon", color: "#fbbf24", label: inc.daily_pass?.label, pulls: inc.daily_pass?.pulls, gems: inc.daily_pass?.gems }] : []),
             ...(inc.battle_pass?.active ? [{ icon: "fa-solid fa-award", color: "#ec4899", label: inc.battle_pass?.label, pulls: inc.battle_pass?.pulls, gems: Math.round(inc.battle_pass?.pulls * 160) }] : []),
@@ -1964,14 +1983,14 @@ window.renderGachaForecastResult = function(data) {
         ];
 
         listEl.innerHTML = items.map(item => `
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
-                <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="rpg-op-row forecast-income-row" style="border-left-color: ${item.color};">
+                <div class="forecast-income-left">
                     <i class="${item.icon}" style="color: ${item.color}; font-size: 13px;"></i>
-                    <span style="color: #cbd5e1;">${item.label}</span>
+                    <span>${item.label}</span>
                 </div>
-                <div style="text-align: right;">
-                    <strong style="color: #fff; font-size: 13px;">+${item.pulls} tiros</strong>
-                    <span style="font-size: 10px; color: var(--text-muted); display: block;">(${item.gems?.toLocaleString()} gemas)</span>
+                <div class="forecast-income-right">
+                    <strong>+${item.pulls} ${isEn ? "pulls" : "tiros"}</strong>
+                    <span>(${item.gems?.toLocaleString()} ${isEn ? "gems" : "gemas"})</span>
                 </div>
             </div>
         `).join('');
@@ -2268,8 +2287,8 @@ window.loadGachaGoals = async function(gameFilter = "all") {
                      data-target-days="${targetDays}"
                      data-cur-pulls="${g.current_pulls || 0}"
                      data-proj-pulls="${g.projected_pulls || 0}"
-                     style="background: #14161A; border: 1px solid #2B303B; border-top: 3px solid ${col}; border-radius: 0; padding: 16px; box-shadow: 4px 4px 0 rgba(0,0,0,0.45); display: flex; flex-direction: column; justify-content: space-between; font-variant-numeric: tabular-nums;">
-                    <div>
+                     style="border-left-color: ${col};">
+                    <div class="goal-strip-main">
                         <!-- Cabeçalho com Ícone e Meta -->
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px;">
                             <div style="display: flex; align-items: center; gap: 10px;">
@@ -2279,96 +2298,64 @@ window.loadGachaGoals = async function(gameFilter = "all") {
                                     <h4 style="margin: 2px 0 0 0; color: #F2F4F8; font-size: 16px; font-weight: 800; line-height: 1.2;">${g.character_name}</h4>
                                 </div>
                             </div>
-                            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
-                                <span style="font-size: 11px; font-weight: 800; background: ${col}22; color: ${col}; padding: 3px 9px; border-radius: 0; border: 1px solid ${col}; white-space: nowrap;">
-                                    Meta ${g.target_rank_str}
-                                </span>
-                                <span style="font-size: 10px; font-weight: 700; color: #F5B82E; background: rgba(245, 184, 46, 0.14); border: 1px solid rgba(245, 184, 46, 0.4); padding: 2px 8px; border-radius: 0; white-space: nowrap;">
-                                    <i class="fa-solid fa-clock"></i> ${phaseNum}ª Fase (${bannerTimeStr})
-                                </span>
+                            <div class="goal-strip-badges">
+                                <span class="rpg-stamp" style="border-color: ${col}; color: ${col}; background: ${col}1f;"><span>${isEn ? "Goal" : "Meta"} ${g.target_rank_str}</span></span>
+                                <span class="rpg-stamp is-gold"><span><i class="fa-solid fa-clock"></i> ${phaseNum}${isEn ? "P" : "ªF"} ${bannerTimeStr}</span></span>
                             </div>
                         </div>
 
-                        <!-- Painel do Cronômetro em Tempo Real (Correndo até a Atualização / Banner) -->
-                        <div style="background: #1B1E24; border: 1px solid #2B303B; border-left: 3px solid var(--game-accent, #38D6FF); border-radius: 0; padding: 12px; margin-bottom: 12px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; flex-wrap: wrap;">
-                                <span style="font-size: 10px; font-weight: 700; color: #9BA1AE; text-transform: uppercase; letter-spacing: 0.5px;">
-                                    <i class="fa-solid fa-stopwatch" style="color: var(--game-accent, #38D6FF);"></i> Tempo até o Banner / Atualização
-                                </span>
-                                <span class="goal-live-status-badge" style="font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 0; background: var(--game-accent-soft, rgba(56, 214, 255, 0.14)); color: var(--game-accent, #38D6FF); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.4));">
-                                    <i class="fa-solid fa-hourglass-half fa-spin" style="animation-duration: 3s;"></i> Correndo o Tempo
-                                </span>
+                        <!-- Cronômetro em Tempo Real + Progresso (Mission Strip) -->
+                        <div class="goal-strip-timer-box">
+                            <div class="goal-strip-timer-head">
+                                <span class="goal-strip-timer-kicker"><i class="fa-solid fa-stopwatch"></i> ${isEn ? "Time to Banner" : "Tempo até o Banner"}</span>
+                                <span class="goal-live-status-badge rpg-stamp is-accent"><span>${isEn ? "LIVE" : "AO VIVO"}</span></span>
                             </div>
-
-                            <!-- Relógio Digital Regressivo -->
-                            <div class="goal-live-countdown-val" style="font-family: 'Outfit', monospace; font-size: 20px; font-weight: 800; color: #F2F4F8; letter-spacing: 0.5px; margin: 4px 0;">
-                                ${isArrived ? '<i class="fa-solid fa-champagne-glasses"></i> O DIA DA ATUALIZAÇÃO CHEGOU!' : '--d --h --m --s'}
+                            <div class="goal-live-countdown-val">
+                                ${isArrived ? (isEn ? 'UPDATE ARRIVED!' : 'ATUALIZAÇÃO CHEGOU!') : '--d --h --m --s'}
                             </div>
-                            <div class="goal-live-days-summary" style="font-size: 11px; color: #9BA1AE; margin-bottom: 8px;">
-                                Calculando progresso diário...
-                            </div>
-
-                            <!-- Barra de Progresso do Tempo -->
-                            <div>
-                                <div style="display: flex; justify-content: space-between; font-size: 10px; color: #cbd5e1; margin-bottom: 3px;">
-                                    <span>Progresso Temporal até a Atualização:</span>
-                                    <strong class="goal-live-time-pct" style="color: var(--game-accent, #38D6FF);">${timePct}%</strong>
+                            <div class="goal-live-days-summary">${isEn ? "Calculating progress..." : "Calculando progresso..."}</div>
+                            <div class="goal-strip-progress-row">
+                                <div class="goal-strip-progress-lbl">
+                                    <span>${isEn ? "Timeline" : "Progresso Temporal"}</span>
+                                    <strong class="goal-live-time-pct">${timePct}%</strong>
                                 </div>
-                                <div class="gacha-dist-bar-track" style="height: 6px; background: #0D0E11; border: 1px solid #2B303B;">
-                                    <div class="gacha-dist-bar-fill goal-live-time-bar" style="width: ${timePct}%; background: var(--game-accent, #38D6FF); transition: width 0.5s ease;"></div>
-                                </div>
-                            </div>
-
-                            <!-- Datas de Criação e de Chegada do Banner -->
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #2B303B; font-size: 10px;">
-                                <div>
-                                    <span style="color: var(--text-muted); display: block;"><i class="fa-regular fa-calendar-plus" style="color: #9BA1AE;"></i> Criado em:</span>
-                                    <strong style="color: #e2e8f0;">${createdFormatted}</strong>
-                                </div>
-                                <div style="text-align: right;">
-                                    <span style="color: var(--text-muted); display: block;"><i class="fa-solid fa-rocket" style="color: #F5B82E;"></i> Chegada do Banner:</span>
-                                    <strong style="color: #F5B82E;">${targetFormatted}</strong>
+                                <div class="gacha-dist-bar-track">
+                                    <div class="gacha-dist-bar-fill goal-live-time-bar" style="width: ${timePct}%; background: var(--game-accent, #38D6FF);"></div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Barra de Probabilidade Monte Carlo -->
-                        <div style="margin: 10px 0 12px 0;">
-                            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
-                                <span style="color: var(--text-muted);">Probabilidade Calculada:</span>
-                                <strong style="color: ${col};">${chance}%</strong>
+                        <!-- Telemetria da Meta (Chance / Tiros / Pity / Datas) -->
+                        <div class="goal-strip-metrics">
+                            <div class="rpg-telemetry-cell" style="border-top-color: ${col};">
+                                <span class="rpg-telemetry-lbl">${isEn ? "Chance" : "Chance"}</span>
+                                <span class="rpg-telemetry-val" style="color: ${col};">${chance}%</span>
+                                <div class="gacha-dist-bar-track" style="height: 5px; margin-top: 2px;">
+                                    <div class="gacha-dist-bar-fill target-reached" style="width: ${chance}%; background: ${col};"></div>
+                                </div>
                             </div>
-                            <div class="gacha-dist-bar-track" style="height: 8px; background: #0D0E11; border: 1px solid #2B303B;">
-                                <div class="gacha-dist-bar-fill target-reached" style="width: ${chance}%; background: ${col};"></div>
+                            <div class="rpg-telemetry-cell is-gold">
+                                <span class="rpg-telemetry-lbl">${isEn ? "Pulls Plan" : "Tiros (Plano)"}</span>
+                                <span class="rpg-telemetry-val">${g.current_pulls} ➔ ${g.projected_pulls}</span>
+                                <span class="goal-live-pulls-now rpg-telemetry-sub">~${pullsNow} ${isEn ? "today" : "hoje"}</span>
                             </div>
-                        </div>
-
-                        <!-- Resumo dos Dados -->
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; margin-bottom: 12px;">
-                            <div>
-                                <span style="color: var(--text-muted); display: block;">Tiros (Início ➔ Banner):</span>
-                                <strong style="color: #fbbf24; font-size: 12px;">${g.current_pulls} ➔ ${g.projected_pulls} tiros</strong>
-                                <span class="goal-live-pulls-now" style="display: block; font-size: 10px; color: #38bdf8; font-weight: 600;">~${pullsNow} tiros hoje</span>
+                            <div class="rpg-telemetry-cell is-cyan">
+                                <span class="rpg-telemetry-lbl">${isEn ? "Initial Pity" : "Pity Inicial"}</span>
+                                <span class="rpg-telemetry-val">${g.current_pity}</span>
+                                <span class="rpg-telemetry-sub">${g.is_guaranteed ? (isEn ? 'Guaranteed' : 'Garantido') : '50/50'}</span>
                             </div>
-                            <div>
-                                <span style="color: var(--text-muted); display: block;">Prazo Planejado:</span>
-                                <strong style="color: #38bdf8; font-size: 12px;">${targetDays} dias totais</strong>
-                            </div>
-                            <div>
-                                <span style="color: var(--text-muted); display: block;">Pity Inicial:</span>
-                                <strong style="color: #cbd5e1;">${g.current_pity} (${g.is_guaranteed ? 'Garantido' : '50/50'})</strong>
-                            </div>
-                            <div>
-                                <span style="color: var(--text-muted); display: block;">Passe da Lua/Exp:</span>
-                                <strong style="color: ${g.has_daily_pass ? '#34d399' : '#94a3b8'};">${g.has_daily_pass ? 'Ativo (+90/d)' : 'Inativo'}</strong>
+                            <div class="rpg-telemetry-cell is-muted">
+                                <span class="rpg-telemetry-lbl">${isEn ? "Arrival" : "Chegada"}</span>
+                                <span class="rpg-telemetry-val" style="font-size: 12px;">${targetFormatted}</span>
+                                <span class="rpg-telemetry-sub">${targetDays}${isEn ? "d plan" : "d plano"} · ${createdFormatted}</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Botões de Ação -->
-                    <div style="display: flex; gap: 8px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px;">
-                        <sakuga-button onclick="window.deleteGachaGoal(${g.id})" variant="secondary" class="sk-xs sk-accent-danger" style="flex: 1;">
-                            <i class="fa-solid fa-trash-can"></i> Excluir Meta
+                    <!-- Ação de Excluir -->
+                    <div class="goal-strip-actions">
+                        <sakuga-button onclick="window.deleteGachaGoal(${g.id})" variant="secondary" class="sk-xs sk-accent-danger" title="${isEn ? "Delete Goal" : "Excluir Meta"}">
+                            <i class="fa-solid fa-trash-can"></i> <span>${isEn ? "Delete" : "Excluir"}</span>
                         </sakuga-button>
                     </div>
                 </div>
@@ -2524,9 +2511,9 @@ function renderSubstatsPillList(substatsAnalyzed, rawFallbackStr) {
         return `
             <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
                 ${substatsAnalyzed.map(sub => `
-                    <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid ${sub.status_color}55; border-radius: 8px; padding: 4px 8px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px;">
-                        <span style="color: #f8fafc; font-weight: 600;">${sub.raw_text}</span>
-                        <span style="color: ${sub.status_color}; font-weight: 700; background: ${sub.status_color}22; padding: 2px 6px; border-radius: 4px; font-size: 10px; border: 1px solid ${sub.status_color}44;">
+                    <div style="background: #14161A; border: 1px solid #2B303B; border-left: 2px solid ${sub.status_color}; border-radius: 0; padding: 4px 8px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums;">
+                        <span style="color: #F2F4F8; font-weight: 700;">${sub.raw_text}</span>
+                        <span style="color: ${sub.status_color}; font-weight: 800; background: #0D0E11; padding: 2px 6px; border-radius: 0; font-size: 10px; border: 1px solid ${sub.status_color}; font-variant-numeric: tabular-nums;">
                             ${window.translateLuckBadgeText(sub.status_badge)}
                         </span>
                     </div>
@@ -2638,135 +2625,123 @@ window.renderLuckDashboard = function(data) {
         : `<i class="fa-solid fa-clover" style="color: #10b981;"></i>`;
 
     let html = `
-        <!-- HERO CARDS (3 COLUNAS) -->
-        <div class="luck-hero-grid">
-            <!-- CARD 1: SORTE GERAL DA CONTA -->
-            <div class="luck-overview-card">
-                <div style="font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                    <span>${isEn ? "Account Luck Score" : "Pontuação de Sorte da Conta"}</span>
-                    ${luckResourceIcons}
-                </div>
-                <div class="luck-gauge-box">
-                    <div class="luck-gauge-value" id="luck-gauge-overall-val">${data.overall_account_luck}%</div>
-                    <div style="font-size: 14px; font-weight: 700; color: #f8fafc; margin-top: 4px;">${window.translateLuckBadgeText(data.luck_title)}</div>
-                    <div style="display: inline-block; padding: 3px 12px; border-radius: 0; font-size: 11px; font-weight: 800; background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); margin-top: 8px;">
-                        ${window.translateLuckBadgeText(data.luck_badge)}
-                    </div>
-                </div>
-                <div style="font-size: 12px; color: #9BA1AE; text-align: center;">
-                    ${isEn ? `Based on ${data.total_relics_analyzed} equipped relics` : `Baseado em ${data.total_relics_analyzed} relíquias equipadas`}
-                </div>
-            </div>
-
-            <!-- CARD 2: GOD ROLL DA CONTA -->
-            <div class="luck-overview-card god-roll-card">
-                <div style="font-size: 12px; color: #F5B82E; text-transform: uppercase; letter-spacing: 1px; font-weight: 800; display: flex; align-items: center; justify-content: space-between;">
-                    <span>🏆 ${isEn ? "Luckiest Piece (God Roll)" : "A Peça Mais Sortuda (God Roll)"}</span>
-                    <span style="font-size: 10.5px; background: rgba(245, 184, 46, 0.2); color: #F5B82E; border: 1px solid #F5B82E; padding: 2px 8px; border-radius: 0; font-weight: 900;">TOP #1</span>
+        <!-- PÔSTER SPLIT-SCREEN 50/50: GOD ROLL // CURSED ROLL -->
+        <section class="rpg-split-poster luck-split-poster">
+            <!-- METADE ESQUERDA: GOD ROLL #1 -->
+            <div class="rpg-split-half is-left luck-overview-card god-roll-card">
+                <span class="rpg-split-wm" aria-hidden="true">${god ? `${god.luck_score}%` : '--'}</span>
+                <div class="luck-poster-head">
+                    <span class="rpg-stamp is-gold-solid"><span><i class="fa-solid fa-crown"></i> ${isEn ? "GOD ROLL #1" : "GOD ROLL #1"}</span></span>
+                    ${god ? `<span class="rpg-stamp is-green"><span>RV ${god.total_rv}</span></span>` : ''}
                 </div>
                 ${god ? `
-                <div style="display: flex; align-items: center; gap: 14px; margin: 12px 0;">
-                    <img src="${god.character_icon || '/assets/logo.png'}" width="54" height="54" loading="lazy" decoding="async" style="width: 54px; height: 54px; border-radius: 0; border: 2px solid #F5B82E; object-fit: cover; flex-shrink: 0; background: #0D0E11;" alt="${god.character_name}">
-                    <div style="flex: 1; min-width: 0;">
-                        <div style="font-size: 16px; font-weight: 800; color: #F2F4F8;">${god.character_name}</div>
-                        <div style="display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap;">
-                            ${god.relic_icon ? `<img src="${god.relic_icon}" width="32" height="32" loading="lazy" decoding="async" style="width: 32px; height: 32px; object-fit: contain; background: #0D0E11; border-radius: 0; border: 1px solid rgba(245, 184, 46, 0.45); padding: 2px;" alt="">` : ''}
-                            <span style="font-size: 11px; font-weight: 800; color: #F5B82E; background: rgba(245, 184, 46, 0.16); padding: 3px 9px; border-radius: 0; border: 1px solid rgba(245, 184, 46, 0.45); display: inline-flex; align-items: center; gap: 4px;">
-                                ${window.translateSlotText(god.slot_display || god.slot)}
-                            </span>
-                            <span style="font-size: 12px; color: #e2e8f0; font-weight: 500;">${window.translateRelicName(god.relic_name, window.translateSlotText(god.slot_display))}</span>
+                <div class="luck-poster-piece">
+                    <img src="${god.character_icon || '/assets/logo.png'}" class="luck-poster-char-img is-gold" width="56" height="56" loading="lazy" decoding="async" alt="${god.character_name}">
+                    <div class="luck-poster-piece-info">
+                        <strong>${god.character_name}</strong>
+                        <div class="luck-poster-relic-line">
+                            ${god.relic_icon ? `<img src="${god.relic_icon}" class="luck-poster-relic-img is-gold" width="28" height="28" loading="lazy" decoding="async" alt="">` : ''}
+                            <span class="rpg-stamp is-gold"><span>${window.translateSlotText(god.slot_display || god.slot)}</span></span>
+                            <span>${window.translateRelicName(god.relic_name, window.translateSlotText(god.slot_display))}</span>
                         </div>
-                        <div style="font-size: 11px; color: #cbd5e1;">${isEn ? "Main Stat:" : "Atributo Principal:"} <strong style="color: var(--game-accent, #38D6FF);">${god.main_stat}</strong></div>
+                        <div class="luck-poster-mainstat">${isEn ? "Main:" : "Principal:"} <strong style="color: var(--game-accent, #38D6FF);">${god.main_stat}</strong></div>
                     </div>
                 </div>
-                <div style="background: #0D0E11; border: 1px solid #2B303B; padding: 10px; border-radius: 0; font-size: 11px; color: #e2e8f0; margin-bottom: 10px;">
-                    <div style="font-weight: 700; color: #9BA1AE; margin-bottom: 4px;">${isEn ? "Substats & Roll Assessment:" : "Avaliação de Substatus & Rolagens:"}</div>
+                <div class="luck-poster-subs">
                     ${renderSubstatsPillList(god.substats_analyzed, god.substats_str)}
                 </div>
-                <div style="display: flex; justify-content: space-between; align-items: center; font-variant-numeric: tabular-nums;">
-                    <span style="font-size: 12px; color: #34d399; font-weight: 800;">${isEn ? "Luck:" : "Sorte:"} ${god.luck_score}% (${window.translateLuckBadgeText(god.luck_badge)})</span>
-                    <span style="font-size: 11px; color: #9BA1AE;">Roll Value (RV): ${god.total_rv}</span>
+                <div class="luck-poster-foot">
+                    <span class="luck-poster-score is-gold">${god.luck_score}%</span>
+                    <span class="rpg-stamp is-green"><span>${window.translateLuckBadgeText(god.luck_badge)}</span></span>
                 </div>
                 ` : `<div style="color:#9BA1AE;">${isEn ? "No piece found" : "Nenhuma peça encontrada"}</div>`}
             </div>
 
-            <!-- CARD 3: CURSED ROLL DA CONTA -->
-            <div class="luck-overview-card cursed-roll-card">
-                <div style="font-size: 12px; color: #f87171; text-transform: uppercase; letter-spacing: 1px; font-weight: 800; display: flex; align-items: center; justify-content: space-between;">
-                    <span>💀 ${isEn ? "Most Cursed Piece" : "A Peça Mais Amaldiçoada"}</span>
-                    <span style="font-size: 10.5px; background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; padding: 2px 8px; border-radius: 0; font-weight: 900;">CURSED</span>
+            <div class="rpg-split-slash" aria-hidden="true"></div>
+
+            <!-- METADE DIREITA: CURSED ROLL -->
+            <div class="rpg-split-half is-right luck-overview-card cursed-roll-card">
+                <span class="rpg-split-wm" aria-hidden="true">${cursed ? `${cursed.luck_score}%` : '--'}</span>
+                <div class="luck-poster-head">
+                    <span class="rpg-stamp is-red-solid"><span><i class="fa-solid fa-skull"></i> ${isEn ? "CURSED ROLL" : "CURSED ROLL"}</span></span>
+                    ${cursed ? `<span class="rpg-stamp is-red"><span>RV ${cursed.total_rv}</span></span>` : ''}
                 </div>
                 ${cursed ? `
-                <div style="display: flex; align-items: center; gap: 14px; margin: 12px 0;">
-                    <img src="${cursed.character_icon || '/assets/logo.png'}" width="54" height="54" loading="lazy" decoding="async" style="width: 54px; height: 54px; border-radius: 0; border: 2px solid #ef4444; object-fit: cover; flex-shrink: 0; background: #0D0E11;" alt="${cursed.character_name}">
-                    <div style="flex: 1; min-width: 0;">
-                        <div style="font-size: 16px; font-weight: 800; color: #F2F4F8;">${cursed.character_name}</div>
-                        <div style="display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap;">
-                            ${cursed.relic_icon ? `<img src="${cursed.relic_icon}" width="32" height="32" loading="lazy" decoding="async" style="width: 32px; height: 32px; object-fit: contain; background: #0D0E11; border-radius: 0; border: 1px solid rgba(239, 68, 68, 0.45); padding: 2px;" alt="">` : ''}
-                            <span style="font-size: 11px; font-weight: 800; color: #f87171; background: rgba(239, 68, 68, 0.16); padding: 3px 9px; border-radius: 0; border: 1px solid rgba(239, 68, 68, 0.45); display: inline-flex; align-items: center; gap: 4px;">
-                                ${window.translateSlotText(cursed.slot_display || cursed.slot)}
-                            </span>
-                            <span style="font-size: 12px; color: #e2e8f0; font-weight: 500;">${window.translateRelicName(cursed.relic_name, window.translateSlotText(cursed.slot_display))}</span>
+                <div class="luck-poster-piece">
+                    <img src="${cursed.character_icon || '/assets/logo.png'}" class="luck-poster-char-img is-red" width="56" height="56" loading="lazy" decoding="async" alt="${cursed.character_name}">
+                    <div class="luck-poster-piece-info">
+                        <strong>${cursed.character_name}</strong>
+                        <div class="luck-poster-relic-line">
+                            ${cursed.relic_icon ? `<img src="${cursed.relic_icon}" class="luck-poster-relic-img is-red" width="28" height="28" loading="lazy" decoding="async" alt="">` : ''}
+                            <span class="rpg-stamp is-red"><span>${window.translateSlotText(cursed.slot_display || cursed.slot)}</span></span>
+                            <span>${window.translateRelicName(cursed.relic_name, window.translateSlotText(cursed.slot_display))}</span>
                         </div>
-                        <div style="font-size: 11px; color: #cbd5e1;">${isEn ? "Main Stat:" : "Atributo Principal:"} <strong style="color: #f87171;">${cursed.main_stat}</strong></div>
+                        <div class="luck-poster-mainstat">${isEn ? "Main:" : "Principal:"} <strong style="color: #F87171;">${cursed.main_stat}</strong></div>
                     </div>
                 </div>
-                <div style="background: #0D0E11; border: 1px solid #2B303B; padding: 10px; border-radius: 0; font-size: 11px; color: #e2e8f0; margin-bottom: 10px;">
-                    <div style="font-weight: 700; color: #9BA1AE; margin-bottom: 4px;">${isEn ? "Substats & Roll Assessment:" : "Avaliação de Substatus & Rolagens:"}</div>
+                <div class="luck-poster-subs">
                     ${renderSubstatsPillList(cursed.substats_analyzed, cursed.substats_str)}
                 </div>
-                <div style="display: flex; justify-content: space-between; align-items: center; font-variant-numeric: tabular-nums;">
-                    <span style="font-size: 12px; color: #ef4444; font-weight: 800;">${isEn ? "Luck:" : "Sorte:"} ${cursed.luck_score}% (${window.translateLuckBadgeText(cursed.luck_badge)})</span>
-                    <span style="font-size: 11px; color: #9BA1AE;">Roll Value (RV): ${cursed.total_rv}</span>
+                <div class="luck-poster-foot">
+                    <span class="luck-poster-score is-red">${cursed.luck_score}%</span>
+                    <span class="rpg-stamp is-red"><span>${window.translateLuckBadgeText(cursed.luck_badge)}</span></span>
                 </div>
                 ` : `<div style="color:#9BA1AE;">${isEn ? "No piece found" : "Nenhuma peça encontrada"}</div>`}
             </div>
-        </div>
+        </section>
 
-        <!-- PERSONAGENS MAIS SORTUDOS E MENOS SORTUDOS -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <!-- STRIP DE TELEMETRIA GLOBAL DA CONTA -->
+        <div class="luck-telemetry-strip">
+            <div class="rpg-telemetry-cell is-green">
+                <span class="rpg-telemetry-lbl">${isEn ? "Account Luck Score" : "Sorte Geral da Conta"}</span>
+                <div class="luck-telemetry-val-row">
+                    <span class="luck-gauge-value" id="luck-gauge-overall-val">${data.overall_account_luck}%</span>
+                    ${luckResourceIcons}
+                </div>
+                <span class="rpg-telemetry-sub">${window.translateLuckBadgeText(data.luck_title)} · ${window.translateLuckBadgeText(data.luck_badge)}</span>
+            </div>
+            <div class="rpg-telemetry-cell is-accent">
+                <span class="rpg-telemetry-lbl">${isEn ? "Relics Analyzed" : "Peças Analisadas"}</span>
+                <span class="rpg-telemetry-val" style="font-size: 26px;">${data.total_relics_analyzed}</span>
+                <span class="rpg-telemetry-sub">${(data.character_breakdown || []).length} ${isEn ? "characters" : "personagens"}</span>
+            </div>
             ${data.luckiest_character ? `
-            <div class="overview-card" style="border-left: 4px solid #10b981; margin:0; border-radius: 0;">
-                <div style="display: flex; align-items: center; gap: 14px;">
-                    <img src="${data.luckiest_character.character_icon || '/assets/logo.png'}" width="48" height="48" loading="lazy" decoding="async" style="width: 48px; height: 48px; border-radius: 0; border: 2px solid #10b981; object-fit: cover; background: #0D0E11;" alt="${data.luckiest_character.character_name}">
-                    <div style="flex: 1;">
-                        <div style="font-size: 11px; color: #34d399; font-weight: 700; text-transform: uppercase;">${isEn ? "🌟 Luckiest Character" : "🌟 Personagem Mais Sortudo"}</div>
-                        <div style="font-size: 16px; font-weight: bold; color: #fff;">${data.luckiest_character.character_name}</div>
-                        <div style="font-size: 12px; color: #94a3b8;">${isEn ? "Average Luck:" : "Média de Sorte:"} <strong style="color: #34d399;">${data.luckiest_character.avg_luck}%</strong> (${data.luckiest_character.relic_count} ${isEn ? "relics" : "relíquias"})</div>
-                    </div>
+            <div class="rpg-telemetry-cell is-gold luck-char-mini-cell">
+                <img src="${data.luckiest_character.character_icon || '/assets/logo.png'}" width="42" height="42" loading="lazy" decoding="async" style="width:42px;height:42px;border-radius:0;border:2px solid #22C55E;object-fit:cover;background:#0D0E11;" alt="${data.luckiest_character.character_name}">
+                <div>
+                    <span class="rpg-telemetry-lbl">${isEn ? "Luckiest Character" : "Mais Sortudo"}</span>
+                    <strong class="rpg-telemetry-val" style="font-size:14px;">${data.luckiest_character.character_name}</strong>
+                    <span class="rpg-telemetry-sub" style="color:#4ADE80;">${data.luckiest_character.avg_luck}% (${data.luckiest_character.relic_count})</span>
                 </div>
             </div>
             ` : ''}
-
             ${data.cursed_character ? `
-            <div class="overview-card" style="border-left: 4px solid #ef4444; margin:0;">
-                <div style="display: flex; align-items: center; gap: 14px;">
-                    <img src="${data.cursed_character.character_icon || '/assets/logo.png'}" width="48" height="48" loading="lazy" decoding="async" style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid #ef4444; object-fit: cover;" alt="${data.cursed_character.character_name}">
-                    <div style="flex: 1;">
-                        <div style="font-size: 11px; color: #f87171; font-weight: 700; text-transform: uppercase;">${isEn ? "🌧️ Most Cursed Character" : "🌧️ Personagem Mais Azarado"}</div>
-                        <div style="font-size: 16px; font-weight: bold; color: #fff;">${data.cursed_character.character_name}</div>
-                        <div style="font-size: 12px; color: #94a3b8;">${isEn ? "Average Luck:" : "Média de Sorte:"} <strong style="color: #f87171;">${data.cursed_character.avg_luck}%</strong> (${data.cursed_character.relic_count} ${isEn ? "relics" : "relíquias"})</div>
-                    </div>
+            <div class="rpg-telemetry-cell is-red luck-char-mini-cell">
+                <img src="${data.cursed_character.character_icon || '/assets/logo.png'}" width="42" height="42" loading="lazy" decoding="async" style="width:42px;height:42px;border-radius:0;border:2px solid #EF4444;object-fit:cover;background:#0D0E11;" alt="${data.cursed_character.character_name}">
+                <div>
+                    <span class="rpg-telemetry-lbl">${isEn ? "Most Cursed" : "Mais Azarado"}</span>
+                    <strong class="rpg-telemetry-val" style="font-size:14px;">${data.cursed_character.character_name}</strong>
+                    <span class="rpg-telemetry-sub" style="color:#F87171;">${data.cursed_character.avg_luck}% (${data.cursed_character.relic_count})</span>
                 </div>
             </div>
             ` : ''}
         </div>
 
         <!-- LISTA DE SORTE POR PERSONAGEM -->
-        <div class="overview-card" style="margin-bottom: 24px;">
-            <h3 style="margin: 0 0 16px 0; font-size: 16px; color: #f8fafc; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-users-gear" style="color: #10b981;"></i> ${isEn ? "Roster Character Luck Ranking" : "Ranking de Sorte dos Personagens do Roster"}
+        <div class="overview-card" style="margin-bottom: 18px;">
+            <h3 style="margin: 0 0 14px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: #F2F4F8; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-users-gear" style="color: var(--game-accent);"></i> ${isEn ? "Roster Character Luck Ranking" : "Ranking de Sorte dos Personagens do Roster"}
             </h3>
             <div style="display: flex; flex-direction: column; gap: 8px;">
                 ${(data.character_breakdown || []).map(c => {
                     const luckClass = c.avg_luck >= 75 ? 'high' : (c.avg_luck >= 50 ? 'mid' : 'low');
                     const color = c.avg_luck >= 75 ? '#34d399' : (c.avg_luck >= 50 ? '#fbbf24' : '#f87171');
                     return `
-                    <div class="luck-char-row">
-                        <img src="${c.character_icon || '/assets/logo.png'}" width="40" height="40" loading="lazy" decoding="async" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid ${color};" alt="${c.character_name}">
+                    <div class="luck-char-row" style="border-radius: 0;">
+                        <img src="${c.character_icon || '/assets/logo.png'}" width="40" height="40" loading="lazy" decoding="async" style="width: 40px; height: 40px; border-radius: 0; object-fit: cover; border: 2px solid ${color}; background: #0D0E11;" alt="${c.character_name}">
                         <div style="flex: 1;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                                <span style="font-weight: 600; color: #f8fafc; font-size: 14px;">${c.character_name} <small style="color: #94a3b8; font-weight: normal;">(Nv. ${c.level} • ${c.rank_str})</small></span>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px; font-variant-numeric: tabular-nums;">
+                                <span style="font-weight: 700; color: #F2F4F8; font-size: 13.5px;">${c.character_name} <small style="color: #9BA1AE; font-weight: normal;">(${isEn ? "Lv." : "Nv."} ${c.level} · ${c.rank_str})</small></span>
                                 <strong style="color: ${color}; font-size: 14px;">${c.avg_luck}%</strong>
                             </div>
                             <div class="luck-bar-bg">
@@ -2781,28 +2756,28 @@ window.renderLuckDashboard = function(data) {
 
         <!-- TABELA DAS MELHORES RELÍQUIAS DO INVENTÁRIO -->
         <div class="overview-card">
-            <h3 style="margin: 0 0 16px 0; font-size: 16px; color: #f8fafc; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-gem" style="color: #fbbf24;"></i> ${isEn ? "Top Luckiest Inventory Relics (Roll Value)" : "Top Relíquias mais Sortudas do Inventário (Roll Value)"}
+            <h3 style="margin: 0 0 14px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: #F2F4F8; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-gem" style="color: #F5B82E;"></i> ${isEn ? "Top Luckiest Inventory Relics (Roll Value)" : "Top Relíquias mais Sortudas do Inventário (Roll Value)"}
             </h3>
-            <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
                 ${(data.all_relics || []).map((r, idx) => `
-                <div style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px;">
-                    <div style="font-weight: 900; font-size: 16px; color: ${idx < 3 ? '#fbbf24' : '#64748b'}; width: 28px; text-align: center;">#${idx + 1}</div>
-                    <img src="${r.character_icon || '/assets/logo.png'}" width="42" height="42" loading="lazy" decoding="async" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; flex-shrink: 0;" alt="${r.character_name}">
-                    <div style="flex: 1; min-width: 0;">
-                        <div style="font-size: 13px; font-weight: bold; color: #f8fafc; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                            ${r.relic_icon ? `<img src="${r.relic_icon}" width="28" height="28" loading="lazy" decoding="async" style="width: 28px; height: 28px; object-fit: contain; background: rgba(0,0,0,0.4); border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3); padding: 2px;" alt="">` : ''}
-                            <span style="color: #fbbf24; font-size: 11px; font-weight: 700; background: rgba(245, 158, 11, 0.15); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3);">
-                                ${window.translateSlotText(r.slot_display || r.slot)}
-                            </span>
-                            <span>${window.translateRelicName(r.relic_name, window.translateSlotText(r.slot_display))}</span>
-                            <span style="font-weight: normal; color: #94a3b8;">(${r.character_name})</span>
+                <div class="rpg-op-row ${idx < 3 ? 'is-gold' : 'is-cyan'}">
+                    <div class="luck-rank-num ${idx < 3 ? 'is-top' : ''}">#${idx + 1}</div>
+                    <img src="${r.character_icon || '/assets/logo.png'}" width="42" height="42" loading="lazy" decoding="async" style="width: 42px; height: 42px; border-radius: 0; border: 1px solid #2B303B; object-fit: cover; flex-shrink: 0; background: #0D0E11;" alt="${r.character_name}">
+                    <div class="op-relic-body">
+                        <div class="op-relic-head">
+                            <div class="op-relic-title">
+                                ${r.relic_icon ? `<img src="${r.relic_icon}" width="26" height="26" loading="lazy" decoding="async" style="width: 26px; height: 26px; object-fit: contain; background: #0D0E11; border-radius: 0; border: 1px solid rgba(245, 184, 46, 0.35); padding: 2px;" alt="">` : ''}
+                                <span class="rpg-stamp is-gold"><span>${window.translateSlotText(r.slot_display || r.slot)}</span></span>
+                                <strong>${window.translateRelicName(r.relic_name, window.translateSlotText(r.slot_display))}</strong>
+                                <span class="op-relic-slot">(${r.character_name})</span>
+                            </div>
                         </div>
                         ${renderSubstatsPillList(r.substats_analyzed, r.substats_str)}
                     </div>
-                    <div style="text-align: right; flex-shrink: 0;">
-                        <div style="font-size: 15px; font-weight: bold; color: ${r.luck_score >= 75 ? '#34d399' : '#fbbf24'};">${r.luck_score}%</div>
-                        <div style="font-size: 10px; color: #94a3b8;">${window.translateLuckBadgeText(r.luck_badge)}</div>
+                    <div class="op-verdict-col">
+                        <span class="luck-poster-score" style="font-size: 18px; color: ${r.luck_score >= 75 ? '#4ADE80' : '#F5B82E'};">${r.luck_score}%</span>
+                        <span class="rpg-stamp is-muted"><span>${window.translateLuckBadgeText(r.luck_badge)}</span></span>
                     </div>
                 </div>
                 `).join('')}
@@ -2811,6 +2786,7 @@ window.renderLuckDashboard = function(data) {
     `;
 
     bodyEl.innerHTML = html;
+    window.UiMotion?.applyStagger?.(bodyEl, ".luck-char-row", 12);
     const luckValEl = document.getElementById("luck-gauge-overall-val");
     const luckNum = Number(data.overall_account_luck);
     if (luckValEl && window.UiMotion?.animateCountUp && Number.isFinite(luckNum)) {

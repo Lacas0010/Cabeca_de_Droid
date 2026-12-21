@@ -6,7 +6,11 @@
       {
         "character_name": "Anastasya",
         "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1796428027041-5d66edc83d77969440468ce97d8b1ec2.webp",
-        "featured_4stars": [],
+        "featured_4stars": [
+          "Alyosha",
+          "Layla",
+          "Sucrose"
+        ],
         "is_primary": true,
         "patch_label": "Patch 7.3 Phase 1",
         "date_range": "Dec 16, 2026 – Jan 5, 2027",
@@ -19,7 +23,11 @@
       {
         "character_name": "Danica",
         "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1796428501389-f68d40f91c0adb0f1fd5704559b7d24b.webp",
-        "featured_4stars": [],
+        "featured_4stars": [
+          "Alyosha",
+          "Layla",
+          "Sucrose"
+        ],
         "is_primary": false,
         "patch_label": "Patch 7.3 Phase 1",
         "date_range": "Dec 16, 2026 – Jan 5, 2027",
@@ -74,7 +82,7 @@
         "is_full_patch": false
       }
     ],
-    "last_updated": "2026-12-18T11:11:20.105858"
+    "last_updated": "2026-12-21T09:31:32.208945"
   },
   "hsr": {
     "game_id": "hsr",
@@ -383,7 +391,7 @@
         "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/the-hell-where-ideals-burn.webp?v=1794874290438"
       }
     ],
-    "last_updated": "2026-12-18T11:11:11.448204"
+    "last_updated": "2026-12-21T09:31:31.216306"
   },
   "zzz": {
     "game_id": "zzz",
@@ -450,6 +458,6 @@
         "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/w-engines/iridescent-starsong_image.webp?v=1796183811013"
       }
     ],
-    "last_updated": "2026-12-18T11:11:00.943202"
+    "last_updated": "2026-12-21T09:31:08.267883"
   }
 }

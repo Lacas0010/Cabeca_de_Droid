@@ -1536,6 +1536,7 @@ function listUniqueDictKeys(dictA, dictB) {
 }
 
 window.loadAccountHistory = async (gameId = "hsr") => {
+    const isEn = Boolean(window.isEn || (window.getCurrentLanguage && window.getCurrentLanguage() === "en"));
     window.currentGameIdHistory = gameId;
     const container = document.getElementById("tab-history-body");
     if (!container) return;
@@ -1643,14 +1644,12 @@ window.loadAccountHistory = async (gameId = "hsr") => {
 
         // Renderiza Barra Superior de Comparativo Customizado
         let compareHeaderHtml = `
-            <div class="overview-card history-compare-card" style="background: #16181C; border: 1px solid #2A2E37; border-radius: 8px; padding: 16px 20px; margin-bottom: 24px;">
-                <div class="history-compare-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
-                    <div class="history-selects-group" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; width: 100%;">
-                        <span style="font-size: 14px; font-weight: 700; color: #ec4899; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
-                            <i class="fa-solid fa-sliders"></i> Seleção de Comparativos:
-                        </span>
+            <div class="overview-card history-compare-card" style="background: #14161A; border: 1px solid #2B303B; border-left: 4px solid var(--game-accent, #F5B82E); border-radius: 0; padding: 14px 18px; margin-bottom: 18px;">
+                <div class="history-compare-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div class="history-selects-group" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%;">
+                        <span class="rpg-stamp is-accent"><span><i class="fa-solid fa-code-compare"></i> ${isEn ? "BASE // COMPARE" : "BASE // COMPARADO"}</span></span>
                         <div class="snap-select-item" style="display: flex; align-items: center; gap: 6px;">
-                            <label style="font-size: 12px; color: var(--text-secondary); white-space: nowrap;">Base:</label>
+                            <label class="rpg-stamp is-muted" style="font-size:10px;"><span>Base</span></label>
                             <select id="select-snap-base" class="snap-select">
                                 ${rawHistory.map((s, i) => `
                                     <option value="${s.id}" ${i === Math.max(0, rawHistory.length - 2) ? 'selected' : ''}>
@@ -1659,9 +1658,9 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                 `).join('')}
                             </select>
                         </div>
-                        <span style="color: var(--text-muted);" class="snap-arrow-icon">➔</span>
+                        <span style="color: var(--game-accent); font-weight: 900;" class="snap-arrow-icon">//</span>
                         <div class="snap-select-item" style="display: flex; align-items: center; gap: 6px;">
-                            <label style="font-size: 12px; color: var(--text-secondary); white-space: nowrap;">Comparado:</label>
+                            <label class="rpg-stamp is-gold" style="font-size:10px;"><span>${isEn ? "Target" : "Comparado"}</span></label>
                             <select id="select-snap-target" class="snap-select">
                                 ${rawHistory.map((s, i) => `
                                     <option value="${s.id}" ${i === rawHistory.length - 1 ? 'selected' : ''}>
@@ -1670,7 +1669,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                 `).join('')}
                             </select>
                         </div>
-                        <sakuga-button id="btn-run-snap-compare" class="history-compare-btn sk-sm sk-accent-pink">
+                        <sakuga-button id="btn-run-snap-compare" class="history-compare-btn sk-sm">
                             <i class="fa-solid fa-code-compare"></i> Comparar Diffs
                         </sakuga-button>
                     </div>
@@ -1683,10 +1682,10 @@ window.loadAccountHistory = async (gameId = "hsr") => {
         `;
 
         let timelineHtml = `
-            <div style="margin-top: 10px; margin-bottom: 14px; font-size: 14px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-clock-rotate-left" style="color: #38bdf8;"></i> Histórico Completo de Snapshots (${totalSnapshots})
+            <div style="margin-top: 10px; margin-bottom: 14px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #F2F4F8; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-clock-rotate-left" style="color: var(--game-accent, #38BDF8);"></i> Histórico Completo de Snapshots (${totalSnapshots})
             </div>
-            <div class="timeline-stepper" style="position: relative; padding-left: 24px; border-left: 3px solid rgba(236, 72, 153, 0.3); display: flex; flex-direction: column; gap: 28px; margin-left: 10px;">
+            <div class="timeline-stepper" style="position: relative; padding-left: 24px; border-left: 2px solid var(--game-accent-border, rgba(245, 184, 46, 0.35)); display: flex; flex-direction: column; gap: 20px; margin-left: 10px;">
                 ${history.map((item, idx) => {
                     const details = item.details || {};
                     const topBuilt = details.top_built_characters || [];

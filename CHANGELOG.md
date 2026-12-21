@@ -6,6 +6,28 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [6.1.0] / Release Standalone [v2.1.0] - 2026-12-21
+
+### Adicionado
+- **Percentis no Simulador de Gacha (`calculators/gacha_math.py`, `static/index.html`, `static/js/modules/gacha_sim.js`, `static/js/modules/i18n.js`):**
+  - Cálculo dos percentis `P25`, `P50`, `P75` e `P90` de invocações gastas nas 10 mil simulações, exibidos no strip de telemetria (`#tab-gacha-percentiles-strip`) junto ao carimbo de veredito (`#tab-gacha-verdict-stamp`) e seletor de prioridade nas metas do planejador.
+- **Primitivas Estruturais RPG Action-Cut — Fase 3 (`static/css/rpg_revamp.css`, `static/css/rpg_motion.css`, `tests/test_rpg_ui_revamp_suite.py`):**
+  - Componentes chanfrados reutilizáveis (`.rpg-stage-hero`, `.rpg-vs-card`, `.rpg-telemetry-cell`, `.rpg-stamp`, `.rpg-split-poster`, `.rpg-op-row`) com testes de contrato estrutural e sem `backdrop-filter`.
+
+### Alterado
+- **Endgame (`static/js/modules/endgame.js`, `static/css/endgame_strategy.css`):**
+  - Refatoração estrutural para Stage Hero, blocos de confronto VS (`.rpg-vs-card`) e filas de esquadrão com coluna de rank (`.rpg-squad-rank-col`).
+- **Gacha & Tracker UIGF/SRGF (`static/index.html`, `static/css/gacha.css`, `static/js/modules/gacha_sim.js`, `static/js/modules/gacha_tracker.js`):**
+  - Painel de resultados sticky com células de telemetria, barra global de KPIs, marcador visual da zona de Soft Pity (`tracker-soft-pity-zone`), strip de histórico recente (`tracker-recent-strip`) e log colapsável (`details.rpg-collapsible-log`).
+- **Farm, Tier List, Lacunas & Índice de Sorte (`static/js/modules/farming.js`, `static/js/modules/gacha_sim.js`, `static/js/modules/build_comparator.js`):**
+  - Agenda semanal em strip (`farm-week-strip`) com linhas de operação (`farm-op-row`), matriz elemental de lacunas (`gaps-elem-matrix`), vitrine **God Roll vs. Cursed Roll** em poster dividido (`rpg-split-poster`) com strip de recursos (`luck-resource-strip`) e comparador de snapshots alinhado ao tema grafite com acento dinâmico.
+
+### Atualizado
+- **Catálogo estático (`static_data/current_banners.json`, `static_data/endgame_icons.json`, `static_data/role_icons.json`, `static_data/{genshin,hsr,zzz}_equipment_effects.json`):** sincronização de banners ativos, ícones e efeitos de equipamentos.
+- **Memória de contexto & testes (`docs/ACTIVE_CONTEXT.md`, `docs/DECISIONS.md`, `tests/`):** documentação de contexto ativo/decisões e ampliação da suíte offline para `378 testes aprovados`.
+
+---
+
 ## [6.0.0] / Release Standalone [v2.0.0] - 2026-12-18
 
 ### Adicionado

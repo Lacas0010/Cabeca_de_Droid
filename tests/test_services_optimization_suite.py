@@ -179,6 +179,11 @@ class TestServicesOptimizationSuite(unittest.TestCase):
         )
         self.assertEqual(res_add["needed_new_copies"], 1)
         self.assertEqual(res_add["success_rate"], 100.0)
+        self.assertIsInstance(res_add["percentiles"], dict)
+        p = res_add["percentiles"]
+        self.assertEqual(set(p.keys()), {"p25", "p50", "p75", "p90"})
+        self.assertTrue(p["p25"] <= p["p50"] <= p["p75"] <= p["p90"])
+        self.assertIsNone(res_zero["percentiles"])
 
     def test_stat_breakpoints_200_tier_progress(self):
         """Valida prev_val=160.1 para velocidade entre 160.1 e 200.0."""

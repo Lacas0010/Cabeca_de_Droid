@@ -181,32 +181,42 @@ function formatFarmingNote(noteStr) {
                 if (c.name) charIconMap[c.name] = c.icon || '';
             });
 
+            const weekDays = isEn
+                ? ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
+                : ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
+            const todayDow = new Date().getDay();
+            const weekStripHtml = [1, 2, 3, 4, 5, 6, 0].map(dow => {
+                const isToday = dow === todayDow;
+                return `<span class="farm-week-tab ${isToday ? 'is-today' : ''}"><span>${weekDays[dow]}</span></span>`;
+            }).join("");
+
             let html = `
-                <!-- CALENDÁRIO DO DIA -->
-                <div style="padding:14px; background:rgba(255,255,255,0.03); border-radius:10px; margin-bottom:16px; border:1px solid var(--border-color);">
-                    <h4 style="margin:0 0 6px 0; color:#10b981; font-size:15px; display:flex; align-items:center; gap:8px;">
-                        <i class="fa-solid fa-calendar-day"></i> ${isEn ? "Today's Schedule" : "Calendário do Dia"} (${formatFarmingDay(cal.days)})
-                        <span style="font-size:11px; background:rgba(16,185,129,0.15); color:#10b981; padding:2px 8px; border-radius:12px; margin-left:auto;">${isEn ? "Max Game Level:" : "Nv. Máximo do Jogo:"} ${maxLvl}</span>
-                    </h4>
+                <!-- CALENDÁRIO SEMANAL CINÉTICO -->
+                <div class="farm-calendar-deck">
+                    <div class="farm-week-strip" aria-label="${isEn ? "Weekly Domain Schedule" : "Calendário Semanal"}">
+                        ${weekStripHtml}
+                    </div>
+                    <div class="farm-calendar-meta">
+                        <div class="farm-calendar-head">
+                            <span class="rpg-stamp is-accent"><span><i class="fa-solid fa-calendar-day"></i> ${formatFarmingDay(cal.days)}</span></span>
+                            <span class="rpg-stamp is-muted"><span>${isEn ? "MAX LV." : "NV. MÁX"} ${maxLvl}</span></span>
+                        </div>
+                        <div class="farm-calendar-lines">
             `;
-            if (cal.talents) html += `<div style="font-size:13px; color:#cbd5e1; margin-top:4px;"><strong>${isEn ? "Talent Books / Mat.:" : "Livros de Talento / Mat.:"}</strong> ${cal.talents.join(", ")}</div>`;
-            if (cal.weapons) html += `<div style="font-size:13px; color:#cbd5e1; margin-top:4px;"><strong>${isEn ? "Weapons / Ascension:" : "Armas / Elevação:"}</strong> ${cal.weapons.join(", ")}</div>`;
-            if (cal.note) html += `<div style="font-size:13px; color:#f59e0b; margin-top:4px;"><strong>${isEn ? "Special Note:" : "Nota Especial:"}</strong> ${formatFarmingNote(cal.note)}</div>`;
-            html += `</div>`;
+            if (cal.talents) html += `<div><strong>${isEn ? "Talents / Mats:" : "Livros / Mat.:"}</strong> ${cal.talents.join(", ")}</div>`;
+            if (cal.weapons) html += `<div><strong>${isEn ? "Weapons / Asc.:" : "Armas / Elev.:"}</strong> ${cal.weapons.join(", ")}</div>`;
+            if (cal.note) html += `<div class="is-note"><strong>${isEn ? "Note:" : "Nota:"}</strong> ${formatFarmingNote(cal.note)}</div>`;
+            html += `</div></div></div>`;
 
             // PAINEL / TRAY DE SELEÇÃO VISUAL DE PERSONAGENS ALVO
             html += `
-                <div style="padding:14px; background:rgba(15,23,42,0.8); border-radius:12px; margin-bottom:16px; border:1px solid rgba(16,185,129,0.25); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <strong style="color:#ffffff; font-size:14px; display:flex; align-items:center; gap:6px;">
-                                <i class="fa-solid fa-crosshairs" style="color:#10b981;"></i> ${isEn ? "Active Farming Focus" : "Foco de Farm Ativo"}
-                            </strong>
-                            <span style="font-size:11px; background:rgba(56,189,248,0.15); color:#38bdf8; font-weight:700; padding:2px 8px; border-radius:12px; border:1px solid rgba(56,189,248,0.3);">
-                                ${selectedSet.size} ${isEn ? "of" : "de"} ${allRosterNames.length} ${isEn ? "characters" : "personagens"}
-                            </span>
+                <div class="farm-focus-tray">
+                    <div class="farm-focus-head">
+                        <div class="farm-focus-title">
+                            <strong class="rpg-stamp is-green"><span><i class="fa-solid fa-crosshairs"></i> ${isEn ? "Active Focus" : "Foco Ativo"}</span></strong>
+                            <span class="rpg-stamp is-cyan"><span>${selectedSet.size} / ${allRosterNames.length}</span></span>
                         </div>
-                        <div style="display:flex; gap:6px; align-items:center;">
+                        <div class="farm-focus-actions">
                             <sakuga-button class="sk-xs sk-accent-emerald" onclick="window.openFarmCharSelectorModal('${gameId}', '${targetContainerId}')">
                                 <i class="fa-solid fa-user-pen"></i> ${isEn ? "Select Target Characters" : "Escolher Personagens Alvo"}
                             </sakuga-button>
@@ -216,14 +226,14 @@ function formatFarmingNote(noteStr) {
                     </div>
 
                     <!-- Horizontal Chips Tray of Selected Characters -->
-                    <div style="display:flex; gap:8px; overflow-x:auto; padding:6px 2px; max-height:85px; align-items:center;">
+                    <div class="farm-chips-strip">
             `;
 
             if (selectedSet.size === 0) {
                 html += `
-                    <div style="font-size:12px; color:#f87171; width:100%; padding:8px 12px; background:rgba(239,68,68,0.08); border-radius:8px; border:1px solid rgba(239,68,68,0.2); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                        <span><i class="fa-solid fa-circle-exclamation"></i> Nenhum personagem focado no momento. O Farm e a Ordem Diária estão sem metas ativas.</span>
-                        <sakuga-button class="sk-xs sk-accent-emerald" onclick="window.openFarmCharSelectorModal('${gameId}', '${targetContainerId}')">Selecionar Alvos</sakuga-button>
+                    <div class="farm-empty-focus">
+                        <span><i class="fa-solid fa-circle-exclamation"></i> ${isEn ? "No focused character. Daily Farm has no active targets." : "Nenhum personagem focado. O Farm Diário está sem metas ativas."}</span>
+                        <sakuga-button class="sk-xs sk-accent-emerald" onclick="window.openFarmCharSelectorModal('${gameId}', '${targetContainerId}')">${isEn ? "Select Targets" : "Selecionar Alvos"}</sakuga-button>
                     </div>
                 `;
             } else {
@@ -299,51 +309,44 @@ function formatFarmingNote(noteStr) {
                 };
 
                 displayTargets.forEach(t => {
-                    const gradeColors = { SSS: "#f59e0b", SS: "#ec4899", S: "#10b981", A: "#3b82f6", B: "#8b5cf6", C: "#6b7280", D: "#ef4444" };
-                    const gColor = gradeColors[t.grade] || "#94a3b8";
+                    const gradeColors = { SSS: "#F5B82E", SS: "#ec4899", S: "#22C55E", A: "#38BDF8", B: "#9BA1AE", C: "#68707E", D: "#EF4444" };
+                    const gColor = gradeColors[t.grade] || "#9BA1AE";
                     const elemKey = (t.element || "").toLowerCase().trim();
-                    const elemTheme = elementGlows[elemKey] || { color: "#38bdf8", bg: "rgba(15,23,42,0.8)", border: "rgba(255,255,255,0.1)" };
+                    const elemTheme = elementGlows[elemKey] || { color: "#38D6FF", bg: "#14161A", border: "#2B303B" };
                     const pct = Math.min(100, Math.round((t.level / t.max_level) * 100));
+                    const isP1 = t.level < t.max_level && t.farmable_today !== false;
+                    const isP2 = t.level < t.max_level || Boolean(t.items_needed && t.items_needed.talents);
+                    const pLabel = isP1 ? "P1" : (isP2 ? "P2" : "P3");
+                    const pCls = isP1 ? "is-p1" : (isP2 ? "is-p2" : "is-p3");
+                    const pStampCls = isP1 ? "is-gold-solid" : (isP2 ? "is-green" : "is-cyan");
+                    const estEnergy = isP1 ? (gameId === "zzz" ? 180 : 160) : (isP2 ? (gameId === "zzz" ? 120 : 80) : 40);
+                    const energyIconHtml = typeof window.renderResourceIcon === "function" ? window.renderResourceIcon(gameId, "energy", { size: 14 }) : `<i class="fa-solid fa-bolt"></i>`;
 
                     html += `
-                        <div style="padding:14px; background:${elemTheme.bg}; border-radius:12px; margin-bottom:16px; border:1px solid ${elemTheme.border}; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-                            <!-- Cabeçalho do Personagem com Tema Elemental -->
-                            <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:10px; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-                                <div style="display:flex; align-items:center; gap:12px;">
-                                    ${t.icon ? `<img src="${t.icon}" width="44" height="44" loading="lazy" decoding="async" style="width:44px; height:44px; border-radius:50%; background:rgba(0,0,0,0.5); object-fit:cover; border:2px solid ${elemTheme.color}; box-shadow:0 0 10px ${elemTheme.color}66;">` : ''}
-                                    <div>
-                                        <div style="display:flex; align-items:center; gap:8px;">
-                                            <strong style="color:#ffffff; font-size:16px;">${t.name}</strong>
-                                            <span style="font-size:11px; padding:2px 8px; border-radius:10px; background:${elemTheme.color}22; color:${elemTheme.color}; font-weight:700; border:1px solid ${elemTheme.color}44;">
-                                                ${window.formatElementDisplayName ? window.formatElementDisplayName(t.element) : (t.element || (isEn ? "Element" : "Elemento"))}
-                                            </span>
-                                        </div>
-                                        <div style="font-size:12px; color:#cbd5e1; margin-top:3px; display:flex; align-items:center; gap:8px;">
+                        <article class="rpg-op-row farm-op-row ${pCls}">
+                            <div class="farm-op-side">
+                                <span class="rpg-stamp ${pStampCls}"><span>${pLabel}</span></span>
+                                ${t.icon ? `<img src="${t.icon}" class="farm-op-avatar" width="48" height="48" loading="lazy" decoding="async" style="border-color: ${elemTheme.color};" alt="${t.name}">` : ''}
+                                <span class="farm-op-energy" title="${isEn ? "Estimated energy cost" : "Custo estimado de energia"}">${energyIconHtml}<span>~${estEnergy}</span></span>
+                            </div>
+                            <div class="farm-op-main">
+                                <div class="farm-op-head">
+                                    <div class="farm-op-title-group">
+                                        <strong>${t.name}</strong>
+                                        <span class="rpg-stamp is-muted" style="border-color: ${elemTheme.color}; color: ${elemTheme.color};"><span>${window.formatElementDisplayName ? window.formatElementDisplayName(t.element) : (t.element || (isEn ? "Element" : "Elemento"))}</span></span>
+                                        <span class="farm-op-lvl-bar">
                                             <span>${isEn ? "Lv." : "Nv."} ${t.level}/${t.max_level}</span>
-                                            <div style="width:80px; height:6px; background:rgba(255,255,255,0.1); border-radius:3px; overflow:hidden;">
-                                                <div style="width:${pct}%; height:100%; background:${elemTheme.color};"></div>
-                                            </div>
-                                            <span style="font-size:11px; color:#94a3b8;">${pct}%</span>
-                                        </div>
+                                            <span class="farm-op-track"><span style="width:${pct}%; background:${elemTheme.color};"></span></span>
+                                            <span>${pct}%</span>
+                                        </span>
+                                    </div>
+                                    <div class="farm-op-badges">
+                                        ${t.talent_priority ? `<span class="rpg-stamp is-accent"><span>${isEn ? "Prio:" : "Prio:"} ${t.talent_priority}</span></span>` : ''}
+                                        <span class="rpg-stamp ${t.level < t.max_level ? 'is-red' : 'is-green'}"><span>${t.level < t.max_level ? (isEn ? `ASC ${t.level}/${t.max_level}` : `ASC ${t.level}/${t.max_level}`) : (isEn ? `LV.${t.max_level} OK` : `NV.${t.max_level} OK`)}</span></span>
+                                        <span class="rpg-stamp" style="border-color: ${gColor}; color: ${gColor};"><span>${t.grade} · ${t.score.toFixed(1)}%</span></span>
                                     </div>
                                 </div>
-                                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                                    ${t.talent_priority ? `
-                                        <span style="font-size:11px; padding:4px 10px; border-radius:12px; background:rgba(168,85,247,0.15); color:#c084fc; font-weight:600; border:1px solid rgba(168,85,247,0.3);">
-                                             ${isEn ? "Prydwen Priority:" : "Prioridade Prydwen:"} ${t.talent_priority}
-                                        </span>
-                                    ` : ''}
-                                    <span style="font-size:11px; padding:4px 10px; border-radius:12px; background:${t.level < t.max_level ? 'rgba(239,68,68,0.15)' : 'rgba(16,185,129,0.15)'}; color:${t.level < t.max_level ? '#f87171' : '#34d399'}; font-weight:600;">
-                                        ${t.level < t.max_level ? (isEn ? `Ascension Lv. ${t.level}/${t.max_level}` : `Ascensão Nv. ${t.level}/${t.max_level}`) : (isEn ? `Level ${t.max_level} OK` : `Nível ${t.max_level} OK`)}
-                                    </span>
-                                    <span style="font-size:11px; padding:4px 10px; border-radius:12px; background:rgba(255,255,255,0.05); color:${gColor}; font-weight:bold; border:1px solid ${gColor}44;">
-                                        ${isEn ? "Grade" : "Nota"} ${t.grade} (${t.score.toFixed(1)}%)
-                                    </span>
-                                </div>
-                            </div>
-
-                            <!-- Lista de Itens Detalhados -->
-                            <div style="display:flex; flex-direction:column; gap:8px; font-size:12px;">
+                                <div class="farm-op-details">
                     `;
 
                     const gameIdStr = (t.game_id || gameId || "genshin").toLowerCase().trim();
@@ -509,7 +512,7 @@ function formatFarmingNote(noteStr) {
                     // Helper para renderizar ícone com fallback seguro
                     const makeMatIcon = (src, fallbackSrc, size = 18) => {
                         const effectiveSrc = src || fallbackSrc;
-                        return `<img src="${effectiveSrc}" width="${size}" height="${size}" loading="lazy" decoding="async" style="width:${size}px; height:${size}px; vertical-align:middle; margin-right:4px; object-fit:contain; border-radius:3px;" onerror="this.onerror=null; this.src='${fallbackSrc}';">`;
+                        return `<img src="${effectiveSrc}" width="${size}" height="${size}" loading="lazy" decoding="async" style="width:${size}px; height:${size}px; vertical-align:middle; margin-right:4px; object-fit:contain; border-radius:0;" onerror="this.onerror=null; this.src='${fallbackSrc}';">`;
                     };
 
                     // 1. Ascensão de Personagem
@@ -518,12 +521,12 @@ function formatFarmingNote(noteStr) {
                         const bIconHtml = makeMatIcon(asc.boss_item_icon, finalIcons.boss);
                         const specIconHtml = makeMatIcon(asc.specialty_icon, finalIcons.boss);
                         html += `
-                            <div style="background:rgba(239,68,68,0.05); padding:10px 12px; border-radius:8px; border-left:3px solid #ef4444;">
+                            <div style="background:#0D0E11; padding:10px 12px; border:1px solid #2B303B; border-radius:0; border-left:3px solid #ef4444;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
                                     <strong style="color:#f87171; display:flex; align-items:center; gap:6px; font-size:13px;">
                                          ${isEn ? "Level Up & Character Ascension" : "Elevação de Nível & Ascensão do Personagem"} (${isEn ? "Lv." : "Nv."} ${t.level} ➔ ${isEn ? "Lv." : "Nv."} ${t.max_level})
                                     </strong>
-                                    <span style="font-size:11px; padding:2px 8px; border-radius:6px; background:rgba(16,185,129,0.15); color:#34d399; font-weight:600;">
+                                    <span style="font-size:11px; padding:2px 8px; border-radius:0; background:#14161A; border:1px solid rgba(34,197,94,0.45); color:#34d399; font-weight:700;">
                                         <i class="fa-solid fa-earth-americas"></i> ${isEn ? "Open Today (Field Boss & Specialties 24/7)" : "Aberto Hoje (Chefe de Campo & Especialidades 24/7)"}
                                     </span>
                                 </div>
@@ -541,13 +544,13 @@ function formatFarmingNote(noteStr) {
                     if (t.items_needed && t.items_needed.talent_upgrade_details && t.items_needed.talent_upgrade_details.length > 0) {
                         const isTalentOpen = t.talent_domain_open !== false;
                         html += `
-                            <div style="background:rgba(56,189,248,0.05); padding:10px 12px; border-radius:8px; border-left:3px solid #38bdf8;">
+                            <div style="background:#0D0E11; padding:10px 12px; border:1px solid #2B303B; border-radius:0; border-left:3px solid #38bdf8;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
                                     <strong style="color:#38bdf8; display:flex; align-items:center; gap:6px; font-size:13px;">
                                          ${isEn ? `Detailed ${terms.talent_category} Upgrades:` : `Elevação de ${terms.talent_category} Detalhada por Habilidade:`}
                                     </strong>
                                     ${gameIdStr === "genshin" ? `
-                                        <span style="font-size:11px; padding:2px 8px; border-radius:6px; background:${isTalentOpen ? 'rgba(56,189,248,0.15)' : 'rgba(234,179,8,0.15)'}; color:${isTalentOpen ? '#38bdf8' : '#fde047'}; font-weight:600;">
+                                        <span style="font-size:11px; padding:2px 8px; border-radius:0; background:#14161A; border:1px solid ${isTalentOpen ? 'rgba(56,189,248,0.45)' : 'rgba(245,184,46,0.45)'}; color:${isTalentOpen ? '#38bdf8' : '#F5B82E'}; font-weight:700;">
                                             <i class="fa-solid ${isTalentOpen ? 'fa-door-open' : 'fa-clock'}"></i> ${isTalentOpen ? (isEn ? 'Domain Open Today!' : 'Domínio Aberto Hoje!') : (isEn ? 'Domain Closed Today' : 'Domínio Fechado Hoje')}
                                         </span>
                                     ` : ''}
@@ -565,13 +568,13 @@ function formatFarmingNote(noteStr) {
                             if (td.weekly_boss_mats > 0) matsList.push(`${makeMatIcon(td.weekly_boss_mat_icon, finalIcons.weekly_boss)} ${td.weekly_boss_mats}x ${td.weekly_boss_mat_name || terms.weekly_boss_mat}`);
                             if (td.crowns_needed > 0) matsList.push(`${makeMatIcon(td.crown_icon, finalIcons.crown)} ${td.crowns_needed}x ${td.crown_mat_name || terms.crown_mat}`);
 
-                            const skillIconHtml = td.skill_icon ? `<img src="${td.skill_icon}" width="20" height="20" loading="lazy" decoding="async" style="width:20px; height:20px; vertical-align:middle; margin-right:6px; object-fit:contain; border-radius:4px; background:rgba(0,0,0,0.3); padding:2px;">` : talentIcon;
+                            const skillIconHtml = td.skill_icon ? `<img src="${td.skill_icon}" width="20" height="20" loading="lazy" decoding="async" style="width:20px; height:20px; vertical-align:middle; margin-right:6px; object-fit:contain; border-radius:0; background:#14161A; border:1px solid #2B303B; padding:2px;">` : talentIcon;
 
                             html += `
-                                <div style="background:rgba(0,0,0,0.3); padding:8px 12px; border-radius:6px; border:1px solid rgba(255,255,255,0.05);">
-                                    <div style="font-weight:600; color:#f1f5f9; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                                <div style="background:#14161A; padding:8px 12px; border-radius:0; border:1px solid #2B303B;">
+                                    <div style="font-weight:700; color:#F2F4F8; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                                         <span style="display:flex; align-items:center; gap:4px;">${skillIconHtml} ${td.skill_name}</span>
-                                        <span style="font-size:11px; color:#38bdf8; background:rgba(56,189,248,0.15); padding:2px 8px; border-radius:12px; font-weight:600;">
+                                        <span style="font-size:11px; color:#38bdf8; background:#0D0E11; border:1px solid rgba(56,189,248,0.45); padding:2px 8px; border-radius:0; font-weight:700;">
                                             ${isEn ? "Lv." : "Nv."} ${td.current_level} ➔ ${isEn ? "Lv." : "Nv."} ${td.target_level}
                                         </span>
                                     </div>
@@ -591,7 +594,7 @@ function formatFarmingNote(noteStr) {
                     // 3. Arma / W-Engine Equipado
                     if (t.items_needed && t.items_needed.weapon_upgrade_details) {
                         const wd = t.items_needed.weapon_upgrade_details;
-                        const wIconImg = wd.weapon_icon ? `<img src="${wd.weapon_icon}" width="24" height="24" loading="lazy" decoding="async" style="width:24px; height:24px; object-fit:contain; background:rgba(0,0,0,0.4); border-radius:4px; padding:2px; border:1px solid rgba(255,255,255,0.1);">` : '';
+                        const wIconImg = wd.weapon_icon ? `<img src="${wd.weapon_icon}" width="24" height="24" loading="lazy" decoding="async" style="width:24px; height:24px; object-fit:contain; background:#14161A; border-radius:0; padding:2px; border:1px solid #2B303B;">` : '';
 
                         let wMats = [];
                         if (wd.ores_needed > 0) wMats.push(`<div>${makeMatIcon(wd.ore_icon, finalIcons.weapon_ore)} <strong>${wd.ore_name || terms.ore_name}:</strong> ~${wd.ores_needed} un.</div>`);
@@ -605,8 +608,8 @@ function formatFarmingNote(noteStr) {
                         if (wd.currency_needed > 0) wMats.push(`<div>${moraIcon} <strong>${terms.currency_name}:</strong> ${wd.currency_needed.toLocaleString()}</div>`);
 
                         html += `
-                            <div style="background:rgba(16,185,129,0.05); padding:10px 12px; border-radius:8px; border-left:3px solid #10b981;">
-                                <strong style="color:#34d399; display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:13px;">
+                            <div style="background:#0D0E11; padding:10px 12px; border:1px solid #2B303B; border-radius:0; border-left:3px solid #22C55E;">
+                                <strong style="color:#4ADE80; display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:13px;">
                                     ${wIconImg} ${isEn ? "Equipped Weapon Ascension" : "Elevação da Arma Equipada"} (${wd.weapon_name}) - ${isEn ? "Lv." : "Nv."} ${wd.current_level} ➔ ${isEn ? "Lv." : "Nv."} ${wd.target_level}
                                 </strong>
                                 <div style="color:#cbd5e1; line-height:1.6; font-size:12px; display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:6px;">
@@ -619,8 +622,8 @@ function formatFarmingNote(noteStr) {
                     // 4. Relíquias / Discos
                     if (t.items_needed && t.items_needed.relics) {
                         html += `
-                            <div style="background:rgba(245,158,11,0.05); padding:8px 10px; border-radius:6px; border-left:3px solid #f59e0b;">
-                                <strong style="color:#f59e0b; display:block; margin-bottom:2px;"> ${isEn ? (gameIdStr === "zzz" ? "Drive Discs & Equipment:" : "Relics & Equipment:") : (gameIdStr === "zzz" ? "Discos de Acionamento & Equipamentos:" : "Relíquias & Equipamentos:")}</strong>
+                            <div style="background:#0D0E11; padding:8px 10px; border:1px solid #2B303B; border-radius:0; border-left:3px solid #F5B82E;">
+                                <strong style="color:#F5B82E; display:block; margin-bottom:2px;"> ${isEn ? (gameIdStr === "zzz" ? "Drive Discs & Equipment:" : "Relics & Equipment:") : (gameIdStr === "zzz" ? "Discos de Acionamento & Equipamentos:" : "Relíquias & Equipamentos:")}</strong>
                                 <div style="color:#cbd5e1;">${t.items_needed.relics}</div>
                             </div>
                         `;
@@ -628,12 +631,14 @@ function formatFarmingNote(noteStr) {
 
                     html += `
                             </div>
-                        </div>
+                            </div>
+                        </article>
                     `;
                 });
             }
 
             body.innerHTML = html;
+            window.UiMotion?.applyStagger?.(body, ".farm-op-row", 12);
 
             // Event Listener para Filtro do Dia Genshin
             const cbFarmable = document.getElementById(`${targetContainerId}-farmable-only`);
@@ -1385,35 +1390,33 @@ function formatFarmingNote(noteStr) {
                             ? `<img src="${r.icon}" width="36" height="36" loading="lazy" decoding="async" style="width: 36px; height: 36px; border-radius: 0; object-fit: cover; border: 1px solid rgba(245, 184, 46, 0.45); background: #0D0E11;" alt="${r.name}">` 
                             : `<div style="width: 36px; height: 36px; border-radius: 0; background: #0D0E11; border: 1px solid rgba(245, 184, 46, 0.45); display: flex; align-items: center; justify-content: center; color: #F5B82E;"><i class="fa-solid fa-shield-halved"></i></div>`;
 
-                        // Destaque nos substatus
-                        const subFormatted = (r.substats || []).map(s => {
-                            if (/crit|taxa|dano|vel|spd/i.test(s)) {
-                                return `<span style="color: #F5B82E; font-weight: 700;">${s}</span>`;
-                            }
-                            return `<span>${s}</span>`;
-                        }).join(" • ");
+                        // Grade compacta dos 4 substatus (alinhada ao #build-inspector)
+                        const subGridHtml = (r.substats || []).slice(0, 4).map(s => {
+                            const isHot = /crit|taxa|dano|vel|spd/i.test(s);
+                            return `<span class="op-substat-cell ${isHot ? 'is-hot' : ''}">${s}</span>`;
+                        }).join("");
 
                         html += `
-                            <div class="trash-rpg-row" style="padding: 12px 14px; background: #14161A; border-radius: 0; border: 1px solid #2B303B; border-left: 3px solid #F5B82E; display: flex; gap: 12px; align-items: center; transition: border-color 0.18s ease;">
+                            <div class="rpg-op-row trash-rpg-row is-gold">
                                 ${iconImg}
-                                <div style="flex: 1; min-width: 0;">
-                                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-                                        <div style="display: flex; align-items: center; gap: 8px;">
-                                            <strong style="color: #F2F4F8; font-size: 13px;">${r.name}</strong>
-                                            <span style="color: #9BA1AE; font-size: 12px;">(${r.slot})</span>
+                                <div class="op-relic-body">
+                                    <div class="op-relic-head">
+                                        <div class="op-relic-title">
+                                            <strong>${r.name}</strong>
+                                            <span class="op-relic-slot">${r.slot}</span>
                                             ${charBadge}
                                         </div>
-                                        <div style="display: flex; align-items: center; gap: 6px;">
+                                        <div class="op-relic-meta">
+                                            <span class="op-main-stat-pill is-gold">${r.main_stat}</span>
                                             ${cvBadge}
-                                            <span style="padding: 2px 9px; border-radius: 0; background: #1B1E24; border: 1px solid #F5B82E; color: #F5B82E; font-size: 10.5px; font-weight: 800; transform: skewX(-10deg); display: inline-block;"><span style="display:inline-block; transform: skewX(10deg);">${r.coringa_tier}</span></span>
                                         </div>
                                     </div>
-                                    <div style="margin-top: 4px; font-size: 12px; color: #cbd5e1;">
-                                        <span style="color: var(--game-accent, #38D6FF); font-weight: 700;">${isEn ? "Main:" : "Principal:"}</span> ${r.main_stat} | <span style="color: #9BA1AE;">Sub:</span> ${subFormatted || (isEn ? "None" : "Nenhum")}
-                                    </div>
-                                    <div style="margin-top: 4px; font-size: 11px; color: #34d399; display: flex; align-items: center; gap: 4px;">
-                                        <i class="fa-solid fa-shield" style="font-size: 10px;"></i> ${r.reason}
-                                    </div>
+                                    <div class="op-substats-grid">${subGridHtml || `<span class="op-substat-cell">${isEn ? "None" : "Nenhum"}</span>`}</div>
+                                    <div class="op-verdict-line is-green"><i class="fa-solid fa-shield"></i> ${r.reason}</div>
+                                </div>
+                                <div class="op-verdict-col">
+                                    <span class="rpg-stamp is-gold-solid"><span>${isEn ? "KEEP" : "MANTER"}</span></span>
+                                    <span class="rpg-stamp is-muted"><span>${r.coringa_tier}</span></span>
                                 </div>
                             </div>
                         `;
@@ -1443,19 +1446,25 @@ function formatFarmingNote(noteStr) {
                             ? `<span style="font-size: 11px; color: #9BA1AE; background: #1B1E24; border: 1px solid #2B303B; padding: 2px 6px; border-radius: 0;">Em: ${r.character_name}</span>`
                             : "";
 
+                        const trashSubGrid = (r.substats || []).slice(0, 4).map(s => `<span class="op-substat-cell">${s}</span>`).join("");
+
                         html += `
-                            <div class="trash-rpg-row" style="padding:12px; background:#14161A; border-radius:0; border:1px solid #2B303B; border-left: 3px solid #ef4444; font-size:13px; display: flex; gap: 12px; align-items: center;">
+                            <div class="rpg-op-row trash-rpg-row is-trash">
                                 ${iconImg}
-                                <div style="flex: 1; min-width: 0;">
-                                    <div style="display:flex; justify-content:space-between; align-items: center;">
-                                        <div style="display: flex; align-items: center; gap: 8px;">
-                                            <strong style="color:#F2F4F8;">${r.name} (${r.slot})</strong>
+                                <div class="op-relic-body">
+                                    <div class="op-relic-head">
+                                        <div class="op-relic-title">
+                                            <strong>${r.name}</strong>
+                                            <span class="op-relic-slot">${r.slot}</span>
                                             ${charBadge}
                                         </div>
-                                        <span style="color:#ef4444; font-weight:800; font-size:12px;">${r.main_stat}</span>
+                                        <span class="op-main-stat-pill is-red">${r.main_stat}</span>
                                     </div>
-                                    <div style="color:#9BA1AE; font-size:12px; margin-top:4px;">${isEn ? "Substats:" : "Substatus:"} ${r.substats ? r.substats.join(", ") : (isEn ? "None" : "Nenhum")}</div>
-                                    <div style="color:#F5B82E; font-size:12px; margin-top:3px;"><i class="fa-solid fa-circle-exclamation" style="margin-right: 4px;"></i> Motivo: ${r.reason}</div>
+                                    <div class="op-substats-grid">${trashSubGrid || `<span class="op-substat-cell">${isEn ? "None" : "Nenhum"}</span>`}</div>
+                                    <div class="op-verdict-line is-amber"><i class="fa-solid fa-circle-exclamation"></i> ${r.reason}</div>
+                                </div>
+                                <div class="op-verdict-col">
+                                    <span class="rpg-stamp is-red-solid"><span>${isEn ? "SALVAGE" : "DESCARTAR"}</span></span>
                                 </div>
                             </div>
                         `;
@@ -1557,24 +1566,27 @@ function formatFarmingNote(noteStr) {
             }
             
             let html = `
-                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:20px; font-variant-numeric: tabular-nums;">
-                    <div style="padding:12px; background:#14161A; border-radius:0; text-align:center; border:1px solid #2B303B; border-top: 2px solid var(--game-accent, #38D6FF);">
-                        <span style="font-size:11px; color:#9BA1AE; text-transform:uppercase; font-weight:700;">${isEn ? "Total Characters" : "Total Personagens"}</span>
-                        <h3 style="margin:4px 0 0 0; color:var(--game-accent, #38D6FF); font-size:22px; font-weight:900;">${data.total_characters}</h3>
+                <div class="audit-kpi-strip">
+                    <div class="rpg-telemetry-cell is-accent">
+                        <span class="rpg-telemetry-lbl">${isEn ? "Total Characters" : "Total Personagens"}</span>
+                        <span class="rpg-telemetry-val audit-kpi-num" id="audit-kpi-total" style="color:var(--game-accent, #38D6FF); font-size:26px;">${data.total_characters}</span>
                     </div>
-                    <div style="padding:12px; background:#14161A; border-radius:0; text-align:center; border:1px solid #2B303B; border-top: 2px solid #F5B82E;">
-                        <span style="font-size:11px; color:#9BA1AE; text-transform:uppercase; font-weight:700;">${isEn ? "Average RV Grade" : "Média de Nota RV"}</span>
-                        <h3 style="margin:4px 0 0 0; color:#F5B82E; font-size:22px; font-weight:900;">${data.avg_rv}%</h3>
+                    <div class="rpg-telemetry-cell is-gold">
+                        <span class="rpg-telemetry-lbl">${isEn ? "Average RV Grade" : "Média de Nota RV"}</span>
+                        <span class="rpg-telemetry-val audit-kpi-num" id="audit-kpi-avgrv" style="color:#F5B82E; font-size:26px;">${data.avg_rv}%</span>
                     </div>
-                    <div style="padding:12px; background:#14161A; border-radius:0; text-align:center; border:1px solid #2B303B; border-top: 2px solid #22C55E;">
-                        <span style="font-size:11px; color:#9BA1AE; text-transform:uppercase; font-weight:700;">${isEn ? "S/SSS Builds" : "Builds Nota S/SSS"}</span>
-                        <h3 style="margin:4px 0 0 0; color:#22C55E; font-size:22px; font-weight:900;">${data.s_count}</h3>
+                    <div class="rpg-telemetry-cell is-green">
+                        <span class="rpg-telemetry-lbl">${isEn ? "S/SSS Builds" : "Builds Nota S/SSS"}</span>
+                        <span class="rpg-telemetry-val audit-kpi-num" id="audit-kpi-scount" style="color:#22C55E; font-size:26px;">${data.s_count}</span>
                     </div>
                 </div>
-                <h4 style="margin:0 0 12px 0; color:var(--game-accent, #38D6FF); font-size:14px; text-transform:uppercase; letter-spacing:0.06em; font-weight:800;">🏆 ${isEn ? "Character Tier List by RV Grade" : "Tier List dos seus Personagens por Nota RV"}</h4>
+                <div class="audit-section-head">
+                    <h4><i class="fa-solid fa-trophy"></i> ${isEn ? "Character Tier List by RV Grade" : "Tier List dos seus Personagens por Nota RV"}</h4>
+                    <span class="rpg-stamp is-muted"><span>${isEn ? "CLICK TO INSPECT" : "CLIQUE P/ INSPECIONAR"}</span></span>
+                </div>
             `;
 
-            const tierColors = { "S+": "#ef4444", "S": "#F5B82E", "A": "#10b981", "B": "#38D6FF", "C/D": "#9BA1AE", "Sem Equipamento": "#68707E" };
+            const tierColors = { "S+": "#ef4444", "S": "#F5B82E", "A": "#22C55E", "B": "#38D6FF", "C/D": "#9BA1AE", "Sem Equipamento": "#68707E" };
             const tierList = data.tier_list || {};
 
             for (const [tier, chars] of Object.entries(tierList)) {
@@ -1582,24 +1594,35 @@ function formatFarmingNote(noteStr) {
                 const isUnequipped = tier === "Sem Equipamento";
                 const color = tierColors[tier] || '#9BA1AE';
                 const badgeLabel = isUnequipped ? '<i class="fa-solid fa-box-open" style="font-size:16px;"></i>' : tier;
+                const tierCount = (chars || []).length;
                 html += `
-                    <div class="audit-tier-band" style="display:flex; align-items:center; gap:14px; margin-bottom:12px; padding:12px; background:#14161A; border-radius:0; border:1px solid #2B303B; border-left: 3px solid ${color};">
-                        <div class="audit-tier-stamp" style="width:62px; min-width:62px; height:58px; background:${color}; color:#0D0E11; font-weight:900; display:flex; align-items:center; justify-content:center; border-radius:0; transform:skewX(-10deg); font-size:${isUnequipped ? '15px' : '22px'}; box-shadow: 3px 3px 0 rgba(0,0,0,0.45);" title="${isUnequipped ? 'Sem Equipamentos' : tier}"><span style="transform:skewX(10deg); display:inline-block;">${badgeLabel}</span></div>
-                        <div style="display:flex; flex-wrap:wrap; gap:10px; flex:1; align-items:center;">
+                    <div class="audit-tier-band" style="border-left-color: ${color};">
+                        <div class="audit-tier-stamp" style="background:${color};" title="${isUnequipped ? 'Sem Equipamentos' : tier}">
+                            <span class="audit-tier-stamp-inner">
+                                <span class="audit-tier-label" style="font-size:${isUnequipped ? '15px' : '24px'};">${badgeLabel}</span>
+                                <span class="audit-tier-count">${tierCount}</span>
+                            </span>
+                        </div>
+                        <div class="audit-tier-chars-grid">
                 `;
                 if (!chars || chars.length === 0) {
-                    html += `<span style="font-size:13px; color:#68707E; font-style:italic;">${isEn ? "No characters in this category" : "Nenhum personagem nesta categoria"}</span>`;
+                    html += `<span class="audit-tier-empty">${isEn ? "No characters in this category" : "Nenhum personagem nesta categoria"}</span>`;
                 } else {
                     chars.forEach(c => {
                         const iconSrc = c.icon || '';
-                        const iconHtml = iconSrc ? `<img src="${iconSrc}" alt="${c.name}" width="52" height="52" loading="lazy" decoding="async" style="width:52px; height:52px; border-radius:0; object-fit:cover; border:2px solid ${color}; background:#0D0E11; flex-shrink:0;" onerror="this.style.display='none'">` : '';
+                        const safeName = String(c.name || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                        const iconHtml = iconSrc ? `<img src="${iconSrc}" alt="${safeName}" width="48" height="48" loading="lazy" decoding="async" style="border-color:${color};" onerror="this.style.display='none'">` : '';
+                        const elemKey = (c.element || "").toLowerCase().trim();
+                        const elemIcon = elemKey && typeof getElementIconUrl === "function"
+                            ? `<img class="audit-char-elem" src="${getElementIconUrl(gameId, elemKey)}" alt="" width="14" height="14" loading="lazy" decoding="async" onerror="this.style.display='none'">`
+                            : "";
                         html += `
-                            <div class="audit-char-chip" style="display:flex; align-items:center; gap:10px; padding:8px 14px; background:#1B1E24; border-radius:0; clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); border:1px solid #2B303B; min-height:64px; transition:border-color 0.16s ease, transform 0.16s ease;" onmouseover="this.style.borderColor='${color}'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='#2B303B'; this.style.transform='none'">
-                                ${iconHtml}
-                                <div style="display:flex; flex-direction:column; justify-content:center;">
-                                    <strong style="color:#F2F4F8; font-size:13px; font-weight:700; line-height:1.2;">${typeof formatCharacterName === 'function' ? formatCharacterName(c.name) : c.name}</strong>
-                                    <div style="display:flex; align-items:center; gap:6px; margin-top:3px; font-variant-numeric:tabular-nums;">
-                                        ${isUnequipped ? `<span style="color:#9BA1AE; font-size:11px; font-weight:500;">Sem Equipamento</span>` : `<span style="color:${color}; font-weight:800; font-size:12px;">${c.score.toFixed(1)}%</span><span style="font-size:10px; color:#F2F4F8; font-weight:800; background:#0D0E11; border:1px solid #2B303B; padding:1px 6px; border-radius:0;">${c.grade}</span>`}
+                            <div class="audit-char-chip" data-char-name="${safeName}" style="--tier-color:${color};" onclick="window.openAuditCharInspector && window.openAuditCharInspector('${gameId}', '${safeName}')" title="${safeName} · ${isEn ? 'Inspect Build' : 'Inspecionar Build'}">
+                                <div class="audit-char-avatar-wrap">${iconHtml}${elemIcon}</div>
+                                <div class="audit-char-info">
+                                    <strong>${typeof formatCharacterName === 'function' ? formatCharacterName(c.name) : c.name}</strong>
+                                    <div class="audit-char-meta">
+                                        ${isUnequipped ? `<span class="is-unequipped">${isEn ? "Unequipped" : "Sem Equipamento"}</span>` : `<span class="audit-char-rv" style="color:${color};">${c.score.toFixed(1)}%</span><span class="audit-char-grade">${c.grade}</span>`}
                                     </div>
                                 </div>
                             </div>
@@ -1610,6 +1633,25 @@ function formatFarmingNote(noteStr) {
             }
             body.innerHTML = html;
             window.UiMotion?.applyStagger(body, ".audit-tier-band", 12);
+            if (window.UiMotion?.animateCountUp) {
+                const totEl = document.getElementById("audit-kpi-total");
+                const rvEl = document.getElementById("audit-kpi-avgrv");
+                const sEl = document.getElementById("audit-kpi-scount");
+                if (totEl && Number.isFinite(Number(data.total_characters))) window.UiMotion.animateCountUp(totEl, Number(data.total_characters), { duration: 240, decimals: 0 });
+                if (rvEl && Number.isFinite(Number(data.avg_rv))) window.UiMotion.animateCountUp(rvEl, Number(data.avg_rv), { duration: 240, decimals: 1, suffix: "%" });
+                if (sEl && Number.isFinite(Number(data.s_count))) window.UiMotion.animateCountUp(sEl, Number(data.s_count), { duration: 240, decimals: 0 });
+            }
+            if (!window.openAuditCharInspector) {
+                window.openAuditCharInspector = (gid, cName) => {
+                    const cached = (window.currentRosters && window.currentRosters[gid]) || (window.rosterCache && window.rosterCache[gid]) || [];
+                    const found = cached.find(x => (x.name || "").toLowerCase() === String(cName || "").toLowerCase());
+                    if (found && typeof window.inspectCharacter === "function") {
+                        window.inspectCharacter(gid, found);
+                    } else if (typeof window.navigateToHudTab === "function") {
+                        window.navigateToHudTab("characters", gid);
+                    }
+                };
+            }
         } catch (e) {
             console.error("Erro ao gerar auditoria:", e);
             body.innerHTML = `
@@ -2353,26 +2395,26 @@ window.renderAccountGapsResult = function(data) {
     });
     html += `</div></div>`;
 
-    // 3. Matriz de Cobertura Elemental
+    // 3. Matriz Tática de Cobertura Elemental
     if (data.elemental_coverage && data.elemental_coverage.length > 0) {
         html += `
-            <div style="margin-bottom: 24px;">
-                <h4 style="margin: 0 0 12px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: #cbd5e1; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-atom" style="color: #38bdf8;"></i> Matriz de Cobertura Elemental
+            <div class="gaps-section">
+                <h4 class="gaps-section-title">
+                    <i class="fa-solid fa-atom"></i> ${isEn ? "Elemental Coverage Matrix" : "Matriz de Cobertura Elemental"}
                 </h4>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 8px;">
+                <div class="gaps-elem-matrix">
         `;
         data.elemental_coverage.forEach(el => {
-            const stCol = el.status === "Forte" ? "#10b981" : (el.status === "Moderado" ? "#f59e0b" : "#ef4444");
+            const isGap = el.built_count === 0;
+            const stCls = el.status === "Forte" ? "is-strong" : (el.status === "Moderado" ? "is-mod" : "is-gap");
             html += `
-                <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 10px 12px; text-align: center;">
-                    <div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 4px;">
-                        <i class="fa-solid ${el.icon}" style="color: ${el.color}; font-size: 13px;"></i>
-                        <strong style="font-size: 12px; color: var(--text-primary);">${el.element}</strong>
+                <div class="gaps-elem-cell ${stCls}">
+                    <div class="gaps-elem-head">
+                        <i class="fa-solid ${el.icon}" style="color: ${el.color}; font-size: 14px;"></i>
+                        <strong>${el.element}</strong>
                     </div>
-                    <div style="font-size: 11px; color: ${stCol}; font-weight: 700;">
-                        ${el.built_count} Prontos (${el.count} total)
-                    </div>
+                    <div class="gaps-elem-count">${el.built_count}<span>/${el.count}</span></div>
+                    <span class="rpg-stamp ${isGap ? 'is-amber' : (el.status === 'Forte' ? 'is-green' : 'is-muted')}"><span>${isGap ? (isEn ? "GAP" : "LACUNA") : el.status}</span></span>
                 </div>
             `;
         });
@@ -2381,35 +2423,39 @@ window.renderAccountGapsResult = function(data) {
 
     // 4. Lacunas Críticas & Gargalos
     html += `
-        <div style="margin-bottom: 24px;">
-            <h4 style="margin: 0 0 12px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: #cbd5e1; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> Gargalos da Conta
+        <div class="gaps-section">
+            <h4 class="gaps-section-title">
+                <i class="fa-solid fa-triangle-exclamation" style="color: #EF4444;"></i> ${isEn ? "Account Bottlenecks" : "Gargalos da Conta"}
             </h4>
     `;
 
     if (!data.critical_gaps || data.critical_gaps.length === 0) {
         html += `
-            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 18px; text-align: center; color: #34d399;">
-                <i class="fa-solid fa-circle-check fa-2x" style="margin-bottom: 8px;"></i>
-                <h4 style="margin: 0 0 4px 0;">Sem Gargalos Críticos</h4>
-                <p style="margin: 0; font-size: 12px; color: var(--text-secondary);">Funções principais cobertas para endgame.</p>
+            <div class="rpg-op-row is-green" style="justify-content:center; text-align:center; padding:18px;">
+                <div>
+                    <i class="fa-solid fa-circle-check" style="color:#22C55E; font-size:20px; margin-bottom:6px;"></i>
+                    <h4 style="margin:0 0 4px 0; color:#4ADE80;">${isEn ? "No Critical Bottlenecks" : "Sem Gargalos Críticos"}</h4>
+                    <p style="margin:0; font-size:12px; color:#9BA1AE;">${isEn ? "Core roles covered for endgame." : "Funções principais cobertas para endgame."}</p>
+                </div>
             </div>
         `;
     } else {
-        html += `<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px;">`;
+        html += `<div class="gaps-op-stack">`;
         data.critical_gaps.forEach(gap => {
-            const sevColor = gap.severity_color || "#ef4444";
-            const recCharsHtml = (gap.recommended_characters || []).map(rc => `<strong style="color: #38bdf8;">${rc}</strong>`).join(", ");
+            const sevColor = gap.severity_color || "#EF4444";
+            const recCharsHtml = (gap.recommended_characters || []).map(rc => `<span class="rpg-stamp is-cyan"><span>${rc}</span></span>`).join(" ");
             html += `
-                <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid ${sevColor}44; border-left: 4px solid ${sevColor}; border-radius: 12px; padding: 14px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <span style="font-size: 11px; font-weight: 800; color: ${sevColor}; text-transform: uppercase;">[${gap.severity}] ${gap.badge || ''}</span>
-                    </div>
-                    <h4 style="margin: 0 0 6px 0; font-size: 14px; color: var(--text-primary);">${gap.title}</h4>
-                    <p style="margin: 0 0 8px 0; font-size: 12px; color: var(--text-secondary); line-height: 1.4;">${gap.description}</p>
-                    <div style="background: rgba(0,0,0,0.3); padding: 8px 10px; border-radius: 8px; font-size: 11px; line-height: 1.4; border: 1px solid rgba(255,255,255,0.04);">
-                        <div style="color: #fca5a5; margin-bottom: 4px;"><strong>Impacto no Endgame:</strong> ${gap.endgame_impact}</div>
-                        <div style="color: #cbd5e1;"><strong>Alvos Sugeridos:</strong> ${recCharsHtml}</div>
+                <div class="rpg-op-row" style="border-left-color: ${sevColor};">
+                    <div class="op-relic-body">
+                        <div class="op-relic-head">
+                            <strong>${gap.title}</strong>
+                            <span class="rpg-stamp is-red"><span>${gap.severity}${gap.badge ? ' · ' + gap.badge : ''}</span></span>
+                        </div>
+                        <p class="gaps-row-desc">${gap.description}</p>
+                        <div class="gaps-impact-line">
+                            <span style="color:#FCA5A5;"><strong>${isEn ? "Impact:" : "Impacto:"}</strong> ${gap.endgame_impact}</span>
+                            ${recCharsHtml ? `<div class="gaps-targets-row">${recCharsHtml}</div>` : ""}
+                        </div>
                     </div>
                 </div>
             `;
@@ -2421,25 +2467,27 @@ window.renderAccountGapsResult = function(data) {
     // 5. Recomendações Ranqueadas de Puxadas (Gacha Strategy)
     if (data.pull_recommendations && data.pull_recommendations.length > 0) {
         html += `
-            <div style="margin-bottom: 24px;">
-                <h4 style="margin: 0 0 12px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: #cbd5e1; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b;"></i> Prioridades de Pull
+            <div class="gaps-section">
+                <h4 class="gaps-section-title">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="color: #F5B82E;"></i> ${isEn ? "Pull Priorities" : "Prioridades de Pull"}
                 </h4>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px;">
+                <div class="gaps-op-stack">
         `;
         data.pull_recommendations.forEach(rec => {
-            const charTags = (rec.characters || []).map(c => `<span style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;">${c}</span>`).join(" ");
+            const charTags = (rec.characters || []).map(c => `<span class="rpg-stamp is-gold"><span>${c}</span></span>`).join(" ");
             html += `
-                <div style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9)); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 12px; padding: 14px; position: relative;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <span style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #020617; font-weight: 800; font-size: 10px; padding: 2px 8px; border-radius: 10px;">
-                            #${rec.priority_rank} ${rec.badge || (isEn ? "Priority" : "Prioridade")}
-                        </span>
-                        <span style="font-size: 11px; color: #34d399; font-weight: 700;">${rec.impact_score || ''}</span>
+                <div class="rpg-op-row is-gold">
+                    <div class="farm-op-side">
+                        <span class="rpg-stamp is-gold-solid"><span>#${rec.priority_rank}</span></span>
                     </div>
-                    <h4 style="margin: 0 0 6px 0; font-size: 14px; color: #f8fafc;">${rec.archetype}</h4>
-                    <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px;">${charTags}</div>
-                    <p style="margin: 0; font-size: 11px; color: var(--text-secondary); line-height: 1.4;">${rec.reason}</p>
+                    <div class="op-relic-body">
+                        <div class="op-relic-head">
+                            <strong>${rec.archetype}</strong>
+                            ${rec.impact_score ? `<span class="rpg-stamp is-green"><span>${rec.impact_score}</span></span>` : ""}
+                        </div>
+                        <div class="gaps-targets-row">${charTags}</div>
+                        <p class="gaps-row-desc">${rec.reason}</p>
+                    </div>
                 </div>
             `;
         });
@@ -2448,15 +2496,15 @@ window.renderAccountGapsResult = function(data) {
 
     // 6. Box de Parecer da IA & Ação Rápida
     html += `
-        <div id="ai-strategic-verdict-box" style="display: none; background: linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(15, 23, 42, 0.9)); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 16px; padding: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 10px;">
+        <div id="ai-strategic-verdict-box" style="display: none; background: #14161A; border: 1px solid #2B303B; border-left: 4px solid var(--game-accent); padding: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid #2B303B; padding-bottom: 10px;">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(56, 189, 248, 0.2); display: flex; align-items: center; justify-content: center; color: #38bdf8;">
-                        <i class="fa-solid fa-brain" style="font-size: 18px;"></i>
+                    <div style="width: 34px; height: 34px; background: #0D0E11; border: 1px solid var(--game-accent); display: flex; align-items: center; justify-content: center; color: var(--game-accent);">
+                        <i class="fa-solid fa-brain" style="font-size: 16px;"></i>
                     </div>
                     <div>
-                        <h4 style="margin: 0; font-size: 15px; color: var(--text-primary);">Parecer Estratégico da Conta</h4>
-                        <span style="font-size: 11px; color: var(--text-muted);">Recomendações customizadas em tempo real alimentadas pelo seu Roster</span>
+                        <h4 style="margin: 0; font-size: 15px; color: #F2F4F8;">${isEn ? "Strategic Account Verdict" : "Parecer Estratégico da Conta"}</h4>
+                        <span style="font-size: 11px; color: #9BA1AE;">${isEn ? "Recommendations generated from your synced roster" : "Recomendações geradas a partir do seu Roster"}</span>
                     </div>
                 </div>
                 <sakuga-button id="btn-request-ai-verdict" onclick="window.consultAiAccountGaps()" class="sk-sm sk-accent-cyan">
@@ -2902,42 +2950,33 @@ window.loadCraftRecommendations = async function(gameId) {
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px;">
+            <div class="craft-rec-stack" style="display: flex; flex-direction: column; gap: 10px;">
         `;
 
+        const craftVerb = gameId === "genshin" ? (isEn ? "ELIXIR" : "ELIXIR") : (gameId === "hsr" ? (isEn ? "RESIN" : "RESINA") : (isEn ? "TUNING" : "SINTETIZAR"));
         (data.recommendations || []).forEach(rec => {
-            const substatsHtml = (rec.recommended_substats || []).map(s => `<span style="background: #1B1E24; border: 1px solid #2B303B; padding: 2px 6px; border-radius: 0; font-size: 10px; color: #cbd5e1;">${s}</span>`).join(" ");
+            const substatsHtml = (rec.recommended_substats || []).slice(0, 4).map(s => `<span class="op-substat-cell is-hot">${s}</span>`).join("");
 
             html += `
-                <div class="craft-rec-card" style="background: #14161A; border: 1px solid #2B303B; border-top: 2px solid var(--game-accent, #F5B82E); border-radius: 0; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); padding: 16px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 4px 4px 0 rgba(0,0,0,0.42);">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                ${rec.character_icon ? `<img src="${rec.character_icon}" width="32" height="32" loading="lazy" decoding="async" style="width: 32px; height: 32px; border-radius: 0; border: 1px solid #F5B82E; background: #0D0E11;" alt="${rec.character_name}">` : ''}
-                                <strong style="font-size: 15px; color: var(--text-primary);">${rec.character_name}</strong>
-                            </div>
-                            <span style="background: #F5B82E; color: #0D0E11; font-size: 10px; font-weight: 900; padding: 2px 9px; border-radius: 0; transform: skewX(-10deg); display: inline-block;"><span style="display:inline-block; transform:skewX(10deg);">#${rec.priority_rank} ${rec.urgency}</span></span>
-                        </div>
-
-                        <div style="background: #1B1E24; padding: 10px; border-radius: 0; margin-bottom: 10px; border: 1px solid #2B303B;">
-                            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">${isEn ? "Target Set & Slot:" : "Set & Slot Alvo:"}</div>
-                            <div style="font-size: 13px; font-weight: 700; color: #F2F4F8; margin-bottom: 6px;">
-                                <i class="fa-solid ${rec.slot_icon || 'fa-gem'}" style="color: #F5B82E; margin-right: 4px;"></i> ${rec.target_set_name} • ${rec.slot_name}
-                            </div>
-                            <div style="font-size: 12px; color: var(--game-accent, #38D6FF); font-weight: 700; margin-bottom: 6px;">
-                                🎯 ${isEn ? "Main Stat:" : "Atributo Principal:"} ${rec.recommended_main_stat}
-                            </div>
-                            <div style="display: flex; flex-wrap: wrap; gap: 4px;">${substatsHtml}</div>
-                        </div>
+                <div class="rpg-op-row craft-rec-card is-gold">
+                    <div class="farm-op-side">
+                        <span class="rpg-stamp is-gold-solid"><span>#${rec.priority_rank}</span></span>
+                        ${rec.character_icon ? `<img src="${rec.character_icon}" class="farm-op-avatar" width="44" height="44" loading="lazy" decoding="async" style="border-color: #F5B82E;" alt="${rec.character_name}">` : ''}
                     </div>
-
-                    <div>
-                        <div style="font-size: 11px; color: #fca5a5; margin-bottom: 4px;">
-                            <i class="fa-solid fa-circle-info"></i> ${rec.current_piece_status}
+                    <div class="op-relic-body">
+                        <div class="op-relic-head">
+                            <div class="op-relic-title">
+                                <strong>${rec.character_name}</strong>
+                                <span class="op-relic-slot"><i class="fa-solid ${rec.slot_icon || 'fa-gem'}" style="color: #F5B82E;"></i> ${rec.target_set_name} · ${rec.slot_name}</span>
+                            </div>
+                            <span class="op-main-stat-pill is-accent">${rec.recommended_main_stat}</span>
                         </div>
-                        <div style="font-size: 11px; color: #34d399; font-weight: 700;">
-                            ✨ ${rec.expected_gain}
-                        </div>
+                        <div class="op-substats-grid">${substatsHtml}</div>
+                        <div class="op-verdict-line is-green"><i class="fa-solid fa-bolt"></i> ${rec.expected_gain} <span style="color:#9BA1AE;">— ${rec.current_piece_status}</span></div>
+                    </div>
+                    <div class="op-verdict-col">
+                        <span class="rpg-stamp is-accent"><span>${craftVerb}</span></span>
+                        <span class="rpg-stamp is-amber"><span>${rec.urgency}</span></span>
                     </div>
                 </div>
             `;

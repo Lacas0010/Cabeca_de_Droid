@@ -195,8 +195,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
 
-        self.assertIn("css/rpg_motion.css?v=2.3", html)
-        self.assertIn("css/rpg_revamp.css?v=4.0", html)
+        self.assertIn("css/rpg_motion.css?v=2.4", html)
+        self.assertIn("css/rpg_revamp.css?v=5.0", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -315,6 +315,37 @@ class TestRpgUiRevampSuite(unittest.TestCase):
 
         exporter_js = (MODULES_DIR / "card_exporter.js").read_text(encoding="utf-8")
         self.assertIn("function drawChamferRect", exporter_js)
+
+    def test_phase3_structural_action_cut_contracts(self):
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        soup = BeautifulSoup(html, "html.parser")
+        revamp_css = (CSS_DIR / "rpg_revamp.css").read_text(encoding="utf-8")
+        for cls in (".rpg-stage-hero", ".rpg-vs-card", ".rpg-telemetry-cell", ".rpg-stamp", ".rpg-split-poster", ".rpg-op-row"):
+            self.assertIn(cls, revamp_css)
+        self.assertNotIn("backdrop-filter", revamp_css)
+
+        # 03 Endgame: Stage Hero + VS Cards + Squad Rank Rows
+        endgame_js = (MODULES_DIR / "endgame.js").read_text(encoding="utf-8")
+        self.assertIn("rpg-stage-hero", endgame_js)
+        self.assertIn("rpg-vs-card", endgame_js)
+        self.assertIn("rpg-squad-rank-col", endgame_js)
+
+        # 04 Gacha: Percentis + Verdict Stamp + Collapsible Log + Soft Pity Zone
+        self.assertIsNotNone(soup.find(id="tab-gacha-percentiles-strip"))
+        self.assertIsNotNone(soup.find(id="tab-gacha-verdict-stamp"))
+        self.assertIsNotNone(soup.select_one("details.rpg-collapsible-log"))
+        tracker_js = (MODULES_DIR / "gacha_tracker.js").read_text(encoding="utf-8")
+        self.assertIn("tracker-soft-pity-zone", tracker_js)
+        self.assertIn("tracker-recent-strip", tracker_js)
+
+        # 05 Farm & 06 Tier List / Luck Index / Gaps
+        farming_js = (MODULES_DIR / "farming.js").read_text(encoding="utf-8")
+        self.assertIn("farm-week-strip", farming_js)
+        self.assertIn("farm-op-row", farming_js)
+        self.assertIn("gaps-elem-matrix", farming_js)
+        gacha_sim_js = (MODULES_DIR / "gacha_sim.js").read_text(encoding="utf-8")
+        self.assertIn("rpg-split-poster", gacha_sim_js)
+        self.assertIn("luck-resource-strip", gacha_sim_js)
 
 
 if __name__ == "__main__":

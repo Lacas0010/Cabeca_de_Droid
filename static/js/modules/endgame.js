@@ -589,38 +589,99 @@ function renderModePerformanceChips(mode, isEn, compact = false) {
     return chips;
 }
 
+function renderEndgameCharTile(rawChar, gameId) {
+    const char = normalizeEndgameChar(rawChar, gameId);
+    const elemKey = (char.element || "").toLowerCase();
+    const elemClass = ELEMENT_MAPPING[elemKey] || "el-physical";
+    const rarityClass = (char.rarity === 5 || char.rarity === "5" || String(char.rarity).toUpperCase() === "S") ? "rarity-5" : "rarity-4";
+    const fallbackIcon = `/assets/${gameId}_icon.png`;
+    let avatarSrc = char.icon || fallbackIcon;
+    if (avatarSrc.startsWith("http://") || avatarSrc.startsWith("https://")) {
+        avatarSrc = `/api/proxy_image?url=${encodeURIComponent(avatarSrc)}&w=80&format=webp`;
+    } else if (avatarSrc.includes("/api/proxy_image?") && !avatarSrc.includes("&w=")) {
+        avatarSrc = `${avatarSrc}&w=80&format=webp`;
+    }
+    const rankBadge = char.rank_str ? `<span class="endgame-char-rank-badge">${char.rank_str}</span>` : "";
+    const endgameCharName = typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name;
+    const isEn = Boolean(window.isEn);
+    const elemIconUrl = (elemKey && elemKey !== "bangboo")
+        ? (typeof getElementIconUrl === 'function' ? getElementIconUrl(gameId, char.element || elemKey) : `/assets/elements/${gameId}_${elemKey}.png?v=2`)
+        : "";
+    return `
+        <div class="endgame-char-mini ${elemClass} ${rarityClass}" data-char-name="${_escapeEndgameHtml(char.name)}" title="${_escapeEndgameHtml(endgameCharName)} (${isEn ? 'Lv.' : 'Nv.'} ${char.level || 80}) • ${isEn ? 'Inspect Build' : 'Inspecionar Build'}">
+            <div class="endgame-char-avatar-box">
+                <img src="${avatarSrc}" class="endgame-char-avatar" width="42" height="42" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fallbackIcon}';" alt="${_escapeEndgameHtml(endgameCharName)}">
+                ${elemIconUrl ? `<img src="${elemIconUrl}" class="endgame-char-elem-icon" width="15" height="15" loading="lazy" decoding="async" onerror="this.style.display='none';" alt="">` : ""}
+                ${rankBadge}
+            </div>
+            <span class="endgame-char-name-label">${_escapeEndgameHtml(endgameCharName)}</span>
+            <span class="endgame-char-lvl-label">${isEn ? 'Lv.' : 'Nv.'} ${char.level || 80}</span>
+        </div>
+    `;
+}
+
+function _extractRoomLabel(teamNameA, teamNameB, pairIdx, isEn) {
+    const rawA = formatEndgameTeamName(teamNameA || "");
+    const clean = (s) => s
+        .replace(/\s*[-–—•]\s*(?:lado|side|metade|half|n[oó]|node|equipe|team|parte|part)\s*\d*.*$/i, "")
+        .replace(/\s*(?:\(|\b)(?:1[ªa]|2[ªa])\s*(?:metade|half|parte)(?:\)|\b)/i, "")
+        .replace(/\s*[-–—]\s*(?:a|b)\s*$/i, "")
+        .replace(/\s*[-–—•:|/]+\s*$/, "")
+        .trim();
+    const baseA = clean(rawA);
+    if (baseA && baseA.length >= 4 && clean(formatEndgameTeamName(teamNameB || "")) === baseA) {
+        return baseA;
+    }
+    return isEn ? `Stage ${pairIdx + 1}` : `Confronto ${pairIdx + 1}`;
+}
+
+function renderEndgameTeamsGrid(teams, gameId) {
+    if (!Array.isArray(teams) || teams.length === 0) return "";
+    const isEn = Boolean(window.isEn);
+    const shouldPair = teams.length === 2 || teams.length === 4 || teams.length === 6;
+    if (!shouldPair) {
+        return `<div class="endgame-teams-grid teams-count-${teams.length}">${teams.map(t => renderEndgameTeamCard(t, gameId)).join("")}</div>`;
+    }
+    let html = `<div class="rpg-vs-stack endgame-teams-grid teams-count-${teams.length}">`;
+    for (let i = 0; i < teams.length; i += 2) {
+        const t1 = teams[i];
+        const t2 = teams[i + 1];
+        const pairIdx = Math.floor(i / 2);
+        const roomLabel = _extractRoomLabel(t1.name, t2.name, pairIdx, isEn);
+        let roomStarsHtml = "";
+        const s1 = (t1.stars !== null && t1.stars !== undefined) ? Number(t1.stars) : null;
+        const m1 = (t1.max_stars !== null && t1.max_stars !== undefined) ? Number(t1.max_stars) : null;
+        if (s1 !== null && m1 !== null) {
+            roomStarsHtml = `<span class="rpg-stamp ${s1 >= m1 ? 'is-gold-solid' : 'is-amber'}"><span><i class="fa-solid fa-star"></i> ${s1}/${m1}</span></span>`;
+        }
+        html += `
+            <article class="rpg-vs-card">
+                <div class="rpg-vs-card-head">
+                    <div class="rpg-vs-card-title">
+                        <span class="rpg-stamp is-accent"><span>0${pairIdx + 1}</span></span>
+                        <span>${_escapeEndgameHtml(roomLabel)}</span>
+                    </div>
+                    <div class="rpg-vs-card-meta">
+                        ${roomStarsHtml}
+                        <span class="rpg-stamp is-muted"><span>${isEn ? "SIDE 1 // SIDE 2" : "LADO 1 // LADO 2"}</span></span>
+                    </div>
+                </div>
+                <div class="rpg-vs-body">
+                    ${renderEndgameTeamCard(t1, gameId)}
+                    <div class="rpg-vs-divider" aria-hidden="true"><span class="rpg-vs-slash"><span>//</span></span></div>
+                    ${renderEndgameTeamCard(t2, gameId)}
+                </div>
+            </article>
+        `;
+    }
+    html += `</div>`;
+    return html;
+}
+
 function renderEndgameTeamCard(team, gameId) {
     let charsHtml = "";
     if (team.characters && team.characters.length > 0) {
-        charsHtml = `<div class="endgame-chars-row">`;
-        team.characters.forEach(rawChar => {
-            const char = normalizeEndgameChar(rawChar, gameId);
-            const elemKey = (char.element || "").toLowerCase();
-            const elemClass = ELEMENT_MAPPING[elemKey] || "el-physical";
-            const rarityClass = (char.rarity === 5 || char.rarity === "5" || String(char.rarity).toUpperCase() === "S") ? "rarity-5" : "rarity-4";
-            const fallbackIcon = `/assets/${gameId}_icon.png`;
-            let avatarSrc = char.icon || fallbackIcon;
-            if (avatarSrc.startsWith("http://") || avatarSrc.startsWith("https://")) {
-                avatarSrc = `/api/proxy_image?url=${encodeURIComponent(avatarSrc)}&w=80&format=webp`;
-            } else if (avatarSrc.includes("/api/proxy_image?") && !avatarSrc.includes("&w=")) {
-                avatarSrc = `${avatarSrc}&w=80&format=webp`;
-            }
-            const rankBadge = char.rank_str ? `<span class="endgame-char-rank-badge">${char.rank_str}</span>` : "";
-
-            const endgameCharName = typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name;
-            charsHtml += `
-                <div class="endgame-char-mini ${elemClass} ${rarityClass}" data-char-name="${char.name}" title="${endgameCharName} (${Boolean(window.isEn) ? 'Lv.' : 'Nv.'} ${char.level || 80}) • ${Boolean(window.isEn) ? 'Inspect Build' : 'Inspecionar Build'}">
-                    <div class="endgame-char-avatar-box" style="position: relative; width: 38px; height: 38px; min-width: 38px; min-height: 38px; max-width: 38px; max-height: 38px; flex-shrink: 0; display: inline-block;">
-                        <img src="${avatarSrc}" class="endgame-char-avatar" width="38" height="38" loading="lazy" decoding="async" style="width: 38px; height: 38px; min-width: 38px; min-height: 38px; max-width: 38px; max-height: 38px; border-radius: 50%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='${fallbackIcon}';" alt="${endgameCharName}">
-                        ${elemKey && elemKey !== "bangboo" ? `<img src="${typeof getElementIconUrl === 'function' ? getElementIconUrl(gameId, char.element || elemKey) : `/assets/elements/${gameId}_${elemKey}.png?v=2`}" class="endgame-char-elem-icon" width="14" height="14" loading="lazy" decoding="async" style="position: absolute; bottom: -2px; right: -2px; width: 14px; height: 14px; min-width: 14px; min-height: 14px; max-width: 14px; max-height: 14px; border-radius: 50%; padding: 1px; object-fit: contain;" onerror="this.style.display='none';" alt="">` : ""}
-                        ${rankBadge}
-                    </div>
-                    <span class="endgame-char-name-label">${endgameCharName}</span>
-                    <span class="endgame-char-lvl-label">${Boolean(window.isEn) ? 'Lv.' : 'Nv.'} ${char.level || 80}</span>
-                </div>
-            `;
-        });
-        charsHtml += `</div>`;
+        charsHtml = `<div class="endgame-chars-row">${team.characters.map(c => renderEndgameCharTile(c, gameId)).join("")}</div>`;
     }
 
     const tacticalHtml = renderEndgameTacticalStrip(team, gameId);
@@ -817,50 +878,60 @@ function renderEndgame(gameId, data) {
     const currentView = activeEndgameView[gameId] || "single";
     const currentIdx = Math.min(activeEndgameModeIdx[gameId] || 0, Math.max(0, (data.modes ? data.modes.length - 1 : 0)));
 
-    // 1. MASTER HEADER COM RESUMO E TOGGLE DE VISÃO
+    // 1. MASTER TOGGLE BAR (compacto) + STAGE HERO BANNER
     const gameLabels = { hsr: "Honkai: Star Rail", genshin: "Genshin Impact", zzz: "Zenless Zone Zero" };
     let starsDisplay = `${totalStars}★`;
     if (maxTotalStars > 0) starsDisplay = `${totalStars}/${maxTotalStars}★`;
 
-    let masterHeaderHtml = `
-        <div class="endgame-master-header">
-            <div class="endgame-master-title-area">
-                <span class="endgame-game-badge">
-                    <i class="fa-solid fa-shield-halved"></i> ${gameLabels[gameId] || gameId.toUpperCase()}
-                </span>
-                <div class="endgame-master-stats-group">
-                    <span class="endgame-summary-chip gold" title="${isEn ? "Total Stars Collected Across All Modes" : "Total de Estrelas Coletadas em Todos os Modos"}">
-                        <i class="fa-solid fa-star"></i> ${starsDisplay}
-                    </span>
-                    <span class="endgame-summary-chip cyan" title="${isEn ? "Active Modes with Records" : "Modos Ativos com Registros"}">
-                        <i class="fa-solid fa-circle-check"></i> ${(data.modes || []).length} ${(data.modes || []).length === 1 ? (isEn ? "Active Mode" : "Modo") : (isEn ? "Active Modes" : "Modos Ativos")}
-                    </span>
-                    ${data.uid ? `<span class="endgame-summary-chip purple" title="UID da Conta"><i class="fa-solid fa-id-card"></i> UID ${data.uid}</span>` : ''}
-                </div>
-            </div>
-            <div class="endgame-view-toggle-group">
-                <sakuga-button variant="secondary" class="endgame-view-toggle-btn sk-xs ${currentView === 'single' ? 'active' : ''}" data-view="single" data-game="${gameId}">
-                    <i class="fa-solid fa-table-columns"></i> ${isEn ? "Focused Mode" : "Modo Focado"}
-                </sakuga-button>
-                <sakuga-button variant="secondary" class="endgame-view-toggle-btn sk-xs ${currentView === 'all' ? 'active' : ''}" data-view="all" data-game="${gameId}">
-                    <i class="fa-solid fa-list-ul"></i> ${isEn ? "Overview" : "Visão Geral"} (${(data.modes || []).length})
-                </sakuga-button>
-                <sakuga-button variant="secondary" class="endgame-view-toggle-btn sk-xs sk-accent-cyan ${currentView === 'team_matcher' ? 'active' : ''}" data-view="team_matcher" data-game="${gameId}">
-                    <i class="fa-solid fa-people-group" style="color: #38bdf8;"></i> Team Matcher
-                </sakuga-button>
-            </div>
-        </div>
-    `;
-
-    // 2. TRILHO ESQUERDO DE SELEÇÃO DE MODOS (QUEST RAIL)
     const schedMap = {};
     (data.reset_schedules || []).forEach(s => {
         if (s && s.id) schedMap[s.id] = s;
     });
+
+    const toggleGroupHtml = `
+        <div class="endgame-view-toggle-group">
+            <sakuga-button variant="secondary" class="endgame-view-toggle-btn sk-xs ${currentView === 'single' ? 'active' : ''}" data-view="single" data-game="${gameId}">
+                <i class="fa-solid fa-table-columns"></i> ${isEn ? "Focused Mode" : "Modo Focado"}
+            </sakuga-button>
+            <sakuga-button variant="secondary" class="endgame-view-toggle-btn sk-xs ${currentView === 'all' ? 'active' : ''}" data-view="all" data-game="${gameId}">
+                <i class="fa-solid fa-list-ul"></i> ${isEn ? "Overview" : "Visão Geral"} (${(data.modes || []).length})
+            </sakuga-button>
+            <sakuga-button variant="secondary" class="endgame-view-toggle-btn sk-xs sk-accent-cyan ${currentView === 'team_matcher' ? 'active' : ''}" data-view="team_matcher" data-game="${gameId}">
+                <i class="fa-solid fa-people-group"></i> Team Matcher
+            </sakuga-button>
+        </div>
+    `;
+
+    // Helper para montar o Stage Hero Banner de um modo ou visão global
+    const buildHeroBanner = (titleText, subText, iconHtml, wmText, kpis, rightMetaCells) => `
+        <section class="rpg-stage-hero endgame-hero-banner">
+            <span class="rpg-stage-hero-wm" aria-hidden="true">${_escapeEndgameHtml(wmText)}</span>
+            <div class="rpg-stage-hero-left">
+                <div class="rpg-stage-hero-kicker">
+                    <span class="rpg-stamp is-accent"><span>${gameLabels[gameId] || gameId.toUpperCase()}</span></span>
+                    ${data.uid ? `<span class="rpg-stamp is-muted"><span>UID ${_escapeEndgameHtml(data.uid)}</span></span>` : ""}
+                </div>
+                <div class="endgame-hero-title-row">
+                    ${iconHtml}
+                    <div>
+                        <h2 class="rpg-stage-hero-title">${titleText}</h2>
+                        ${subText ? `<p class="rpg-stage-hero-sub">${subText}</p>` : ""}
+                    </div>
+                </div>
+                <div class="rpg-hero-kpi-strip">${kpis.join("")}</div>
+            </div>
+            <div class="rpg-stage-hero-right">
+                ${toggleGroupHtml}
+                <div class="endgame-hero-tech-grid">${rightMetaCells.join("")}</div>
+            </div>
+        </section>
+    `;
+
+    // 2. TRILHO ESQUERDO DE SELEÇÃO DE MODOS (QUEST RAIL)
     let railHtml = `<aside class="endgame-mode-rail">
         <div class="endgame-rail-title">
             <span>${isEn ? "Active Modes" : "Modos Ativos"}</span>
-            <span>${starsDisplay}</span>
+            <span class="rpg-stamp is-gold"><span>${starsDisplay}</span></span>
         </div>`;
 
     data.modes.forEach((mode, idx) => {
@@ -868,7 +939,7 @@ function renderEndgame(gameId, data) {
         const iconHtml = renderEndgameModeIcon(mode.id, mode.icon, "sm", displayName);
         let starPill = "";
         if (mode.stars !== null && mode.stars !== undefined && mode.stars !== "?") {
-            starPill = `<span class="tab-star-pill">⭐ ${mode.stars}${mode.max_stars ? `/${mode.max_stars}` : ''}</span>`;
+            starPill = `<span class="tab-star-pill"><i class="fa-solid fa-star"></i> ${mode.stars}${mode.max_stars ? `/${mode.max_stars}` : ''}</span>`;
         }
         const sched = schedMap[mode.id];
         let cdHtml = "";
@@ -897,26 +968,47 @@ function renderEndgame(gameId, data) {
         </sakuga-button>
     </aside>`;
 
-    // 3. CONTEÚDO PRINCIPAL (VISÃO INDIVIDUAL OU VISÃO GERAL)
+    // 3. CONTEÚDO PRINCIPAL (STAGE HERO + CONFRONTOS LADO 1 // LADO 2 OU OVERVIEW OU TEAM MATCHER)
+    let heroHtml = "";
     let contentHtml = "";
 
-    if (currentView === "all") {
-        // VISÃO GERAL: TODOS OS MODOS EM LISTA (UM EMBAIXO DO OUTRO)
+    if (currentView === "team_matcher") {
+        heroHtml = buildHeroBanner(
+            isEn ? "Team Matcher" : "Team Matcher",
+            isEn ? "Metagame comps crossed with your synced roster and viable substitutes." : "Composições do meta cruzadas com seu roster sincronizado e substitutos viáveis.",
+            `<span class="endgame-mode-icon-wrap icon-lg"><i class="fa-solid fa-people-group" style="color: var(--game-accent);"></i></span>`,
+            "SQUAD",
+            [
+                `<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val is-gold">${starsDisplay}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Total Stars" : "Estrelas Totais"}</span></div>`,
+                `<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val is-accent">${(data.modes || []).length}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Active Modes" : "Modos Ativos"}</span></div>`
+            ],
+            [
+                `<div class="rpg-telemetry-cell is-accent"><span class="rpg-telemetry-lbl">${isEn ? "Game" : "Jogo"}</span><span class="rpg-telemetry-val">${gameId.toUpperCase()}</span></div>`,
+                `<div class="rpg-telemetry-cell is-cyan"><span class="rpg-telemetry-lbl">${isEn ? "Mode" : "Visão"}</span><span class="rpg-telemetry-val">SQUAD MATCH</span></div>`
+            ]
+        );
+        contentHtml = `<div id="team-matcher-container-${gameId}"><div class="endgame-loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Loading team compatibility..." : "Carregando compatibilidade de equipes..."}</div></div>`;
+    } else if (currentView === "all") {
+        heroHtml = buildHeroBanner(
+            isEn ? "Endgame Overview" : "Visão Geral de Endgame",
+            isEn ? "All active cycles consolidated in tactical confrontation order." : "Todos os ciclos ativos consolidados em ordem tática de confronto.",
+            `<span class="endgame-mode-icon-wrap icon-lg"><i class="fa-solid fa-shield-halved" style="color: var(--game-accent);"></i></span>`,
+            "ENDGAME",
+            [
+                `<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val is-gold">${starsDisplay}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Total Stars" : "Estrelas Totais"}</span></div>`,
+                `<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val is-accent">${(data.modes || []).length}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Active Modes" : "Modos Ativos"}</span></div>`
+            ],
+            [
+                `<div class="rpg-telemetry-cell is-gold"><span class="rpg-telemetry-lbl">${isEn ? "Cycles" : "Ciclos"}</span><span class="rpg-telemetry-val">${(data.reset_schedules || []).length || (data.modes || []).length}</span></div>`,
+                `<div class="rpg-telemetry-cell is-accent"><span class="rpg-telemetry-lbl">${isEn ? "Status" : "Status"}</span><span class="rpg-telemetry-val">${maxTotalStars > 0 && totalStars >= maxTotalStars ? "FULL CLEAR" : (isEn ? "IN PROGRESS" : "EM CURSO")}</span></div>`
+            ]
+        );
         let overviewCardsHtml = `<div class="endgame-overview-matrix">`;
-        data.modes.forEach((mode, mIdx) => {
+        data.modes.forEach((mode) => {
             const displayName = formatEndgameModeName(mode.name);
             const iconHtml = renderEndgameModeIcon(mode.id, mode.icon, "md", displayName);
             const modeMetrics = renderModePerformanceChips(mode, isEn, true);
-
-            let teamsListHtml = "";
-            if (mode.teams && mode.teams.length > 0) {
-                const teamCountClass = `teams-count-${mode.teams.length}`;
-                teamsListHtml = `<div class="endgame-teams-grid ${teamCountClass}">`;
-                mode.teams.forEach(team => {
-                    teamsListHtml += renderEndgameTeamCard(team, gameId);
-                });
-                teamsListHtml += `</div>`;
-            }
+            const teamsListHtml = renderEndgameTeamsGrid(mode.teams || [], gameId);
 
             overviewCardsHtml += `
                 <div class="endgame-overview-mode-card">
@@ -924,7 +1016,7 @@ function renderEndgame(gameId, data) {
                         <div class="endgame-overview-title">
                             ${iconHtml}
                             <span>${displayName}</span>
-                            ${mode.badge ? `<span style="font-size: 10px; padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.08); font-weight: 700;">${mode.badge}</span>` : ""}
+                            ${mode.badge ? `<span class="rpg-stamp is-muted"><span>${mode.badge}</span></span>` : ""}
                             ${mode.stage ? `<span class="endgame-mode-stage-desc">${formatEndgameStage(mode.stage)}</span>` : ""}
                         </div>
                         <div class="endgame-metrics-group">
@@ -937,52 +1029,94 @@ function renderEndgame(gameId, data) {
         });
         overviewCardsHtml += `</div>`;
         contentHtml = overviewCardsHtml;
-
     } else {
-        // VISÃO DETALHADA DO MODO SELECIONADO
+        // VISÃO FOCADA: STAGE HERO DO MODO SELECIONADO + BLOCOS VS LADO 1 // LADO 2
         const activeMode = data.modes[currentIdx];
-        const metricsHtml = renderModePerformanceChips(activeMode, isEn, false);
-
-        let teamsHtml = "";
-        if (activeMode.teams && activeMode.teams.length > 0) {
-            const teamCountClass = `teams-count-${activeMode.teams.length}`;
-            teamsHtml = `<div class="endgame-teams-grid ${teamCountClass}">`;
-            activeMode.teams.forEach(team => {
-                teamsHtml += renderEndgameTeamCard(team, gameId);
-            });
-            teamsHtml += `</div>`;
-        }
-
         const activeDisplayName = formatEndgameModeName(activeMode.name);
         const activeIconHtml = renderEndgameModeIcon(activeMode.id, activeMode.icon, "lg", activeDisplayName);
+        const metricsHtml = renderModePerformanceChips(activeMode, isEn, false);
+        const teamsHtml = renderEndgameTeamsGrid(activeMode.teams || [], gameId);
+
+        const heroKpis = [];
+        if (activeMode.stars !== null && activeMode.stars !== undefined && activeMode.stars !== "?") {
+            const mStarStr = activeMode.max_stars ? `${activeMode.stars}/${activeMode.max_stars}` : `${activeMode.stars}`;
+            heroKpis.push(`<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val is-gold">${mStarStr}★</span><span class="rpg-hero-kpi-lbl">${isEn ? "Mode Stars" : "Estrelas"}</span></div>`);
+        }
+        const mlHero = String(activeMode.metric_label || "").toLowerCase();
+        const hasMetricVal = activeMode.metric_value !== null && activeMode.metric_value !== undefined && activeMode.metric_value !== "" && activeMode.metric_value !== "?" && activeMode.metric_value !== "None";
+        const metricIsCycles = mlHero.includes("ciclo") || mlHero.includes("rodada") || mlHero.includes("cycle") || mlHero.includes("round");
+        const metricIsScore = mlHero.includes("pontuação") || mlHero.includes("score");
+        let pushedCycles = false;
+        if (activeMode.score !== null && activeMode.score !== undefined && activeMode.score !== "") {
+            heroKpis.push(`<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val is-accent">${Number(activeMode.score).toLocaleString("pt-BR")}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Score" : "Pontuação"}</span></div>`);
+        } else if (hasMetricVal && metricIsScore) {
+            heroKpis.push(`<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val is-accent">${_escapeEndgameHtml(activeMode.metric_value)}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Score" : "Pontuação"}</span></div>`);
+        }
+        if (hasMetricVal && metricIsCycles) {
+            heroKpis.push(`<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val is-cyan">${_escapeEndgameHtml(activeMode.metric_value)}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Cycles" : "Ciclos"}</span></div>`);
+            pushedCycles = true;
+        } else if (activeMode.cycles_used !== null && activeMode.cycles_used !== undefined && activeMode.cycles_used !== "") {
+            heroKpis.push(`<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val is-cyan">${_escapeEndgameHtml(activeMode.cycles_used)}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Cycles" : "Ciclos"}</span></div>`);
+            pushedCycles = true;
+        } else if (activeMode.rounds !== null && activeMode.rounds !== undefined && activeMode.rounds !== "") {
+            heroKpis.push(`<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val is-cyan">${_escapeEndgameHtml(activeMode.rounds)}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Cycles / Acts" : "Ciclos / Atos"}</span></div>`);
+            pushedCycles = true;
+        }
+        if (!pushedCycles) {
+            const totalCycles = (activeMode.teams || []).reduce((acc, t) => acc + (Number(t.cycles_used) || 0), 0);
+            if (totalCycles > 0) {
+                heroKpis.push(`<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val is-cyan">${totalCycles}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Cycles Used" : "Ciclos Gastos"}</span></div>`);
+            }
+        }
+        if (activeMode.action_value_used) {
+            heroKpis.push(`<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val">${activeMode.action_value_used} AV</span><span class="rpg-hero-kpi-lbl">${isEn ? "AV Used" : "AV Gasto"}</span></div>`);
+        }
+        const heroTimeStr = formatEndgameDuration(activeMode.clear_time_seconds, activeMode.clear_time_display);
+        if (heroTimeStr && heroKpis.length < 3) {
+            heroKpis.push(`<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val">${_escapeEndgameHtml(heroTimeStr)}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Clear Time" : "Tempo"}</span></div>`);
+        }
+        if (heroKpis.length === 0) {
+            heroKpis.push(`<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val is-gold">${starsDisplay}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Total Stars" : "Estrelas Totais"}</span></div>`);
+        }
+
+        const rightCells = [];
+        const activeSched = schedMap[activeMode.id];
+        if (activeSched && activeSched.reset_at) {
+            const cd = formatEndgameCountdown(activeSched.reset_at, isEn);
+            rightCells.push(`<div class="rpg-telemetry-cell is-amber endgame-reset-card ${cd.cls || ''}"><span class="rpg-telemetry-lbl">${isEn ? "Resets In" : "Reseta Em"}</span><span class="rpg-telemetry-val endgame-countdown-value" data-reset-at="${_escapeEndgameHtml(activeSched.reset_at)}">${cd.text}</span></div>`);
+        }
+        const teamsCount = (activeMode.teams || []).length;
+        rightCells.push(`<div class="rpg-telemetry-cell is-accent"><span class="rpg-telemetry-lbl">${isEn ? "Sides / Nodes" : "Lados / Nós"}</span><span class="rpg-telemetry-val">${teamsCount}</span></div>`);
+        if (activeMode.total_battles || activeMode.battle_num) {
+            const bCount = activeMode.total_battles || activeMode.battle_num;
+            const wCount = (activeMode.total_wins !== null && activeMode.total_wins !== undefined && activeMode.total_wins !== "")
+                ? activeMode.total_wins
+                : (activeMode.win_times !== null && activeMode.win_times !== undefined && activeMode.win_times !== "" ? activeMode.win_times : bCount);
+            rightCells.push(`<div class="rpg-telemetry-cell is-green"><span class="rpg-telemetry-lbl">${isEn ? "Battles / Wins" : "Batalhas / Vitórias"}</span><span class="rpg-telemetry-val">${bCount} / ${wCount}</span></div>`);
+        }
+
+        heroHtml = buildHeroBanner(
+            `${activeDisplayName} ${activeMode.badge ? `<span class="rpg-stamp is-muted"><span>${_escapeEndgameHtml(activeMode.badge)}</span></span>` : ""}`,
+            activeMode.stage ? formatEndgameStage(activeMode.stage) : "",
+            activeIconHtml,
+            (activeMode.id || activeDisplayName || "MODE").toUpperCase().replace(/_/g, " ").slice(0, 10),
+            heroKpis,
+            rightCells
+        );
+
         contentHtml = `
             <div class="endgame-active-mode-pane">
-                <div class="endgame-mode-meta-header">
-                    <div class="endgame-mode-title-area">
-                        <div class="endgame-mode-main-title">
-                            ${activeIconHtml}
-                            <span>${activeDisplayName}</span>
-                            ${activeMode.badge ? `<span style="font-size: 10px; padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.08); font-weight: 700;">${activeMode.badge}</span>` : ""}
-                        </div>
-                        ${activeMode.stage ? `<span class="endgame-mode-stage-desc">${formatEndgameStage(activeMode.stage)}</span>` : ""}
-                    </div>
-                    <div class="endgame-metrics-group">
-                        ${metricsHtml}
-                    </div>
-                </div>
+                ${metricsHtml ? `<div class="endgame-metrics-strip">${metricsHtml}</div>` : ""}
                 ${teamsHtml}
             </div>
         `;
     }
 
-    const resetStripHtml = renderEndgameResetStrip(data.reset_schedules || [], gameId);
-
+    container.innerHTML = `<div class="endgame-mission-board">${railHtml}<div class="endgame-mission-stage">${heroHtml}${contentHtml}</div></div>`;
     if (currentView === "team_matcher") {
-        container.innerHTML = `<div class="endgame-mission-board">${railHtml}<div class="endgame-mission-stage">${masterHeaderHtml}${resetStripHtml}<div id="team-matcher-container-${gameId}"><div class="endgame-loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Loading team compatibility..." : "Carregando compatibilidade de equipes..."}</div></div></div></div>`;
         renderTeamMatcher(gameId);
     } else {
-        container.innerHTML = `<div class="endgame-mission-board">${railHtml}<div class="endgame-mission-stage">${masterHeaderHtml}${resetStripHtml}${contentHtml}</div></div>`;
-        window.UiMotion?.applyStagger(container, ".endgame-team-node, .endgame-overview-mode-card", 12);
+        window.UiMotion?.applyStagger(container, ".rpg-vs-card, .endgame-overview-mode-card", 12);
     }
     ensureEndgameCountdownTicker();
 
@@ -1127,6 +1261,7 @@ function renderTeamMatcherContent(gameId, container, data) {
 }
 
 function renderTeamMatchCard(team, gameId, rankIndex = 1) {
+    const isEn = Boolean(window.isEn);
     const isReady100 = team.match_percentage === 100;
     const badgeClass = isReady100 ? "pct-100" : (team.match_percentage >= 75 ? "pct-75" : "pct-mid");
     const badgeIcon = isReady100 ? "fa-circle-check" : "fa-shield-halved";
@@ -1209,39 +1344,36 @@ function renderTeamMatchCard(team, gameId, rankIndex = 1) {
     }
 
     return `
-        <div class="team-matcher-card ${isReady100 ? 'ready-100' : ''}">
-            <div class="team-matcher-card-header">
-                <div class="team-matcher-title-box">
-                    <h4>
-                        <span class="matcher-rank-stamp">#${rankIndex}</span>
-                        <i class="fa-solid fa-users" style="color: var(--game-accent, #38D6FF); font-size: 13px;"></i> ${team.team_name}
-                    </h4>
-                    <div class="team-matcher-meta-chips">
-                        <span class="endgame-summary-chip cyan"><i class="fa-solid fa-location-crosshairs"></i> ${formatEndgameModeName(team.mode)}</span>
-                        ${team.tier_or_rank ? `<span class="endgame-summary-chip gold"><i class="fa-solid fa-trophy"></i> ${team.tier_or_rank}</span>` : ''}
-                        ${team.avg_performance ? `<span class="endgame-summary-chip"><i class="fa-solid fa-gauge-high"></i> ${team.avg_performance}</span>` : ''}
-                        ${team.usage_rate ? `<span class="endgame-summary-chip"><i class="fa-solid fa-chart-simple"></i> ${isEn ? "Usage:" : "Uso:"} ${team.usage_rate}</span>` : ''}
-                    </div>
+        <div class="team-matcher-card rpg-squad-row ${isReady100 ? 'ready-100' : ''}">
+            <div class="rpg-squad-rank-col ${badgeClass}">
+                <span class="matcher-rank-stamp">#${rankIndex}</span>
+                <div class="rpg-squad-compat-val">${compatPct}%</div>
+                <div class="matcher-compat-track" aria-hidden="true">
+                    <div class="matcher-compat-fill ${badgeClass}" style="transform: scaleX(${(compatPct / 100).toFixed(4)})"></div>
                 </div>
-                <div class="team-match-badge ${badgeClass}" title="${isEn ? 'Direct compatibility of owned characters' : 'Compatibilidade direta de personagens possuídos'}">
-                    <div class="matcher-compat-head">
-                        <i class="fa-solid ${badgeIcon}"></i> <span>${compatPct}%</span> <small>(${statusText})</small>
-                    </div>
-                    <div class="matcher-compat-track" aria-hidden="true">
-                        <div class="matcher-compat-fill ${badgeClass}" style="transform: scaleX(${(compatPct / 100).toFixed(4)})"></div>
-                    </div>
-                </div>
+                <span class="rpg-squad-status-txt"><i class="fa-solid ${badgeIcon}"></i> ${statusText}</span>
             </div>
-
-            ${slotsHtml}
-            ${subsHtml}
-
-            ${team.synergy_notes ? `
-                <div class="team-matcher-synergy-text">
-                    <strong><i class="fa-solid fa-bolt" style="color: #fbbf24;"></i> ${isEn ? "Combat Strategy:" : "Estratégia de Combate:"}</strong> ${team.synergy_notes}
-                    ${team.recommended_buffs_bosses ? `<br><span style="color: #94a3b8; font-size: 11px;"><strong>${isEn ? "Ideal Bosses / Stages:" : "Chefes / Fases Ideais:"}</strong> ${team.recommended_buffs_bosses}</span>` : ''}
+            <div class="rpg-squad-main-col">
+                <div class="team-matcher-card-header">
+                    <div class="team-matcher-title-box">
+                        <h4>${team.team_name}</h4>
+                        <div class="team-matcher-meta-chips">
+                            <span class="rpg-stamp is-cyan"><span>${formatEndgameModeName(team.mode)}</span></span>
+                            ${team.tier_or_rank ? `<span class="rpg-stamp is-gold"><span>${team.tier_or_rank}</span></span>` : ''}
+                            ${team.avg_performance ? `<span class="rpg-stamp is-muted"><span>${team.avg_performance}</span></span>` : ''}
+                            ${team.usage_rate ? `<span class="rpg-stamp is-muted"><span>${isEn ? "Usage:" : "Uso:"} ${team.usage_rate}</span></span>` : ''}
+                        </div>
+                    </div>
                 </div>
-            ` : ''}
+                ${slotsHtml}
+                ${subsHtml}
+                ${team.synergy_notes ? `
+                    <div class="team-matcher-synergy-text">
+                        <strong><i class="fa-solid fa-bolt" style="color: #F5B82E;"></i> ${isEn ? "Strategy:" : "Estratégia:"}</strong> ${team.synergy_notes}
+                        ${team.recommended_buffs_bosses ? ` <span class="matcher-ideal-tag">(${_escapeEndgameHtml(team.recommended_buffs_bosses)})</span>` : ''}
+                    </div>
+                ` : ''}
+            </div>
         </div>
     `;
 }

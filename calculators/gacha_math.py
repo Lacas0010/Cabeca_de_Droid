@@ -139,6 +139,7 @@ def simulate_gacha_probabilities(
             "current_pity": current_pity,
             "is_guaranteed": is_guaranteed,
             "avg_pulls_spent": None,
+            "percentiles": None,
             "distribution": {},
             "num_simulations": 0,
             "game_id": game_id,
@@ -228,6 +229,22 @@ def simulate_gacha_probabilities(
     avg_pulls_needed = (
         round(sum(total_pulls_spent_list) / len(total_pulls_spent_list), 1) if total_pulls_spent_list else None
     )
+    percentiles = None
+    if total_pulls_spent_list:
+        sorted_spent = sorted(total_pulls_spent_list)
+        n_spent = len(sorted_spent)
+
+        def _pct(q: float) -> int:
+            idx = int(round((n_spent - 1) * q))
+            idx = max(0, min(n_spent - 1, idx))
+            return int(sorted_spent[idx])
+
+        percentiles = {
+            "p25": _pct(0.25),
+            "p50": _pct(0.50),
+            "p75": _pct(0.75),
+            "p90": _pct(0.90),
+        }
 
     # Converter distribuição em porcentagens com nomenclaturas reais dos jogos
     dist_pct = {}
@@ -263,6 +280,7 @@ def simulate_gacha_probabilities(
         "current_pity": current_pity,
         "is_guaranteed": is_guaranteed,
         "avg_pulls_spent": avg_pulls_needed,
+        "percentiles": percentiles,
         "distribution": dist_pct,
         "num_simulations": num_simulations,
         "game_id": game_id,

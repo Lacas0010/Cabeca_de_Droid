@@ -14,12 +14,12 @@
 <script defer="" src="/static/vendor/html2canvas/html2canvas.min.js"></script>
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
 <link href="css/help_security.css?v=3.2" rel="stylesheet"/>
-<link href="css/gacha.css?v=2.5" rel="stylesheet"/>
-<link href="css/endgame_strategy.css?v=2.7" rel="stylesheet"/>
+<link href="css/gacha.css?v=3.1" rel="stylesheet"/>
+<link href="css/endgame_strategy.css?v=3.0" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.2" rel="stylesheet"/>
 <link href="style.css?v=43.0" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=4.0" rel="stylesheet"/>
-<link href="css/rpg_motion.css?v=2.3" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=5.0" rel="stylesheet"/>
+<link href="css/rpg_motion.css?v=2.4" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
 (function(){
@@ -159,7 +159,7 @@
 <i class="fa-solid fa-circle-question"></i>
 </sakuga-button>
 <sakuga-button class="hud-version-btn sk-xs" id="btn-check-updates" title="Verificar atualizações no GitHub" variant="secondary">
-<span class="version-badge" id="app-version-badge">v2.0.0</span>
+<span class="version-badge" id="app-version-badge">v2.1.0</span>
 </sakuga-button>
 </div>
 </div>
@@ -1589,35 +1589,43 @@
 </sakuga-button>
 </div>
 </div>
-<!-- COLUNA DIREITA: RESULTADOS E PAINEL ESTATÍSTICO -->
-<div class="overview-card" id="tab-gacha-results-box" style="margin-top: 0; display: block;">
-<h3 style="margin: 0 0 16px 0; font-size: 16px; color: #F2F4F8; display: flex; align-items: center; gap: 8px;">
-<i class="fa-solid fa-chart-pie" style="color: #f59e0b;"></i> <span data-i18n="gacha_sim_result_title">Resultado da Simulação</span>
-</h3>
+<!-- COLUNA DIREITA: RESULTADOS E PAINEL ESTATÍSTICO (STICKY NO DESKTOP) -->
+<div class="overview-card gacha-results-sticky" id="tab-gacha-results-box">
+<div class="gacha-results-head">
+<h3><i class="fa-solid fa-chart-pie"></i> <span data-i18n="gacha_sim_result_title">Resultado da Simulação</span></h3>
+<span class="rpg-stamp is-muted" id="tab-gacha-verdict-stamp"><span data-i18n="gacha_verdict_idle">AGUARDANDO</span></span>
+</div>
 <!-- Card de Gauge/Chance de Sucesso -->
 <div class="gacha-result-gauge-card">
-<div data-i18n="gacha_sim_gauge_title" style="font-size: 12px; color: #9BA1AE; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Chance de Alcançar a Meta</div>
+<div data-i18n="gacha_sim_gauge_title" class="gacha-gauge-kicker">Chance de Alcançar a Meta</div>
 <div class="gacha-gauge-val success-high" id="tab-gacha-chance-lbl">0.0%</div>
-<div id="tab-gacha-target-summary" style="font-size: 13px; color: #9BA1AE; font-weight: 500;">
+<div id="tab-gacha-target-summary" class="gacha-gauge-summary">
 <span data-i18n="gacha_sim_calc_hint">Simule para calcular a probabilidade real</span>
 </div>
 </div>
 <!-- Métricas Secundárias -->
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0;">
-<div style="padding: 12px; background: #1B1E24; border-radius: 0; border: 1px solid #2B303B;">
-<div data-i18n="gacha_avg_pulls_lbl" style="font-size: 11px; color: #9BA1AE;">Média de Invocações Gastas:</div>
-<div id="tab-gacha-avg-lbl" style="font-size: 14px; font-weight: bold; color: #F2F4F8; margin-top: 2px; font-variant-numeric: tabular-nums;">N/A</div>
+<div class="gacha-kpi-grid-2">
+<div class="rpg-telemetry-cell is-accent">
+<div class="rpg-telemetry-lbl" data-i18n="gacha_avg_pulls_lbl">Média de Invocações Gastas</div>
+<div class="rpg-telemetry-val" id="tab-gacha-avg-lbl">N/A</div>
 </div>
-<div style="padding: 12px; background: #1B1E24; border-radius: 0; border: 1px solid #2B303B;">
-<div data-i18n="gacha_est_gems_lbl" style="font-size: 11px; color: #9BA1AE;">Custo Estimado em Gemas:</div>
-<div id="tab-gacha-gems-spent-lbl" style="font-size: 14px; font-weight: bold; color: var(--game-accent, #F5B82E); margin-top: 2px; font-variant-numeric: tabular-nums;">N/A</div>
+<div class="rpg-telemetry-cell is-gold">
+<div class="rpg-telemetry-lbl" data-i18n="gacha_est_gems_lbl">Custo Estimado em Gemas</div>
+<div class="rpg-telemetry-val" id="tab-gacha-gems-spent-lbl">N/A</div>
 </div>
+</div>
+<!-- Percentis Monte Carlo (P25 / P50 / P75 / P90) -->
+<div class="gacha-percentiles-strip" id="tab-gacha-percentiles-strip">
+<div class="rpg-telemetry-cell is-green"><span class="rpg-telemetry-lbl" data-i18n="gacha_pct_p25">P25</span><span class="rpg-telemetry-val" id="tab-gacha-p25">—</span></div>
+<div class="rpg-telemetry-cell is-accent"><span class="rpg-telemetry-lbl" data-i18n="gacha_pct_p50">P50</span><span class="rpg-telemetry-val" id="tab-gacha-p50">—</span></div>
+<div class="rpg-telemetry-cell is-amber"><span class="rpg-telemetry-lbl" data-i18n="gacha_pct_p75">P75</span><span class="rpg-telemetry-val" id="tab-gacha-p75">—</span></div>
+<div class="rpg-telemetry-cell is-red"><span class="rpg-telemetry-lbl" data-i18n="gacha_pct_p90">P90</span><span class="rpg-telemetry-val" id="tab-gacha-p90">—</span></div>
 </div>
 <!-- Lista Visual de Distribuição de Resultados -->
-<div style="margin-top: 16px;">
-<div style="font-size: 13px; font-weight: 600; color: #9BA1AE; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
+<div class="gacha-dist-section">
+<div class="gacha-dist-section-head">
 <span data-i18n="gacha_dist_prob_title">Distribuição Probabilística de Resultados:</span>
-<span data-i18n="gacha_dist_iters_count" style="font-size: 11px; color: #9BA1AE;">10.000 Iterações</span>
+<span data-i18n="gacha_dist_iters_count">10.000 Iterações</span>
 </div>
 <div id="tab-gacha-dist-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
 </div>
@@ -1792,8 +1800,8 @@
 </div>
 <!-- Ações: Salvar Meta no SQLite + Prioridade -->
 <div style="display: flex; flex-direction: column; gap: 10px;">
-<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-radius: 6px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255, 255, 255, 0.06);">
-<span style="font-size: 12px; color: #9BA1AE; font-weight: 600;">Prioridade da Meta:</span>
+<div class="forecast-priority-row">
+<span data-i18n="forecast_goal_priority_lbl">Prioridade da Meta:</span>
 <sakuga-rating id="forecast-goal-priority-rating" label="Prioridade da Meta de Banner" value="4"></sakuga-rating>
 </div>
 <sakuga-button class="sk-block sk-sm sk-accent-emerald" id="btn-save-forecast-goal">
@@ -1862,50 +1870,43 @@
 </div>
 </div>
 <!-- Card de Resumo de Sorte Global -->
-<div style="background: #16181C; border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
-<div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-<div style="display: flex; flex-direction: column;">
-<span data-i18n="tracker_kpi_total_pulls" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Total de Invocações Registradas:</span>
-<strong id="tracker-stat-total-pulls" style="font-size: 20px; color: #fff;">0</strong>
+<div class="tracker-global-kpi-bar">
+<div class="tracker-global-kpi-cells">
+<div class="rpg-telemetry-cell is-accent">
+<span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_total_pulls">Total de Invocações Registradas</span>
+<strong class="rpg-telemetry-val" id="tracker-stat-total-pulls">0</strong>
 </div>
-<div style="width: 1px; height: 32px; background: rgba(255,255,255,0.1);"></div>
-<div style="display: flex; flex-direction: column;">
-<span data-i18n="tracker_kpi_5stars" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">5★ Conquistados:</span>
-<strong id="tracker-stat-total-fives" style="font-size: 20px; color: #fbbf24;">0</strong>
+<div class="rpg-telemetry-cell is-gold">
+<span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_5stars">5★ Conquistados</span>
+<strong class="rpg-telemetry-val" id="tracker-stat-total-fives" style="color: #F5B82E;">0</strong>
 </div>
-<div style="width: 1px; height: 32px; background: rgba(255,255,255,0.1);"></div>
-<div style="display: flex; flex-direction: column;">
-<span data-i18n="tracker_kpi_avg_pity" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Pity Médio por 5★:</span>
-<strong id="tracker-stat-avg-pity" style="font-size: 20px; color: #38bdf8;">--</strong>
+<div class="rpg-telemetry-cell is-cyan">
+<span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_avg_pity">Pity Médio por 5★</span>
+<strong class="rpg-telemetry-val" id="tracker-stat-avg-pity" style="color: #38BDF8;">--</strong>
 </div>
 </div>
-<div>
-<span data-i18n="tracker_no_data" id="tracker-luck-badge" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; padding: 5px 14px; border-radius: 8px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8;">
-                                    Sem dados
-                                </span>
-</div>
+<span class="rpg-stamp is-cyan" id="tracker-luck-badge"><span data-i18n="tracker_no_data">Sem dados</span></span>
 </div>
 <!-- Grade Dinâmica dos Banners do Jogo Atual (Personagem, Arma, Mochileiro, Iniciante, Collab, Bangboos) -->
-<div id="tracker-banners-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px;">
+<div class="tracker-banners-grid" id="tracker-banners-container">
 <!-- Renderizado dinamicamente via JS de acordo com o jogo (Genshin, HSR ou ZZZ) -->
 </div>
-<!-- Seção: Histórico Completo de Invocações com Miniaturas de Itens e Filtros -->
-<div style="margin-top: 28px; background: #16181C; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 20px;">
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px;">
-<div style="display: flex; align-items: center; gap: 10px;">
-<div style="width: 36px; height: 36px; border-radius: 6px; background: linear-gradient(135deg, #0284c7, #38bdf8); display: flex; align-items: center; justify-content: center; color: #fff;">
+<!-- Seção: Histórico Completo de Invocações (Colapsável) -->
+<details class="rpg-collapsible-log tracker-history-log" open="">
+<summary>
+<span class="tracker-log-summary-left">
 <i class="fa-solid fa-clock-rotate-left"></i>
-</div>
-<div>
-<h3 data-i18n="tracker_full_history_title" style="margin: 0; font-size: 16px; font-weight: 800; color: #fff;">Histórico Completo de Invocações</h3>
-<span data-i18n="tracker_official_records_label" id="tracker-history-total-label" style="font-size: 11px; color: var(--text-muted);">Exibindo registros oficiais sincronizados</span>
-</div>
-</div>
+<span data-i18n="tracker_full_history_title">Histórico Completo de Invocações</span>
+<span class="rpg-stamp is-muted" id="tracker-history-total-label"><span data-i18n="tracker_official_records_label">Registros oficiais sincronizados</span></span>
+</span>
+<i class="fa-solid fa-chevron-down rpg-log-chevron"></i>
+</summary>
+<div class="tracker-history-body">
 <!-- Filtros de Banner e Raridade -->
-<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span data-i18n="tracker_lbl_banner" style="font-size: 11px; color: var(--text-muted); font-weight: 700;">Banner:</span>
-<select id="tracker-history-filter-banner" onchange="window.filterGachaTrackerHistory()" style="background: #16181C; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color: #fff; font-size: 12px; padding: 6px 10px;">
+<div class="tracker-history-filters">
+<label class="tracker-filter-field">
+<span data-i18n="tracker_lbl_banner">Banner:</span>
+<select class="tracker-select" id="tracker-history-filter-banner" onchange="window.filterGachaTrackerHistory()">
 <option data-i18n="tracker_opt_all_banners" value="all">Todos os Banners</option>
 <option data-i18n="filter_character" value="character">Personagem</option>
 <option data-i18n="tracker_opt_weapon_event" value="weapon">Arma / Cone / Motor</option>
@@ -1915,33 +1916,33 @@
 <option data-i18n="tracker_opt_bangboos" value="bangboo">Bangboos (ZZZ)</option>
 <option data-i18n="tracker_opt_chronicled" value="chronicled">Crônicas / Regional</option>
 </select>
-</div>
-<div style="display: flex; align-items: center; gap: 6px;">
-<span data-i18n="tracker_lbl_rarity" style="font-size: 11px; color: var(--text-muted); font-weight: 700;">Raridade:</span>
-<select id="tracker-history-filter-rarity" onchange="window.filterGachaTrackerHistory()" style="background: #16181C; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color: #fff; font-size: 12px; padding: 6px 10px;">
+</label>
+<label class="tracker-filter-field">
+<span data-i18n="tracker_lbl_rarity">Raridade:</span>
+<select class="tracker-select" id="tracker-history-filter-rarity" onchange="window.filterGachaTrackerHistory()">
 <option data-i18n="tracker_opt_all_rarities" value="all">Todas as Raridades</option>
 <option data-i18n="tracker_opt_5star" value="5">⭐⭐⭐⭐⭐ (5 Estrelas)</option>
 <option data-i18n="tracker_opt_4star" value="4">⭐⭐⭐⭐ (4 Estrelas)</option>
 <option data-i18n="tracker_opt_3star" value="3">⭐⭐⭐ (3 Estrelas)</option>
 </select>
-</div>
-</div>
+</label>
 </div>
 <!-- Tabela / Lista de Histórico de Tiros com Miniaturas -->
-<div id="tracker-history-container" style="min-height: 180px;">
+<div id="tracker-history-container" style="min-height: 160px;">
 <!-- Carregado via JS -->
 </div>
 <!-- Controles de Paginação -->
-<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08);">
+<div class="tracker-history-pagination">
 <sakuga-button class="secondary-btn sk-sm" id="tracker-history-prev-btn" onclick="window.paginateGachaHistory(-1)" variant="secondary">
 <i class="fa-solid fa-chevron-left"></i> <span data-i18n="tracker_btn_prev">Anterior</span>
 </sakuga-button>
-<span data-i18n="tracker_page_one" id="tracker-history-page-info" style="font-size: 12px; color: var(--text-muted); font-weight: 700;">Página 1</span>
+<span data-i18n="tracker_page_one" id="tracker-history-page-info" class="tracker-page-info">Página 1</span>
 <sakuga-button class="secondary-btn sk-sm" id="tracker-history-next-btn" onclick="window.paginateGachaHistory(1)" variant="secondary">
 <span data-i18n="tracker_btn_next">Próxima</span> <i class="fa-solid fa-chevron-right"></i>
 </sakuga-button>
 </div>
 </div>
+</details>
 </div>
 </div>
 </section>
@@ -3909,6 +3910,6 @@
 <script src="/static/vendor/sakuga-vfx/toast.js"></script>
 <script src="/static/vendor/sakuga-vfx/tooltip.js"></script>
 <!-- JavaScript Lógica do Frontend Modularizado (ES6 Native Modules) -->
-<script src="js/app.js?v=69.0" type="module"></script>
+<script src="js/app.js?v=70.2" type="module"></script>
 </body>
 </html>

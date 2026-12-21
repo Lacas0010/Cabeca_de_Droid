@@ -643,6 +643,33 @@ sakuga-button.sync-game-btn:hover::before,
 }
 
 /* ==========================================================================
+   7.5 PHASE 3 ACTION-CUT REVEALS (GPU-ONLY)
+   ========================================================================== */
+.rpg-split-poster .rpg-split-half.is-left {
+    animation: rpgSplitInLeft 260ms var(--motion-ease-out) both;
+}
+
+.rpg-split-poster .rpg-split-half.is-right {
+    animation: rpgSplitInRight 260ms var(--motion-ease-out) both;
+}
+
+@keyframes rpgSplitInLeft {
+    from { opacity: 0; transform: translate3d(-16px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes rpgSplitInRight {
+    from { opacity: 0; transform: translate3d(16px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.rpg-vs-card,
+.farm-op-row,
+.tracker-recent-chip {
+    will-change: transform, opacity;
+}
+
+/* ==========================================================================
    8. STRICT REDUCED MOTION BYPASS
    ========================================================================== */
 html[data-motion="reduced"] .rpg-game-wipe,
@@ -652,6 +679,16 @@ html[data-motion="reduced"] .char-grade-badge.badge-sss::after,
 html[data-motion="reduced"] .overall-badge.badge-sss::after,
 html[data-motion="reduced"] .rpg-sheen-badge::after {
     display: none !important;
+    animation: none !important;
+}
+
+html[data-motion="reduced"] .rpg-stagger-item,
+html[data-motion="reduced"] .rpg-split-poster .rpg-split-half,
+html[data-motion="reduced"] .rpg-vs-card,
+html[data-motion="reduced"] .farm-op-row,
+html[data-motion="reduced"] .tracker-recent-chip {
+    opacity: 1 !important;
+    transform: none !important;
     animation: none !important;
 }
 
@@ -676,6 +713,16 @@ html[data-motion="reduced"] .rpg-bg-stage::after {
     .overall-badge.badge-sss::after,
     .rpg-sheen-badge::after {
         display: none !important;
+        animation: none !important;
+    }
+
+    .rpg-stagger-item,
+    .rpg-split-poster .rpg-split-half,
+    .rpg-vs-card,
+    .farm-op-row,
+    .tracker-recent-chip {
+        opacity: 1 !important;
+        transform: none !important;
         animation: none !important;
     }
 

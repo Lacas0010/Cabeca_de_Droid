@@ -174,13 +174,13 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         self.assertIsNotNone(modal_content_m)
         self.assertIn("overflow-y: auto", modal_content_m.group(1))
         self.assertIn("css/help_security.css?v=3.2", html)
-        self.assertIn("css/gacha.css?v=2.5", html)
-        self.assertIn("css/endgame_strategy.css?v=2.7", html)
+        self.assertIn("css/gacha.css?v=3.1", html)
+        self.assertIn("css/endgame_strategy.css?v=3.0", html)
         self.assertIn("css/team_card.css?v=2.2", html)
         self.assertIn("style.css?v=43.0", html)
-        self.assertIn("css/rpg_revamp.css?v=4.0", html)
-        self.assertIn("css/rpg_motion.css?v=2.3", html)
-        self.assertIn("js/app.js?v=69.0", html)
+        self.assertIn("css/rpg_revamp.css?v=5.0", html)
+        self.assertIn("css/rpg_motion.css?v=2.4", html)
+        self.assertIn("js/app.js?v=70.2", html)
 
         gacha_css = _read(CSS_DIR / "gacha.css")
         self.assertEqual(gacha_css.count("@keyframes wishCardPop"), 1)
@@ -195,21 +195,21 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
 
         app_js = _read(JS_DIR / "app.js")
         for mod_ver in [
-            "i18n.js?v=41.0",
+            "i18n.js?v=42.0",
             "ui_motion.js?v=2.1",
             "api_client.js?v=32.0",
             "navigation.js?v=29.0",
             "config_manager.js?v=29.0",
             "sync_manager.js?v=31.0",
-            "endgame.js?v=34.0",
+            "endgame.js?v=35.2",
             "roster.js?v=39.0",
             "card_exporter.js?v=5.0",
-            "build_comparator.js?v=39.0",
+            "build_comparator.js?v=40.0",
             "chat_rag.js?v=27.0",
-            "farming.js?v=33.1",
+            "farming.js?v=34.1",
             "quick_search.js?v=3.0",
-            "gacha_sim.js?v=35.0",
-            "gacha_tracker.js?v=28.0",
+            "gacha_sim.js?v=36.1",
+            "gacha_tracker.js?v=29.0",
         ]:
             self.assertIn(mod_ver, app_js)
 

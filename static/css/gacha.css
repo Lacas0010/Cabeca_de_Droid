@@ -6,9 +6,10 @@
 
 .gacha-dashboard-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 20px;
-    margin-top: 20px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 18px;
+    margin-top: 16px;
+    align-items: start;
 }
 
 .gacha-dashboard-grid > * {
@@ -76,9 +77,9 @@
 }
 
 .gacha-banner-phase-pill.type-full_patch {
-    background: rgba(168, 85, 247, 0.22);
-    color: #e9d5ff;
-    border-color: rgba(168, 85, 247, 0.45);
+    background: var(--game-accent-soft, rgba(245, 184, 46, 0.16));
+    color: var(--game-accent, #F5B82E);
+    border-color: var(--game-accent-border, rgba(245, 184, 46, 0.45));
 }
 
 .gacha-banner-phase-pill.type-phase_2 {
@@ -175,6 +176,7 @@
 .gacha-dist-bar-fill {
     height: 100%;
     border-radius: 0;
+    background: var(--game-accent, #F5B82E);
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s ease;
     transform-origin: left center;
 }
@@ -363,20 +365,14 @@
 .gacha-dist-bar-track {
     width: 100%;
     height: 8px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 4px;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    border-radius: 0;
     overflow: hidden;
 }
 
-.gacha-dist-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #f59e0b, #fbbf24);
-    border-radius: 4px;
-    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 .gacha-dist-bar-fill.target-reached {
-    background: linear-gradient(90deg, #10b981, #34d399);
+    background: #22C55E;
     box-shadow: none;
 }
 
@@ -846,19 +842,19 @@
 }
 
 .tracker-banner-chronicled {
-    border-color: rgba(168, 85, 247, 0.4) !important;
+    border-color: rgba(245, 184, 46, 0.45) !important;
 }
 
 .tracker-item-avatar-box {
-    width: 38px;
-    height: 38px;
-    border-radius: 6px;
+    width: 34px;
+    height: 34px;
+    border-radius: 0;
     overflow: hidden;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.4);
+    background: #0D0E11;
     position: relative;
 }
 
@@ -1630,6 +1626,626 @@
 @media (max-width: 400px) {
     #wish-summary-grid-box {
         grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+/* ==========================================================================
+   PHASE 3 — GACHA ACTION-CUT DECK, STICKY SCOREBOARD, MISSION STRIPS & GAUGES
+   ========================================================================== */
+
+/* Sticky Probability Scoreboard (Right Col) */
+.gacha-results-sticky {
+    margin-top: 0;
+    position: sticky;
+    top: 82px;
+}
+
+.gacha-results-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #2B303B;
+}
+
+.gacha-results-head h3 {
+    margin: 0;
+    font-family: "Outfit", "Inter", sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #F2F4F8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gacha-results-head h3 i {
+    color: var(--game-accent, #F5B82E);
+}
+
+.gacha-gauge-kicker {
+    font-size: 10.5px;
+    color: #9BA1AE;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 800;
+}
+
+.gacha-results-sticky .gacha-gauge-val {
+    font-family: "Outfit", "Inter", sans-serif;
+    font-size: clamp(48px, 4.8vw, 62px);
+    font-weight: 900;
+    font-style: italic;
+    line-height: 0.96;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    margin: 6px 0 8px;
+}
+
+.gacha-gauge-summary {
+    font-size: 12px;
+    color: #9BA1AE;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.gacha-kpi-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0 8px;
+}
+
+.gacha-percentiles-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.gacha-percentiles-strip .rpg-telemetry-cell {
+    padding: 7px 8px;
+    text-align: center;
+}
+
+.gacha-percentiles-strip .rpg-telemetry-val {
+    font-size: 15px;
+}
+
+.gacha-dist-section-head {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #9BA1AE;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Forecast Income Row & Priority */
+.forecast-income-row {
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 11px;
+    font-size: 12px;
+}
+
+.forecast-income-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #cbd5e1;
+    min-width: 0;
+}
+
+.forecast-income-right {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+
+.forecast-income-right strong {
+    color: #F2F4F8;
+    font-size: 12.5px;
+    display: block;
+}
+
+.forecast-income-right span {
+    font-size: 10px;
+    color: #9BA1AE;
+}
+
+.forecast-priority-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 12px;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    border-left: 3px solid var(--game-accent, #F5B82E);
+}
+
+.forecast-priority-row > span {
+    font-size: 11.5px;
+    color: #9BA1AE;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Saved Goals — Horizontal Mission Strips */
+#gacha-saved-goals-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+}
+
+.gacha-goal-live-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 0;
+    background: #14161A;
+    border: 1px solid #2B303B;
+    border-left: 4px solid var(--game-accent, #F5B82E);
+    border-radius: 0 !important;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    padding: 12px 14px;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.gacha-goal-live-card:hover {
+    border-color: var(--game-accent);
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.7);
+}
+
+.goal-strip-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.goal-strip-timer-box {
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    border-left: 3px solid var(--game-accent);
+    padding: 9px 12px;
+    margin: 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.goal-strip-timer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.goal-strip-timer-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #9BA1AE;
+}
+
+.goal-strip-timer-head i {
+    color: var(--game-accent);
+}
+
+.gacha-goal-live-card .goal-live-countdown-val {
+    font-family: "Outfit", "Inter", monospace;
+    font-size: 20px;
+    font-weight: 900;
+    color: #F2F4F8;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.gacha-goal-live-card .goal-live-days-summary {
+    font-size: 11px;
+    color: #9BA1AE;
+}
+
+.goal-strip-progress-lbl {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #cbd5e1;
+    margin-bottom: 3px;
+    font-variant-numeric: tabular-nums;
+}
+
+.goal-strip-progress-lbl .goal-live-time-pct {
+    color: var(--game-accent);
+}
+
+.goal-strip-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.goal-strip-actions {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding-left: 12px;
+    margin-left: 12px;
+    border-left: 1px solid #2B303B;
+}
+
+/* Tracker UIGF/SRGF — Global KPI Bar + Wide Pity Gauges + Horizontal 5★ Strip */
+.tracker-global-kpi-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    background: #14161A;
+    border: 1px solid #2B303B;
+    border-left: 4px solid var(--game-accent);
+}
+
+.tracker-global-kpi-cells {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, 1fr));
+    gap: 10px;
+    flex: 1 1 auto;
+}
+
+.tracker-banners-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.tracker-pity-gauge-card {
+    background: #14161A;
+    border: 1px solid #2B303B;
+    border-top: 2px solid var(--game-accent);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.tracker-gauge-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.tracker-gauge-title {
+    font-family: "Outfit", "Inter", sans-serif;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #F2F4F8;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.tracker-gauge-body {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tracker-gauge-counter-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #9BA1AE;
+    display: block;
+}
+
+.tracker-gauge-big-num {
+    font-family: "Outfit", "Inter", sans-serif;
+    font-size: 42px;
+    font-weight: 900;
+    font-style: italic;
+    line-height: 0.92;
+    color: #F2F4F8;
+    font-variant-numeric: tabular-nums;
+}
+
+.tracker-gauge-big-num small {
+    font-size: 18px;
+    color: #68707E;
+    font-style: normal;
+}
+
+.tracker-gauge-stats-mini {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(56px, 1fr));
+    gap: 6px;
+}
+
+.tracker-gauge-stats-mini .rpg-telemetry-cell {
+    padding: 5px 8px;
+    text-align: center;
+}
+
+.tracker-gauge-stats-mini .rpg-telemetry-val {
+    font-size: 14px;
+}
+
+.tracker-pity-track-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+.tracker-pity-track.is-wide {
+    position: relative;
+    height: 16px;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    border-radius: 0;
+    overflow: visible;
+}
+
+.tracker-soft-pity-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        -45deg,
+        rgba(245, 158, 11, 0.16),
+        rgba(245, 158, 11, 0.16) 5px,
+        rgba(245, 158, 11, 0.06) 5px,
+        rgba(245, 158, 11, 0.06) 10px
+    );
+    border-left: 1px dashed #F59E0B;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.tracker-pity-track.is-wide .tracker-pity-fill {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    transform-origin: left center;
+}
+
+.tracker-soft-pity-marker {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 2px;
+    background: #F59E0B;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.tracker-soft-tag {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8.5px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    color: #0D0E11;
+    background: #F59E0B;
+    padding: 0 4px;
+    white-space: nowrap;
+}
+
+.tracker-soft-caption {
+    font-size: 11px;
+    color: #9BA1AE;
+    font-variant-numeric: tabular-nums;
+}
+
+.tracker-recents-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tracker-recents-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #9BA1AE;
+}
+
+.tracker-recent-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.tracker-recent-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 9px 5px 5px;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    border-left: 3px solid #F5B82E;
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    flex-shrink: 0;
+    min-width: 138px;
+    max-width: 190px;
+}
+
+.tracker-recent-chip.pity-tier-early { border-left-color: #22C55E; }
+.tracker-recent-chip.pity-tier-mid { border-left-color: #F59E0B; }
+.tracker-recent-chip.pity-tier-hard { border-left-color: #EF4444; }
+
+.tracker-recent-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tracker-recent-name {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #F2F4F8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tracker-recent-tags {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.tracker-wl-tag {
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+}
+
+.tracker-recent-empty {
+    font-size: 11px;
+    color: #68707E;
+    font-style: italic;
+}
+
+/* Tracker Collapsible Log */
+.tracker-history-log {
+    margin-top: 10px;
+}
+
+.tracker-log-summary-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.tracker-log-summary-left i {
+    color: var(--game-accent);
+}
+
+.tracker-history-body {
+    padding: 14px;
+}
+
+.tracker-history-filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.tracker-filter-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #9BA1AE;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.tracker-select {
+    background: #0D0E11;
+    border: 1px solid #3C4352;
+    border-radius: 0;
+    color: #F2F4F8;
+    font-size: 12px;
+    padding: 6px 10px;
+    font-family: inherit;
+}
+
+.tracker-history-table thead tr {
+    color: #9BA1AE;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #2B303B;
+}
+
+.tracker-history-table thead th {
+    padding: 8px 10px;
+    background: #0D0E11;
+}
+
+.tracker-history-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #2B303B;
+}
+
+.tracker-page-info {
+    font-size: 12px;
+    color: #9BA1AE;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1024px) {
+    .gacha-results-sticky {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .gacha-percentiles-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gacha-goal-live-card {
+        grid-template-columns: 1fr;
+    }
+
+    .goal-strip-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .goal-strip-actions {
+        padding-left: 0;
+        margin-left: 0;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-left: none;
+        border-top: 1px solid #2B303B;
+    }
+
+    .tracker-global-kpi-cells {
+        grid-template-columns: 1fr;
+    }
+
+    .tracker-gauge-stats-mini {
+        width: 100%;
     }
 }
 

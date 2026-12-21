@@ -1,14 +1,14 @@
 {
   "hsr": {
-    "destruction": "https://cdn.prydwen.gg/images/honkai-star-rail/icons/path_destruction.webp",
-    "hunt": "https://cdn.prydwen.gg/images/honkai-star-rail/icons/path_hunt.webp",
-    "erudition": "https://cdn.prydwen.gg/images/honkai-star-rail/icons/path_erudition.webp",
-    "harmony": "https://cdn.prydwen.gg/images/honkai-star-rail/icons/path_harmony.webp",
-    "nihility": "https://cdn.prydwen.gg/images/honkai-star-rail/icons/path_nihility.webp",
-    "preservation": "https://cdn.prydwen.gg/images/honkai-star-rail/icons/path_preservation.webp",
-    "abundance": "https://cdn.prydwen.gg/images/honkai-star-rail/icons/path_abundance.webp",
-    "remembrance": "https://cdn.prydwen.gg/images/honkai-star-rail/icons/path_remem.webp",
-    "elation": "https://cdn.prydwen.gg/images/honkai-star-rail/icons/path_elation.webp"
+    "destruction": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/path/Destruction.png",
+    "hunt": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/path/Hunt.png",
+    "erudition": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/path/Erudition.png",
+    "harmony": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/path/Harmony.png",
+    "nihility": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/path/Nihility.png",
+    "preservation": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/path/Preservation.png",
+    "abundance": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/path/Abundance.png",
+    "remembrance": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/path/Remembrance.png",
+    "elation": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/path/Elation.png"
   },
   "genshin": {
     "sword": "https://cdn.prydwen.gg/images/genshin-impact/icons/weapon_sword.webp",

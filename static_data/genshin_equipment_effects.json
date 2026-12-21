@@ -1,7 +1,7 @@
 {
   "game_id": "genshin",
   "source": "Yatta API (PT-BR)",
-  "updated_at": "2026-12-18T11:11:20.656478",
+  "updated_at": "2026-12-21T11:20:45.381996",
   "weapons": {
     "laminasemfio": {
       "id": "11101",
@@ -4485,6 +4485,79 @@
       "aliases": [
         "A Touch of Frost in Scorching Summer!"
       ]
+    },
+    "maredaprimavera": {
+      "id": "12517",
+      "name": "Maré da Primavera",
+      "rarity": 5,
+      "passive_name": "Trovão Sobre as Ondas",
+      "desc": "Aumenta o ATQ do portador em 16%. Quando o ataque do portador Electro atingir um inimigo, obtém \"Etiqueta do Servente\" por 15s: aumenta o Dano de Supercondutor Estelar do personagem ativo em 20%. Enquanto o efeito durar, se o portador causar Reação de Supercondutor Estelar ou atingir um inimigo com um ataque que cause Dano considerado de Supercondutor Estelar, receberá um fortalecimento adicional: aumenta o ATQ do portador em mais 16%, e aumenta o Dano de Supercondutor Estelar do personagem ativo em mais 20%. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo.",
+      "ranks": {
+        "1": "Aumenta o ATQ do portador em 16%. Quando o ataque do portador Electro atingir um inimigo, obtém \"Etiqueta do Servente\" por 15s: aumenta o Dano de Supercondutor Estelar do personagem ativo em 20%. Enquanto o efeito durar, se o portador causar Reação de Supercondutor Estelar ou atingir um inimigo com um ataque que cause Dano considerado de Supercondutor Estelar, receberá um fortalecimento adicional: aumenta o ATQ do portador em mais 16%, e aumenta o Dano de Supercondutor Estelar do personagem ativo em mais 20%. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo.",
+        "2": "Aumenta o ATQ do portador em 20%. Quando o ataque do portador Electro atingir um inimigo, obtém \"Etiqueta do Servente\" por 15s: aumenta o Dano de Supercondutor Estelar do personagem ativo em 25%. Enquanto o efeito durar, se o portador causar Reação de Supercondutor Estelar ou atingir um inimigo com um ataque que cause Dano considerado de Supercondutor Estelar, receberá um fortalecimento adicional: aumenta o ATQ do portador em mais 20%, e aumenta o Dano de Supercondutor Estelar do personagem ativo em mais 25%. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo.",
+        "3": "Aumenta o ATQ do portador em 24%. Quando o ataque do portador Electro atingir um inimigo, obtém \"Etiqueta do Servente\" por 15s: aumenta o Dano de Supercondutor Estelar do personagem ativo em 30%. Enquanto o efeito durar, se o portador causar Reação de Supercondutor Estelar ou atingir um inimigo com um ataque que cause Dano considerado de Supercondutor Estelar, receberá um fortalecimento adicional: aumenta o ATQ do portador em mais 24%, e aumenta o Dano de Supercondutor Estelar do personagem ativo em mais 30%. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo.",
+        "4": "Aumenta o ATQ do portador em 28%. Quando o ataque do portador Electro atingir um inimigo, obtém \"Etiqueta do Servente\" por 15s: aumenta o Dano de Supercondutor Estelar do personagem ativo em 35%. Enquanto o efeito durar, se o portador causar Reação de Supercondutor Estelar ou atingir um inimigo com um ataque que cause Dano considerado de Supercondutor Estelar, receberá um fortalecimento adicional: aumenta o ATQ do portador em mais 28%, e aumenta o Dano de Supercondutor Estelar do personagem ativo em mais 35%. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo.",
+        "5": "Aumenta o ATQ do portador em 32%. Quando o ataque do portador Electro atingir um inimigo, obtém \"Etiqueta do Servente\" por 15s: aumenta o Dano de Supercondutor Estelar do personagem ativo em 40%. Enquanto o efeito durar, se o portador causar Reação de Supercondutor Estelar ou atingir um inimigo com um ataque que cause Dano considerado de Supercondutor Estelar, receberá um fortalecimento adicional: aumenta o ATQ do portador em mais 32%, e aumenta o Dano de Supercondutor Estelar do personagem ativo em mais 40%. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo."
+      },
+      "aliases": [
+        "Torrents of Spring"
+      ]
+    },
+    "presadoleaoardente": {
+      "id": "12438",
+      "name": "Presa do Leão Ardente",
+      "rarity": 4,
+      "passive_name": "Canto do Juramento",
+      "desc": "Após o portador ficar fora de campo por pelo menos 5s, obtém o efeito \"Faísca do Renascimento\": aumenta o ATQ em 20%. Em combate, ao entrar em campo, causa Dano em uma AdE equivalente a 280% do ATQ do portador nos inimigos próximos. Este efeito pode ser desencadeado no máximo 1 vez a cada 14s. O efeito Faísca do Renascimento será removido após o personagem ficar ativo mais de 10s.",
+      "ranks": {
+        "1": "Após o portador ficar fora de campo por pelo menos 5s, obtém o efeito \"Faísca do Renascimento\": aumenta o ATQ em 20%. Em combate, ao entrar em campo, causa Dano em uma AdE equivalente a 280% do ATQ do portador nos inimigos próximos. Este efeito pode ser desencadeado no máximo 1 vez a cada 14s. O efeito Faísca do Renascimento será removido após o personagem ficar ativo mais de 10s.",
+        "2": "Após o portador ficar fora de campo por pelo menos 5s, obtém o efeito \"Faísca do Renascimento\": aumenta o ATQ em 25%. Em combate, ao entrar em campo, causa Dano em uma AdE equivalente a 350% do ATQ do portador nos inimigos próximos. Este efeito pode ser desencadeado no máximo 1 vez a cada 14s. O efeito Faísca do Renascimento será removido após o personagem ficar ativo mais de 10s.",
+        "3": "Após o portador ficar fora de campo por pelo menos 5s, obtém o efeito \"Faísca do Renascimento\": aumenta o ATQ em 30%. Em combate, ao entrar em campo, causa Dano em uma AdE equivalente a 420% do ATQ do portador nos inimigos próximos. Este efeito pode ser desencadeado no máximo 1 vez a cada 14s. O efeito Faísca do Renascimento será removido após o personagem ficar ativo mais de 10s.",
+        "4": "Após o portador ficar fora de campo por pelo menos 5s, obtém o efeito \"Faísca do Renascimento\": aumenta o ATQ em 35%. Em combate, ao entrar em campo, causa Dano em uma AdE equivalente a 490% do ATQ do portador nos inimigos próximos. Este efeito pode ser desencadeado no máximo 1 vez a cada 14s. O efeito Faísca do Renascimento será removido após o personagem ficar ativo mais de 10s.",
+        "5": "Após o portador ficar fora de campo por pelo menos 5s, obtém o efeito \"Faísca do Renascimento\": aumenta o ATQ em 40%. Em combate, ao entrar em campo, causa Dano em uma AdE equivalente a 560% do ATQ do portador nos inimigos próximos. Este efeito pode ser desencadeado no máximo 1 vez a cada 14s. O efeito Faísca do Renascimento será removido após o personagem ficar ativo mais de 10s."
+      },
+      "aliases": [
+        "Blazing Lionfang"
+      ]
+    },
+    "auroraprateada": {
+      "id": "15517",
+      "name": "Aurora Prateada",
+      "rarity": 5,
+      "passive_name": "Tributo à Estrela Branca",
+      "desc": "Quando o portador lançar a Habilidade Elemental ou o Supremo, obtém o efeito Presente da Coroa Branca: aumenta o ATQ em 40% e aumenta o Dano CRIT das Reações de Brilho Estelar em 40% por 6s. Nessa duração, quando o portador desencadear uma Reação de Brilho Estelar ou causar Dano de Reação de Brilho Estelar, prolonga a duração desse efeito em 3s. É possível desencadear isso uma vez a cada 0.1s até 8 vezes por efeito. Além disso, quando o portador desencadear uma Reação de Brilho Estelar ou causar Dano de Reação de Brilho Estelar, regenera 10 de Energia Elemental para o portador. Esse efeito pode ser desencadeado uma vez a cada 18s. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo.",
+      "ranks": {
+        "1": "Quando o portador lançar a Habilidade Elemental ou o Supremo, obtém o efeito Presente da Coroa Branca: aumenta o ATQ em 40% e aumenta o Dano CRIT das Reações de Brilho Estelar em 40% por 6s. Nessa duração, quando o portador desencadear uma Reação de Brilho Estelar ou causar Dano de Reação de Brilho Estelar, prolonga a duração desse efeito em 3s. É possível desencadear isso uma vez a cada 0.1s até 8 vezes por efeito. Além disso, quando o portador desencadear uma Reação de Brilho Estelar ou causar Dano de Reação de Brilho Estelar, regenera 10 de Energia Elemental para o portador. Esse efeito pode ser desencadeado uma vez a cada 18s. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo.",
+        "2": "Quando o portador lançar a Habilidade Elemental ou o Supremo, obtém o efeito Presente da Coroa Branca: aumenta o ATQ em 52% e aumenta o Dano CRIT das Reações de Brilho Estelar em 52% por 6s. Nessa duração, quando o portador desencadear uma Reação de Brilho Estelar ou causar Dano de Reação de Brilho Estelar, prolonga a duração desse efeito em 3s. É possível desencadear isso uma vez a cada 0.1s até 8 vezes por efeito. Além disso, quando o portador desencadear uma Reação de Brilho Estelar ou causar Dano de Reação de Brilho Estelar, regenera 10.5 de Energia Elemental para o portador. Esse efeito pode ser desencadeado uma vez a cada 18s. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo.",
+        "3": "Quando o portador lançar a Habilidade Elemental ou o Supremo, obtém o efeito Presente da Coroa Branca: aumenta o ATQ em 64% e aumenta o Dano CRIT das Reações de Brilho Estelar em 64% por 6s. Nessa duração, quando o portador desencadear uma Reação de Brilho Estelar ou causar Dano de Reação de Brilho Estelar, prolonga a duração desse efeito em 3s. É possível desencadear isso uma vez a cada 0.1s até 8 vezes por efeito. Além disso, quando o portador desencadear uma Reação de Brilho Estelar ou causar Dano de Reação de Brilho Estelar, regenera 11 de Energia Elemental para o portador. Esse efeito pode ser desencadeado uma vez a cada 18s. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo.",
+        "4": "Quando o portador lançar a Habilidade Elemental ou o Supremo, obtém o efeito Presente da Coroa Branca: aumenta o ATQ em 76% e aumenta o Dano CRIT das Reações de Brilho Estelar em 76% por 6s. Nessa duração, quando o portador desencadear uma Reação de Brilho Estelar ou causar Dano de Reação de Brilho Estelar, prolonga a duração desse efeito em 3s. É possível desencadear isso uma vez a cada 0.1s até 8 vezes por efeito. Além disso, quando o portador desencadear uma Reação de Brilho Estelar ou causar Dano de Reação de Brilho Estelar, regenera 11.5 de Energia Elemental para o portador. Esse efeito pode ser desencadeado uma vez a cada 18s. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo.",
+        "5": "Quando o portador lançar a Habilidade Elemental ou o Supremo, obtém o efeito Presente da Coroa Branca: aumenta o ATQ em 88% e aumenta o Dano CRIT das Reações de Brilho Estelar em 88% por 6s. Nessa duração, quando o portador desencadear uma Reação de Brilho Estelar ou causar Dano de Reação de Brilho Estelar, prolonga a duração desse efeito em 3s. É possível desencadear isso uma vez a cada 0.1s até 8 vezes por efeito. Além disso, quando o portador desencadear uma Reação de Brilho Estelar ou causar Dano de Reação de Brilho Estelar, regenera 12 de Energia Elemental para o portador. Esse efeito pode ser desencadeado uma vez a cada 18s. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo."
+      },
+      "aliases": [
+        "Silverdawn"
+      ]
+    },
+    "sabredapontaestelaresplendor": {
+      "id": "390003",
+      "name": "Sabre da Ponta Estelar: Esplendor",
+      "rarity": 4,
+      "passive_name": "",
+      "desc": "",
+      "ranks": {},
+      "aliases": [
+        "Exaiphanes Blade: Brilliance"
+      ]
+    },
+    "sabredapontaestelarprimeiraluz": {
+      "id": "390002",
+      "name": "Sabre da Ponta Estelar: Primeira Luz",
+      "rarity": 4,
+      "passive_name": "",
+      "desc": "",
+      "ranks": {},
+      "aliases": [
+        "Exaiphanes Blade: First Light"
+      ]
     }
   },
   "sets": {
@@ -5051,6 +5124,24 @@
       "four_pc": "Nos 12s após o portador desencadear Brilho Estelar ou causar Dano de Brilho Estelar, aumenta o ATQ em 12% e o Dano de Brilho Estelar de todos os membros próximos da equipe em 50%. Esse efeito pode ser desencadeado mesmo quando o portador não for o personagem ativo. O efeito de bônus de Dano de conjuntos de Artefatos iguais não acumula.",
       "aliases": [
         "Heart of the Furnace"
+      ]
+    },
+    "legadohistorico": {
+      "id": "15049",
+      "name": "Legado Histórico",
+      "two_pc": "ATQ +18%",
+      "four_pc": "Quando o portador lançar a Habilidade Elemental, Supremo ou Ataque Normal, obtém 1 de Estrela de Fogo. Pode possuir até 2. Ao possuir Estrela de Fogo, o portador obtém Luz Inextinguível: aumenta a Taxa CRIT do Dano Cryo causado em 20%. Se esse Dano for considerado Dano de Reação de Brilho Estelar, aumenta a Taxa CRIT em mais 20%. Quando o portador for o personagem ativo, removerá 1 acúmulo de Estrela de Fogo a cada 3s. Depois que todas as Estrelas de Fogo apagarem, removerá o efeito Luz Inextinguível.",
+      "aliases": [
+        "Epochal Advent"
+      ]
+    },
+    "horizonteesmeralda": {
+      "id": "15050",
+      "name": "Horizonte Esmeralda",
+      "two_pc": "Recarga de Energia +20%",
+      "four_pc": "Aumenta o Dano da Habilidade Elemental e do Supremo do portador em 25%.\nQuando a Lanterna Celeste ascender novamente, talvez possua uma nova bênção...",
+      "aliases": [
+        "Empyrean Sojourn"
       ]
     }
   }

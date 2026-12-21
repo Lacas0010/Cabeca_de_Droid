@@ -547,18 +547,18 @@ overflow-x: auto;
 }
 
 .hsr-theme .endgame-mode-icon-wrap {
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(30, 27, 75, 0.82));
-    border-color: rgba(192, 132, 252, 0.42);
+    background: #1B1E24;
+    border-color: rgba(245, 184, 46, 0.5);
 }
 
 .genshin-theme .endgame-mode-icon-wrap {
-    background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), #16181C);
-    border-color: rgba(56, 189, 248, 0.4);
+    background: #1B1E24;
+    border-color: rgba(56, 214, 255, 0.5);
 }
 
 .zzz-theme .endgame-mode-icon-wrap {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(24, 24, 27, 0.88));
-    border-color: rgba(251, 191, 36, 0.42);
+    background: #1B1E24;
+    border-color: rgba(255, 122, 26, 0.5);
 }
 
 .endgame-reset-badge {
@@ -783,78 +783,81 @@ overflow-x: auto;
 
 /* Mini Cards de Personagens Compactos */
 .endgame-char-mini {
-    background: #16181C;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 6px;
-    padding: 6px 2px 4px;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    padding: 7px 4px 5px;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
     position: relative;
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
     overflow: hidden;
     user-select: none;
 }
 
 .endgame-char-mini:hover {
     transform: translateY(-2px);
-    border-color: rgba(255, 255, 255, 0.35);
-    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.5);
-    background: rgba(51, 65, 85, 0.9);
+    border-color: var(--game-accent);
+    background: #1B1E24;
 }
 
 .endgame-char-avatar-box {
     position: relative;
-    width: 38px;
-    height: 38px;
-    margin-bottom: 3px;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    margin-bottom: 4px;
+    flex-shrink: 0;
 }
 
 .endgame-char-avatar {
     width: 100%;
     height: 100%;
-    border-radius: 50%;
+    border-radius: 0;
     object-fit: cover;
-    background: rgba(0, 0, 0, 0.5);
-    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    background: #14161A;
+    border: 2px solid #2B303B;
+    display: block;
 }
 
 .endgame-char-mini.rarity-5 .endgame-char-avatar {
-    border-color: #f59e0b;
-    box-shadow: none;
+    border-color: #F5B82E;
 }
 
 .endgame-char-mini.rarity-4 .endgame-char-avatar {
     border-color: #a855f7;
-    box-shadow: none;
 }
 
 .endgame-char-elem-icon {
     position: absolute;
     bottom: -2px;
     right: -2px;
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    background: #16181C;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    width: 15px;
+    height: 15px;
+    border-radius: 0;
+    background: #0D0E11;
+    border: 1px solid #3C4352;
     padding: 1px;
+    object-fit: contain;
 }
 
 .endgame-char-rank-badge {
     position: absolute;
     top: -2px;
     left: -2px;
-    background: #16181C;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: #0D0E11;
+    border: 1px solid #3C4352;
     color: #F2F4F8;
     font-size: 8.5px;
     font-weight: 800;
     padding: 0 3px;
-    border-radius: 3px;
-    line-height: 1.2;
+    border-radius: 0;
+    line-height: 1.25;
 }
 
 .endgame-char-name-label {
@@ -881,10 +884,10 @@ overflow-x: auto;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 6px 8px;
-    border-radius: 6px;
-    background: #1E2127;
-    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+    padding: 7px 8px;
+    border-radius: 0;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
 }
 
 .endgame-boss-pill {
@@ -893,19 +896,21 @@ overflow-x: auto;
     align-items: center;
     gap: 8px;
     padding: 4px 8px 4px 5px;
-    border-radius: 6px;
-    background: linear-gradient(90deg, rgba(239, 68, 68, 0.14), #16181C);
-    border: 1px solid rgba(248, 113, 113, 0.28);
+    border-radius: 0;
+    background: #14161A;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-left: 3px solid #EF4444;
     min-width: 0;
     cursor: default;
     outline: none;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition: border-color 0.16s ease, background 0.16s ease;
 }
 
 .endgame-boss-pill:hover,
 .endgame-boss-pill:focus-visible {
-    border-color: rgba(248, 113, 113, 0.62);
-    background: linear-gradient(90deg, rgba(239, 68, 68, 0.22), #16181C);
+    border-color: #EF4444;
+    background: #1B1E24;
+    z-index: 25;
 }
 
 .endgame-boss-icon-wrap {
@@ -968,22 +973,22 @@ overflow-x: auto;
     gap: 5px;
     max-width: 100%;
     padding: 3px 7px 3px 4px;
-    border-radius: 6px;
-    background: #1E2127;
-    border: 1px solid rgba(168, 85, 247, 0.32);
+    border-radius: 0;
+    background: #1B1E24;
+    border: 1px solid var(--game-accent-border, #3C4352);
     color: var(--text-primary, #F2F4F8);
     font-size: 10.5px;
     font-weight: 600;
     cursor: default;
     outline: none;
-    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.15s ease;
 }
 
 .endgame-buff-chip:hover,
 .endgame-buff-chip:focus-visible {
     transform: translateY(-1px);
-    border-color: rgba(192, 132, 252, 0.65);
-    background: rgba(51, 65, 85, 0.85);
+    border-color: var(--game-accent, #38BDF8);
+    background: #242832;
     z-index: 25;
 }
 
@@ -1064,7 +1069,7 @@ overflow-x: auto;
     flex-shrink: 0;
 }
 
-/* Tooltip estilizado dark-glass para Chefes e Buffs */
+/* Tooltip sólido fosco para Chefes e Buffs */
 .endgame-tactical-tooltip {
     position: absolute;
     left: 0;
@@ -1073,15 +1078,16 @@ overflow-x: auto;
     min-width: 190px;
     max-width: 290px;
     padding: 9px 11px;
-    border-radius: 6px;
-    background: rgba(9, 13, 24, 0.96);
-    border: 1px solid rgba(148, 163, 184, 0.32);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
-color: var(--text-primary, #F2F4F8);
+    border-radius: 0;
+    background: #0D0E11;
+    border: 1px solid #3C4352;
+    border-left: 3px solid var(--game-accent);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.72);
+    color: var(--text-primary, #F2F4F8);
     opacity: 0;
     visibility: hidden;
     transform: translateY(4px);
-    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+    transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
     pointer-events: none;
     z-index: 60;
     text-align: left;
@@ -1118,7 +1124,7 @@ color: var(--text-primary, #F2F4F8);
     font-weight: 800;
     letter-spacing: 0.45px;
     text-transform: uppercase;
-    color: #c084fc;
+    color: var(--game-accent, #F5B82E);
 }
 
 .endgame-tooltip-kind.is-boss {
@@ -1462,9 +1468,10 @@ color: var(--text-primary, #F2F4F8);
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
-    background: #16181C;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
+    background: #14161A;
+    border: 1px solid #2B303B;
+    border-left: 3px solid var(--game-accent);
+    border-radius: 0;
     padding: 10px 14px;
 }
 
@@ -1478,43 +1485,41 @@ color: var(--text-primary, #F2F4F8);
 .team-matcher-select {
     padding: 6px 12px;
     font-size: 12px;
-    border-radius: 6px;
-    background: rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #fff;
+    border-radius: 0;
+    background: #0D0E11;
+    border: 1px solid #3C4352;
+    color: #F2F4F8;
     cursor: pointer;
     font-family: inherit;
 }
 
 .team-matcher-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
-    gap: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .team-matcher-card {
-    background: linear-gradient(135deg, #16181C, #1E2127);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    background: #14161A;
+    border: 1px solid #2B303B;
+    border-radius: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 0;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
+    transition: transform 0.16s ease, border-color 0.16s ease;
     position: relative;
     overflow: hidden;
 }
 
 .team-matcher-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(56, 189, 248, 0.4);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    border-color: var(--game-accent);
 }
 
 .team-matcher-card.ready-100 {
-    border-color: rgba(16, 185, 129, 0.4);
-    box-shadow: none;
+    border-color: rgba(34, 197, 94, 0.55);
 }
 
 .team-matcher-card.ready-100::before {
@@ -1524,7 +1529,58 @@ color: var(--text-primary, #F2F4F8);
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #10b981, #34d399, #6ee7b7);
+    background: #22C55E;
+}
+
+.rpg-squad-rank-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 10px;
+    background: #0D0E11;
+    border-right: 1px solid #2B303B;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.rpg-squad-rank-col .matcher-rank-stamp {
+    font-family: "Outfit", "Inter", sans-serif;
+    font-size: 32px;
+    font-weight: 900;
+    font-style: italic;
+    line-height: 0.9;
+    color: var(--game-accent);
+    transform: skewX(-10deg);
+}
+
+.rpg-squad-rank-col.pct-100 .matcher-rank-stamp { color: #22C55E; }
+.rpg-squad-rank-col.pct-75 .matcher-rank-stamp { color: #38BDF8; }
+.rpg-squad-rank-col.pct-mid .matcher-rank-stamp { color: #F59E0B; }
+
+.rpg-squad-compat-val {
+    font-family: "Outfit", "Inter", sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    color: #F2F4F8;
+}
+
+.rpg-squad-status-txt {
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9BA1AE;
+    line-height: 1.2;
+}
+
+.rpg-squad-main-col {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
 }
 
 .team-matcher-card-header {
@@ -1589,9 +1645,9 @@ color: var(--text-primary, #F2F4F8);
 }
 
 .team-matcher-slot {
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    border-radius: 0;
     padding: 8px 6px;
     display: flex;
     flex-direction: column;
@@ -1602,22 +1658,24 @@ color: var(--text-primary, #F2F4F8);
 }
 
 .team-matcher-slot.owned {
-    border-color: rgba(56, 189, 248, 0.35);
-    background: rgba(56, 189, 248, 0.05);
+    border-color: var(--game-accent-border, rgba(56, 189, 248, 0.45));
+    border-bottom: 2px solid var(--game-accent, #38BDF8);
+    background: #14161A;
 }
 
 .team-matcher-slot.missing {
-    border: 1px dashed rgba(248, 113, 113, 0.4);
-    background: rgba(239, 68, 68, 0.04);
+    border: 1px dashed rgba(239, 68, 68, 0.55);
+    background: rgba(239, 68, 68, 0.05);
 }
 
 .team-matcher-avatar-box {
     position: relative;
     width: 44px;
     height: 44px;
-    border-radius: 50%;
+    border-radius: 0;
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.15);
+    border: 2px solid #2B303B;
+    background: #14161A;
 }
 
 .team-matcher-slot.owned .team-matcher-avatar-box {
@@ -1672,10 +1730,11 @@ color: var(--text-primary, #F2F4F8);
 }
 
 .team-matcher-substitutes-box {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 6px;
-    padding: 10px 12px;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    border-left: 3px solid #38BDF8;
+    border-radius: 0;
+    padding: 9px 11px;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -1701,9 +1760,9 @@ color: var(--text-primary, #F2F4F8);
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 6px;
+    background: #14161A;
+    border: 1px solid #2B303B;
+    border-radius: 0;
     padding: 5px 8px;
     font-size: 11px;
 }
@@ -1717,7 +1776,8 @@ color: var(--text-primary, #F2F4F8);
 .team-matcher-sub-avatar {
     width: 24px;
     height: 24px;
-    border-radius: 50%;
+    border-radius: 0;
+    border: 1px solid #2B303B;
     object-fit: cover;
 }
 
@@ -1725,9 +1785,10 @@ color: var(--text-primary, #F2F4F8);
     font-size: 11.5px;
     color: #9BA1AE;
     line-height: 1.4;
-    background: rgba(0, 0, 0, 0.2);
-    padding: 8px 10px;
-    border-radius: 6px;
+    background: #0D0E11;
+    border-left: 2px solid #F5B82E;
+    padding: 7px 10px;
+    border-radius: 0;
     border-left: 3px solid #38bdf8;
 }
 
@@ -1879,7 +1940,7 @@ color: var(--text-primary, #F2F4F8);
 }
 
 .reset-cycle-pill.is-weekly i {
-    color: #a78bfa;
+    color: #F5B82E;
 }
 
 .reset-cycle-label {
@@ -2017,7 +2078,7 @@ color: var(--text-primary, #F2F4F8);
 }
 
 .reset-radar-game-tag.game-hsr {
-    color: #d8b4fe;
+    color: #F5B82E;
 }
 
 .reset-radar-game-tag.game-genshin {
@@ -2272,7 +2333,7 @@ color: var(--text-primary, #F2F4F8);
 }
 
 .banner-reset-sub.game-hsr {
-    color: #d8b4fe;
+    color: #F5B82E;
 }
 
 .banner-reset-sub.game-zzz {
@@ -2428,6 +2489,80 @@ color: var(--text-primary, #F2F4F8);
 
     .team-matcher-slots-grid {
         grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ==========================================================================
+   PHASE 3 — ENDGAME STAGE HERO, VS CARDS & SQUAD ROWS
+   ========================================================================== */
+.endgame-hero-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.endgame-hero-tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 8px;
+}
+
+.endgame-metrics-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 8px 10px;
+    background: #14161A;
+    border: 1px solid #2B303B;
+}
+
+.rpg-vs-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.endgame-hero-banner .endgame-view-toggle-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.endgame-hero-banner .endgame-reset-card {
+    padding: 8px 11px;
+    border-radius: 0;
+    background: #0D0E11;
+    border: 1px solid #2B303B;
+    border-top: 2px solid #F59E0B;
+}
+
+.matcher-ideal-tag {
+    color: #9BA1AE;
+    font-size: 11px;
+}
+
+@media (max-width: 768px) {
+    .endgame-hero-banner .endgame-view-toggle-group {
+        justify-content: flex-start;
+    }
+
+    .team-matcher-card {
+        grid-template-columns: 1fr;
+    }
+
+    .rpg-squad-rank-col {
+        flex-direction: row;
+        justify-content: space-between;
+        border-right: none;
+        border-bottom: 1px solid #2B303B;
+        padding: 10px 14px;
+    }
+
+    .rpg-squad-rank-col .matcher-compat-track {
+        width: 90px;
     }
 }
 
