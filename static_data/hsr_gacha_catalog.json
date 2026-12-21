@@ -1,0 +1,4005 @@
+{
+  "game_id": "hsr",
+  "updated_at": "2026-12-21T14:45:25.525812+00:00",
+  "source": "StarRailRes Characters + StarRailRes LightCones",
+  "standard_5stars": [
+    "bailu",
+    "bronya",
+    "clara",
+    "gepard",
+    "himeko",
+    "welt",
+    "yanqing"
+  ],
+  "items": {
+    "char_1001": {
+      "item_id": "1001",
+      "name_pt": "7 de Março",
+      "name_en": "March 7th",
+      "aliases": [
+        "7 de marco",
+        "7 de março",
+        "march 7th"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1001.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1001.png"
+    },
+    "char_1002": {
+      "item_id": "1002",
+      "name_pt": "Dan Heng",
+      "name_en": "Dan Heng",
+      "aliases": [
+        "dan heng"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1002.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1002.png"
+    },
+    "char_1003": {
+      "item_id": "1003",
+      "name_pt": "Himeko",
+      "name_en": "Himeko",
+      "aliases": [
+        "himeko"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Mage",
+      "is_standard": true,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1003.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1003.png"
+    },
+    "char_1004": {
+      "item_id": "1004",
+      "name_pt": "Welt",
+      "name_en": "Welt",
+      "aliases": [
+        "welt"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": true,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1004.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1004.png"
+    },
+    "char_1005": {
+      "item_id": "1005",
+      "name_pt": "Kafka",
+      "name_en": "Kafka",
+      "aliases": [
+        "kafka"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1005.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1005.png"
+    },
+    "char_1006": {
+      "item_id": "1006",
+      "name_pt": "Loba Prateada",
+      "name_en": "Silver Wolf",
+      "aliases": [
+        "loba prateada",
+        "silver wolf"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1006.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1006.png"
+    },
+    "char_1008": {
+      "item_id": "1008",
+      "name_pt": "Arlan",
+      "name_en": "Arlan",
+      "aliases": [
+        "arlan"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1008.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1008.png"
+    },
+    "char_1009": {
+      "item_id": "1009",
+      "name_pt": "Asta",
+      "name_en": "Asta",
+      "aliases": [
+        "asta"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1009.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1009.png"
+    },
+    "char_1013": {
+      "item_id": "1013",
+      "name_pt": "Herta",
+      "name_en": "Herta",
+      "aliases": [
+        "herta"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1013.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1013.png"
+    },
+    "char_1014": {
+      "item_id": "1014",
+      "name_pt": "Saber",
+      "name_en": "Saber",
+      "aliases": [
+        "saber"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1014.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1014.png"
+    },
+    "char_1015": {
+      "item_id": "1015",
+      "name_pt": "Archer",
+      "name_en": "Archer",
+      "aliases": [
+        "archer"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1015.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1015.png"
+    },
+    "char_1101": {
+      "item_id": "1101",
+      "name_pt": "Bronya",
+      "name_en": "Bronya",
+      "aliases": [
+        "bronya"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Shaman",
+      "is_standard": true,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1101.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1101.png"
+    },
+    "char_1102": {
+      "item_id": "1102",
+      "name_pt": "Seele",
+      "name_en": "Seele",
+      "aliases": [
+        "seele"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1102.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1102.png"
+    },
+    "char_1103": {
+      "item_id": "1103",
+      "name_pt": "Serval",
+      "name_en": "Serval",
+      "aliases": [
+        "serval"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1103.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1103.png"
+    },
+    "char_1104": {
+      "item_id": "1104",
+      "name_pt": "Gepard",
+      "name_en": "Gepard",
+      "aliases": [
+        "gepard"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Knight",
+      "is_standard": true,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1104.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1104.png"
+    },
+    "char_1105": {
+      "item_id": "1105",
+      "name_pt": "Natasha",
+      "name_en": "Natasha",
+      "aliases": [
+        "natasha"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1105.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1105.png"
+    },
+    "char_1106": {
+      "item_id": "1106",
+      "name_pt": "Pela",
+      "name_en": "Pela",
+      "aliases": [
+        "pela"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1106.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1106.png"
+    },
+    "char_1107": {
+      "item_id": "1107",
+      "name_pt": "Clara",
+      "name_en": "Clara",
+      "aliases": [
+        "clara"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": true,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1107.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1107.png"
+    },
+    "char_1108": {
+      "item_id": "1108",
+      "name_pt": "Sampo",
+      "name_en": "Sampo",
+      "aliases": [
+        "sampo"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1108.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1108.png"
+    },
+    "char_1109": {
+      "item_id": "1109",
+      "name_pt": "Hook",
+      "name_en": "Hook",
+      "aliases": [
+        "hook"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1109.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1109.png"
+    },
+    "char_1110": {
+      "item_id": "1110",
+      "name_pt": "Lynx",
+      "name_en": "Lynx",
+      "aliases": [
+        "lynx"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1110.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1110.png"
+    },
+    "char_1111": {
+      "item_id": "1111",
+      "name_pt": "Luka",
+      "name_en": "Luka",
+      "aliases": [
+        "luka"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1111.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1111.png"
+    },
+    "char_1112": {
+      "item_id": "1112",
+      "name_pt": "Topaz e Dinheirinho",
+      "name_en": "Topaz & Numby",
+      "aliases": [
+        "topaz & numby",
+        "topaz e dinheirinho",
+        "topaz numby"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1112.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1112.png"
+    },
+    "char_1201": {
+      "item_id": "1201",
+      "name_pt": "Qingque",
+      "name_en": "Qingque",
+      "aliases": [
+        "qingque"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1201.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1201.png"
+    },
+    "char_1202": {
+      "item_id": "1202",
+      "name_pt": "Tingyun",
+      "name_en": "Tingyun",
+      "aliases": [
+        "tingyun"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1202.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1202.png"
+    },
+    "char_1203": {
+      "item_id": "1203",
+      "name_pt": "Luocha",
+      "name_en": "Luocha",
+      "aliases": [
+        "luocha"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1203.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1203.png"
+    },
+    "char_1204": {
+      "item_id": "1204",
+      "name_pt": "Jing Yuan",
+      "name_en": "Jing Yuan",
+      "aliases": [
+        "jing yuan"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1204.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1204.png"
+    },
+    "char_1205": {
+      "item_id": "1205",
+      "name_pt": "Blade",
+      "name_en": "Blade",
+      "aliases": [
+        "blade"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1205.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1205.png"
+    },
+    "char_1206": {
+      "item_id": "1206",
+      "name_pt": "Sushang",
+      "name_en": "Sushang",
+      "aliases": [
+        "sushang"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1206.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1206.png"
+    },
+    "char_1207": {
+      "item_id": "1207",
+      "name_pt": "Yukong",
+      "name_en": "Yukong",
+      "aliases": [
+        "yukong"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1207.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1207.png"
+    },
+    "char_1208": {
+      "item_id": "1208",
+      "name_pt": "Fu Xuan",
+      "name_en": "Fu Xuan",
+      "aliases": [
+        "fu xuan"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1208.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1208.png"
+    },
+    "char_1209": {
+      "item_id": "1209",
+      "name_pt": "Yanqing",
+      "name_en": "Yanqing",
+      "aliases": [
+        "yanqing"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Rogue",
+      "is_standard": true,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1209.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1209.png"
+    },
+    "char_1210": {
+      "item_id": "1210",
+      "name_pt": "Guinaifen",
+      "name_en": "Guinaifen",
+      "aliases": [
+        "guinaifen"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1210.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1210.png"
+    },
+    "char_1211": {
+      "item_id": "1211",
+      "name_pt": "Bailu",
+      "name_en": "Bailu",
+      "aliases": [
+        "bailu"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Priest",
+      "is_standard": true,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1211.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1211.png"
+    },
+    "char_1212": {
+      "item_id": "1212",
+      "name_pt": "Jingliu",
+      "name_en": "Jingliu",
+      "aliases": [
+        "jingliu"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1212.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1212.png"
+    },
+    "char_1213": {
+      "item_id": "1213",
+      "name_pt": "Dan Heng - Embebidor Lunae",
+      "name_en": "Dan Heng • Imbibitor Lunae",
+      "aliases": [
+        "dan heng - embebidor lunae",
+        "dan heng embebidor lunae",
+        "dan heng imbibitor lunae",
+        "dan heng • imbibitor lunae"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1213.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1213.png"
+    },
+    "char_1214": {
+      "item_id": "1214",
+      "name_pt": "Xueyi",
+      "name_en": "Xueyi",
+      "aliases": [
+        "xueyi"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1214.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1214.png"
+    },
+    "char_1215": {
+      "item_id": "1215",
+      "name_pt": "Hanya",
+      "name_en": "Hanya",
+      "aliases": [
+        "hanya"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1215.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1215.png"
+    },
+    "char_1217": {
+      "item_id": "1217",
+      "name_pt": "Huohuo",
+      "name_en": "Huohuo",
+      "aliases": [
+        "huohuo"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1217.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1217.png"
+    },
+    "char_1218": {
+      "item_id": "1218",
+      "name_pt": "Jiaoqiu",
+      "name_en": "Jiaoqiu",
+      "aliases": [
+        "jiaoqiu"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1218.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1218.png"
+    },
+    "char_1220": {
+      "item_id": "1220",
+      "name_pt": "Feixiao",
+      "name_en": "Feixiao",
+      "aliases": [
+        "feixiao"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1220.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1220.png"
+    },
+    "char_1221": {
+      "item_id": "1221",
+      "name_pt": "Yunli",
+      "name_en": "Yunli",
+      "aliases": [
+        "yunli"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1221.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1221.png"
+    },
+    "char_1222": {
+      "item_id": "1222",
+      "name_pt": "Lingsha",
+      "name_en": "Lingsha",
+      "aliases": [
+        "lingsha"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1222.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1222.png"
+    },
+    "char_1223": {
+      "item_id": "1223",
+      "name_pt": "Moze",
+      "name_en": "Moze",
+      "aliases": [
+        "moze"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1223.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1223.png"
+    },
+    "char_1224": {
+      "item_id": "1224",
+      "name_pt": "7 de Março",
+      "name_en": "March 7th",
+      "aliases": [
+        "7 de marco",
+        "7 de março",
+        "march 7th"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1224.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1224.png"
+    },
+    "char_1225": {
+      "item_id": "1225",
+      "name_pt": "Fugue",
+      "name_en": "Fugue",
+      "aliases": [
+        "fugue"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1225.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1225.png"
+    },
+    "char_1301": {
+      "item_id": "1301",
+      "name_pt": "Gallagher",
+      "name_en": "Gallagher",
+      "aliases": [
+        "gallagher"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1301.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1301.png"
+    },
+    "char_1302": {
+      "item_id": "1302",
+      "name_pt": "Argenti",
+      "name_en": "Argenti",
+      "aliases": [
+        "argenti"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1302.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1302.png"
+    },
+    "char_1303": {
+      "item_id": "1303",
+      "name_pt": "Ruan Mei",
+      "name_en": "Ruan Mei",
+      "aliases": [
+        "ruan mei"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1303.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1303.png"
+    },
+    "char_1304": {
+      "item_id": "1304",
+      "name_pt": "Aventurine",
+      "name_en": "Aventurine",
+      "aliases": [
+        "aventurine"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1304.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1304.png"
+    },
+    "char_1305": {
+      "item_id": "1305",
+      "name_pt": "Dr. Ratio",
+      "name_en": "Dr. Ratio",
+      "aliases": [
+        "dr ratio",
+        "dr. ratio"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1305.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1305.png"
+    },
+    "char_1306": {
+      "item_id": "1306",
+      "name_pt": "Sparkle",
+      "name_en": "Sparkle",
+      "aliases": [
+        "sparkle"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1306.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1306.png"
+    },
+    "char_1307": {
+      "item_id": "1307",
+      "name_pt": "Cisne Negro",
+      "name_en": "Black Swan",
+      "aliases": [
+        "black swan",
+        "cisne negro"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1307.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1307.png"
+    },
+    "char_1308": {
+      "item_id": "1308",
+      "name_pt": "Acheron",
+      "name_en": "Acheron",
+      "aliases": [
+        "acheron"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1308.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1308.png"
+    },
+    "char_1309": {
+      "item_id": "1309",
+      "name_pt": "Robin",
+      "name_en": "Robin",
+      "aliases": [
+        "robin"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1309.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1309.png"
+    },
+    "char_1310": {
+      "item_id": "1310",
+      "name_pt": "Vaga-lume",
+      "name_en": "Firefly",
+      "aliases": [
+        "firefly",
+        "vaga lume",
+        "vaga-lume"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1310.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1310.png"
+    },
+    "char_1312": {
+      "item_id": "1312",
+      "name_pt": "Misha",
+      "name_en": "Misha",
+      "aliases": [
+        "misha"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1312.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1312.png"
+    },
+    "char_1313": {
+      "item_id": "1313",
+      "name_pt": "Sunday",
+      "name_en": "Sunday",
+      "aliases": [
+        "sunday"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1313.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1313.png"
+    },
+    "char_1314": {
+      "item_id": "1314",
+      "name_pt": "Jade",
+      "name_en": "Jade",
+      "aliases": [
+        "jade"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1314.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1314.png"
+    },
+    "char_1315": {
+      "item_id": "1315",
+      "name_pt": "Boothill",
+      "name_en": "Boothill",
+      "aliases": [
+        "boothill"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1315.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1315.png"
+    },
+    "char_1317": {
+      "item_id": "1317",
+      "name_pt": "Rappa",
+      "name_en": "Rappa",
+      "aliases": [
+        "rappa"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1317.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1317.png"
+    },
+    "char_1321": {
+      "item_id": "1321",
+      "name_pt": "A Dália",
+      "name_en": "The Dahlia",
+      "aliases": [
+        "a dalia",
+        "a dália",
+        "the dahlia"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1321.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1321.png"
+    },
+    "char_1401": {
+      "item_id": "1401",
+      "name_pt": "A Herta",
+      "name_en": "The Herta",
+      "aliases": [
+        "a herta",
+        "the herta"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1401.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1401.png"
+    },
+    "char_1402": {
+      "item_id": "1402",
+      "name_pt": "Aglaea",
+      "name_en": "Aglaea",
+      "aliases": [
+        "aglaea"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1402.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1402.png"
+    },
+    "char_1403": {
+      "item_id": "1403",
+      "name_pt": "Tribbie",
+      "name_en": "Tribbie",
+      "aliases": [
+        "tribbie"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1403.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1403.png"
+    },
+    "char_1404": {
+      "item_id": "1404",
+      "name_pt": "Mydei",
+      "name_en": "Mydei",
+      "aliases": [
+        "mydei"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1404.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1404.png"
+    },
+    "char_1405": {
+      "item_id": "1405",
+      "name_pt": "Anaxa",
+      "name_en": "Anaxa",
+      "aliases": [
+        "anaxa"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1405.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1405.png"
+    },
+    "char_1406": {
+      "item_id": "1406",
+      "name_pt": "Cipher",
+      "name_en": "Cipher",
+      "aliases": [
+        "cipher"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1406.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1406.png"
+    },
+    "char_1407": {
+      "item_id": "1407",
+      "name_pt": "Castorice",
+      "name_en": "Castorice",
+      "aliases": [
+        "castorice"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1407.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1407.png"
+    },
+    "char_1408": {
+      "item_id": "1408",
+      "name_pt": "Phainon",
+      "name_en": "Phainon",
+      "aliases": [
+        "phainon"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1408.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1408.png"
+    },
+    "char_1409": {
+      "item_id": "1409",
+      "name_pt": "Hyacine",
+      "name_en": "Hyacine",
+      "aliases": [
+        "hyacine"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1409.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1409.png"
+    },
+    "char_1410": {
+      "item_id": "1410",
+      "name_pt": "Hysilens",
+      "name_en": "Hysilens",
+      "aliases": [
+        "hysilens"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1410.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1410.png"
+    },
+    "char_1412": {
+      "item_id": "1412",
+      "name_pt": "Cerydra",
+      "name_en": "Cerydra",
+      "aliases": [
+        "cerydra"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1412.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1412.png"
+    },
+    "char_1413": {
+      "item_id": "1413",
+      "name_pt": "Noite Eterna",
+      "name_en": "Evernight",
+      "aliases": [
+        "evernight",
+        "noite eterna"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1413.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1413.png"
+    },
+    "char_1414": {
+      "item_id": "1414",
+      "name_pt": "Dan Heng - Permansor Terrae",
+      "name_en": "Dan Heng • Permansor Terrae",
+      "aliases": [
+        "dan heng - permansor terrae",
+        "dan heng permansor terrae",
+        "dan heng • permansor terrae"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1414.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1414.png"
+    },
+    "char_1415": {
+      "item_id": "1415",
+      "name_pt": "Cyrene",
+      "name_en": "Cyrene",
+      "aliases": [
+        "cyrene"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1415.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1415.png"
+    },
+    "char_1501": {
+      "item_id": "1501",
+      "name_pt": "Sparxie",
+      "name_en": "Sparxie",
+      "aliases": [
+        "sparxie"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1501.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1501.png"
+    },
+    "char_1502": {
+      "item_id": "1502",
+      "name_pt": "Yao Guang",
+      "name_en": "Yao Guang",
+      "aliases": [
+        "yao guang"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1502.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1502.png"
+    },
+    "char_1503": {
+      "item_id": "1503",
+      "name_pt": "Pearl",
+      "name_en": "Pearl",
+      "aliases": [
+        "pearl"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1503.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1503.png"
+    },
+    "char_1504": {
+      "item_id": "1504",
+      "name_pt": "Ashveil",
+      "name_en": "Ashveil",
+      "aliases": [
+        "ashveil"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1504.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1504.png"
+    },
+    "char_1505": {
+      "item_id": "1505",
+      "name_pt": "Evanescia",
+      "name_en": "Evanescia",
+      "aliases": [
+        "evanescia"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1505.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1505.png"
+    },
+    "char_1506": {
+      "item_id": "1506",
+      "name_pt": "Loba Prateada Nv. 999",
+      "name_en": "Silver Wolf LV.999",
+      "aliases": [
+        "loba prateada nv 999",
+        "loba prateada nv. 999",
+        "silver wolf lv 999",
+        "silver wolf lv.999"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1506.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1506.png"
+    },
+    "char_1507": {
+      "item_id": "1507",
+      "name_pt": "Mortenax Blade",
+      "name_en": "Mortenax Blade",
+      "aliases": [
+        "mortenax blade"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1507.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1507.png"
+    },
+    "char_1508": {
+      "item_id": "1508",
+      "name_pt": "Rin Tohsaka",
+      "name_en": "Rin Tohsaka",
+      "aliases": [
+        "rin tohsaka"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1508.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1508.png"
+    },
+    "char_1509": {
+      "item_id": "1509",
+      "name_pt": "Gilgamesh",
+      "name_en": "Gilgamesh",
+      "aliases": [
+        "gilgamesh"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1509.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1509.png"
+    },
+    "char_1510": {
+      "item_id": "1510",
+      "name_pt": "Himeko - Nova",
+      "name_en": "Himeko • Nova",
+      "aliases": [
+        "himeko - nova",
+        "himeko nova",
+        "himeko • nova"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1510.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1510.png"
+    },
+    "char_1511": {
+      "item_id": "1511",
+      "name_pt": "Aeon ★ Aha",
+      "name_en": "Aeon ★ Aha",
+      "aliases": [
+        "aeon aha",
+        "aeon ★ aha"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1511.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1511.png"
+    },
+    "char_1512": {
+      "item_id": "1512",
+      "name_pt": "Robin - Summeretto",
+      "name_en": "Robin • Summeretto",
+      "aliases": [
+        "robin - summeretto",
+        "robin summeretto",
+        "robin • summeretto"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1512.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1512.png"
+    },
+    "char_1513": {
+      "item_id": "1513",
+      "name_pt": "Aventurine - Veraneio",
+      "name_en": "Aventurine • Waveflair",
+      "aliases": [
+        "aventurine - veraneio",
+        "aventurine veraneio",
+        "aventurine waveflair",
+        "aventurine • waveflair"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/1513.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/character_portrait/1513.png"
+    },
+    "lc_20000": {
+      "item_id": "20000",
+      "name_pt": "Flechas",
+      "name_en": "Arrows",
+      "aliases": [
+        "arrows",
+        "flechas"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20000.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20000.png"
+    },
+    "lc_20001": {
+      "item_id": "20001",
+      "name_pt": "Cornucópia",
+      "name_en": "Cornucopia",
+      "aliases": [
+        "cornucopia",
+        "cornucópia"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20001.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20001.png"
+    },
+    "lc_20002": {
+      "item_id": "20002",
+      "name_pt": "Céu Colapsado",
+      "name_en": "Collapsing Sky",
+      "aliases": [
+        "ceu colapsado",
+        "collapsing sky",
+        "céu colapsado"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20002.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20002.png"
+    },
+    "lc_20003": {
+      "item_id": "20003",
+      "name_pt": "Âmbar",
+      "name_en": "Amber",
+      "aliases": [
+        "ambar",
+        "amber",
+        "âmbar"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20003.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20003.png"
+    },
+    "lc_20004": {
+      "item_id": "20004",
+      "name_pt": "Vazio",
+      "name_en": "Void",
+      "aliases": [
+        "vazio",
+        "void"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20004.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20004.png"
+    },
+    "lc_20005": {
+      "item_id": "20005",
+      "name_pt": "Refrão",
+      "name_en": "Chorus",
+      "aliases": [
+        "chorus",
+        "refrao",
+        "refrão"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20005.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20005.png"
+    },
+    "lc_20006": {
+      "item_id": "20006",
+      "name_pt": "Banco de Dados",
+      "name_en": "Data Bank",
+      "aliases": [
+        "banco de dados",
+        "data bank"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20006.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20006.png"
+    },
+    "lc_20007": {
+      "item_id": "20007",
+      "name_pt": "Flecha Veloz",
+      "name_en": "Darting Arrow",
+      "aliases": [
+        "darting arrow",
+        "flecha veloz"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20007.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20007.png"
+    },
+    "lc_20008": {
+      "item_id": "20008",
+      "name_pt": "Fruta Delicada",
+      "name_en": "Fine Fruit",
+      "aliases": [
+        "fine fruit",
+        "fruta delicada"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20008.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20008.png"
+    },
+    "lc_20009": {
+      "item_id": "20009",
+      "name_pt": "Casa Destruída",
+      "name_en": "Shattered Home",
+      "aliases": [
+        "casa destruida",
+        "casa destruída",
+        "shattered home"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20009.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20009.png"
+    },
+    "lc_20010": {
+      "item_id": "20010",
+      "name_pt": "Defesa",
+      "name_en": "Defense",
+      "aliases": [
+        "defense",
+        "defesa"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20010.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20010.png"
+    },
+    "lc_20011": {
+      "item_id": "20011",
+      "name_pt": "Loop",
+      "name_en": "Loop",
+      "aliases": [
+        "loop"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20011.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20011.png"
+    },
+    "lc_20012": {
+      "item_id": "20012",
+      "name_pt": "Rede de Engrenagens",
+      "name_en": "Meshing Cogs",
+      "aliases": [
+        "meshing cogs",
+        "rede de engrenagens"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20012.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20012.png"
+    },
+    "lc_20013": {
+      "item_id": "20013",
+      "name_pt": "Chave Mestra",
+      "name_en": "Passkey",
+      "aliases": [
+        "chave mestra",
+        "passkey"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20013.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20013.png"
+    },
+    "lc_20014": {
+      "item_id": "20014",
+      "name_pt": "Antagonista",
+      "name_en": "Adversarial",
+      "aliases": [
+        "adversarial",
+        "antagonista"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20014.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20014.png"
+    },
+    "lc_20015": {
+      "item_id": "20015",
+      "name_pt": "Multiplicação",
+      "name_en": "Multiplication",
+      "aliases": [
+        "multiplicacao",
+        "multiplication",
+        "multiplicação"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20015.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20015.png"
+    },
+    "lc_20016": {
+      "item_id": "20016",
+      "name_pt": "Morte Mútua",
+      "name_en": "Mutual Demise",
+      "aliases": [
+        "morte mutua",
+        "morte mútua",
+        "mutual demise"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20016.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20016.png"
+    },
+    "lc_20017": {
+      "item_id": "20017",
+      "name_pt": "Pioneirismo",
+      "name_en": "Pioneering",
+      "aliases": [
+        "pioneering",
+        "pioneirismo"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20017.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20017.png"
+    },
+    "lc_20018": {
+      "item_id": "20018",
+      "name_pt": "Sombra Oculta",
+      "name_en": "Hidden Shadow",
+      "aliases": [
+        "hidden shadow",
+        "sombra oculta"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20018.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20018.png"
+    },
+    "lc_20019": {
+      "item_id": "20019",
+      "name_pt": "Mediação",
+      "name_en": "Mediation",
+      "aliases": [
+        "mediacao",
+        "mediation",
+        "mediação"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20019.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20019.png"
+    },
+    "lc_20020": {
+      "item_id": "20020",
+      "name_pt": "Sagacidade",
+      "name_en": "Sagacity",
+      "aliases": [
+        "sagacidade",
+        "sagacity"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20020.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20020.png"
+    },
+    "lc_20021": {
+      "item_id": "20021",
+      "name_pt": "Queimada",
+      "name_en": "Shadowburn",
+      "aliases": [
+        "queimada",
+        "shadowburn"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20021.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20021.png"
+    },
+    "lc_20022": {
+      "item_id": "20022",
+      "name_pt": "Reminiscência",
+      "name_en": "Reminiscence",
+      "aliases": [
+        "reminiscence",
+        "reminiscencia",
+        "reminiscência"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20022.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20022.png"
+    },
+    "lc_20023": {
+      "item_id": "20023",
+      "name_pt": "Zombaria",
+      "name_en": "Sneering",
+      "aliases": [
+        "sneering",
+        "zombaria"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20023.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20023.png"
+    },
+    "lc_20024": {
+      "item_id": "20024",
+      "name_pt": "Lágrima Persistente",
+      "name_en": "Lingering Tear",
+      "aliases": [
+        "lagrima persistente",
+        "lingering tear",
+        "lágrima persistente"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/20024.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/20024.png"
+    },
+    "lc_21000": {
+      "item_id": "21000",
+      "name_pt": "Conversa Pós-Operatória",
+      "name_en": "Post-Op Conversation",
+      "aliases": [
+        "conversa pos operatoria",
+        "conversa pós-operatória",
+        "post op conversation",
+        "post-op conversation"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21000.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21000.png"
+    },
+    "lc_21001": {
+      "item_id": "21001",
+      "name_pt": "Boa Noite e Durma Bem",
+      "name_en": "Good Night and Sleep Well",
+      "aliases": [
+        "boa noite e durma bem",
+        "good night and sleep well"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21001.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21001.png"
+    },
+    "lc_21002": {
+      "item_id": "21002",
+      "name_pt": "Primeiro Dia da Minha Vida Nova",
+      "name_en": "Day One of My New Life",
+      "aliases": [
+        "day one of my new life",
+        "primeiro dia da minha vida nova"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21002.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21002.png"
+    },
+    "lc_21003": {
+      "item_id": "21003",
+      "name_pt": "Apenas o Silêncio Sobrou",
+      "name_en": "Only Silence Remains",
+      "aliases": [
+        "apenas o silencio sobrou",
+        "apenas o silêncio sobrou",
+        "only silence remains"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21003.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21003.png"
+    },
+    "lc_21004": {
+      "item_id": "21004",
+      "name_pt": "Memórias do Passado",
+      "name_en": "Memories of the Past",
+      "aliases": [
+        "memorias do passado",
+        "memories of the past",
+        "memórias do passado"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21004.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21004.png"
+    },
+    "lc_21005": {
+      "item_id": "21005",
+      "name_pt": "As Toupeiras Te Dão Boas-vindas",
+      "name_en": "The Moles Welcome You",
+      "aliases": [
+        "as toupeiras te dao boas vindas",
+        "as toupeiras te dão boas-vindas",
+        "the moles welcome you"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21005.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21005.png"
+    },
+    "lc_21006": {
+      "item_id": "21006",
+      "name_pt": "Meu Próprio Nascimento",
+      "name_en": "The Birth of the Self",
+      "aliases": [
+        "meu proprio nascimento",
+        "meu próprio nascimento",
+        "the birth of the self"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21006.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21006.png"
+    },
+    "lc_21007": {
+      "item_id": "21007",
+      "name_pt": "Sentimento Compartilhado",
+      "name_en": "Shared Feeling",
+      "aliases": [
+        "sentimento compartilhado",
+        "shared feeling"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21007.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21007.png"
+    },
+    "lc_21008": {
+      "item_id": "21008",
+      "name_pt": "Olhos da Presa",
+      "name_en": "Eyes of the Prey",
+      "aliases": [
+        "eyes of the prey",
+        "olhos da presa"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21008.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21008.png"
+    },
+    "lc_21009": {
+      "item_id": "21009",
+      "name_pt": "A Escolha dos Landau",
+      "name_en": "Landau's Choice",
+      "aliases": [
+        "a escolha dos landau",
+        "landau s choice",
+        "landau's choice"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21009.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21009.png"
+    },
+    "lc_21010": {
+      "item_id": "21010",
+      "name_pt": "Jogo de Espadas",
+      "name_en": "Swordplay",
+      "aliases": [
+        "jogo de espadas",
+        "swordplay"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21010.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21010.png"
+    },
+    "lc_21011": {
+      "item_id": "21011",
+      "name_pt": "Encontro Planetário",
+      "name_en": "Planetary Rendezvous",
+      "aliases": [
+        "encontro planetario",
+        "encontro planetário",
+        "planetary rendezvous"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21011.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21011.png"
+    },
+    "lc_21012": {
+      "item_id": "21012",
+      "name_pt": "Um Voto Secreto",
+      "name_en": "A Secret Vow",
+      "aliases": [
+        "a secret vow",
+        "um voto secreto"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21012.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21012.png"
+    },
+    "lc_21013": {
+      "item_id": "21013",
+      "name_pt": "Faça o Mundo Clamar",
+      "name_en": "Make the World Clamor",
+      "aliases": [
+        "faca o mundo clamar",
+        "faça o mundo clamar",
+        "make the world clamor"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21013.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21013.png"
+    },
+    "lc_21014": {
+      "item_id": "21014",
+      "name_pt": "Momento Perfeito",
+      "name_en": "Perfect Timing",
+      "aliases": [
+        "momento perfeito",
+        "perfect timing"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21014.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21014.png"
+    },
+    "lc_21015": {
+      "item_id": "21015",
+      "name_pt": "A Determinação Brilha Como Gotas de Suor",
+      "name_en": "Resolution Shines As Pearls of Sweat",
+      "aliases": [
+        "a determinacao brilha como gotas de suor",
+        "a determinação brilha como gotas de suor",
+        "resolution shines as pearls of sweat"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21015.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21015.png"
+    },
+    "lc_21016": {
+      "item_id": "21016",
+      "name_pt": "Tendência do Mercado Universal",
+      "name_en": "Trend of the Universal Market",
+      "aliases": [
+        "tendencia do mercado universal",
+        "tendência do mercado universal",
+        "trend of the universal market"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21016.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21016.png"
+    },
+    "lc_21017": {
+      "item_id": "21017",
+      "name_pt": "Inscreva-se Para Mais!",
+      "name_en": "Subscribe for More!",
+      "aliases": [
+        "inscreva se para mais",
+        "inscreva-se para mais!",
+        "subscribe for more",
+        "subscribe for more!"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21017.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21017.png"
+    },
+    "lc_21018": {
+      "item_id": "21018",
+      "name_pt": "Dance! Dance! Dance!",
+      "name_en": "Dance! Dance! Dance!",
+      "aliases": [
+        "dance dance dance",
+        "dance! dance! dance!"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21018.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21018.png"
+    },
+    "lc_21019": {
+      "item_id": "21019",
+      "name_pt": "Sob o Céu Azul",
+      "name_en": "Under the Blue Sky",
+      "aliases": [
+        "sob o ceu azul",
+        "sob o céu azul",
+        "under the blue sky"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21019.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21019.png"
+    },
+    "lc_21020": {
+      "item_id": "21020",
+      "name_pt": "Repouso dos Gênios",
+      "name_en": "Geniuses' Repose",
+      "aliases": [
+        "geniuses repose",
+        "geniuses' repose",
+        "repouso dos genios",
+        "repouso dos gênios"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21020.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21020.png"
+    },
+    "lc_21021": {
+      "item_id": "21021",
+      "name_pt": "Quid Pro Quo",
+      "name_en": "Quid Pro Quo",
+      "aliases": [
+        "quid pro quo"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21021.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21021.png"
+    },
+    "lc_21022": {
+      "item_id": "21022",
+      "name_pt": "Fermata",
+      "name_en": "Fermata",
+      "aliases": [
+        "fermata"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21022.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21022.png"
+    },
+    "lc_21023": {
+      "item_id": "21023",
+      "name_pt": "Somos Fogo Vivo",
+      "name_en": "We Are Wildfire",
+      "aliases": [
+        "somos fogo vivo",
+        "we are wildfire"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21023.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21023.png"
+    },
+    "lc_21024": {
+      "item_id": "21024",
+      "name_pt": "O Rio Corre na Primavera",
+      "name_en": "River Flows in Spring",
+      "aliases": [
+        "o rio corre na primavera",
+        "river flows in spring"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21024.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21024.png"
+    },
+    "lc_21025": {
+      "item_id": "21025",
+      "name_pt": "Passado e Futuro",
+      "name_en": "Past and Future",
+      "aliases": [
+        "passado e futuro",
+        "past and future"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21025.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21025.png"
+    },
+    "lc_21026": {
+      "item_id": "21026",
+      "name_pt": "Au! Hora de Passear!",
+      "name_en": "Woof! Walk Time!",
+      "aliases": [
+        "au hora de passear",
+        "au! hora de passear!",
+        "woof walk time",
+        "woof! walk time!"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21026.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21026.png"
+    },
+    "lc_21027": {
+      "item_id": "21027",
+      "name_pt": "A Solenidade do Café da Manhã",
+      "name_en": "The Seriousness of Breakfast",
+      "aliases": [
+        "a solenidade do cafe da manha",
+        "a solenidade do café da manhã",
+        "the seriousness of breakfast"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21027.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21027.png"
+    },
+    "lc_21028": {
+      "item_id": "21028",
+      "name_pt": "O Calor Encurta as Noites Geladas",
+      "name_en": "Warmth Shortens Cold Nights",
+      "aliases": [
+        "o calor encurta as noites geladas",
+        "warmth shortens cold nights"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21028.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21028.png"
+    },
+    "lc_21029": {
+      "item_id": "21029",
+      "name_pt": "Ainda nos Veremos de Novo",
+      "name_en": "We Will Meet Again",
+      "aliases": [
+        "ainda nos veremos de novo",
+        "we will meet again"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21029.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21029.png"
+    },
+    "lc_21030": {
+      "item_id": "21030",
+      "name_pt": "Essa Sou Eu!",
+      "name_en": "This Is Me!",
+      "aliases": [
+        "essa sou eu",
+        "essa sou eu!",
+        "this is me",
+        "this is me!"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21030.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21030.png"
+    },
+    "lc_21031": {
+      "item_id": "21031",
+      "name_pt": "Retorno à Escuridão",
+      "name_en": "Return to Darkness",
+      "aliases": [
+        "retorno a escuridao",
+        "retorno à escuridão",
+        "return to darkness"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21031.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21031.png"
+    },
+    "lc_21032": {
+      "item_id": "21032",
+      "name_pt": "Esculpindo a Lua, Tecendo as Nuvens",
+      "name_en": "Carve the Moon, Weave the Clouds",
+      "aliases": [
+        "carve the moon weave the clouds",
+        "carve the moon, weave the clouds",
+        "esculpindo a lua tecendo as nuvens",
+        "esculpindo a lua, tecendo as nuvens"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21032.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21032.png"
+    },
+    "lc_21033": {
+      "item_id": "21033",
+      "name_pt": "Sem Escapatória",
+      "name_en": "Nowhere to Run",
+      "aliases": [
+        "nowhere to run",
+        "sem escapatoria",
+        "sem escapatória"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21033.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21033.png"
+    },
+    "lc_21034": {
+      "item_id": "21034",
+      "name_pt": "Hoje é Mais um Dia de Paz",
+      "name_en": "Today Is Another Peaceful Day",
+      "aliases": [
+        "hoje e mais um dia de paz",
+        "hoje é mais um dia de paz",
+        "today is another peaceful day"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21034.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21034.png"
+    },
+    "lc_21035": {
+      "item_id": "21035",
+      "name_pt": "O Que É Real?",
+      "name_en": "What Is Real?",
+      "aliases": [
+        "o que e real",
+        "o que é real?",
+        "what is real",
+        "what is real?"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21035.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21035.png"
+    },
+    "lc_21036": {
+      "item_id": "21036",
+      "name_pt": "Aventura de Sonhópolis",
+      "name_en": "Dreamville Adventure",
+      "aliases": [
+        "aventura de sonhopolis",
+        "aventura de sonhópolis",
+        "dreamville adventure"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21036.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21036.png"
+    },
+    "lc_21037": {
+      "item_id": "21037",
+      "name_pt": "O Último Vencedor",
+      "name_en": "Final Victor",
+      "aliases": [
+        "final victor",
+        "o ultimo vencedor",
+        "o último vencedor"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21037.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21037.png"
+    },
+    "lc_21038": {
+      "item_id": "21038",
+      "name_pt": "Chamas Distantes",
+      "name_en": "Flames Afar",
+      "aliases": [
+        "chamas distantes",
+        "flames afar"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21038.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21038.png"
+    },
+    "lc_21039": {
+      "item_id": "21039",
+      "name_pt": "Fios Forjados do Destino",
+      "name_en": "Destiny's Threads Forewoven",
+      "aliases": [
+        "destiny s threads forewoven",
+        "destiny's threads forewoven",
+        "fios forjados do destino"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21039.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21039.png"
+    },
+    "lc_21040": {
+      "item_id": "21040",
+      "name_pt": "O Dia em que o Cosmos Caiu",
+      "name_en": "The Day The Cosmos Fell",
+      "aliases": [
+        "o dia em que o cosmos caiu",
+        "the day the cosmos fell"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21040.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21040.png"
+    },
+    "lc_21041": {
+      "item_id": "21041",
+      "name_pt": "É Hora do Show",
+      "name_en": "It's Showtime",
+      "aliases": [
+        "e hora do show",
+        "it s showtime",
+        "it's showtime",
+        "é hora do show"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21041.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21041.png"
+    },
+    "lc_21042": {
+      "item_id": "21042",
+      "name_pt": "Promessa Indelével",
+      "name_en": "Indelible Promise",
+      "aliases": [
+        "indelible promise",
+        "promessa indelevel",
+        "promessa indelével"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21042.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21042.png"
+    },
+    "lc_21043": {
+      "item_id": "21043",
+      "name_pt": "Concerto para Dois",
+      "name_en": "Concert for Two",
+      "aliases": [
+        "concert for two",
+        "concerto para dois"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21043.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21043.png"
+    },
+    "lc_21044": {
+      "item_id": "21044",
+      "name_pt": "Dança Ilimitada",
+      "name_en": "Boundless Choreo",
+      "aliases": [
+        "boundless choreo",
+        "danca ilimitada",
+        "dança ilimitada"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21044.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21044.png"
+    },
+    "lc_21045": {
+      "item_id": "21045",
+      "name_pt": "Depois que a Harmonia se Dissipa",
+      "name_en": "After the Charmony Fall",
+      "aliases": [
+        "after the charmony fall",
+        "depois que a harmonia se dissipa"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21045.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21045.png"
+    },
+    "lc_21046": {
+      "item_id": "21046",
+      "name_pt": "Prestes a Florescer",
+      "name_en": "Poised to Bloom",
+      "aliases": [
+        "poised to bloom",
+        "prestes a florescer"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21046.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21046.png"
+    },
+    "lc_21047": {
+      "item_id": "21047",
+      "name_pt": "Sombreado pela Noite",
+      "name_en": "Shadowed by Night",
+      "aliases": [
+        "shadowed by night",
+        "sombreado pela noite"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21047.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21047.png"
+    },
+    "lc_21048": {
+      "item_id": "21048",
+      "name_pt": "Montagem do Sonho",
+      "name_en": "Dream's Montage",
+      "aliases": [
+        "dream s montage",
+        "dream's montage",
+        "montagem do sonho"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21048.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21048.png"
+    },
+    "lc_21050": {
+      "item_id": "21050",
+      "name_pt": "Vitória em Um Piscar de Olhos",
+      "name_en": "Victory In a Blink",
+      "aliases": [
+        "victory in a blink",
+        "vitoria em um piscar de olhos",
+        "vitória em um piscar de olhos"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21050.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21050.png"
+    },
+    "lc_21051": {
+      "item_id": "21051",
+      "name_pt": "Saudações dos Gênios",
+      "name_en": "Geniuses' Greetings",
+      "aliases": [
+        "geniuses greetings",
+        "geniuses' greetings",
+        "saudacoes dos genios",
+        "saudações dos gênios"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21051.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21051.png"
+    },
+    "lc_21052": {
+      "item_id": "21052",
+      "name_pt": "Suar Para Não Chorar",
+      "name_en": "Sweat Now, Cry Less",
+      "aliases": [
+        "suar para nao chorar",
+        "suar para não chorar",
+        "sweat now cry less",
+        "sweat now, cry less"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21052.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21052.png"
+    },
+    "lc_21053": {
+      "item_id": "21053",
+      "name_pt": "Jornada, Eternamente Pacífica",
+      "name_en": "Journey, Forever Peaceful",
+      "aliases": [
+        "jornada eternamente pacifica",
+        "jornada, eternamente pacífica",
+        "journey forever peaceful",
+        "journey, forever peaceful"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21053.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21053.png"
+    },
+    "lc_21054": {
+      "item_id": "21054",
+      "name_pt": "A Próxima Página da História",
+      "name_en": "The Story's Next Page",
+      "aliases": [
+        "a proxima pagina da historia",
+        "a próxima página da história",
+        "the story s next page",
+        "the story's next page"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21054.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21054.png"
+    },
+    "lc_21055": {
+      "item_id": "21055",
+      "name_pt": "Até o Amanhã do Amanhã",
+      "name_en": "Unto Tomorrow's Morrow",
+      "aliases": [
+        "ate o amanha do amanha",
+        "até o amanhã do amanhã",
+        "unto tomorrow s morrow",
+        "unto tomorrow's morrow"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21055.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21055.png"
+    },
+    "lc_21056": {
+      "item_id": "21056",
+      "name_pt": "Em Busca do Vento",
+      "name_en": "In Pursuit of the Wind",
+      "aliases": [
+        "em busca do vento",
+        "in pursuit of the wind"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21056.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21056.png"
+    },
+    "lc_21057": {
+      "item_id": "21057",
+      "name_pt": "A Flor se Recorda",
+      "name_en": "The Flower Remembers",
+      "aliases": [
+        "a flor se recorda",
+        "the flower remembers"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21057.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21057.png"
+    },
+    "lc_21058": {
+      "item_id": "21058",
+      "name_pt": "Um Rastro de Sangue do Passado",
+      "name_en": "A Trail of Bygone Blood",
+      "aliases": [
+        "a trail of bygone blood",
+        "um rastro de sangue do passado"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21058.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21058.png"
+    },
+    "lc_21060": {
+      "item_id": "21060",
+      "name_pt": "Um Sonho Perfumado de Trigo",
+      "name_en": "A Dream Scented in Wheat",
+      "aliases": [
+        "a dream scented in wheat",
+        "um sonho perfumado de trigo"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21060.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21060.png"
+    },
+    "lc_21061": {
+      "item_id": "21061",
+      "name_pt": "Fuga Termal de Férias",
+      "name_en": "Holiday Thermae Escapade",
+      "aliases": [
+        "fuga termal de ferias",
+        "fuga termal de férias",
+        "holiday thermae escapade"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21061.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21061.png"
+    },
+    "lc_21062": {
+      "item_id": "21062",
+      "name_pt": "Te Vejo no Fim",
+      "name_en": "See You at the End",
+      "aliases": [
+        "see you at the end",
+        "te vejo no fim"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21062.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21062.png"
+    },
+    "lc_21064": {
+      "item_id": "21064",
+      "name_pt": "As Aventuras do Cogumelinho Fofinho",
+      "name_en": "Mushy Shroomy's Adventures",
+      "aliases": [
+        "as aventuras do cogumelinho fofinho",
+        "mushy shroomy s adventures",
+        "mushy shroomy's adventures"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21064.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21064.png"
+    },
+    "lc_21065": {
+      "item_id": "21065",
+      "name_pt": "Boa Sorte de Hoje",
+      "name_en": "Today's Good Luck",
+      "aliases": [
+        "boa sorte de hoje",
+        "today s good luck",
+        "today's good luck"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21065.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21065.png"
+    },
+    "lc_21066": {
+      "item_id": "21066",
+      "name_pt": "Um Breve Descanso",
+      "name_en": "A Little Getaway",
+      "aliases": [
+        "a little getaway",
+        "um breve descanso"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/21066.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/21066.png"
+    },
+    "lc_22000": {
+      "item_id": "22000",
+      "name_pt": "Antes do Início da Missão do Tutorial",
+      "name_en": "Before the Tutorial Mission Starts",
+      "aliases": [
+        "antes do inicio da missao do tutorial",
+        "antes do início da missão do tutorial",
+        "before the tutorial mission starts"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/22000.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/22000.png"
+    },
+    "lc_22001": {
+      "item_id": "22001",
+      "name_pt": "Ei, Estou Aqui!",
+      "name_en": "Hey, Over Here",
+      "aliases": [
+        "ei estou aqui",
+        "ei, estou aqui!",
+        "hey over here",
+        "hey, over here"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/22001.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/22001.png"
+    },
+    "lc_22002": {
+      "item_id": "22002",
+      "name_pt": "Pela Jornada do Amanhã",
+      "name_en": "For Tomorrow's Journey",
+      "aliases": [
+        "for tomorrow s journey",
+        "for tomorrow's journey",
+        "pela jornada do amanha",
+        "pela jornada do amanhã"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/22002.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/22002.png"
+    },
+    "lc_22003": {
+      "item_id": "22003",
+      "name_pt": "Registro Ninja: Caça ao Som",
+      "name_en": "Ninja Record: Sound Hunt",
+      "aliases": [
+        "ninja record sound hunt",
+        "ninja record: sound hunt",
+        "registro ninja caca ao som",
+        "registro ninja: caça ao som"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/22003.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/22003.png"
+    },
+    "lc_22004": {
+      "item_id": "22004",
+      "name_pt": "O Grande Empreendimento Cósmico",
+      "name_en": "The Great Cosmic Enterprise",
+      "aliases": [
+        "o grande empreendimento cosmico",
+        "o grande empreendimento cósmico",
+        "the great cosmic enterprise"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/22004.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/22004.png"
+    },
+    "lc_22005": {
+      "item_id": "22005",
+      "name_pt": "O Víveres Eterno",
+      "name_en": "The Forever Victual",
+      "aliases": [
+        "o viveres eterno",
+        "o víveres eterno",
+        "the forever victual"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/22005.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/22005.png"
+    },
+    "lc_22006": {
+      "item_id": "22006",
+      "name_pt": "Rumo ao Amanhã Cor-de-Rosa",
+      "name_en": "Fly Into a Pink Tomorrow",
+      "aliases": [
+        "fly into a pink tomorrow",
+        "rumo ao amanha cor de rosa",
+        "rumo ao amanhã cor-de-rosa"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/22006.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/22006.png"
+    },
+    "lc_22007": {
+      "item_id": "22007",
+      "name_pt": "Juntos no Futuro",
+      "name_en": "Tomorrow, Together",
+      "aliases": [
+        "juntos no futuro",
+        "tomorrow together",
+        "tomorrow, together"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/22007.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/22007.png"
+    },
+    "lc_22008": {
+      "item_id": "22008",
+      "name_pt": "Corrida ao Horizonte",
+      "name_en": "Race to the Horizon",
+      "aliases": [
+        "corrida ao horizonte",
+        "race to the horizon"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/22008.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/22008.png"
+    },
+    "lc_22009": {
+      "item_id": "22009",
+      "name_pt": "Te Vejo no Fim do Mundo!",
+      "name_en": "See You at the World's End!",
+      "aliases": [
+        "see you at the world s end",
+        "see you at the world's end!",
+        "te vejo no fim do mundo",
+        "te vejo no fim do mundo!"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/22009.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/22009.png"
+    },
+    "lc_23000": {
+      "item_id": "23000",
+      "name_pt": "Noite na Via Láctea",
+      "name_en": "Night on the Milky Way",
+      "aliases": [
+        "night on the milky way",
+        "noite na via lactea",
+        "noite na via láctea"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23000.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23000.png"
+    },
+    "lc_23001": {
+      "item_id": "23001",
+      "name_pt": "Na Noite",
+      "name_en": "In the Night",
+      "aliases": [
+        "in the night",
+        "na noite"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23001.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23001.png"
+    },
+    "lc_23002": {
+      "item_id": "23002",
+      "name_pt": "Algo Insubstituível",
+      "name_en": "Something Irreplaceable",
+      "aliases": [
+        "algo insubstituivel",
+        "algo insubstituível",
+        "something irreplaceable"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23002.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23002.png"
+    },
+    "lc_23003": {
+      "item_id": "23003",
+      "name_pt": "Mas a Batalha Não Acabou",
+      "name_en": "But the Battle Isn't Over",
+      "aliases": [
+        "but the battle isn t over",
+        "but the battle isn't over",
+        "mas a batalha nao acabou",
+        "mas a batalha não acabou"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23003.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23003.png"
+    },
+    "lc_23004": {
+      "item_id": "23004",
+      "name_pt": "Em Nome do Mundo",
+      "name_en": "In the Name of the World",
+      "aliases": [
+        "em nome do mundo",
+        "in the name of the world"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23004.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23004.png"
+    },
+    "lc_23005": {
+      "item_id": "23005",
+      "name_pt": "Momento de Vitória",
+      "name_en": "Moment of Victory",
+      "aliases": [
+        "moment of victory",
+        "momento de vitoria",
+        "momento de vitória"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23005.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23005.png"
+    },
+    "lc_23006": {
+      "item_id": "23006",
+      "name_pt": "Você Só Precisa de Paciência",
+      "name_en": "Patience Is All You Need",
+      "aliases": [
+        "patience is all you need",
+        "voce so precisa de paciencia",
+        "você só precisa de paciência"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23006.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23006.png"
+    },
+    "lc_23007": {
+      "item_id": "23007",
+      "name_pt": "Chuva Constante",
+      "name_en": "Incessant Rain",
+      "aliases": [
+        "chuva constante",
+        "incessant rain"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23007.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23007.png"
+    },
+    "lc_23008": {
+      "item_id": "23008",
+      "name_pt": "Ecos do Caixão",
+      "name_en": "Echoes of the Coffin",
+      "aliases": [
+        "echoes of the coffin",
+        "ecos do caixao",
+        "ecos do caixão"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23008.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23008.png"
+    },
+    "lc_23009": {
+      "item_id": "23009",
+      "name_pt": "O Lado Inacessível",
+      "name_en": "The Unreachable Side",
+      "aliases": [
+        "o lado inacessivel",
+        "o lado inacessível",
+        "the unreachable side"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23009.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23009.png"
+    },
+    "lc_23010": {
+      "item_id": "23010",
+      "name_pt": "Antes do Amanhecer",
+      "name_en": "Before Dawn",
+      "aliases": [
+        "antes do amanhecer",
+        "before dawn"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23010.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23010.png"
+    },
+    "lc_23011": {
+      "item_id": "23011",
+      "name_pt": "Ela Já Fechou Seus Olhos",
+      "name_en": "She Already Shut Her Eyes",
+      "aliases": [
+        "ela ja fechou seus olhos",
+        "ela já fechou seus olhos",
+        "she already shut her eyes"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23011.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23011.png"
+    },
+    "lc_23012": {
+      "item_id": "23012",
+      "name_pt": "Sono Profundo",
+      "name_en": "Sleep Like the Dead",
+      "aliases": [
+        "sleep like the dead",
+        "sono profundo"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23012.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23012.png"
+    },
+    "lc_23013": {
+      "item_id": "23013",
+      "name_pt": "O Tempo Não Espera por Ninguém",
+      "name_en": "Time Waits for No One",
+      "aliases": [
+        "o tempo nao espera por ninguem",
+        "o tempo não espera por ninguém",
+        "time waits for no one"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23013.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23013.png"
+    },
+    "lc_23014": {
+      "item_id": "23014",
+      "name_pt": "Eu Serei Minha Própria Espada",
+      "name_en": "I Shall Be My Own Sword",
+      "aliases": [
+        "eu serei minha propria espada",
+        "eu serei minha própria espada",
+        "i shall be my own sword"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23014.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23014.png"
+    },
+    "lc_23015": {
+      "item_id": "23015",
+      "name_pt": "Mais Claro do que o Sol",
+      "name_en": "Brighter Than the Sun",
+      "aliases": [
+        "brighter than the sun",
+        "mais claro do que o sol"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23015.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23015.png"
+    },
+    "lc_23016": {
+      "item_id": "23016",
+      "name_pt": "Inquietante, Extasiante",
+      "name_en": "Worrisome, Blissful",
+      "aliases": [
+        "inquietante extasiante",
+        "inquietante, extasiante",
+        "worrisome blissful",
+        "worrisome, blissful"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23016.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23016.png"
+    },
+    "lc_23017": {
+      "item_id": "23017",
+      "name_pt": "Noite Aterrorizante",
+      "name_en": "Night of Fright",
+      "aliases": [
+        "night of fright",
+        "noite aterrorizante"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23017.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23017.png"
+    },
+    "lc_23018": {
+      "item_id": "23018",
+      "name_pt": "Um Instante Eternamente Adorado",
+      "name_en": "An Instant Before A Gaze",
+      "aliases": [
+        "an instant before a gaze",
+        "um instante eternamente adorado"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23018.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23018.png"
+    },
+    "lc_23019": {
+      "item_id": "23019",
+      "name_pt": "Meu Passado no Espelho",
+      "name_en": "Past Self in Mirror",
+      "aliases": [
+        "meu passado no espelho",
+        "past self in mirror"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23019.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23019.png"
+    },
+    "lc_23020": {
+      "item_id": "23020",
+      "name_pt": "O Batismo de Pensamento Puro",
+      "name_en": "Baptism of Pure Thought",
+      "aliases": [
+        "baptism of pure thought",
+        "o batismo de pensamento puro"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23020.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23020.png"
+    },
+    "lc_23021": {
+      "item_id": "23021",
+      "name_pt": "Fuga Terrena",
+      "name_en": "Earthly Escapade",
+      "aliases": [
+        "earthly escapade",
+        "fuga terrena"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23021.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23021.png"
+    },
+    "lc_23022": {
+      "item_id": "23022",
+      "name_pt": "Recordação Reforjada",
+      "name_en": "Reforged Remembrance",
+      "aliases": [
+        "recordacao reforjada",
+        "recordação reforjada",
+        "reforged remembrance"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23022.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23022.png"
+    },
+    "lc_23023": {
+      "item_id": "23023",
+      "name_pt": "Destino Inerentemente Injusto",
+      "name_en": "Inherently Unjust Destiny",
+      "aliases": [
+        "destino inerentemente injusto",
+        "inherently unjust destiny"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23023.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23023.png"
+    },
+    "lc_23024": {
+      "item_id": "23024",
+      "name_pt": "Ao Longo da Margem Transitória",
+      "name_en": "Along the Passing Shore",
+      "aliases": [
+        "along the passing shore",
+        "ao longo da margem transitoria",
+        "ao longo da margem transitória"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23024.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23024.png"
+    },
+    "lc_23025": {
+      "item_id": "23025",
+      "name_pt": "Onde os Sonhos Deveriam Repousar",
+      "name_en": "Whereabouts Should Dreams Rest",
+      "aliases": [
+        "onde os sonhos deveriam repousar",
+        "whereabouts should dreams rest"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23025.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23025.png"
+    },
+    "lc_23026": {
+      "item_id": "23026",
+      "name_pt": "Luzes Noturnas",
+      "name_en": "Flowing Nightglow",
+      "aliases": [
+        "flowing nightglow",
+        "luzes noturnas"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23026.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23026.png"
+    },
+    "lc_23027": {
+      "item_id": "23027",
+      "name_pt": "Velejando em Direção a uma Segunda Vida",
+      "name_en": "Sailing Towards a Second Life",
+      "aliases": [
+        "sailing towards a second life",
+        "velejando em direcao a uma segunda vida",
+        "velejando em direção a uma segunda vida"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23027.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23027.png"
+    },
+    "lc_23028": {
+      "item_id": "23028",
+      "name_pt": "A Esperança é Inestimável",
+      "name_en": "Yet Hope Is Priceless",
+      "aliases": [
+        "a esperanca e inestimavel",
+        "a esperança é inestimável",
+        "yet hope is priceless"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23028.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23028.png"
+    },
+    "lc_23029": {
+      "item_id": "23029",
+      "name_pt": "Aquelas Incontáveis Primaveras",
+      "name_en": "Those Many Springs",
+      "aliases": [
+        "aquelas incontaveis primaveras",
+        "aquelas incontáveis primaveras",
+        "those many springs"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23029.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23029.png"
+    },
+    "lc_23030": {
+      "item_id": "23030",
+      "name_pt": "Dança ao Pôr do Sol",
+      "name_en": "Dance at Sunset",
+      "aliases": [
+        "danca ao por do sol",
+        "dance at sunset",
+        "dança ao pôr do sol"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23030.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23030.png"
+    },
+    "lc_23031": {
+      "item_id": "23031",
+      "name_pt": "Eu Me Aventuro para Caçar",
+      "name_en": "I Venture Forth to Hunt",
+      "aliases": [
+        "eu me aventuro para cacar",
+        "eu me aventuro para caçar",
+        "i venture forth to hunt"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23031.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23031.png"
+    },
+    "lc_23032": {
+      "item_id": "23032",
+      "name_pt": "Só a Fragrância Permanece",
+      "name_en": "Scent Alone Stays True",
+      "aliases": [
+        "scent alone stays true",
+        "so a fragrancia permanece",
+        "só a fragrância permanece"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Priest",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23032.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23032.png"
+    },
+    "lc_23033": {
+      "item_id": "23033",
+      "name_pt": "Inscrição do Ninjutsu: Destruição Deslumbrante do Mal",
+      "name_en": "Ninjutsu Inscription: Dazzling Evilbreaker",
+      "aliases": [
+        "inscricao do ninjutsu destruicao deslumbrante do mal",
+        "inscrição do ninjutsu: destruição deslumbrante do mal",
+        "ninjutsu inscription dazzling evilbreaker",
+        "ninjutsu inscription: dazzling evilbreaker"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23033.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23033.png"
+    },
+    "lc_23034": {
+      "item_id": "23034",
+      "name_pt": "Uma Ascensão Aterrada",
+      "name_en": "A Grounded Ascent",
+      "aliases": [
+        "a grounded ascent",
+        "uma ascensao aterrada",
+        "uma ascensão aterrada"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23034.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23034.png"
+    },
+    "lc_23035": {
+      "item_id": "23035",
+      "name_pt": "A Longa Estrada Leva para Casa",
+      "name_en": "Long Road Leads Home",
+      "aliases": [
+        "a longa estrada leva para casa",
+        "long road leads home"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23035.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23035.png"
+    },
+    "lc_23036": {
+      "item_id": "23036",
+      "name_pt": "Tempo Tecido em Ouro",
+      "name_en": "Time Woven Into Gold",
+      "aliases": [
+        "tempo tecido em ouro",
+        "time woven into gold"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23036.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23036.png"
+    },
+    "lc_23037": {
+      "item_id": "23037",
+      "name_pt": "Ao Véu Inalcançável",
+      "name_en": "Into the Unreachable Veil",
+      "aliases": [
+        "ao veu inalcancavel",
+        "ao véu inalcançável",
+        "into the unreachable veil"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23037.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23037.png"
+    },
+    "lc_23038": {
+      "item_id": "23038",
+      "name_pt": "Se o Tempo Fosse Uma Flor",
+      "name_en": "If Time Were a Flower",
+      "aliases": [
+        "if time were a flower",
+        "se o tempo fosse uma flor"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23038.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23038.png"
+    },
+    "lc_23039": {
+      "item_id": "23039",
+      "name_pt": "Chamas de Sangue, Incendeiem o Meu Caminho",
+      "name_en": "Flame of Blood, Blaze My Path",
+      "aliases": [
+        "chamas de sangue incendeiem o meu caminho",
+        "chamas de sangue, incendeiem o meu caminho",
+        "flame of blood blaze my path",
+        "flame of blood, blaze my path"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23039.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23039.png"
+    },
+    "lc_23040": {
+      "item_id": "23040",
+      "name_pt": "O Adeus Mais Belo",
+      "name_en": "Make Farewells More Beautiful",
+      "aliases": [
+        "make farewells more beautiful",
+        "o adeus mais belo"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23040.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23040.png"
+    },
+    "lc_23041": {
+      "item_id": "23041",
+      "name_pt": "A Vida Forjada em Chamas",
+      "name_en": "Life Should Be Cast to Flames",
+      "aliases": [
+        "a vida forjada em chamas",
+        "life should be cast to flames"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23041.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23041.png"
+    },
+    "lc_23042": {
+      "item_id": "23042",
+      "name_pt": "Que o Arco-Íris Permaneça no Céu",
+      "name_en": "Long May Rainbows Adorn the Sky",
+      "aliases": [
+        "long may rainbows adorn the sky",
+        "que o arco iris permaneca no ceu",
+        "que o arco-íris permaneça no céu"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23042.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23042.png"
+    },
+    "lc_23043": {
+      "item_id": "23043",
+      "name_pt": "Mentiras Dançando ao Vento",
+      "name_en": "Lies Dance on the Breeze",
+      "aliases": [
+        "lies dance on the breeze",
+        "mentiras dancando ao vento",
+        "mentiras dançando ao vento"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23043.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23043.png"
+    },
+    "lc_23044": {
+      "item_id": "23044",
+      "name_pt": "Assim Arde a Alvorada",
+      "name_en": "Thus Burns the Dawn",
+      "aliases": [
+        "assim arde a alvorada",
+        "thus burns the dawn"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23044.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23044.png"
+    },
+    "lc_23045": {
+      "item_id": "23045",
+      "name_pt": "Uma Coroação Sem Gratidão",
+      "name_en": "A Thankless Coronation",
+      "aliases": [
+        "a thankless coronation",
+        "uma coroacao sem gratidao",
+        "uma coroação sem gratidão"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23045.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23045.png"
+    },
+    "lc_23046": {
+      "item_id": "23046",
+      "name_pt": "O Inferno Onde os Ideais Ardem",
+      "name_en": "The Hell Where Ideals Burn",
+      "aliases": [
+        "o inferno onde os ideais ardem",
+        "the hell where ideals burn"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23046.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23046.png"
+    },
+    "lc_23047": {
+      "item_id": "23047",
+      "name_pt": "Por que o Oceano Canta?",
+      "name_en": "Why Does the Ocean Sing",
+      "aliases": [
+        "por que o oceano canta",
+        "por que o oceano canta?",
+        "why does the ocean sing"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23047.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23047.png"
+    },
+    "lc_23048": {
+      "item_id": "23048",
+      "name_pt": "Era Gravada pelo Sangue Dourado",
+      "name_en": "Epoch Etched in Golden Blood",
+      "aliases": [
+        "epoch etched in golden blood",
+        "era gravada pelo sangue dourado"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Shaman",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23048.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23048.png"
+    },
+    "lc_23049": {
+      "item_id": "23049",
+      "name_pt": "Ao Brilho Estelar da Noite Eterna",
+      "name_en": "To Evernight's Stars",
+      "aliases": [
+        "ao brilho estelar da noite eterna",
+        "to evernight s stars",
+        "to evernight's stars"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23049.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23049.png"
+    },
+    "lc_23050": {
+      "item_id": "23050",
+      "name_pt": "Nunca Esqueça Sua Chama",
+      "name_en": "Never Forget Her Flame",
+      "aliases": [
+        "never forget her flame",
+        "nunca esqueca sua chama",
+        "nunca esqueça sua chama"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23050.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23050.png"
+    },
+    "lc_23051": {
+      "item_id": "23051",
+      "name_pt": "Ainda que o Caminho Seja Longo",
+      "name_en": "Though Worlds Apart",
+      "aliases": [
+        "ainda que o caminho seja longo",
+        "though worlds apart"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23051.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23051.png"
+    },
+    "lc_23052": {
+      "item_id": "23052",
+      "name_pt": "Instante de Eterno Amor",
+      "name_en": "This Love, Forever",
+      "aliases": [
+        "instante de eterno amor",
+        "this love forever",
+        "this love, forever"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23052.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23052.png"
+    },
+    "lc_23053": {
+      "item_id": "23053",
+      "name_pt": "Deslumbramento Por Um Mundo Florido",
+      "name_en": "Dazzled by a Flowery World",
+      "aliases": [
+        "dazzled by a flowery world",
+        "deslumbramento por um mundo florido"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23053.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23053.png"
+    },
+    "lc_23054": {
+      "item_id": "23054",
+      "name_pt": "Quando Ela Decidiu Ver",
+      "name_en": "When She Decided to See",
+      "aliases": [
+        "quando ela decidiu ver",
+        "when she decided to see"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23054.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23054.png"
+    },
+    "lc_23055": {
+      "item_id": "23055",
+      "name_pt": "Cores para o Amanhã",
+      "name_en": "Colors for Tomorrow",
+      "aliases": [
+        "colors for tomorrow",
+        "cores para o amanha",
+        "cores para o amanhã"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23055.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23055.png"
+    },
+    "lc_23056": {
+      "item_id": "23056",
+      "name_pt": "O Fim de uma Mentira",
+      "name_en": "The Finale of a Lie",
+      "aliases": [
+        "o fim de uma mentira",
+        "the finale of a lie"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23056.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23056.png"
+    },
+    "lc_23057": {
+      "item_id": "23057",
+      "name_pt": "Bem-vindo à Cidade Cósmica",
+      "name_en": "Welcome to the Cosmic City",
+      "aliases": [
+        "bem vindo a cidade cosmica",
+        "bem-vindo à cidade cósmica",
+        "welcome to the cosmic city"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23057.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23057.png"
+    },
+    "lc_23058": {
+      "item_id": "23058",
+      "name_pt": "Um Encontro na Próxima Primavera",
+      "name_en": "Until the Flowers Bloom Again",
+      "aliases": [
+        "um encontro na proxima primavera",
+        "um encontro na próxima primavera",
+        "until the flowers bloom again"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23058.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23058.png"
+    },
+    "lc_23059": {
+      "item_id": "23059",
+      "name_pt": "Reforjado nas Chamas do Inferno",
+      "name_en": "Reforged in Hellfire",
+      "aliases": [
+        "reforged in hellfire",
+        "reforjado nas chamas do inferno"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23059.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23059.png"
+    },
+    "lc_23060": {
+      "item_id": "23060",
+      "name_pt": "Quando uma Estrela Ilumina o Céu Noturno",
+      "name_en": "A Star That Lights the Night",
+      "aliases": [
+        "a star that lights the night",
+        "quando uma estrela ilumina o ceu noturno",
+        "quando uma estrela ilumina o céu noturno"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23060.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23060.png"
+    },
+    "lc_23061": {
+      "item_id": "23061",
+      "name_pt": "Estrelas Cintilantes",
+      "name_en": "Flickering Stars",
+      "aliases": [
+        "estrelas cintilantes",
+        "flickering stars"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23061.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23061.png"
+    },
+    "lc_23062": {
+      "item_id": "23062",
+      "name_pt": "Eu Sou Como Tu Me Vês",
+      "name_en": "I Am As You Behold",
+      "aliases": [
+        "eu sou como tu me ves",
+        "eu sou como tu me vês",
+        "i am as you behold"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23062.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23062.png"
+    },
+    "lc_23063": {
+      "item_id": "23063",
+      "name_pt": "Levanta e Canta",
+      "name_en": "Rise and Sing",
+      "aliases": [
+        "levanta e canta",
+        "rise and sing"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23063.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23063.png"
+    },
+    "lc_23064": {
+      "item_id": "23064",
+      "name_pt": "Surfando a Onda do Verão",
+      "name_en": "Summer Rides the Surf",
+      "aliases": [
+        "summer rides the surf",
+        "surfando a onda do verao",
+        "surfando a onda do verão"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23064.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23064.png"
+    },
+    "lc_23065": {
+      "item_id": "23065",
+      "name_pt": "Sobre o Primeiro Eco de \"Aha\"",
+      "name_en": "Upon the First Echo of \"Aha\"",
+      "aliases": [
+        "sobre o primeiro eco de \"aha\"",
+        "sobre o primeiro eco de aha",
+        "upon the first echo of \"aha\"",
+        "upon the first echo of aha"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23065.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23065.png"
+    },
+    "lc_24000": {
+      "item_id": "24000",
+      "name_pt": "Na Queda de Um Aeon",
+      "name_en": "On the Fall of an Aeon",
+      "aliases": [
+        "na queda de um aeon",
+        "on the fall of an aeon"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warrior",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/24000.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/24000.png"
+    },
+    "lc_24001": {
+      "item_id": "24001",
+      "name_pt": "Percorrendo o Mar Estelar",
+      "name_en": "Cruising in the Stellar Sea",
+      "aliases": [
+        "cruising in the stellar sea",
+        "percorrendo o mar estelar"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rogue",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/24001.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/24001.png"
+    },
+    "lc_24002": {
+      "item_id": "24002",
+      "name_pt": "Textura de Memórias",
+      "name_en": "Texture of Memories",
+      "aliases": [
+        "textura de memorias",
+        "textura de memórias",
+        "texture of memories"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Knight",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/24002.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/24002.png"
+    },
+    "lc_24003": {
+      "item_id": "24003",
+      "name_pt": "Cura Solitária",
+      "name_en": "Solitary Healing",
+      "aliases": [
+        "cura solitaria",
+        "cura solitária",
+        "solitary healing"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Warlock",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/24003.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/24003.png"
+    },
+    "lc_24004": {
+      "item_id": "24004",
+      "name_pt": "Cálculo Ininterrupto",
+      "name_en": "Eternal Calculus",
+      "aliases": [
+        "calculo ininterrupto",
+        "cálculo ininterrupto",
+        "eternal calculus"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Mage",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/24004.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/24004.png"
+    },
+    "lc_24005": {
+      "item_id": "24005",
+      "name_pt": "As Cortinas da Memória Nunca Caem",
+      "name_en": "Memory's Curtain Never Falls",
+      "aliases": [
+        "as cortinas da memoria nunca caem",
+        "as cortinas da memória nunca caem",
+        "memory s curtain never falls",
+        "memory's curtain never falls"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Memory",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/24005.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/24005.png"
+    },
+    "lc_24006": {
+      "item_id": "24006",
+      "name_pt": "Euforia Repleta de Bênçãos",
+      "name_en": "Elation Brimming With Blessings",
+      "aliases": [
+        "elation brimming with blessings",
+        "euforia repleta de bencaos",
+        "euforia repleta de bênçãos"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Elation",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/24006.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/24006.png"
+    },
+    "legacy_nickname": {
+      "item_id": "",
+      "name_pt": "{nickname}",
+      "name_en": "{nickname}",
+      "aliases": [
+        "nickname",
+        "{nickname}"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/8010.png",
+      "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/character/8010.png"
+    }
+  }
+}

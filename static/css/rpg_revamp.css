@@ -1080,10 +1080,16 @@ sakuga-button.action-btn::part(button) {
 }
 
 .endgame-mission-board {
-    display: grid;
-    grid-template-columns: 268px minmax(0, 1fr);
-    gap: 16px;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+}
+
+.endgame-mission-board.is-fullwidth {
+    display: flex;
+    flex-direction: column;
 }
 
 .endgame-mode-rail {

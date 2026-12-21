@@ -135,6 +135,32 @@ CREATE TABLE IF NOT EXISTS endgame_records (
 );
 ```
 
+### 8.1 `endgame_cycle_history` (SQLite v5)
+Histórico permanente de ciclos/temporadas de endgame sem sobrescrita entre resets.
+```sql
+CREATE TABLE IF NOT EXISTS endgame_cycle_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    game_id TEXT NOT NULL,
+    uid TEXT NOT NULL,
+    mode_id TEXT NOT NULL,
+    schedule_id TEXT NOT NULL,
+    season_name TEXT,
+    start_time TEXT,
+    end_time TEXT,
+    stars INTEGER,
+    max_stars INTEGER,
+    total_cycles INTEGER,
+    total_score INTEGER,
+    total_av INTEGER,
+    clear_time_sec INTEGER,
+    battles INTEGER,
+    wins INTEGER,
+    sides_json TEXT,
+    synced_at TEXT NOT NULL,
+    UNIQUE(game_id, uid, mode_id, schedule_id)
+);
+```
+
 ### 9. `security_settings`
 Configurações de proteção por PIN local e liberação de acesso em rede local (LAN).
 ```sql
@@ -222,7 +248,7 @@ CREATE TABLE IF NOT EXISTS chat_history (
 );
 ```
 
-### 15. `gacha_pulls_history`
+### 15. `gacha_pulls_history` (SQLite v4)
 Histórico oficial importado de tiros / saltos (Warp, Wish, Signal) de banners da HoYoverse.
 ```sql
 CREATE TABLE IF NOT EXISTS gacha_pulls_history (
@@ -237,6 +263,12 @@ CREATE TABLE IF NOT EXISTS gacha_pulls_history (
     rarity INTEGER NOT NULL,
     time TEXT NOT NULL,
     pity_count INTEGER,
+    pull_index INTEGER,
+    outcome TEXT DEFAULT 'none',
+    is_up INTEGER DEFAULT 0,
+    pity_4star INTEGER DEFAULT 1,
+    capturing_radiance INTEGER DEFAULT 0,
+    name_norm TEXT DEFAULT '',
     created_at TEXT NOT NULL
 );
 ```
@@ -251,10 +283,15 @@ CREATE INDEX IF NOT EXISTS idx_relics_uid_char ON character_relics(uid, characte
 CREATE INDEX IF NOT EXISTS idx_checkin_date ON daily_checkin_logs(date);
 CREATE INDEX IF NOT EXISTS idx_snapshots_uid ON account_snapshots(game_id, uid);
 CREATE INDEX IF NOT EXISTS idx_endgame_game_uid ON endgame_records(game_id, uid);
+CREATE INDEX IF NOT EXISTS idx_endgame_history_lookup ON endgame_cycle_history(game_id, uid, mode_id, start_time DESC, synced_at DESC);
 CREATE INDEX IF NOT EXISTS idx_promo_history_lookup ON promo_code_history(game_id, uid, code);
 CREATE INDEX IF NOT EXISTS idx_static_data_game ON static_data_manifests(game_id);
 CREATE INDEX IF NOT EXISTS idx_farm_tasks_lookup ON daily_farm_tasks_completed(date, game_id);
 CREATE INDEX IF NOT EXISTS idx_gacha_goals_game ON gacha_forecast_goals(game_id);
 CREATE INDEX IF NOT EXISTS idx_chat_history_game ON chat_history(game_id);
 CREATE INDEX IF NOT EXISTS idx_gacha_pulls_lookup ON gacha_pulls_history(uid, game_id, banner_category, time);
+CREATE INDEX IF NOT EXISTS idx_gacha_pulls_game_uid_time ON gacha_pulls_history(game_id, uid, time DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_gacha_pulls_banner_sort ON gacha_pulls_history(game_id, uid, banner_category, time DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_gacha_pulls_rarity ON gacha_pulls_history(game_id, uid, rarity);
+CREATE INDEX IF NOT EXISTS idx_gacha_pulls_name_norm ON gacha_pulls_history(game_id, uid, name_norm);
 ```

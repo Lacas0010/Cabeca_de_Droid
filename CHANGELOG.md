@@ -6,6 +6,31 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [6.2.0] / Release Standalone [v2.2.0] - 2026-12-21
+
+### Adicionado
+- **Aba `03 Endgame` Completa (Histórico, Analytics, Planejador/AV & Clear Card HD):**
+  - **Histórico Permanente SQLite v5 (`database.py`, `endgame_extractor.py`):** tabela `endgame_cycle_history` com chave única `(game_id, uid, mode_id, schedule_id)`, índice `idx_endgame_history_lookup`, paginação `LIMIT ? OFFSET ?`, backfill idempotente a partir de `endgame_records` e extração de `schedule_id` oficial nos 3 jogos.
+  - **Analytics, `Cost` & RV (`services/endgame_service.py`, `schemas/endgame_analytics.py`, `routers/endgame.py`):** endpoint `GET /api/endgame/{game_id}/analytics` com `cycle_timeline`, `cycle_diff`, `side_telemetry` (`team_cost` dinâmico sem hardcoding via `static_data/` + `gacha_pulls_history`, `avg_rv_score`, `avg_rv_grade`), `character_usage` (MVPs), `synergy_cores` (duplas/trios `2+`), `benched_report` (5★ fortes/caros fora dos clears recentes) e `boss_history`.
+  - **Simulador de Action Value & Speed Tuning HSR (`calculators/action_value.py`, `POST /api/endgame/hsr/simulate-av`):** motor puro com `Ciclo 0 = 150 AV` e `Ciclos 1+ = 100 AV`, toggles `Vonwacq (+40%)`, `Águia 4p (+25%)`, `DDD (S1–S5)`, buffs de VEL `%`/flat e alerta de delta de VEL para o próximo breakpoint por busca binária.
+  - **Team Matcher Upgrade (`services/team_matcher_service.py`, `schemas/team_matcher.py`):** `cycle_affinity_score`, `cycle_affinity_tags` e sugestão automática `recommended_pairing` (`Lado 1` + `Lado 2` sem conflito de personagens).
+  - **Frontend Modular (`static/js/modules/endgame_analytics.js`, `endgame_tools.js`, `endgame_card_exporter.js`, `static/index.html`, `static/css/endgame_strategy.css`):** navegação em 4 sub-abas sem sidebar antiga (`Ciclo Atual`, `Analytics & MVPs`, `Planejador & AV`, `Team Matcher`), curva SVG offline de evolução por ciclo, Draft anti-conflito (`2`/`3` lados no HSR), timeline SVG de AV e **`Endgame Clear Card HD (2400×1350)`** em Canvas 2D (`Modo Atual` com Splash Art diagonal do MVP e `Dossiê Completo`).
+- **Hub `04 Gacha` & Analytics Completo:**
+  - **Catálogo Dinâmico `3★/4★/5★` + Bangboos (`scrapers/gacha_catalog_scraper.py`, `static_data/*_gacha_catalog.json`):** sincronização automática via Yatta/Ambr, StarRailRes e Enka ZZZ conectada ao `/api/static-data/sync`.
+  - **SQLite v4 & Multi-Formato (`database.py`, `services/gacha_tracker_service.py`, `routers/gacha.py`):** colunas `pull_index`, `outcome`, `is_up`, `pity_4star`, `capturing_radiance` e `name_norm`, paginação `LIMIT/OFFSET`, sync oficial anti-SSRF (`mask_token`) e import/export UIGF v4/v3/v2, SRGF v1, Paimon.moe, StarDB/SRS, RNG.moe e CSV.
+  - **Analytics Profundo, Roadmap 10k & Card HD (`calculators/gacha_math.py`, `services/gacha_analytics_service.py`, `static/js/modules/gacha_analytics.js`, `gacha_card_exporter.js`):** endpoints `/api/gacha/tracker/{game_id}/analytics`, `/cross-analysis`, `/collection` e `POST /api/gacha/simulate-roadmap` (fila 2–4 alvos com cashback), 5 gráficos SVG offline (Pity Timeline + MA5, Radar 5 eixos, Mural de Sabotadores 50/50, Heatmap 53×7, Economia/Cashback + Top 4★), Hall da Fama, Scatter Plot ROI (`Gacha × RV × Endgame`) e **`Gacha Card HD (2400×1350)`**.
+
+### Alterado
+- **`03 Endgame` (`static/js/modules/endgame.js`, `static/css/rpg_revamp.css`, `static/css/endgame_strategy.css`):** remoção da sidebar lateral antiga em favor da barra superior de 4 sub-abas + seletor horizontal de modos, selos inline de `Cost` e `RV` por lado e layout responsivo sem truncamento para os 3 lados do HSR.
+- **Testes (`tests/`):** adição de `test_endgame_analytics_and_av_suite.py`, `test_gacha_analytics_cross_suite.py` e `test_gacha_full_hub_suite.py`, elevando a suíte offline para `401 testes aprovados`.
+
+### Corrigido
+- **Troca global de jogo & concorrência (`navigation.js`, `gacha_sim.js`, `gacha_tracker.js`, `gacha_analytics.js`, `endgame.js`):** proteção contra race condition com `AbortController`/sequência, reset de filtros/UID/página/ano e recarga consistente da sub-aba ativa.
+- **Import UIGF Genshin (`400 -> 301`) & ZZZ (`rank_type`) (`services/gacha_tracker_service.py`, `routers/gacha.py`):** resolução por `item_id` via catálogo local, detecção automática de escala `rank_type` (`2/3/4` vs `3/4/5`) e HTTP `400` diagnóstico para JSON de outro jogo.
+- **Ícones de arma & badges no Endgame (`services/endgame_service.py`, `static/css/endgame_strategy.css`):** fallback de catálogo para `/assets/weapons/...` ausentes e posicionamento de 4 cantos sem sobreposição nos retratos (`RV`, `C/E/M`, arma e elemento).
+
+---
+
 ## [6.1.0] / Release Standalone [v2.1.0] - 2026-12-21
 
 ### Adicionado

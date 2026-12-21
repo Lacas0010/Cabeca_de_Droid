@@ -25,3 +25,15 @@ Formato: 3 linhas por decisão (o que foi decidido, por quê, quando revisitar).
 - **Decisão:** Acumular commits na `main` sem bumpar `version.py` nem gerar tags automaticamente.
 - **Motivo:** Evitar releases barulhentas no GitHub Actions a cada ajuste pequeno.
 - **Revisitar se:** Mudar a estratégia de distribuição do `.exe`.
+
+## [2026-12] Endgame: Histórico permanente de ciclos em tabela dedicada
+
+- **Decisão:** Arquivar cada temporada em `endgame_cycle_history` com chave única `(game_id, uid, mode_id, schedule_id)` sem sobrescrever ciclos anteriores.
+- **Motivo:** `endgame_records` guarda só a foto atual; analytics (MVPs, núcleos, diff e chefes) exigem série temporal.
+- **Revisitar se:** O crescimento do banco exigir política de retenção acima de 50+ ciclos por jogo.
+
+## [2026-12] Endgame: `team_cost` dinâmico sem hardcoding
+
+- **Decisão:** Calcular `team_cost` cruzando `get_standard_5stars_set`, catálogos `static_data/*_gacha_catalog.json` e armas obtidas no banner `standard` em `gacha_pulls_history`.
+- **Motivo:** Evitar listas hardcoded de personagens/armas em Python e respeitar `harness.md`.
+- **Revisitar se:** Fontes externas passarem a publicar flag explícita `is_standard` também para todas as armas 5★.

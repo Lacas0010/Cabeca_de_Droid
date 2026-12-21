@@ -23,6 +23,7 @@ from schemas.team_matcher import (
     TeamMemberSubstitute,
     TeamMemberMatch,
     MatchedTeamItem,
+    EndgameTeamPairingSuggestion,
     EndgameTeamMatchResponse,
 )
 
@@ -273,6 +274,131 @@ def calculate_readiness_score(matched_members: List[TeamMemberMatch], max_level:
     return round(avg_owned_score, 1)
 
 
+def _extract_active_cycle_context(endgame_data: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Extrai elementos usados e nomes de chefes/estágios do ciclo salvo para pontuar afinidade."""
+    active_elems: Set[str] = set()
+    active_boss_tokens: Set[str] = set()
+    active_mode_ids: Set[str] = set()
+    if not isinstance(endgame_data, dict):
+        return {"elements": active_elems, "boss_tokens": active_boss_tokens, "modes": active_mode_ids}
+    for m in endgame_data.get("modes") or []:
+        if not isinstance(m, dict):
+            continue
+        mid = str(m.get("id") or "").lower().strip()
+        if mid:
+            active_mode_ids.add(mid)
+        for t in m.get("teams") or []:
+            if not isinstance(t, dict):
+                continue
+            boss = t.get("boss")
+            if isinstance(boss, dict) and boss.get("name"):
+                for tok in re.findall(r"[a-z0-9]{4,}", str(boss["name"]).lower()):
+                    active_boss_tokens.add(tok)
+            for ch in t.get("characters") or []:
+                if isinstance(ch, dict) and ch.get("element"):
+                    active_elems.add(str(ch["element"]).lower().strip())
+    return {"elements": active_elems, "boss_tokens": active_boss_tokens, "modes": active_mode_ids}
+
+
+def _compute_cycle_affinity(
+    team_arch: Dict[str, Any],
+    members: List[TeamMemberMatch],
+    cycle_ctx: Dict[str, Any],
+    lang: str = "pt",
+) -> tuple[float, List[str]]:
+    """Calcula afinidade (0..100) entre a composição e o ciclo ativo."""
+    active_elems: Set[str] = cycle_ctx.get("elements") or set()
+    boss_tokens: Set[str] = cycle_ctx.get("boss_tokens") or set()
+    if not active_elems and not boss_tokens:
+        return 0.0, []
+
+    tags: List[str] = []
+    score = 0.0
+    team_elems = {str(m.element or "").lower().strip() for m in members if m.element}
+    overlap_elems = sorted(e for e in team_elems if e in active_elems)
+    if overlap_elems:
+        score += min(60.0, 25.0 * len(overlap_elems))
+        tags.append(
+            f"{'Match Elem' if lang == 'en' else 'Elem. do Ciclo'}: {', '.join(e.upper() for e in overlap_elems[:2])}"
+        )
+
+    rec_text = f"{team_arch.get('recommended_buffs_bosses', '')} {team_arch.get('synergy_notes', '')}".lower()
+    if boss_tokens and any(tok in rec_text for tok in boss_tokens):
+        score += 35.0
+        tags.append("Boss Match" if lang == "en" else "Afinidade Chefe")
+
+    return round(min(100.0, score), 1), tags
+
+
+def _team_effective_roster_set(team: MatchedTeamItem) -> Set[str]:
+    """Retorna nomes normalizados dos personagens efetivos (possuídos + substituto principal)."""
+    used: Set[str] = set()
+    for m in team.members:
+        if m.is_owned:
+            used.add(normalize_char_name(m.name))
+        elif m.substitutes:
+            used.add(normalize_char_name(m.substitutes[0].name))
+    return {x for x in used if x}
+
+
+def _find_best_conflict_free_pairing(
+    matched_teams: List[MatchedTeamItem],
+    lang: str = "pt",
+) -> Optional[EndgameTeamPairingSuggestion]:
+    """Seleciona o melhor par (Lado 1 + Lado 2) sem personagens repetidos."""
+    candidates = [t for t in matched_teams if t.match_percentage >= 50.0]
+    if len(candidates) < 2:
+        candidates = list(matched_teams)
+    if len(candidates) < 2:
+        return None
+
+    best_score = -1.0
+    best_pair: Optional[tuple[MatchedTeamItem, MatchedTeamItem]] = None
+
+    for i in range(len(candidates)):
+        t1 = candidates[i]
+        s1 = _team_effective_roster_set(t1)
+        if not s1:
+            continue
+        for j in range(i + 1, len(candidates)):
+            t2 = candidates[j]
+            s2 = _team_effective_roster_set(t2)
+            if not s2 or (s1 & s2):
+                continue
+            val = (
+                (t1.match_percentage + t2.match_percentage)
+                + (t1.readiness_score + t2.readiness_score) * 0.3
+                + (t1.cycle_affinity_score + t2.cycle_affinity_score) * 0.2
+                + (40.0 if (t1.is_ready and t2.is_ready) else 0.0)
+            )
+            if val > best_score:
+                best_score = val
+                best_pair = (t1, t2)
+
+    if not best_pair:
+        return None
+
+    t1, t2 = best_pair
+    avg_match = round((t1.match_percentage + t2.match_percentage) / 2.0, 1)
+    avg_ready = round((t1.readiness_score + t2.readiness_score) / 2.0, 1)
+    reason = (
+        f"Zero overlap between Side 1 and Side 2 • {avg_match:.0f}% avg match"
+        if lang == "en"
+        else f"Zero conflito entre Lado 1 e Lado 2 • {avg_match:.0f}% compat. média"
+    )
+    return EndgameTeamPairingSuggestion(
+        side_1_team_id=t1.team_id,
+        side_1_name=t1.team_name,
+        side_2_team_id=t2.team_id,
+        side_2_name=t2.team_name,
+        combined_match_pct=avg_match,
+        combined_readiness=avg_ready,
+        conflict_free=True,
+        shared_characters=[],
+        reason=reason,
+    )
+
+
 def match_endgame_teams(
     game_id: str, uid: Optional[str] = None, mode: Optional[str] = None, min_match: float = 0.0, lang: str = "pt"
 ) -> EndgameTeamMatchResponse:
@@ -286,6 +412,8 @@ def match_endgame_teams(
 
     target_uid = uid or database.get_active_uid(g_clean)
     roster_data = database.get_roster_data(g_clean, uid=target_uid)
+    endgame_data = database.get_endgame_data(g_clean, uid=target_uid)
+    cycle_ctx = _extract_active_cycle_context(endgame_data)
 
     # Mapa normalizado de personagens possuídos
     owned_map: Dict[str, Dict[str, Any]] = {}
@@ -385,6 +513,8 @@ def match_endgame_teams(
         if owned_count == total_members_count:
             ready_count += 1
 
+        aff_score, aff_tags = _compute_cycle_affinity(t_arch, matched_members, cycle_ctx, lang=lang)
+
         matched_teams.append(
             MatchedTeamItem(
                 team_id=t_arch.get("team_id", f"{g_clean}_{len(matched_teams)}"),
@@ -402,11 +532,14 @@ def match_endgame_teams(
                 members=matched_members,
                 synergy_notes=t_arch.get("synergy_notes", ""),
                 recommended_buffs_bosses=t_arch.get("recommended_buffs_bosses", ""),
+                cycle_affinity_score=aff_score,
+                cycle_affinity_tags=aff_tags,
             )
         )
 
-    # Ordena: 100% primeiro, depois por match_percentage decrescente e readiness_score
-    matched_teams.sort(key=lambda t: (t.match_percentage, t.readiness_score), reverse=True)
+    # Ordena: 100% primeiro, depois por match_percentage decrescente, readiness_score e afinidade com o ciclo
+    matched_teams.sort(key=lambda t: (t.match_percentage, t.readiness_score, t.cycle_affinity_score), reverse=True)
+    recommended_pairing = _find_best_conflict_free_pairing(matched_teams, lang=lang)
 
     return EndgameTeamMatchResponse(
         status="success",
@@ -417,4 +550,5 @@ def match_endgame_teams(
         ready_teams_count=ready_count,
         teams=matched_teams,
         available_modes=[ENDGAME_MODE_EN_MAP.get(m, m) for m in available_modes] if lang == "en" else available_modes,
+        recommended_pairing=recommended_pairing,
     )

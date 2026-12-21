@@ -3,14 +3,14 @@
 // ==========================================================================
 
 // Importação ordenada dos módulos desacoplados
-import "./modules/i18n.js?v=42.0";
+import "./modules/i18n.js?v=44.2";
 import "./modules/ui_motion.js?v=2.1";
 import "./modules/api_client.js?v=32.0";
 import "./modules/modal.js?v=25.0";
-import "./modules/navigation.js?v=29.0";
+import "./modules/navigation.js?v=30.2";
 import "./modules/config_manager.js?v=29.0";
 import "./modules/sync_manager.js?v=31.0";
-import "./modules/endgame.js?v=35.2";
+import "./modules/endgame.js?v=36.0";
 import "./modules/roster.js?v=39.0";
 import "./modules/roster_charts.js?v=1.0";
 import "./modules/card_exporter.js?v=5.0";
@@ -21,13 +21,32 @@ import "./modules/updater_ui.js?v=3.0";
 import "./modules/quick_search.js?v=3.0";
 
 // Módulos pesados carregados sob demanda via import() dinâmico:
+// endgame_analytics.js, endgame_tools.js e endgame_card_exporter.js carregados sob demanda na aba 03 Endgame
+let _endgameModulesPromise = null;
+window.loadEndgameModules = function() {
+    if (!_endgameModulesPromise) {
+        _endgameModulesPromise = Promise.all([
+            import("./modules/endgame_analytics.js?v=1.0"),
+            import("./modules/endgame_tools.js?v=1.0"),
+            import("./modules/endgame_card_exporter.js?v=1.1")
+        ]).catch(err => {
+            console.error("[PERF] Falha ao carregar módulos de Endgame sob demanda:", err);
+            _endgameModulesPromise = null;
+            throw err;
+        });
+    }
+    return _endgameModulesPromise;
+};
+
 // gacha_sim.js e gacha_tracker.js são carregados apenas quando a aba Gacha/Sorte for ativada ou em idle
 let _gachaModulesPromise = null;
 window.loadGachaModules = function() {
     if (!_gachaModulesPromise) {
         _gachaModulesPromise = Promise.all([
-            import("./modules/gacha_sim.js?v=36.1"),
-            import("./modules/gacha_tracker.js?v=29.0")
+            import("./modules/gacha_sim.js?v=38.2"),
+            import("./modules/gacha_tracker.js?v=31.2"),
+            import("./modules/gacha_analytics.js?v=1.1"),
+            import("./modules/gacha_card_exporter.js?v=1.4")
         ]).then(() => {
             console.log("[PERF] Módulos de Gacha carregados dinamicamente sob demanda.");
         }).catch(err => {
@@ -136,6 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.loadGachaModules().catch(err => {
             console.warn("[PERF] Pré-carregamento em background de Gacha falhou:", err);
         });
+        window.loadEndgameModules?.().catch(() => {});
     };
     if ("requestIdleCallback" in window) {
         requestIdleCallback(preloadGacha, { timeout: 4000 });

@@ -214,9 +214,10 @@ function syncAllGameSelectorsTo(gameId) {
     window.currentAuditGameId = gameId;
     window.currentGapsGame = gameId;
     window.currentGameIdHistory = gameId;
-    window.currentTrackerGame = gameId;
     if (typeof window.syncGachaGameFromHud === "function") {
-        window.syncGachaGameFromHud(gameId);
+        window.syncGachaGameFromHud(gameId, { force: true });
+    } else {
+        window.currentTrackerGame = gameId;
     }
 }
 
@@ -280,8 +281,13 @@ function _loadGachaTabReady(subview = null) {
         if (subview && typeof window.switchGachaTab === "function") {
             window.switchGachaTab(subview);
         }
+        const trackerView = document.getElementById("gacha-view-tracker");
+        if (trackerView?.classList.contains("active") && typeof window.loadGachaTracker === "function") {
+            trackerView.dataset.loadedOnce = "true";
+            window.loadGachaTracker(window.currentTrackerGame || window.activeGlobalGame || "hsr");
+        }
         const goalsView = document.getElementById("gacha-view-goals");
-        if (goalsView?.classList.contains("active")) {
+        if (goalsView?.closest(".gacha-subview.active")) {
             if (window._dirtyLangTabs?.gachaGoals) {
                 window._dirtyLangTabs.gachaGoals = false;
                 window.loadGachaGoals?.("all");
@@ -433,7 +439,9 @@ function _activateEndgameTab(gameId) {
     _syncLegacyNavBtn(gameId);
     _setHudNavActive("endgame");
     activateGameSubview(gameId, "endgame");
-    if (typeof window.loadEndgame === "function" && (!window.cachedEndgameData?.[gameId])) {
+    if (window.cachedEndgameData?.[gameId] && typeof window.renderEndgame === "function") {
+        window.renderEndgame(gameId, window.cachedEndgameData[gameId]);
+    } else if (typeof window.loadEndgame === "function") {
         window.loadEndgame(gameId);
     }
     return pane;
@@ -547,6 +555,12 @@ function setGlobalGame(gameId, opts = {}) {
                 switchTierHistorySubtab(window.activeTierHistorySub || "tierlist", gameId);
             } else if (curTab === "codes") {
                 if (window.loadPromoCodes) window.loadPromoCodes(gameId);
+            } else if (curTab === "gacha") {
+                if (typeof window.syncGachaGameFromHud !== "function") {
+                    window.loadGachaModules?.()
+                        .then(() => window.syncGachaGameFromHud?.(gameId, { force: true }))
+                        .catch(() => {});
+                }
             }
         }
     };

@@ -5,16 +5,18 @@ import json
 import time
 import urllib.parse
 from datetime import datetime, timedelta, timezone
-from typing import Dict, Any, List, Optional, Tuple
+from itertools import combinations
+from typing import Dict, Any, List, Optional, Set, Tuple
 
 import database
 import endgame_extractor
-from core.config import get_cookies, get_data_path
+from core.config import get_cookies, get_data_path, get_resource_path
 from services.roster_service import get_roster
 from services.media_service import get_raw_url, get_endgame_icon_url
 from services.team_matcher_service import ENDGAME_MODE_EN_MAP
 
 _ENDGAME_CACHE: Dict[Tuple[str, str, str], Tuple[float, Dict[str, Any]]] = {}
+_ENDGAME_ANALYTICS_CACHE: Dict[Tuple[str, str, str, int, int, str], Tuple[float, Dict[str, Any]]] = {}
 _RESET_SCHEDULE_CACHE: Dict[Tuple[str, str], Tuple[float, Dict[str, Dict[str, Any]]]] = {}
 _TACTICAL_ENRICH_CACHE: Dict[Tuple[str, str], float] = {}
 CACHE_TTL = 60.0
@@ -83,18 +85,21 @@ _TEAM_TRANSLATION_RULES = [
 
 
 def invalidate_endgame_cache(game_id: Optional[str] = None) -> None:
-    """Invalida o cache em memória do endgame para forçar atualização imediata."""
-    global _ENDGAME_CACHE, _RESET_SCHEDULE_CACHE, _TACTICAL_ENRICH_CACHE
+    """Invalida o cache em memória do endgame e analytics para forçar atualização imediata."""
+    global _ENDGAME_CACHE, _ENDGAME_ANALYTICS_CACHE, _RESET_SCHEDULE_CACHE, _TACTICAL_ENRICH_CACHE
     if game_id:
         clean_g = game_id.lower().strip()
         for k in [k for k in _ENDGAME_CACHE if k[0] == clean_g]:
             _ENDGAME_CACHE.pop(k, None)
+        for k in [k for k in _ENDGAME_ANALYTICS_CACHE if k[0] == clean_g]:
+            _ENDGAME_ANALYTICS_CACHE.pop(k, None)
         for k in [k for k in _RESET_SCHEDULE_CACHE if k[0] == clean_g]:
             _RESET_SCHEDULE_CACHE.pop(k, None)
         for k in [k for k in _TACTICAL_ENRICH_CACHE if k[0] == clean_g]:
             _TACTICAL_ENRICH_CACHE.pop(k, None)
     else:
         _ENDGAME_CACHE.clear()
+        _ENDGAME_ANALYTICS_CACHE.clear()
         _RESET_SCHEDULE_CACHE.clear()
         _TACTICAL_ENRICH_CACHE.clear()
 
@@ -524,6 +529,238 @@ async def _resolve_reset_schedules(
     return reset_schedules
 
 
+def _score_to_rv_grade(score: float) -> str:
+    """Converte nota numérica RV (0..100+) para letra oficial usada em roster_service.py."""
+    if score >= 90.0:
+        return "SSS"
+    if score >= 75.0:
+        return "SS"
+    if score >= 60.0:
+        return "S"
+    if score >= 45.0:
+        return "A"
+    if score >= 30.0:
+        return "B"
+    if score >= 15.0:
+        return "C"
+    return "D"
+
+
+def _is_protagonist(char_id: str, char_name_norm: str) -> bool:
+    cid = str(char_id or "").strip()
+    if cid in ("10000005", "10000007") or cid.startswith("800") or cid.startswith("801"):
+        return True
+    return any(
+        tok in char_name_norm
+        for tok in ("traveler", "viajante", "aether", "lumine", "trailblazer", "desbravador", "caelus", "stelle")
+    )
+
+
+def _is_five_star_rarity(rarity_val: Any) -> bool:
+    if rarity_val is None:
+        return False
+    s = str(rarity_val).upper().strip()
+    return s == "5" or s.startswith("5") or s == "S"
+
+
+def _parse_rank_number(rank_str: Any) -> int:
+    if not rank_str:
+        return 0
+    m = re.search(r"(\d+)", str(rank_str))
+    if not m:
+        return 0
+    try:
+        return max(0, min(6, int(m.group(1))))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _build_cost_context(game_id: str, uid: str = "") -> Dict[str, Any]:
+    """Constrói conjuntos dinâmicos de 5★ padrão (zero hardcoding) via static_data/ e gacha_pulls_history."""
+    from scrapers.gacha_catalog_scraper import load_gacha_catalog, normalize_lookup_key
+    from services.gacha_tracker_service import get_standard_5stars_set
+
+    std_chars: Set[str] = set()
+    try:
+        std_chars = set(get_standard_5stars_set(game_id))
+    except Exception:
+        std_chars = set()
+
+    std_weapons: Set[str] = set()
+    weap_catalog_map: Dict[str, Dict[str, Any]] = {}
+    try:
+        catalog = load_gacha_catalog(game_id) or {}
+        for entry in (catalog.get("items") or {}).values():
+            if not isinstance(entry, dict):
+                continue
+            item_type = str(entry.get("item_type") or "").lower()
+            is_std = bool(entry.get("is_standard", False))
+            item_id_str = str(entry.get("item_id") or "")
+            # Nomes normalizados para busca rápida
+            keys = [
+                normalize_lookup_key(str(entry.get("name_pt") or "")),
+                normalize_lookup_key(str(entry.get("name_en") or "")),
+            ] + [normalize_lookup_key(str(al)) for al in (entry.get("aliases") or [])]
+            keys = [k for k in keys if k]
+            if item_type == "character" and is_std:
+                std_chars.update(keys)
+            elif item_type == "weapon":
+                for k in keys:
+                    weap_catalog_map[k] = entry
+                # Itens marcados como standard ou cones gratuitos/loja no catálogo (HSR 24xxx)
+                if is_std or (game_id == "hsr" and item_id_str.isdigit() and 24000 <= int(item_id_str) < 25000):
+                    std_weapons.update(keys)
+    except Exception:
+        pass
+
+    # Armas 5★ efetivamente obtidas no banner standard do próprio histórico de gacha
+    try:
+        with database.get_connection() as conn:
+            sql = """
+                SELECT DISTINCT item_name FROM gacha_pulls_history
+                WHERE game_id = ? AND banner_category = 'standard' AND rarity = 5
+                  AND lower(COALESCE(item_type, '')) != 'character'
+            """
+            params: List[Any] = [game_id]
+            if uid:
+                sql += " AND uid = ?"
+                params.append(str(uid))
+            for row in conn.execute(sql, params).fetchall():
+                nk = normalize_lookup_key(str(row["item_name"] or ""))
+                if nk:
+                    std_weapons.add(nk)
+    except Exception:
+        pass
+
+    return {
+        "std_chars": std_chars,
+        "std_weapons": std_weapons,
+        "weap_catalog_map": weap_catalog_map,
+        "normalize": normalize_lookup_key,
+    }
+
+
+def _compute_char_cost(
+    char_obj: Dict[str, Any],
+    roster_match: Optional[Dict[str, Any]],
+    cost_ctx: Dict[str, Any],
+) -> Tuple[int, str, str, int, int]:
+    """Calcula (cost_contribution, weapon_name, weapon_icon_url, weapon_rarity, weapon_rank)."""
+    norm_fn = cost_ctx["normalize"]
+    std_chars: Set[str] = cost_ctx["std_chars"]
+    std_weapons: Set[str] = cost_ctx["std_weapons"]
+
+    merged = roster_match or char_obj
+    cid = str(merged.get("id") or char_obj.get("id") or "")
+    cname = str(merged.get("name") or char_obj.get("name") or "")
+    c_norm = norm_fn(cname)
+    rarity_val = merged.get("rarity", char_obj.get("rarity", 4))
+    rank_str = char_obj.get("rank_str") or merged.get("rank_str") or ""
+    if "bangboo" in str(char_obj.get("element") or "").lower() or "(bangboo)" in cname.lower():
+        return 0, "", "", 4, 1
+
+    cost = 0
+    if _is_five_star_rarity(rarity_val) and not _is_protagonist(cid, c_norm) and c_norm not in std_chars:
+        cost += 1 + _parse_rank_number(rank_str)
+
+    # Arma/Cone/Motor-W do roster
+    w_info = (roster_match or {}).get("weapon") if isinstance((roster_match or {}).get("weapon"), dict) else {}
+    w_name = str(w_info.get("name") or (roster_match or {}).get("weapon_name") or "").strip()
+    if w_name.lower() in ("não informado", "nao informado", "none", "nenhum", "nenhuma"):
+        w_name = ""
+    w_icon_raw = str(w_info.get("icon") or (roster_match or {}).get("weapon_icon") or "").strip()
+    if w_icon_raw.startswith("/assets/"):
+        rel_asset = w_icon_raw.split("?", 1)[0].lstrip("/").replace("/", os.sep)
+        if not (os.path.exists(get_data_path(rel_asset)) or os.path.exists(get_resource_path(rel_asset))):
+            w_norm_fb = norm_fn(w_name) if w_name else ""
+            cat_entry = (cost_ctx.get("weap_catalog_map") or {}).get(w_norm_fb) if w_norm_fb else None
+            w_icon_raw = str((cat_entry or {}).get("icon_url") or "").strip()
+    w_icon = _proxy_tactical_icon(w_icon_raw, width=48) if w_icon_raw else ""
+    try:
+        w_rarity = int(w_info.get("rarity") or (roster_match or {}).get("weapon_rarity") or 4)
+    except (TypeError, ValueError):
+        w_rarity = 4
+    try:
+        w_rank = max(1, min(5, int(w_info.get("rank") or (roster_match or {}).get("weapon_rank") or 1)))
+    except (TypeError, ValueError):
+        w_rank = 1
+
+    if w_name and w_rarity == 5:
+        w_norm = norm_fn(w_name)
+        if w_norm and w_norm not in std_weapons:
+            cost += w_rank
+
+    return cost, w_name, w_icon, w_rarity, w_rank
+
+
+def _enrich_team_with_roster_telemetry(
+    team: Dict[str, Any],
+    roster_map: Dict[str, Dict[str, Any]],
+    roster_norm_map: Dict[str, Dict[str, Any]],
+    cost_ctx: Dict[str, Any],
+) -> None:
+    """Anexa team_cost, avg_rv_score, avg_rv_grade e metadados inline de arma/RV nos personagens."""
+    norm_fn = cost_ctx["normalize"]
+    team_cost = 0
+    rv_scores: List[float] = []
+
+    for char in team.get("characters", []):
+        cname = str(char.get("name") or "").strip()
+        c_lower = cname.lower()
+        c_norm = norm_fn(cname)
+        rm = roster_map.get(c_lower) or roster_norm_map.get(c_norm)
+
+        cost_contrib, w_name, w_icon, w_rarity, w_rank = _compute_char_cost(char, rm, cost_ctx)
+        team_cost += cost_contrib
+        char["cost_contribution"] = cost_contrib
+        if w_name:
+            char["weapon_name"] = w_name
+        if w_icon:
+            char["weapon_icon"] = w_icon
+        char["weapon_rarity"] = w_rarity
+        char["weapon_rank"] = w_rank
+
+        if rm:
+            rv_sc = float(rm.get("overall_score") or 0.0)
+            rv_gr = str(rm.get("overall_grade") or "").strip().upper()
+            if not rv_gr and rv_sc > 0:
+                rv_gr = _score_to_rv_grade(rv_sc)
+            char["rv_score"] = round(rv_sc, 1)
+            char["rv_grade"] = rv_gr or "N/A"
+            if rv_sc > 0:
+                rv_scores.append(rv_sc)
+        else:
+            char.setdefault("rv_score", 0.0)
+            char.setdefault("rv_grade", "N/A")
+
+    team["team_cost"] = team_cost
+    if rv_scores:
+        avg_rv = round(sum(rv_scores) / len(rv_scores), 1)
+        team["avg_rv_score"] = avg_rv
+        team["avg_rv_grade"] = _score_to_rv_grade(avg_rv)
+    else:
+        team["avg_rv_score"] = 0.0
+        team["avg_rv_grade"] = "N/A"
+
+
+def _build_roster_lookups(
+    roster_data: Optional[List[Dict[str, Any]]],
+    norm_fn: Any,
+) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[str, Any]]]:
+    roster_map: Dict[str, Dict[str, Any]] = {}
+    roster_norm_map: Dict[str, Dict[str, Any]] = {}
+    if isinstance(roster_data, list):
+        for c in roster_data:
+            cname = str(c.get("name") or "").strip()
+            if not cname:
+                continue
+            roster_map[cname.lower()] = c
+            nk = norm_fn(cname)
+            if nk:
+                roster_norm_map[nk] = c
+    return roster_map, roster_norm_map
+
+
 async def get_endgame(game_id: str, lang: str = "pt") -> Dict[str, Any]:
     """Retorna os dados estruturados de Endgame (MoC, Ficção Pura, Sombra, Abismo, Teatro, Shiyu) de um jogo."""
     game_id = game_id.lower().strip()
@@ -601,12 +838,8 @@ async def get_endgame(game_id: str, lang: str = "pt") -> Dict[str, Any]:
         except Exception:
             pass
 
-        roster_map = {}
-        if roster_data and isinstance(roster_data, list):
-            for c in roster_data:
-                cname = c.get("name", "")
-                if cname:
-                    roster_map[cname.lower().strip()] = c
+        cost_ctx = _build_cost_context(game_id, effective_uid)
+        roster_map, roster_norm_map = _build_roster_lookups(roster_data, cost_ctx["normalize"])
 
         for mode in modes:
             for team in mode.get("teams", []):
@@ -640,8 +873,8 @@ async def get_endgame(game_id: str, lang: str = "pt") -> Dict[str, Any]:
 
                     c_lower = cname.lower()
 
-                    if c_lower in roster_map:
-                        rm = roster_map[c_lower]
+                    rm = roster_map.get(c_lower) or roster_norm_map.get(cost_ctx["normalize"](cname))
+                    if rm:
                         if rm.get("icon"):
                             char["icon"] = rm["icon"]
                         if not char.get("element") and rm.get("element"):
@@ -677,6 +910,8 @@ async def get_endgame(game_id: str, lang: str = "pt") -> Dict[str, Any]:
                         raw_c_icon = get_raw_url(char["icon"])
                         if raw_c_icon.startswith("http"):
                             char["icon"] = f"/api/proxy_image?url={urllib.parse.quote(raw_c_icon, safe='')}"
+
+                _enrich_team_with_roster_telemetry(team, roster_map, roster_norm_map, cost_ctx)
 
     if lang == "en" and modes:
         for mode in modes:
@@ -1025,3 +1260,541 @@ async def get_unified_reset_radar(lang: str = "pt") -> Dict[str, Any]:
         "items": items,
         "banners": banner_items,
     }
+
+
+def _avg_opt(values: List[float]) -> Optional[float]:
+    return round(sum(values) / len(values), 1) if values else None
+
+
+def _proxy_avatar(icon_url: str, width: int = 80) -> str:
+    if not icon_url:
+        return ""
+    raw = get_raw_url(icon_url).strip()
+    if raw.startswith("http://") or raw.startswith("https://"):
+        return f"/api/proxy_image?url={urllib.parse.quote(raw, safe='')}&w={width}&format=webp"
+    return icon_url
+
+
+def _extract_gacha_costs_map(game_id: str, uid: str, norm_fn: Any) -> Tuple[Dict[str, int], bool]:
+    """Lê custo total em tiros (true_cost_pulls) por personagem de gacha_pulls_history sem falhar se vazio."""
+    try:
+        from services.gacha_analytics_service import get_gacha_cross_analysis
+
+        cross = get_gacha_cross_analysis(game_id, uid=uid or None, use_cache=True)
+        cost_map: Dict[str, int] = {}
+        for item in cross.character_roi or []:
+            nk = norm_fn(item.name)
+            if nk:
+                cost_map[nk] = max(cost_map.get(nk, 0), int(item.true_cost_pulls or 0))
+        return cost_map, bool(cross.character_roi)
+    except Exception:
+        return {}, False
+
+
+async def get_endgame_analytics(
+    game_id: str,
+    mode_id: str = "all",
+    limit: int = 30,
+    offset: int = 0,
+    lang: str = "pt",
+) -> Dict[str, Any]:
+    """Agrega histórico de ciclos, diff, Cost/RV por lado, MVPs, núcleos, banco de reservas e chefes."""
+    clean_game = (game_id or "").lower().strip()
+    if clean_game not in ("hsr", "genshin", "zzz"):
+        raise ValueError("Jogo inválido. Escolha 'hsr', 'genshin' ou 'zzz'.")
+
+    clean_mode = (mode_id or "all").lower().strip() or "all"
+    clean_lang = "en" if str(lang or "pt").lower().startswith("en") else "pt"
+    eff_limit = max(1, min(200, int(limit or 30)))
+    eff_offset = max(0, int(offset or 0))
+    active_uid = str(database.get_active_uid(clean_game) or "").strip()
+
+    cache_key = (clean_game, active_uid, clean_mode, eff_limit, eff_offset, clean_lang)
+    now = time.time()
+    cached = _ENDGAME_ANALYTICS_CACHE.get(cache_key)
+    if cached and (now - cached[0]) < CACHE_TTL:
+        return cached[1]
+
+    # Garante backfill idempotente se o histórico estiver vazio mas existir endgame_records
+    _, existing_total = database.get_endgame_cycle_history(
+        clean_game, uid=active_uid or None, mode_id=None, limit=1, offset=0
+    )
+    if existing_total == 0:
+        database.backfill_endgame_cycle_history()
+
+    filter_mode = None if clean_mode == "all" else clean_mode
+    page_rows, total_history = database.get_endgame_cycle_history(
+        clean_game, uid=active_uid or None, mode_id=filter_mode, limit=eff_limit, offset=eff_offset
+    )
+    agg_rows, _ = database.get_endgame_cycle_history(
+        clean_game, uid=active_uid or None, mode_id=filter_mode, limit=200, offset=0
+    )
+
+    try:
+        roster_data = await get_roster(clean_game)
+    except Exception:
+        roster_data = []
+    if not isinstance(roster_data, list):
+        roster_data = []
+
+    current_eg = await get_endgame(clean_game, lang=clean_lang)
+    effective_uid = str(current_eg.get("uid") or active_uid or "").strip()
+    cost_ctx = _build_cost_context(clean_game, effective_uid)
+    norm_fn = cost_ctx["normalize"]
+    roster_map, roster_norm_map = _build_roster_lookups(roster_data, norm_fn)
+
+    # 1. Timeline cronológica (mais antigo -> mais recente para o gráfico)
+    cycle_timeline: List[Dict[str, Any]] = []
+    for row in reversed(page_rows):
+        battles = row.get("battles")
+        wins = row.get("wins")
+        no_reset = round((wins / battles) * 100.0, 1) if (battles and battles > 0 and wins is not None) else None
+        side_costs = []
+        for side in row.get("sides") or []:
+            if isinstance(side, dict) and side.get("characters"):
+                sc_val = 0
+                for ch in side.get("characters") or []:
+                    if not isinstance(ch, dict):
+                        continue
+                    rm = roster_map.get(str(ch.get("name") or "").lower()) or roster_norm_map.get(
+                        norm_fn(str(ch.get("name") or ""))
+                    )
+                    cc, _, _, _, _ = _compute_char_cost(ch, rm, cost_ctx)
+                    sc_val += cc
+                side_costs.append(sc_val)
+        cycle_timeline.append(
+            {
+                "schedule_id": row["schedule_id"],
+                "mode_id": row["mode_id"],
+                "season_name": row.get("season_name") or row["mode_id"],
+                "start_time": row.get("start_time"),
+                "end_time": row.get("end_time"),
+                "stars": row.get("stars"),
+                "max_stars": row.get("max_stars"),
+                "cycles": row.get("total_cycles"),
+                "score": row.get("total_score"),
+                "av": row.get("total_av"),
+                "clear_time_sec": row.get("clear_time_sec"),
+                "battles": battles,
+                "wins": wins,
+                "no_reset_rate": no_reset,
+                "team_cost_avg": _avg_opt([float(x) for x in side_costs]),
+                "synced_at": row.get("synced_at") or "",
+            }
+        )
+
+    # 1.1 Diff: Ciclo Atual vs Ciclo Anterior do mesmo modo
+    cycle_diff: Optional[Dict[str, Any]] = None
+    if agg_rows:
+        cur_row = agg_rows[0]
+        prev_row = next(
+            (r for r in agg_rows[1:] if r["mode_id"] == cur_row["mode_id"] and r["schedule_id"] != cur_row["schedule_id"]),
+            None,
+        )
+
+        def _chars_set(r: Dict[str, Any]) -> Dict[str, str]:
+            out: Dict[str, str] = {}
+            for s in r.get("sides") or []:
+                for ch in (s.get("characters") or []) if isinstance(s, dict) else []:
+                    if not isinstance(ch, dict):
+                        continue
+                    nm = str(ch.get("name") or "").strip()
+                    if not nm or "bangboo" in str(ch.get("element") or "").lower() or "(bangboo)" in nm.lower():
+                        continue
+                    out[norm_fn(nm)] = nm
+            return out
+
+        cur_chars = _chars_set(cur_row)
+        if prev_row:
+            prev_chars = _chars_set(prev_row)
+            new_c = [v for k, v in cur_chars.items() if k not in prev_chars]
+            drop_c = [v for k, v in prev_chars.items() if k not in cur_chars]
+            d_stars = (
+                (cur_row["stars"] - prev_row["stars"])
+                if (cur_row.get("stars") is not None and prev_row.get("stars") is not None)
+                else None
+            )
+            d_cycles = (
+                (cur_row["total_cycles"] - prev_row["total_cycles"])
+                if (cur_row.get("total_cycles") is not None and prev_row.get("total_cycles") is not None)
+                else None
+            )
+            d_score = (
+                (cur_row["total_score"] - prev_row["total_score"])
+                if (cur_row.get("total_score") is not None and prev_row.get("total_score") is not None)
+                else None
+            )
+            d_av = (
+                (cur_row["total_av"] - prev_row["total_av"])
+                if (cur_row.get("total_av") is not None and prev_row.get("total_av") is not None)
+                else None
+            )
+            d_time = (
+                (cur_row["clear_time_sec"] - prev_row["clear_time_sec"])
+                if (cur_row.get("clear_time_sec") is not None and prev_row.get("clear_time_sec") is not None)
+                else None
+            )
+            cur_side_sigs = {
+                tuple(sorted(norm_fn(str(c.get("name") or "")) for c in (s.get("characters") or [])))
+                for s in (cur_row.get("sides") or [])
+                if isinstance(s, dict)
+            }
+            prev_side_sigs = {
+                tuple(sorted(norm_fn(str(c.get("name") or "")) for c in (s.get("characters") or [])))
+                for s in (prev_row.get("sides") or [])
+                if isinstance(s, dict)
+            }
+            cycle_diff = {
+                "mode_id": cur_row["mode_id"],
+                "current_schedule_id": cur_row["schedule_id"],
+                "previous_schedule_id": prev_row["schedule_id"],
+                "has_previous": True,
+                "delta_stars": d_stars,
+                "delta_cycles": d_cycles,
+                "delta_score": d_score,
+                "delta_av": d_av,
+                "delta_clear_time_sec": d_time,
+                "teams_changed": len(cur_side_sigs - prev_side_sigs),
+                "new_characters": sorted(new_c),
+                "dropped_characters": sorted(drop_c),
+            }
+        else:
+            cycle_diff = {
+                "mode_id": cur_row["mode_id"],
+                "current_schedule_id": cur_row["schedule_id"],
+                "previous_schedule_id": None,
+                "has_previous": False,
+                "teams_changed": 0,
+                "new_characters": [],
+                "dropped_characters": [],
+            }
+
+    # 2. Cost & RV por lado do ciclo atual
+    side_telemetry: List[Dict[str, Any]] = []
+    cur_stars_sum = 0
+    cur_max_stars_sum = 0
+    all_side_costs: List[float] = []
+    all_side_rvs: List[float] = []
+    latest_no_reset: Optional[float] = None
+
+    for mode in current_eg.get("modes") or []:
+        mid = str(mode.get("id") or "")
+        if filter_mode and mid != filter_mode:
+            continue
+        if isinstance(mode.get("stars"), int):
+            cur_stars_sum += mode["stars"]
+        if isinstance(mode.get("max_stars"), int):
+            cur_max_stars_sum += mode["max_stars"]
+        if mode.get("total_battles") and mode.get("total_wins") is not None:
+            latest_no_reset = round((float(mode["total_wins"]) / max(1.0, float(mode["total_battles"]))) * 100.0, 1)
+
+        for team in mode.get("teams") or []:
+            chars_out: List[Dict[str, Any]] = []
+            for ch in team.get("characters") or []:
+                chars_out.append(
+                    {
+                        "name": str(ch.get("name") or ""),
+                        "id": str(ch.get("id") or ""),
+                        "icon_url": _proxy_avatar(str(ch.get("icon") or "")),
+                        "element": str(ch.get("element") or ""),
+                        "rarity": 5 if _is_five_star_rarity(ch.get("rarity", 4)) else 4,
+                        "rank_str": str(ch.get("rank_str") or ""),
+                        "level": int(ch.get("level") or 80),
+                        "rv_score": float(ch.get("rv_score") or 0.0),
+                        "rv_grade": str(ch.get("rv_grade") or "N/A"),
+                        "weapon_name": str(ch.get("weapon_name") or ""),
+                        "weapon_icon_url": str(ch.get("weapon_icon") or ""),
+                        "weapon_rarity": int(ch.get("weapon_rarity") or 4),
+                        "weapon_rank": int(ch.get("weapon_rank") or 1),
+                        "cost_contribution": int(ch.get("cost_contribution") or 0),
+                    }
+                )
+            t_cost = int(team.get("team_cost") or 0)
+            t_rv = float(team.get("avg_rv_score") or 0.0)
+            all_side_costs.append(float(t_cost))
+            if t_rv > 0:
+                all_side_rvs.append(t_rv)
+            boss = team.get("boss") if isinstance(team.get("boss"), dict) else {}
+            side_telemetry.append(
+                {
+                    "mode_id": mid,
+                    "side_name": str(team.get("name") or ""),
+                    "team_cost": t_cost,
+                    "avg_rv_score": t_rv,
+                    "avg_rv_grade": str(team.get("avg_rv_grade") or "N/A"),
+                    "cycles": team.get("cycles_used") if team.get("cycles_used") is not None else mode.get("cycles_used"),
+                    "score": team.get("score"),
+                    "av": team.get("action_value_used"),
+                    "clear_time_sec": team.get("clear_time_seconds"),
+                    "boss_name": boss.get("name"),
+                    "boss_icon_url": str(boss.get("icon") or ""),
+                    "characters": chars_out,
+                }
+            )
+
+    # 3, 4 & 6. MVPs, Núcleos & Mapa de Chefes sobre os ciclos arquivados
+    mvp_agg: Dict[str, Dict[str, Any]] = {}
+    core_agg: Dict[Tuple[str, ...], Dict[str, Any]] = {}
+    boss_agg: Dict[str, Dict[str, Any]] = {}
+    used_recent_keys: Set[str] = set()
+    total_sides = 0
+    total_cycle_records = len(agg_rows)
+
+    for r_idx, row in enumerate(agg_rows):
+        mid = row["mode_id"]
+        row_cycles = row.get("total_cycles")
+        row_score = row.get("total_score")
+        row_av = row.get("total_av")
+        seen_in_row: Set[str] = set()
+
+        for side in row.get("sides") or []:
+            if not isinstance(side, dict):
+                continue
+            total_sides += 1
+            side_cycles = side.get("cycles_used") if side.get("cycles_used") is not None else row_cycles
+            side_score = side.get("score") if side.get("score") is not None else row_score
+            side_av = side.get("action_value_used") if side.get("action_value_used") is not None else row_av
+
+            # Chefes
+            boss = side.get("boss") if isinstance(side.get("boss"), dict) else None
+            b_name = str(boss.get("name") or "").strip() if boss else ""
+            if b_name:
+                b_key = norm_fn(b_name) or b_name.lower()
+                ba = boss_agg.setdefault(
+                    b_key,
+                    {
+                        "name": b_name,
+                        "icon_url": _proxy_tactical_icon(str(boss.get("icon") or ""), width=64),
+                        "appearances": 0,
+                        "modes": set(),
+                        "cycles": [],
+                        "scores": [],
+                        "avs": [],
+                    },
+                )
+                ba["appearances"] += 1
+                ba["modes"].add(mid)
+                if not ba["icon_url"] and boss.get("icon"):
+                    ba["icon_url"] = _proxy_tactical_icon(str(boss.get("icon") or ""), width=64)
+                if side_cycles is not None:
+                    ba["cycles"].append(float(side_cycles))
+                if side_score is not None:
+                    ba["scores"].append(float(side_score))
+                if side_av is not None:
+                    ba["avs"].append(float(side_av))
+
+            # Membros do lado (exclui Bangboo para MVPs e núcleos)
+            side_members: Dict[str, Dict[str, Any]] = {}
+            for ch in side.get("characters") or []:
+                if not isinstance(ch, dict):
+                    continue
+                nm = str(ch.get("name") or "").strip()
+                if not nm or "bangboo" in str(ch.get("element") or "").lower() or "(bangboo)" in nm.lower():
+                    continue
+                nk = norm_fn(nm)
+                if not nk:
+                    continue
+                rm = roster_map.get(nm.lower()) or roster_norm_map.get(nk)
+                display_name = str((rm or {}).get("name") or nm)
+                icon_url = _proxy_avatar(str((rm or {}).get("icon") or ch.get("icon") or ""))
+                elem = str((rm or {}).get("element") or ch.get("element") or "")
+                side_members[nk] = {
+                    "name": display_name,
+                    "icon_url": icon_url,
+                    "element": elem,
+                    "id": str((rm or {}).get("id") or ch.get("id") or ""),
+                    "rarity": 5 if _is_five_star_rarity((rm or {}).get("rarity", ch.get("rarity", 4))) else 4,
+                    "rank_str": str((rm or {}).get("rank_str") or ch.get("rank_str") or ""),
+                    "rv_score": float((rm or {}).get("overall_score") or 0.0),
+                    "rv_grade": str((rm or {}).get("overall_grade") or "N/A"),
+                }
+
+            if r_idx < 6:
+                used_recent_keys.update(side_members.keys())
+
+            for nk, meta in side_members.items():
+                ma = mvp_agg.setdefault(
+                    nk,
+                    {
+                        **meta,
+                        "appearances": 0,
+                        "cycle_hits": 0,
+                        "modes": set(),
+                        "cycles": [],
+                        "scores": [],
+                        "avs": [],
+                    },
+                )
+                ma["appearances"] += 1
+                if nk not in seen_in_row:
+                    ma["cycle_hits"] += 1
+                    seen_in_row.add(nk)
+                ma["modes"].add(mid)
+                if side_cycles is not None:
+                    ma["cycles"].append(float(side_cycles))
+                if side_score is not None:
+                    ma["scores"].append(float(side_score))
+                if side_av is not None:
+                    ma["avs"].append(float(side_av))
+
+            # Pares e trios (núcleos)
+            member_keys = sorted(side_members.keys())
+            for k_size in (2, 3):
+                if len(member_keys) < k_size:
+                    continue
+                for combo in combinations(member_keys, k_size):
+                    ca = core_agg.setdefault(
+                        combo,
+                        {
+                            "size": k_size,
+                            "members": [
+                                {
+                                    "name": side_members[ck]["name"],
+                                    "icon_url": side_members[ck]["icon_url"],
+                                    "element": side_members[ck]["element"],
+                                }
+                                for ck in combo
+                            ],
+                            "appearances": 0,
+                            "cycles": [],
+                            "scores": [],
+                            "avs": [],
+                        },
+                    )
+                    ca["appearances"] += 1
+                    if side_cycles is not None:
+                        ca["cycles"].append(float(side_cycles))
+                    if side_score is not None:
+                        ca["scores"].append(float(side_score))
+                    if side_av is not None:
+                        ca["avs"].append(float(side_av))
+
+    character_usage: List[Dict[str, Any]] = []
+    denom_cycles = max(1, total_cycle_records)
+    for ma in mvp_agg.values():
+        usage_pct = round(min(100.0, (ma["cycle_hits"] / denom_cycles) * 100.0), 1)
+        character_usage.append(
+            {
+                "name": ma["name"],
+                "id": ma["id"],
+                "icon_url": ma["icon_url"],
+                "element": ma["element"],
+                "rarity": ma["rarity"],
+                "rank_str": ma["rank_str"],
+                "appearances": ma["appearances"],
+                "usage_rate_pct": usage_pct,
+                "modes": sorted(ma["modes"]),
+                "avg_cycles": _avg_opt(ma["cycles"]),
+                "avg_score": _avg_opt(ma["scores"]),
+                "avg_av": _avg_opt(ma["avs"]),
+                "rv_score": round(ma["rv_score"], 1),
+                "rv_grade": ma["rv_grade"],
+            }
+        )
+    character_usage.sort(key=lambda x: (-x["appearances"], -x["usage_rate_pct"], x["name"].lower()))
+
+    synergy_cores: List[Dict[str, Any]] = []
+    for ca in core_agg.values():
+        if ca["appearances"] < 2:
+            continue
+        synergy_cores.append(
+            {
+                "size": ca["size"],
+                "members": ca["members"],
+                "appearances": ca["appearances"],
+                "avg_cycles": _avg_opt(ca["cycles"]),
+                "avg_score": _avg_opt(ca["scores"]),
+                "avg_av": _avg_opt(ca["avs"]),
+            }
+        )
+    synergy_cores.sort(key=lambda x: (-x["appearances"], -x["size"]))
+    synergy_cores = synergy_cores[:12]
+
+    boss_history: List[Dict[str, Any]] = []
+    for ba in boss_agg.values():
+        boss_history.append(
+            {
+                "name": ba["name"],
+                "icon_url": ba["icon_url"],
+                "appearances": ba["appearances"],
+                "modes": sorted(ba["modes"]),
+                "avg_cycles": _avg_opt(ba["cycles"]),
+                "avg_score": _avg_opt(ba["scores"]),
+                "avg_av": _avg_opt(ba["avs"]),
+            }
+        )
+    boss_history.sort(key=lambda x: (-x["appearances"], x["name"].lower()))
+
+    # 5. Banco de Reservas (5★/Rank S forte >= A ou alto custo em tiros fora dos clears recentes)
+    gacha_costs, has_gacha = _extract_gacha_costs_map(clean_game, effective_uid, norm_fn)
+    strong_grades = {"SSS", "SS", "S", "A"}
+    benched_report: List[Dict[str, Any]] = []
+    for rc in roster_data:
+        if not isinstance(rc, dict):
+            continue
+        r_name = str(rc.get("name") or "").strip()
+        if not r_name:
+            continue
+        r_norm = norm_fn(r_name)
+        if r_norm in used_recent_keys:
+            continue
+        if not _is_five_star_rarity(rc.get("rarity", 4)):
+            continue
+        rv_sc = float(rc.get("overall_score") or 0.0)
+        rv_gr = str(rc.get("overall_grade") or (_score_to_rv_grade(rv_sc) if rv_sc > 0 else "N/A")).upper().strip()
+        pulls_spent = int(gacha_costs.get(r_norm, 0))
+        is_strong = rv_gr in strong_grades
+        is_expensive = pulls_spent >= 90
+        if not (is_strong or is_expensive):
+            continue
+        reasons = []
+        if is_strong:
+            reasons.append(f"Build {rv_gr} ({rv_sc:.0f}%)")
+        if is_expensive:
+            reasons.append(f"{pulls_spent} tiros" if clean_lang == "pt" else f"{pulls_spent} pulls")
+        benched_report.append(
+            {
+                "name": r_name,
+                "id": str(rc.get("id") or ""),
+                "icon_url": _proxy_avatar(str(rc.get("icon") or "")),
+                "element": str(rc.get("element") or ""),
+                "rank_str": str(rc.get("rank_str") or ""),
+                "level": int(rc.get("level") or 1),
+                "rv_score": round(rv_sc, 1),
+                "rv_grade": rv_gr,
+                "true_cost_pulls": pulls_spent,
+                "reason": " • ".join(reasons),
+            }
+        )
+    benched_report.sort(key=lambda x: (-x["rv_score"], -x["true_cost_pulls"], x["name"].lower()))
+
+    avg_rv_all = _avg_opt(all_side_rvs) or 0.0
+    res = {
+        "status": "success",
+        "game_id": clean_game,
+        "uid": effective_uid,
+        "mode_filter": clean_mode,
+        "total_history_records": total_history,
+        "limit": eff_limit,
+        "offset": eff_offset,
+        "summary": {
+            "current_stars": cur_stars_sum,
+            "current_max_stars": cur_max_stars_sum,
+            "avg_team_cost": _avg_opt(all_side_costs) or 0.0,
+            "avg_rv_score": avg_rv_all,
+            "avg_rv_grade": _score_to_rv_grade(avg_rv_all) if avg_rv_all > 0 else "N/A",
+            "archived_cycles": total_history,
+            "no_reset_rate": latest_no_reset,
+            "total_sides_analyzed": total_sides,
+        },
+        "cycle_timeline": cycle_timeline,
+        "cycle_diff": cycle_diff,
+        "side_telemetry": side_telemetry,
+        "character_usage": character_usage[:24],
+        "synergy_cores": synergy_cores,
+        "benched_report": benched_report[:18],
+        "boss_history": boss_history[:16],
+        "has_gacha_data": has_gacha,
+    }
+    _ENDGAME_ANALYTICS_CACHE[cache_key] = (now, res)
+    return res

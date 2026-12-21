@@ -1,7 +1,13 @@
 import asyncio
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Query
-from services.endgame_service import get_endgame, get_unified_reset_radar
+from calculators.action_value import simulate_hsr_action_value
+from schemas.endgame_analytics import (
+    ActionValueSimRequest,
+    ActionValueSimResponse,
+    EndgameAnalyticsResponse,
+)
+from services.endgame_service import get_endgame, get_endgame_analytics, get_unified_reset_radar
 from services.team_matcher_service import match_endgame_teams
 from schemas.team_matcher import EndgameResetRadarResponse, EndgameResponse, EndgameTeamMatchResponse
 
@@ -13,6 +19,46 @@ async def get_endgame_reset_radar_endpoint(lang: str = Query("pt", description="
     """Retorna o Radar Unificado de Resets (7 modos de endgame ordenados por urgência + Diário/Semanal)."""
     try:
         return await get_unified_reset_radar(lang=lang)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/api/endgame/hsr/simulate-av", response_model=ActionValueSimResponse)
+async def simulate_hsr_av_endpoint(payload: ActionValueSimRequest):
+    """Simula a linha do tempo de Action Value e breakpoints de VEL para Honkai: Star Rail."""
+    try:
+        raw_chars = [c.model_dump() for c in payload.characters]
+        return await asyncio.to_thread(
+            simulate_hsr_action_value,
+            raw_chars,
+            payload.cycles,
+            payload.lang,
+        )
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/api/endgame/{game_id}/analytics", response_model=EndgameAnalyticsResponse)
+async def get_endgame_analytics_endpoint(
+    game_id: str,
+    mode_id: str = Query("all", description="Filtro por modo ('all' ou ID específico)"),
+    limit: int = Query(30, ge=1, le=200, description="Itens de histórico por página"),
+    offset: int = Query(0, ge=0, description="Offset para paginação do histórico"),
+    lang: str = Query("pt", description="Language ('pt' or 'en')"),
+):
+    """Retorna histórico de ciclos, diff, Cost/RV por lado, MVPs, núcleos, banco de reservas e chefes."""
+    try:
+        return await get_endgame_analytics(
+            game_id=game_id,
+            mode_id=mode_id,
+            limit=limit,
+            offset=offset,
+            lang=lang,
+        )
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

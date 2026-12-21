@@ -392,6 +392,7 @@ def get_gacha_simulator_defaults(
     char_guaranteed = False
     weapon_pity = 0
     weapon_guaranteed = False
+    capturing_radiance_count = 0
 
     try:
         from services.gacha_tracker_service import calculate_gacha_tracker_stats
@@ -404,6 +405,14 @@ def get_gacha_simulator_defaults(
             if tracker_stats.weapon_banner:
                 weapon_pity = int(tracker_stats.weapon_banner.current_pity)
                 weapon_guaranteed = bool(tracker_stats.weapon_banner.is_guaranteed)
+        if clean_game == "genshin":
+            target_uid = str(uid).strip() if uid else database.get_active_uid(clean_game)
+            if target_uid:
+                rows_cr, _ = database.get_gacha_pulls_paginated(
+                    clean_game, uid=target_uid, banner_category="character", sort="newest", page=1, page_size=1
+                )
+                if rows_cr:
+                    capturing_radiance_count = int(rows_cr[0].get("capturing_radiance") or 0)
     except Exception as e:
         print(f"[WARN] Erro ao obter estatísticas de gacha tracker para defaults: {e}")
 
@@ -583,6 +592,7 @@ def get_gacha_simulator_defaults(
         "character_guaranteed": char_guaranteed,
         "weapon_pity": weapon_pity,
         "weapon_guaranteed": weapon_guaranteed,
+        "capturing_radiance_count": capturing_radiance_count,
         "active_banner_character": active_char,
         "active_banner_title": active_banner_title,
         "active_banner_image": active_banner_img,

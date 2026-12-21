@@ -1441,10 +1441,12 @@ window.forecastState = {
 };
 
 window.initGachaNavigation = function() {
-    const GACHA_SUB_ORDER = { sim: 0, forecast: 1, goals: 2, tracker: 3 };
-    let lastGachaSub = "sim";
+    const GACHA_SUB_ORDER = { tracker: 0, analytics: 1, collection: 2, import: 3, sim: 4, forecast: 5 };
+    let lastGachaSub = "tracker";
 
-    const activateGachaSubView = (viewTarget) => {
+    const activateGachaSubView = (rawTarget) => {
+        const scrollToGoals = rawTarget === "goals";
+        const viewTarget = scrollToGoals ? "forecast" : (rawTarget || "tracker");
         const prevOrd = GACHA_SUB_ORDER[lastGachaSub] ?? 0;
         const nextOrd = GACHA_SUB_ORDER[viewTarget] ?? 0;
         const dir = nextOrd >= prevOrd ? 1 : -1;
@@ -1465,23 +1467,37 @@ window.initGachaNavigation = function() {
             }
         }
 
-        if (viewTarget === "forecast") {
+        if (viewTarget === "tracker") {
             window.stopGoalsLiveCountdown?.();
+            window.loadGachaTracker?.(window.currentTrackerGame || window.activeGlobalGame || "hsr");
+        } else if (viewTarget === "analytics") {
+            window.stopGoalsLiveCountdown?.();
+            window.loadGachaAnalytics?.(window.currentTrackerGame || window.activeGlobalGame || "hsr");
+        } else if (viewTarget === "import") {
+            window.stopGoalsLiveCountdown?.();
+            window.initGachaImportHub?.();
+        } else if (viewTarget === "collection") {
+            window.stopGoalsLiveCountdown?.();
+            window.loadGachaCollection?.(window.currentTrackerGame || window.activeGlobalGame || "hsr");
+        } else if (viewTarget === "forecast") {
             window.initGachaForecast();
-        } else if (viewTarget === "goals") {
             window.loadGachaGoals("all");
-        } else if (viewTarget === "tracker") {
-            window.stopGoalsLiveCountdown?.();
-            window.loadGachaTracker(window.currentTrackerGame || "hsr");
+            window.recalcQuickResources?.();
+            if (scrollToGoals) {
+                setTimeout(() => {
+                    document.getElementById("gacha-view-goals")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 120);
+            }
         } else {
             window.stopGoalsLiveCountdown?.();
         }
     };
 
     window.switchGachaTab = function(viewTarget) {
+        const mapped = viewTarget === "goals" ? "forecast" : viewTarget;
         const tabs = document.getElementById("gacha-subnav-tabs");
         if (tabs) {
-            const idx = Array.from(tabs.children).findIndex(o => o.value === viewTarget);
+            const idx = Array.from(tabs.children).findIndex(o => o.value === mapped);
             if (idx >= 0) tabs.selected = idx;
         }
         activateGachaSubView(viewTarget);
@@ -1491,7 +1507,7 @@ window.initGachaNavigation = function() {
     if (gachaTabs && !gachaTabs.dataset.bound) {
         gachaTabs.dataset.bound = "true";
         gachaTabs.addEventListener("change", (e) => {
-            const viewTarget = e.detail?.value || gachaTabs.value || "sim";
+            const viewTarget = e.detail?.value || gachaTabs.value || "tracker";
             activateGachaSubView(viewTarget);
         });
     }
@@ -1504,6 +1520,175 @@ window.initGachaNavigation = function() {
             activateGachaSubView(btn.dataset.view);
         };
     });
+};
+
+window.applySyncedPityToSimulator = async function() {
+    const gameId = window.activeGlobalGame || document.getElementById("tab-gacha-game-select")?.value || window.gachaState?.gameId || "hsr";
+    const bannerType = document.getElementById("tab-gacha-banner-type")?.value || "character";
+    try {
+        const res = await fetch(`/api/gacha/defaults/${gameId}?banner_type=${encodeURIComponent(bannerType)}`);
+        if (!res.ok) throw new Error("Falha ao consultar pity");
+        const data = await res.json();
+        const pityInput = document.getElementById("tab-gacha-pity");
+        const guaranteedSelect = document.getElementById("tab-gacha-guaranteed");
+        const pityBadge = document.getElementById("gacha-pity-source-badge");
+        const curPity = bannerType === "weapon"
+            ? (data.weapon_pity ?? data.current_pity ?? 0)
+            : (data.character_pity ?? data.current_pity ?? 0);
+        const curGuar = bannerType === "weapon"
+            ? Boolean(data.weapon_guaranteed ?? data.is_guaranteed)
+            : Boolean(data.character_guaranteed ?? data.is_guaranteed);
+        if (pityInput) pityInput.value = String(curPity);
+        if (guaranteedSelect) guaranteedSelect.value = curGuar ? "true" : "false";
+        const crNote = (gameId === "genshin" && bannerType === "character" && data.capturing_radiance_count > 0)
+            ? ` · Captura Brilhante: ${data.capturing_radiance_count}/3`
+            : "";
+        if (pityBadge) {
+            pityBadge.textContent = (window.isEn ? `Applied: ${curPity} pulls` : `Aplicado: ${curPity} tiros`) + (curGuar ? (window.isEn ? " (Guaranteed)" : " (Garantido)") : " (50/50)") + crNote;
+        }
+        window.showToast?.(window.isEn ? `Pity ${curPity} loaded from history.` : `Pity ${curPity} carregado do histórico.`, "success");
+    } catch (err) {
+        window.showToast?.(window.isEn ? "Could not load synced pity." : "Não foi possível carregar o pity sincronizado.", "error");
+    }
+};
+
+window.recalcQuickResources = function() {
+    const curr = Math.max(0, parseInt(document.getElementById("qcalc-currency")?.value || "0", 10) || 0);
+    const tickets = Math.max(0, parseInt(document.getElementById("qcalc-tickets")?.value || "0", 10) || 0);
+    const cashback = Math.max(0, parseInt(document.getElementById("qcalc-cashback")?.value || "0", 10) || 0);
+    const passDays = Math.max(0, parseInt(document.getElementById("qcalc-pass-days")?.value || "0", 10) || 0);
+    const gameId = window.forecastState?.gameId || window.activeGlobalGame || "hsr";
+    const cashbackDiv = gameId === "genshin" ? 5 : 20;
+    const total = Math.floor(curr / 160) + tickets + Math.floor(cashback / cashbackDiv) + Math.floor((passDays * 90) / 160);
+    const out = document.getElementById("qcalc-total-pulls");
+    if (out) out.textContent = total.toLocaleString();
+    const cbEst = document.getElementById("qcalc-cb-est");
+    if (cbEst) {
+        const extra = Math.round(total * 0.085);
+        cbEst.textContent = total >= 10 ? (window.isEn ? `(+~${extra} cashback)` : `(+~${extra} retorno)`) : "";
+    }
+    return total;
+};
+
+// ==========================================================================
+// SIMULADOR MULTI-ALVO / ROADMAP (FILA DE 2 A 4 BANNERS)
+// ==========================================================================
+window._roadmapTargets = [
+    { name: "Alvo 1 (5★)", banner_type: "character", copies: 1, days_until: 0 },
+    { name: "Arma / Cone", banner_type: "weapon", copies: 1, days_until: 21 },
+];
+
+window.setSimMode = function(mode) {
+    const isRoadmap = mode === "roadmap";
+    document.querySelectorAll(".ga-sim-mode-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === (isRoadmap ? "roadmap" : "single"));
+    });
+    const rm = document.getElementById("gacha-roadmap-panel");
+    const sg = document.getElementById("gacha-single-sim-grid");
+    if (rm) rm.style.display = isRoadmap ? "block" : "none";
+    if (sg) sg.style.display = isRoadmap ? "none" : "grid";
+    if (isRoadmap) window.renderRoadmapTargets();
+};
+
+window.renderRoadmapTargets = function() {
+    const host = document.getElementById("rm-targets-list");
+    if (!host) return;
+    const en = Boolean(window.isEn);
+    host.innerHTML = window._roadmapTargets.map((t, i) => `
+        <div class="ga-rm-row">
+            <span class="rpg-stamp is-accent">#${i + 1}</span>
+            <input class="search-input" value="${String(t.name).replace(/"/g, '&quot;')}" oninput="window._roadmapTargets[${i}].name=this.value" placeholder="Nome"/>
+            <select class="tracker-select" onchange="window._roadmapTargets[${i}].banner_type=this.value">
+                <option value="character" ${t.banner_type === 'character' ? 'selected' : ''}>${en ? 'Character' : 'Personagem'}</option>
+                <option value="weapon" ${t.banner_type === 'weapon' ? 'selected' : ''}>${en ? 'Weapon/Cone' : 'Arma/Cone'}</option>
+            </select>
+            <input class="search-input ga-rm-num" type="number" min="1" max="7" value="${t.copies}" oninput="window._roadmapTargets[${i}].copies=Math.max(1,parseInt(this.value)||1)" title="${en ? 'Copies' : 'Cópias'}"/>
+            <input class="search-input ga-rm-num" type="number" min="0" max="365" value="${t.days_until}" oninput="window._roadmapTargets[${i}].days_until=Math.max(0,parseInt(this.value)||0)" title="${en ? 'Days' : 'Dias'}"/>
+            ${window._roadmapTargets.length > 1 ? `<sakuga-button class="sk-xs sk-accent-danger" onclick="window.removeRoadmapTarget(${i})" variant="secondary"><i class="fa-solid fa-xmark"></i></sakuga-button>` : ''}
+        </div>
+    `).join("");
+};
+
+window.addRoadmapTarget = function() {
+    if (window._roadmapTargets.length >= 4) return;
+    const lastDays = window._roadmapTargets[window._roadmapTargets.length - 1]?.days_until || 0;
+    window._roadmapTargets.push({ name: `Alvo ${window._roadmapTargets.length + 1}`, banner_type: "character", copies: 1, days_until: lastDays + 21 });
+    window.renderRoadmapTargets();
+};
+
+window.removeRoadmapTarget = function(idx) {
+    if (window._roadmapTargets.length <= 1) return;
+    window._roadmapTargets.splice(idx, 1);
+    window.renderRoadmapTargets();
+};
+
+window.runRoadmapSimulation = async function() {
+    const out = document.getElementById("rm-results-box");
+    if (!out) return;
+    const gid = window.gachaState?.gameId || window.activeGlobalGame || "hsr";
+    const payload = {
+        game_id: gid,
+        initial_pulls: Math.max(0, parseInt(document.getElementById("rm-initial-pulls")?.value || "0", 10) || 0),
+        monthly_income_pulls: Math.max(0, parseFloat(document.getElementById("rm-monthly-income")?.value || "0") || 0),
+        char_pity: Math.max(0, parseInt(document.getElementById("rm-char-pity")?.value || "0", 10) || 0),
+        weapon_pity: Math.max(0, parseInt(document.getElementById("rm-weap-pity")?.value || "0", 10) || 0),
+        char_guaranteed: Boolean(document.getElementById("rm-char-guar")?.checked),
+        weapon_guaranteed: Boolean(document.getElementById("rm-weap-guar")?.checked),
+        include_cashback: Boolean(document.getElementById("rm-include-cb")?.checked),
+        targets: window._roadmapTargets,
+    };
+    out.innerHTML = `<div class="tracker-chart-empty"><i class="fa-solid fa-spinner fa-spin"></i></div>`;
+    try {
+        const res = await fetch("/api/gacha/simulate-roadmap", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || "Falha na simulação");
+        const en = Boolean(window.isEn);
+        const pct = d.remaining_pulls_percentiles || {};
+        out.innerHTML = `
+            <div class="ga-rm-funnel">
+                ${(d.stages || []).map(s => `
+                    <div class="ga-rm-stage">
+                        <span class="ga-muted">#${s.index} ${s.name} (×${s.copies})</span>
+                        <strong style="color:${s.cumulative_success_rate >= 75 ? '#34D399' : s.cumulative_success_rate >= 45 ? '#FBBF24' : '#F87171'};">${s.cumulative_success_rate}%</strong>
+                        <small>${en ? 'avg used' : 'média'}: ${s.avg_pulls_used}p</small>
+                    </div>
+                `).join("")}
+                <div class="ga-rm-stage is-total">
+                    <span class="ga-muted">${en ? 'ALL TARGETS' : 'TUDO'}</span>
+                    <strong style="color:var(--game-accent,#F5B82E);">${d.combined_success_rate}%</strong>
+                    <small>+${d.cashback_extra_pulls_avg}p cashback (+${d.cashback_rate_boost_pct}%)</small>
+                </div>
+            </div>
+            <div class="ga-rm-pcts">
+                <span>P50 ${en ? 'remaining' : 'sobra'}: <b>${pct.p50 ?? 0}</b></span>
+                <span>P75: <b>${pct.p75 ?? 0}</b></span>
+                <span>P90: <b>${pct.p90 ?? 0}</b></span>
+            </div>
+        `;
+    } catch (err) {
+        out.innerHTML = `<div class="tracker-error-box">${err.message}</div>`;
+    }
+};
+
+window.sendQuickResourcesToSim = function() {
+    const total = window.recalcQuickResources();
+    const pullInput = document.getElementById("tab-gacha-pulls");
+    if (pullInput) pullInput.value = String(total);
+    window.switchGachaTab?.("sim");
+    window.updateGachaGemConversion?.();
+    window.showToast?.(window.isEn ? `${total} pulls sent to Simulator.` : `${total} tiros enviados ao Simulador.`, "success");
+};
+
+window.applyQuickResourcesToForecast = function() {
+    const total = window.recalcQuickResources();
+    const fcInput = document.getElementById("forecast-pulls-cur");
+    if (fcInput) fcInput.value = String(total);
+    window.runGachaForecastCalculation?.();
+    window.showToast?.(window.isEn ? `${total} pulls applied to Goal.` : `${total} tiros aplicados na Meta.`, "success");
 };
 
 window.initGachaForecast = async function() {
@@ -2229,9 +2414,20 @@ window.loadGachaGoals = async function(gameFilter = "all") {
     });
 
     try {
-        const res = await fetch(`/api/gacha/goals/${gameFilter === 'all' ? '' : gameFilter}`);
+        const res = await fetch(`/api/gacha/goals/${encodeURIComponent(gameFilter || 'all')}`);
         const data = await res.json();
         const goals = data.goals || [];
+        const gapMap = {};
+        const uniqGames = Array.from(new Set(goals.map(x => x.game_id).filter(Boolean)));
+        await Promise.all(uniqGames.map(async gid => {
+            try {
+                const cr = await fetch(`/api/gacha/tracker/${gid}/cross-analysis`);
+                if (cr.ok) {
+                    const cd = await cr.json();
+                    (cd.goals_gap_alignment || []).forEach(al => { gapMap[al.goal_id] = al; });
+                }
+            } catch (_) {}
+        }));
 
         window.updateGoalsCountBadge();
 
@@ -2301,6 +2497,7 @@ window.loadGachaGoals = async function(gameFilter = "all") {
                             <div class="goal-strip-badges">
                                 <span class="rpg-stamp" style="border-color: ${col}; color: ${col}; background: ${col}1f;"><span>${isEn ? "Goal" : "Meta"} ${g.target_rank_str}</span></span>
                                 <span class="rpg-stamp is-gold"><span><i class="fa-solid fa-clock"></i> ${phaseNum}${isEn ? "P" : "ªF"} ${bannerTimeStr}</span></span>
+                                ${gapMap[g.id] ? `<span class="rpg-stamp ${gapMap[g.id].fills_gap ? 'is-green' : 'is-muted'}"><span>${gapMap[g.id].reason}</span></span>` : ''}
                             </div>
                         </div>
 
@@ -3422,10 +3619,53 @@ if (typeof wishCurrentResults !== 'undefined') window.wishCurrentResults = wishC
 if (typeof wishGameId !== 'undefined') window.wishGameId = wishGameId;
 if (typeof wishIsMultiPull !== 'undefined') window.wishIsMultiPull = wishIsMultiPull;
 
-window.syncGachaGameFromHud = async function(gameId) {
+window.syncGachaGameFromHud = async function(gameId, opts = {}) {
     if (!["genshin", "hsr", "zzz"].includes(gameId)) return;
     const tabGacha = document.getElementById("tab-gacha");
     const isGachaActive = Boolean(tabGacha && tabGacha.classList.contains("active"));
+    const force = Boolean(opts?.force);
+
+    // Captura estado anterior ANTES de sobrescrever
+    const prevTrackerGame = window.currentTrackerGame;
+    const trackerChanged = prevTrackerGame !== gameId;
+    const shouldResetTracker = trackerChanged || force;
+
+    if (shouldResetTracker) {
+        window.abortGachaTrackerRequests?.();
+        window.abortGachaAnalyticsRequests?.();
+        if (window._gachaSyncPollTimer) {
+            clearInterval(window._gachaSyncPollTimer);
+            window._gachaSyncPollTimer = null;
+        }
+        window._lastGachaSummaryData = null;
+        window._lastGachaCollectionData = null;
+        window.currentTrackerUid = null;
+        window.currentHistoryPage = 1;
+        window.cancelPendingGachaImport?.();
+
+        const resetIds = {
+            "tracker-history-filter-banner": "all",
+            "tracker-history-filter-type": "all",
+            "tracker-history-filter-outcome": "all",
+            "tracker-history-filter-pity": "all",
+            "tracker-history-search": "",
+            "collection-filter-type": "all",
+            "collection-search-input": "",
+            "ga-scope-select": "all",
+        };
+        Object.entries(resetIds).forEach(([id, val]) => {
+            const el = document.getElementById(id);
+            if (el) el.value = val;
+        });
+
+        if (window._gachaAnalyticsState) {
+            window._gachaAnalyticsState.gameId = gameId;
+            window._gachaAnalyticsState.gachaType = "all";
+            window._gachaAnalyticsState.year = null;
+            window._gachaAnalyticsState.lastAnalytics = null;
+            window._gachaAnalyticsState.lastCross = null;
+        }
+    }
 
     // 1. Simulador
     const gameSelectHidden = document.getElementById("tab-gacha-game-select");
@@ -3435,39 +3675,65 @@ window.syncGachaGameFromHud = async function(gameId) {
     });
     if (gameSelectHidden) gameSelectHidden.value = gameId;
     if (window.gachaState) window.gachaState.gameId = gameId;
-
-    const charSelect = document.getElementById("tab-gacha-char-select");
-    const needsSimLoad = simChanged || !charSelect || charSelect.options.length <= 1;
-    if (isGachaActive && needsSimLoad && typeof window.loadGachaCharacters === "function") {
-        const bType = document.getElementById("tab-gacha-banner-type")?.value || window.gachaState?.bannerType || "character";
-        window.updateGachaLabels?.(gameId, bType);
-        await window.loadGachaCharacters(gameId, bType);
-        window.updateGachaGemConversion?.();
+    if (simChanged || force) {
+        const pityBadge = document.getElementById("gacha-pity-source-badge");
+        if (pityBadge) pityBadge.textContent = "";
     }
 
-    // 2. Forecast
+    const simView = document.getElementById("gacha-view-sim");
+    const isSimVisible = Boolean(simView && simView.classList.contains("active"));
+    const charSelect = document.getElementById("tab-gacha-char-select");
+    const needsSimLoad = simChanged || force || !charSelect || charSelect.options.length <= 1;
+
+    // 2. Forecast & Metas
     const fcChanged = window.forecastState?.gameId !== gameId;
     document.querySelectorAll(".forecast-game-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.game === gameId);
     });
     if (window.forecastState) window.forecastState.gameId = gameId;
-    const forecastView = document.getElementById("gacha-view-forecast");
-    if (isGachaActive && forecastView?.classList.contains("active") && fcChanged) {
-        const fcType = document.getElementById("forecast-banner-type")?.value || "character";
-        window.updateForecastRankLabels?.(gameId, fcType);
-        await window.loadForecastCharacters?.(gameId, fcType);
-        window.runGachaForecastCalculation?.();
-    }
 
-    // 3. Tracker
-    const trackerChanged = window.currentTrackerGame !== gameId;
+    // 3. Tracker, Analytics, Import & Coleção — dispara imediatamente sem bloquear pelo Simulador
     document.querySelectorAll(".tracker-game-btn").forEach(b => {
         b.classList.toggle("active", b.getAttribute("data-game") === gameId);
     });
     window.currentTrackerGame = gameId;
     const trackerView = document.getElementById("gacha-view-tracker");
-    if (isGachaActive && trackerView?.classList.contains("active") && trackerChanged) {
+    const analyticsView = document.getElementById("gacha-view-analytics");
+    const collectionView = document.getElementById("gacha-view-collection");
+    const importView = document.getElementById("gacha-view-import");
+    const forecastView = document.getElementById("gacha-view-forecast");
+
+    if (isGachaActive && trackerView?.classList.contains("active") && (shouldResetTracker || !trackerView.dataset.loadedOnce)) {
+        trackerView.dataset.loadedOnce = "true";
         window.switchGachaTrackerGame?.(gameId);
+    }
+    if (isGachaActive && analyticsView?.classList.contains("active") && shouldResetTracker) {
+        window.loadGachaAnalytics?.(gameId, { gachaType: "all", year: null });
+    }
+    if (isGachaActive && collectionView?.classList.contains("active") && shouldResetTracker) {
+        window.loadGachaCollection?.(gameId);
+    }
+    if (isGachaActive && importView?.classList.contains("active")) {
+        window.initGachaImportHub?.();
+        window.renderActiveGachaScript?.();
+    }
+    if (isGachaActive && forecastView?.classList.contains("active") && (fcChanged || force)) {
+        const fcType = document.getElementById("forecast-banner-type")?.value || "character";
+        window.updateForecastRankLabels?.(gameId, fcType);
+        window.loadForecastCharacters?.(gameId, fcType).then(() => window.runGachaForecastCalculation?.()).catch(() => {});
+        window.recalcQuickResources?.();
+        window.loadGachaGoals?.("all");
+    }
+
+    if (isGachaActive && needsSimLoad && typeof window.loadGachaCharacters === "function") {
+        const bType = document.getElementById("tab-gacha-banner-type")?.value || window.gachaState?.bannerType || "character";
+        window.updateGachaLabels?.(gameId, bType);
+        if (isSimVisible) {
+            await window.loadGachaCharacters(gameId, bType);
+            window.updateGachaGemConversion?.();
+        } else {
+            window.loadGachaCharacters(gameId, bType).then(() => window.updateGachaGemConversion?.()).catch(() => {});
+        }
     }
 };
 

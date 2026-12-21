@@ -14,11 +14,11 @@
 <script defer="" src="/static/vendor/html2canvas/html2canvas.min.js"></script>
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
 <link href="css/help_security.css?v=3.2" rel="stylesheet"/>
-<link href="css/gacha.css?v=3.1" rel="stylesheet"/>
-<link href="css/endgame_strategy.css?v=3.0" rel="stylesheet"/>
+<link href="css/gacha.css?v=4.3" rel="stylesheet"/>
+<link href="css/endgame_strategy.css?v=4.1" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.2" rel="stylesheet"/>
 <link href="style.css?v=43.0" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=5.0" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=5.1" rel="stylesheet"/>
 <link href="css/rpg_motion.css?v=2.4" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
@@ -159,7 +159,7 @@
 <i class="fa-solid fa-circle-question"></i>
 </sakuga-button>
 <sakuga-button class="hud-version-btn sk-xs" id="btn-check-updates" title="Verificar atualizações no GitHub" variant="secondary">
-<span class="version-badge" id="app-version-badge">v2.1.0</span>
+<span class="version-badge" id="app-version-badge">v2.2.0</span>
 </sakuga-button>
 </div>
 </div>
@@ -1380,24 +1380,492 @@
 <p data-i18n="gacha_banner_desc">10 mil simulações com Soft Pity real, projeção de tiros e metas de banners</p>
 </div>
 </div>
-<!-- Sub-Navegação da Aba Gacha -->
-<div class="game-subnav-bar" style="margin-top: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-<sakuga-tabs id="gacha-subnav-tabs" label="Modos do Simulador de Gacha" selected="0">
-<option data-i18n="gacha_subnav_sim" value="sim">Simulador de Gacha</option>
-<option data-i18n="gacha_subnav_forecast" value="forecast">Gacha Forecast (Banners Futuros)</option>
-<option data-i18n="gacha_subnav_goals" value="goals">Metas de Banners Salvas</option>
-<option data-i18n="gacha_subnav_tracker" value="tracker">Histórico Real &amp; Pity Oficial</option>
+<!-- Sub-Navegação da Aba Gacha (6 Sub-Abas) -->
+<div class="game-subnav-bar gacha-hub-subnav-bar">
+<sakuga-tabs id="gacha-subnav-tabs" label="Modos da Central de Gacha" selected="0">
+<option data-i18n="gacha_subnav_tracker" value="tracker">Histórico</option>
+<option data-i18n="gacha_subnav_analytics" value="analytics">Analytics &amp; Cruzamentos</option>
+<option data-i18n="gacha_subnav_collection" value="collection">Coleção</option>
+<option data-i18n="gacha_subnav_import" value="import">Importar &amp; Scripts</option>
+<option data-i18n="gacha_subnav_sim" value="sim">Simulador 10k</option>
+<option data-i18n="gacha_subnav_forecast" value="forecast">Forecast &amp; Metas</option>
 </sakuga-tabs>
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+<div class="gacha-subnav-badges">
+<span class="subnav-badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">UIGF v4</span>
 <span class="subnav-badge" data-i18n="gacha_subnav_forecast_badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">10k sim.</span>
 <span class="subnav-badge" id="gacha-goals-count-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">0</span>
-<span class="subnav-badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">UIGF</span>
-<sakuga-tooltip class="sk-inline-tip" label="Sobre o Simulador" text="Roda 10 mil simulações com Soft Pity real e garantia de 50/50.">?</sakuga-tooltip>
+<sakuga-tooltip class="sk-inline-tip" label="Sobre a Central de Gacha" text="Histórico local com pity real, percentis de sorte, scripts somente leitura e simulador 10k.">?</sakuga-tooltip>
 </div>
 </div>
-<!-- SUBVIEW 1: SIMULADOR RÁPIDO MONTE CARLO -->
-<div class="gacha-subview active" id="gacha-view-sim">
-<div class="gacha-dashboard-grid" style="margin-top: 14px;">
+<!-- SUBVIEW 1: HISTÓRICO REAL & ANALYTICS (PAIMON.MOE / STARDB) -->
+<div class="gacha-subview active" id="gacha-view-tracker">
+<div class="overview-card gacha-hub-card">
+<!-- Cabeçalho do Histórico -->
+<div class="tracker-topbar">
+<div>
+<h3 class="tracker-topbar-title">
+<i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="tracker_section_title">Histórico &amp; Pity Oficial</span>
+</h3>
+<span data-i18n="tracker_section_desc" class="tracker-topbar-desc">Pity real, 50/50, streaks e percentis calculados localmente.</span>
+</div>
+<div class="tracker-topbar-actions">
+<select class="tracker-select" id="tracker-uid-select" onchange="window.switchGachaTrackerUid && window.switchGachaTrackerUid(this.value)" style="display: none;" title="UID"></select>
+<div class="hud-synced-game-selector tracker-game-pills-inline">
+<sakuga-button class="filter-btn active tracker-game-btn sk-xs" data-game="hsr" onclick="window.switchGachaTrackerGame('hsr')" variant="secondary">HSR</sakuga-button>
+<sakuga-button class="filter-btn tracker-game-btn sk-xs" data-game="genshin" onclick="window.switchGachaTrackerGame('genshin')" variant="secondary">Genshin</sakuga-button>
+<sakuga-button class="filter-btn tracker-game-btn sk-xs" data-game="zzz" onclick="window.switchGachaTrackerGame('zzz')" variant="secondary">ZZZ</sakuga-button>
+</div>
+<sakuga-button class="sk-xs sk-accent-cyan" onclick="window.switchGachaTab && window.switchGachaTab('import')">
+<i class="fa-solid fa-rotate"></i> <span data-i18n="tracker_btn_go_sync">Sincronizar</span>
+</sakuga-button>
+<sakuga-button class="sk-xs" onclick="window.exportGachaLogFormat && window.exportGachaLogFormat('uigf4')" variant="secondary">
+<i class="fa-solid fa-file-export"></i> <span data-i18n="tracker_btn_export">Exportar</span>
+</sakuga-button>
+</div>
+</div>
+<!-- Faixa de KPIs Globais & Percentis de Sorte -->
+<div class="tracker-global-kpi-bar tracker-kpi-strip-5">
+<div class="tracker-global-kpi-cells tracker-kpi-grid-5">
+<div class="rpg-telemetry-cell is-accent">
+<span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_total_pulls">Tiros &amp; Moedas</span>
+<strong class="rpg-telemetry-val" id="tracker-stat-total-pulls">0</strong>
+</div>
+<div class="rpg-telemetry-cell is-gold">
+<span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_5stars">5★ Obtidos</span>
+<strong class="rpg-telemetry-val" id="tracker-stat-total-fives" style="color: #F5B82E;">0</strong>
+</div>
+<div class="rpg-telemetry-cell is-cyan">
+<span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_avg_pity">Média Pity 5★</span>
+<strong class="rpg-telemetry-val" id="tracker-stat-avg-pity" style="color: #38BDF8;">--</strong>
+<span class="tracker-kpi-sub-pill" id="tracker-stat-pity-pct"></span>
+</div>
+<div class="rpg-telemetry-cell is-green">
+<span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_winrate">Taxa 50/50 &amp; Streak</span>
+<strong class="rpg-telemetry-val" id="tracker-stat-winrate">--</strong>
+<span class="tracker-kpi-sub-pill" id="tracker-stat-streak"></span>
+</div>
+<div class="rpg-telemetry-cell is-amber">
+<span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_status">Status Principal</span>
+<strong class="rpg-telemetry-val" id="tracker-stat-main-status">--</strong>
+<span class="tracker-kpi-sub-pill" id="tracker-stat-cr-pill"></span>
+</div>
+</div>
+<span class="rpg-stamp is-cyan" id="tracker-luck-badge"><span data-i18n="tracker_no_data">Sem dados</span></span>
+</div>
+<!-- Grade Dinâmica de Banners (clicáveis para filtrar histórico abaixo) -->
+<div class="tracker-banners-grid" id="tracker-banners-container"></div>
+<!-- Painel de Gráficos SVG Offline (Colapsável) -->
+<details class="rpg-collapsible-log tracker-charts-panel" open="">
+<summary>
+<span class="tracker-log-summary-left">
+<i class="fa-solid fa-chart-column"></i>
+<span data-i18n="tracker_charts_title">Distribuição de Pity &amp; Pulls por Mês</span>
+</span>
+<i class="fa-solid fa-chevron-down rpg-log-chevron"></i>
+</summary>
+<div class="tracker-charts-grid">
+<div class="tracker-chart-box">
+<div class="tracker-chart-head">
+<span data-i18n="tracker_chart_pity_hist">Distribuição de Pity 5★</span>
+<span class="tracker-chart-hint" id="tracker-chart-pity-hint"></span>
+</div>
+<div class="tracker-svg-host" id="tracker-pity-histogram-svg"></div>
+</div>
+<div class="tracker-chart-box">
+<div class="tracker-chart-head">
+<span data-i18n="tracker_chart_monthly">Pulls por Mês</span>
+<span class="tracker-chart-hint" data-i18n="tracker_chart_monthly_hint">4★ / 5★ / Total</span>
+</div>
+<div class="tracker-svg-host" id="tracker-monthly-timeline-svg"></div>
+</div>
+</div>
+</details>
+<!-- Explorador Completo de Pulls (3★, 4★ e 5★) — Lista & Grade -->
+<details class="rpg-collapsible-log tracker-history-log" open="">
+<summary>
+<span class="tracker-log-summary-left">
+<i class="fa-solid fa-list-ul"></i>
+<span data-i18n="tracker_full_history_title">Explorador de Pulls (3★ / 4★ / 5★)</span>
+<span class="rpg-stamp is-muted" id="tracker-history-total-label"><span data-i18n="tracker_official_records_label">Registros locais</span></span>
+</span>
+<i class="fa-solid fa-chevron-down rpg-log-chevron"></i>
+</summary>
+<div class="tracker-history-body">
+<!-- Barra de Controles Avançada -->
+<div class="tracker-controls-bar">
+<div class="tracker-view-toggle" id="tracker-view-mode-toggle">
+<sakuga-button class="sk-xs active tracker-vm-btn" data-mode="list" onclick="window.setTrackerViewMode && window.setTrackerViewMode('list')" variant="secondary">
+<i class="fa-solid fa-table-list"></i> <span data-i18n="tracker_mode_list">Lista</span>
+</sakuga-button>
+<sakuga-button class="sk-xs tracker-vm-btn" data-mode="grid" onclick="window.setTrackerViewMode && window.setTrackerViewMode('grid')" variant="secondary">
+<i class="fa-solid fa-grip"></i> <span data-i18n="tracker_mode_grid">Grade</span>
+</sakuga-button>
+</div>
+<div class="tracker-rarity-toggles" id="tracker-rarity-toggles">
+<sakuga-button class="sk-xs tracker-rar-btn r5 active" data-rarity="5" onclick="window.toggleTrackerRarityFilter && window.toggleTrackerRarityFilter(5)" variant="secondary">5★</sakuga-button>
+<sakuga-button class="sk-xs tracker-rar-btn r4 active" data-rarity="4" onclick="window.toggleTrackerRarityFilter && window.toggleTrackerRarityFilter(4)" variant="secondary">4★</sakuga-button>
+<sakuga-button class="sk-xs tracker-rar-btn r3 active" data-rarity="3" onclick="window.toggleTrackerRarityFilter && window.toggleTrackerRarityFilter(3)" variant="secondary">3★</sakuga-button>
+</div>
+<select class="tracker-select" id="tracker-history-filter-banner" onchange="window.filterGachaTrackerHistory()">
+<option data-i18n="tracker_opt_all_banners" value="all">Todos os Banners</option>
+<option data-i18n="filter_character" value="character">Personagem</option>
+<option data-i18n="tracker_opt_weapon_event" value="weapon">Arma / Cone / Motor</option>
+<option data-i18n="tracker_opt_standard" value="standard">Padrão / Mochileiro</option>
+<option data-i18n="tracker_opt_beginner" value="beginner">Iniciante / Novatos</option>
+<option data-i18n="tracker_opt_collab" value="collab">Colaboração (Fate)</option>
+<option data-i18n="tracker_opt_bangboos" value="bangboo">Bangboos (ZZZ)</option>
+<option data-i18n="tracker_opt_chronicled" value="chronicled">Crônicas / Regional</option>
+</select>
+<select class="tracker-select" id="tracker-history-filter-type" onchange="window.filterGachaTrackerHistory()">
+<option data-i18n="tracker_type_all" value="all">Todos os Tipos</option>
+<option data-i18n="filter_character" value="character">Personagem</option>
+<option data-i18n="tracker_type_weapon" value="weapon">Arma / Cone / Motor</option>
+<option data-i18n="tracker_opt_bangboos" value="bangboo">Bangboo</option>
+</select>
+<select class="tracker-select" id="tracker-history-filter-outcome" onchange="window.filterGachaTrackerHistory()">
+<option data-i18n="tracker_outcome_all" value="all">Qualquer Resultado</option>
+<option value="win">50/50 Win</option>
+<option value="loss">50/50 Loss</option>
+<option data-i18n="gacha_opt_guaranteed_simple" value="guaranteed">Garantido</option>
+</select>
+<select class="tracker-select" id="tracker-history-filter-pity" onchange="window.filterGachaTrackerHistory()">
+<option data-i18n="tracker_pity_band_all" value="all">Qualquer Pity</option>
+<option data-i18n="tracker_pity_band_early" value="early">Early (1–30)</option>
+<option data-i18n="tracker_pity_band_mid" value="mid">Mid (31–Soft)</option>
+<option data-i18n="tracker_pity_band_soft" value="soft">Soft Pity</option>
+<option data-i18n="tracker_pity_band_hard" value="hard">Hard Pity</option>
+</select>
+<select class="tracker-select" id="tracker-history-sort" onchange="window.filterGachaTrackerHistory()">
+<option data-i18n="tracker_sort_newest" value="newest">Mais recentes</option>
+<option data-i18n="tracker_sort_oldest" value="oldest">Mais antigos</option>
+<option data-i18n="tracker_sort_pity_desc" value="pity_desc">Maior Pity</option>
+<option data-i18n="tracker_sort_pity_asc" value="pity_asc">Menor Pity</option>
+</select>
+<input class="tracker-search-input" data-i18n-placeholder="tracker_search_placeholder" id="tracker-history-search" oninput="window.debouncedTrackerSearch && window.debouncedTrackerSearch()" placeholder="Buscar item..." type="search"/>
+</div>
+<!-- Container de Resultados (Lista ou Grade) -->
+<div class="tracker-history-host" id="tracker-history-container"></div>
+<!-- Controles de Paginação -->
+<div class="tracker-history-pagination">
+<div class="tracker-pag-left">
+<sakuga-button class="secondary-btn sk-sm" id="tracker-history-prev-btn" onclick="window.paginateGachaHistory(-1)" variant="secondary">
+<i class="fa-solid fa-chevron-left"></i> <span data-i18n="tracker_btn_prev">Anterior</span>
+</sakuga-button>
+<div class="tracker-page-numbers" id="tracker-page-numbers"></div>
+<sakuga-button class="secondary-btn sk-sm" id="tracker-history-next-btn" onclick="window.paginateGachaHistory(1)" variant="secondary">
+<span data-i18n="tracker_btn_next">Próxima</span> <i class="fa-solid fa-chevron-right"></i>
+</sakuga-button>
+</div>
+<div class="tracker-pag-right">
+<span data-i18n="tracker_page_one" id="tracker-history-page-info" class="tracker-page-info">Página 1</span>
+<select class="tracker-select" id="tracker-history-page-size" onchange="window.changeTrackerPageSize && window.changeTrackerPageSize(this.value)">
+<option value="24">24 / pág</option>
+<option selected="" value="48">48 / pág</option>
+<option value="96">96 / pág</option>
+</select>
+</div>
+</div>
+</div>
+</details>
+</div>
+</div>
+<!-- SUBVIEW 2: ANALYTICS & CRUZAMENTOS (TELEMETRIA PROFUNDA) -->
+<div class="gacha-subview" id="gacha-view-analytics" style="display: none;">
+<div class="overview-card gacha-hub-card" id="gacha-analytics-body">
+<div class="tracker-topbar">
+<div>
+<h3 class="tracker-topbar-title"><i class="fa-solid fa-chart-line" style="color: var(--game-accent, #F5B82E);"></i> <span data-i18n="ga_title">Analytics &amp; Cruzamentos</span></h3>
+<span class="tracker-topbar-desc" data-i18n="ga_desc">Telemetria de pity, sabotadores 50/50, heatmap anual e cruzamento Gacha × RV × Endgame.</span>
+</div>
+<div class="tracker-topbar-actions">
+<select class="tracker-select" id="ga-scope-select" onchange="window.changeAnalyticsScope && window.changeAnalyticsScope(this.value)">
+<option data-i18n="tracker_opt_all_banners" value="all">Todos os Banners</option>
+<option data-i18n="filter_character" value="character">Personagem</option>
+<option data-i18n="tracker_opt_weapon_event" value="weapon">Arma / Cone / Motor</option>
+<option data-i18n="tracker_opt_standard" value="standard">Padrão / Mochileiro</option>
+</select>
+<sakuga-button class="sk-xs sk-accent-amber" onclick="window.openGachaCardExportModal && window.openGachaCardExportModal()">
+<i class="fa-solid fa-image"></i> <span data-i18n="ga_btn_export_card">Exportar Gacha Card HD</span>
+</sakuga-button>
+</div>
+</div>
+<!-- 1. Hall da Fama do RNG -->
+<div class="ga-hof-grid" id="ga-hall-of-fame"></div>
+<div class="ga-multi-box" id="ga-multi-sessions-list" style="display: none;"></div>
+<!-- 2. Evolução de Pity 5★ + Média Móvel -->
+<div class="tracker-chart-box ga-section-box">
+<div class="tracker-chart-head">
+<span data-i18n="ga_pity_timeline_title">Evolução do Pity 5★ &amp; Média Móvel (5)</span>
+<span class="tracker-chart-hint">Win · Loss · Garant. · MA5</span>
+</div>
+<div id="ga-pity-timeline-svg"></div>
+</div>
+<!-- 3. Radar 5 Eixos + Real vs Esperado -->
+<div class="ga-grid-2">
+<div class="tracker-chart-box">
+<div class="tracker-chart-head">
+<span data-i18n="ga_radar_title">Radar de Sorte (5 Eixos)</span>
+<span class="rpg-stamp is-cyan" id="ga-bench-verdict">—</span>
+</div>
+<div class="ga-radar-wrap" id="ga-luck-radar-svg"></div>
+</div>
+<div class="tracker-chart-box">
+<div class="tracker-chart-head">
+<span data-i18n="ga_bench_title">Real vs. Matemática Esperada</span>
+</div>
+<div id="ga-bench-table"></div>
+</div>
+</div>
+<!-- 4. Mural dos Sabotadores 50/50 -->
+<div class="tracker-chart-box ga-section-box">
+<div class="tracker-chart-head">
+<span data-i18n="ga_saboteurs_title">Mural dos Sabotadores do 50/50</span>
+</div>
+<div id="ga-5050-split-bar"></div>
+<div class="ga-sab-grid" id="ga-saboteurs-wall"></div>
+</div>
+<!-- 5. Heatmap Anual + Dia da Semana -->
+<div class="ga-grid-heat">
+<div class="tracker-chart-box">
+<div class="tracker-chart-head">
+<span data-i18n="ga_heatmap_title">Heatmap Anual de Invocações</span>
+<select class="tracker-select" id="ga-heatmap-year" onchange="window.changeHeatmapYear && window.changeHeatmapYear(this.value)"></select>
+</div>
+<div id="ga-heatmap-svg"></div>
+</div>
+<div class="tracker-chart-box">
+<div class="tracker-chart-head">
+<span data-i18n="ga_weekday_title">Por Dia da Semana</span>
+</div>
+<div id="ga-weekday-svg"></div>
+</div>
+</div>
+<!-- 6. Economia & Cashback + Analytics 4★ -->
+<div class="ga-grid-2">
+<div class="tracker-chart-box">
+<div class="tracker-chart-head">
+<span data-i18n="ga_economy_title">Economia &amp; Cashback por Mês</span>
+<span class="tracker-chart-hint" id="ga-cashback-total-lbl"></span>
+</div>
+<div id="ga-economy-svg"></div>
+</div>
+<div class="tracker-chart-box">
+<div class="tracker-chart-head">
+<span data-i18n="ga_four_star_title">Analytics 4★ &amp; Mais Pullados</span>
+</div>
+<div id="ga-4star-stats"></div>
+</div>
+</div>
+<!-- 7. Bloco Exclusivo: Cruzamento Gacha × RV × Endgame -->
+<div class="tracker-chart-box ga-section-box">
+<div class="tracker-chart-head">
+<span data-i18n="ga_cross_title">Cruzamento: Gacha × Builds (RV) × Endgame</span>
+<div class="tracker-view-toggle">
+<sakuga-button class="sk-xs ga-scatter-mode-btn active" data-mode="true" onclick="window.setRoiScatterMode && window.setRoiScatterMode('true')" variant="secondary">
+<span data-i18n="ga_cost_true">Custo Real</span>
+</sakuga-button>
+<sakuga-button class="sk-xs ga-scatter-mode-btn" data-mode="direct" onclick="window.setRoiScatterMode && window.setRoiScatterMode('direct')" variant="secondary">
+<span data-i18n="ga_cost_direct">Custo Direto</span>
+</sakuga-button>
+</div>
+</div>
+<div id="ga-roi-scatter-svg"></div>
+<div class="ga-deals-grid" id="ga-roi-highlights"></div>
+<div id="ga-roi-table" style="margin-top: 12px;"></div>
+</div>
+</div>
+</div>
+<!-- SUBVIEW 3: IMPORTAR & SCRIPTS (HUB COMPLETO) -->
+<div class="gacha-subview" id="gacha-view-import" style="display: none;">
+<div class="gacha-import-grid">
+<!-- Bloco 1: Sync Direto por URL Oficial -->
+<div class="overview-card gacha-hub-card">
+<h3 class="tracker-topbar-title"><i class="fa-solid fa-link"></i> <span data-i18n="import_url_title">Sincronizar por URL Oficial</span></h3>
+<p class="tracker-topbar-desc" data-i18n="import_url_desc">Cole a URL de getGachaLog. O authkey não é salvo nem exibido em logs.</p>
+<div class="gacha-url-input-wrap">
+<input autocomplete="off" class="search-input" data-i18n-placeholder="import_url_placeholder" id="gacha-sync-url-input" placeholder="https://public-operation-hkrpg-sg.hoyoverse.com/common/gacha_record/api/getGachaLog?..." spellcheck="false" type="password"/>
+<sakuga-button class="sk-xs" id="btn-toggle-sync-url-vis" onclick="window.toggleSyncUrlVisibility && window.toggleSyncUrlVisibility()" title="Mostrar/ocultar" variant="secondary">
+<i class="fa-solid fa-eye"></i>
+</sakuga-button>
+</div>
+<div class="gacha-url-options-row">
+<sakuga-checkbox checked="" id="gacha-sync-incremental-chk"><span data-i18n="import_incremental_lbl">Sync incremental (rápido)</span></sakuga-checkbox>
+</div>
+<div class="gacha-url-btn-row">
+<sakuga-button class="sk-sm sk-accent-cyan" id="btn-start-url-sync" onclick="window.startGachaUrlSync && window.startGachaUrlSync()">
+<i class="fa-solid fa-cloud-arrow-down"></i> <span data-i18n="import_btn_sync_url">Sincronizar Histórico</span>
+</sakuga-button>
+<sakuga-button class="sk-sm" id="btn-detect-local-url" onclick="window.detectLocalGachaUrl && window.detectLocalGachaUrl()" style="display: none;" variant="secondary">
+<i class="fa-solid fa-desktop"></i> <span data-i18n="import_btn_auto_detect">Auto-Detectar do Jogo neste PC</span>
+</sakuga-button>
+</div>
+<p class="tracker-micro-note" id="gacha-local-detect-note" style="display: none;">
+<i class="fa-solid fa-shield-halved"></i> <span data-i18n="import_local_detect_note">Lê apenas o cache web local em modo somente leitura, sem tocar no processo do jogo.</span>
+</p>
+<div class="gacha-sync-progress-box" id="gacha-sync-progress-box" style="display: none;">
+<div class="gacha-sync-progress-head">
+<span id="gacha-sync-progress-text">Preparando...</span>
+<strong id="gacha-sync-progress-pct">0%</strong>
+</div>
+<div class="tracker-pity-track"><div class="tracker-pity-fill" id="gacha-sync-progress-fill" style="transform: scaleX(0); background: #38BDF8;"></div></div>
+</div>
+</div>
+<!-- Bloco 2: Scripts Prontos (Somente Leitura) -->
+<div class="overview-card gacha-hub-card">
+<div class="gacha-scripts-head">
+<div>
+<h3 class="tracker-topbar-title"><i class="fa-solid fa-terminal"></i> <span data-i18n="import_scripts_title">Scripts Prontos (1 Clique)</span></h3>
+<p class="tracker-topbar-desc" data-i18n="import_scripts_desc">Código local e auditável. Nenhum script baixa arquivos da internet.</p>
+</div>
+<div class="gacha-region-toggle">
+<sakuga-button class="sk-xs active gacha-reg-btn" data-region="global" onclick="window.setScriptRegion && window.setScriptRegion('global')" variant="secondary">Global</sakuga-button>
+<sakuga-button class="sk-xs gacha-reg-btn" data-region="cn" onclick="window.setScriptRegion && window.setScriptRegion('cn')" variant="secondary">CN</sakuga-button>
+</div>
+</div>
+<div class="gacha-platform-tabs">
+<sakuga-button class="sk-xs active gacha-plat-btn" data-platform="windows" onclick="window.setScriptPlatform && window.setScriptPlatform('windows')" variant="secondary"><i class="fa-brands fa-windows"></i> PowerShell</sakuga-button>
+<sakuga-button class="sk-xs gacha-plat-btn" data-platform="linux" onclick="window.setScriptPlatform && window.setScriptPlatform('linux')" variant="secondary"><i class="fa-brands fa-linux"></i> Linux / Proton</sakuga-button>
+<sakuga-button class="sk-xs gacha-plat-btn" data-platform="mobile" onclick="window.setScriptPlatform && window.setScriptPlatform('mobile')" variant="secondary"><i class="fa-solid fa-mobile-screen"></i> Android / iOS</sakuga-button>
+</div>
+<ol class="gacha-steps-list">
+<li data-i18n="import_step_1">1. Abra o histórico de invocações dentro do jogo.</li>
+<li data-i18n="import_step_2">2. Copie e execute o comando abaixo (somente leitura).</li>
+<li data-i18n="import_step_3">3. Cole a URL copiada no campo ao lado e sincronize.</li>
+</ol>
+<pre class="gacha-script-code" id="gacha-script-code-box"></pre>
+<sakuga-button class="sk-sm sk-accent-amber" onclick="window.copyActiveGachaScript && window.copyActiveGachaScript()">
+<i class="fa-solid fa-copy"></i> <span data-i18n="import_btn_copy_script">Copiar Script</span>
+</sakuga-button>
+</div>
+</div>
+<!-- Bloco 3: Drag & Drop Multi-Formato, Exportação & Área de Perigo -->
+<div class="overview-card gacha-hub-card" style="margin-top: 14px;">
+<div class="gacha-file-hub-grid">
+<div>
+<h3 class="tracker-topbar-title"><i class="fa-solid fa-file-import"></i> <span data-i18n="import_file_title">Importar Arquivo</span></h3>
+<p class="tracker-topbar-desc" data-i18n="import_file_desc">UIGF v4/v3/v2, SRGF v1, Paimon.moe, StarDB/SRS, RNG.moe e CSV.</p>
+<div class="gacha-dropzone" id="gacha-import-dropzone" onclick="document.getElementById('gacha-tracker-file-input')?.click()">
+<i class="fa-solid fa-cloud-arrow-up"></i>
+<strong data-i18n="import_dropzone_title">Clique ou solte o arquivo JSON / CSV aqui</strong>
+<span data-i18n="import_dropzone_hint">Deduplicação automática preservando histórico &gt; 6 meses</span>
+</div>
+<input accept=".json,.csv" id="gacha-tracker-file-input" onchange="window.handleGachaLogFileImport(this)" style="display: none;" type="file"/>
+<div class="gacha-import-preview" id="gacha-import-preview-box" style="display: none;">
+<div class="gacha-import-preview-info" id="gacha-import-preview-info"></div>
+<div class="gacha-url-btn-row">
+<sakuga-button class="sk-xs sk-accent-emerald" onclick="window.confirmPendingGachaImport && window.confirmPendingGachaImport()">
+<i class="fa-solid fa-check"></i> <span data-i18n="import_btn_confirm">Confirmar Importação</span>
+</sakuga-button>
+<sakuga-button class="sk-xs" onclick="window.cancelPendingGachaImport && window.cancelPendingGachaImport()" variant="secondary">
+<span data-i18n="import_btn_cancel">Cancelar</span>
+</sakuga-button>
+</div>
+</div>
+</div>
+<div>
+<h3 class="tracker-topbar-title"><i class="fa-solid fa-file-export"></i> <span data-i18n="import_export_title">Exportar Backup</span></h3>
+<p class="tracker-topbar-desc" data-i18n="import_export_desc">Gere arquivos compatíveis com outras ferramentas ou planilhas.</p>
+<div class="gacha-export-btns">
+<sakuga-button class="sk-sm" onclick="window.exportGachaLogFormat && window.exportGachaLogFormat('uigf4')" variant="secondary">
+<i class="fa-solid fa-download"></i> UIGF v4 JSON
+</sakuga-button>
+<sakuga-button class="sk-sm" onclick="window.exportGachaLogFormat && window.exportGachaLogFormat('srgf')" variant="secondary">
+<i class="fa-solid fa-download"></i> SRGF v1 JSON
+</sakuga-button>
+<sakuga-button class="sk-sm" onclick="window.exportGachaLogFormat && window.exportGachaLogFormat('csv')" variant="secondary">
+<i class="fa-solid fa-file-csv"></i> CSV
+</sakuga-button>
+</div>
+<details class="rpg-collapsible-log gacha-danger-details">
+<summary>
+<span class="tracker-log-summary-left"><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i> <span data-i18n="import_danger_title">Área de Perigo</span></span>
+<i class="fa-solid fa-chevron-down rpg-log-chevron"></i>
+</summary>
+<div class="gacha-danger-body">
+<select class="tracker-select" id="gacha-delete-banner-select">
+<option data-i18n="import_del_all_banners" value="all">Todos os banners do jogo ativo</option>
+<option data-i18n="filter_character" value="character">Personagem</option>
+<option data-i18n="tracker_opt_weapon_event" value="weapon">Arma / Cone / Motor</option>
+<option data-i18n="tracker_opt_standard" value="standard">Padrão / Mochileiro</option>
+</select>
+<sakuga-button class="sk-xs sk-accent-danger" onclick="window.clearGachaLogHistory()">
+<i class="fa-solid fa-trash-can"></i> <span data-i18n="import_btn_clear">Apagar Histórico</span>
+</sakuga-button>
+</div>
+</details>
+</div>
+</div>
+</div>
+</div>
+<!-- SUBVIEW 3: COLEÇÃO DE DROPS -->
+<div class="gacha-subview" id="gacha-view-collection" style="display: none;">
+<div class="overview-card gacha-hub-card">
+<div class="tracker-topbar">
+<div>
+<h3 class="tracker-topbar-title"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="collection_title">Coleção de Drops</span></h3>
+<span class="tracker-topbar-desc" id="gacha-collection-summary-lbl">--</span>
+</div>
+<div class="tracker-controls-bar" style="margin: 0;">
+<div class="tracker-rarity-toggles" id="collection-rarity-toggles">
+<sakuga-button class="sk-xs col-rar-btn r5 active" data-rarity="5" onclick="window.toggleCollectionRarity && window.toggleCollectionRarity(5)" variant="secondary">5★</sakuga-button>
+<sakuga-button class="sk-xs col-rar-btn r4 active" data-rarity="4" onclick="window.toggleCollectionRarity && window.toggleCollectionRarity(4)" variant="secondary">4★</sakuga-button>
+<sakuga-button class="sk-xs col-rar-btn r3 active" data-rarity="3" onclick="window.toggleCollectionRarity && window.toggleCollectionRarity(3)" variant="secondary">3★</sakuga-button>
+</div>
+<select class="tracker-select" id="collection-filter-type" onchange="window.loadGachaCollection && window.loadGachaCollection()">
+<option data-i18n="tracker_type_all" value="all">Todos os Tipos</option>
+<option data-i18n="filter_character" value="character">Personagem</option>
+<option data-i18n="tracker_type_weapon" value="weapon">Arma / Cone / Motor</option>
+<option data-i18n="tracker_opt_bangboos" value="bangboo">Bangboo</option>
+</select>
+<input class="tracker-search-input" data-i18n-placeholder="tracker_search_placeholder" id="collection-search-input" oninput="window.debouncedCollectionSearch && window.debouncedCollectionSearch()" placeholder="Buscar item..." type="search"/>
+<sakuga-button class="sk-xs sk-accent-amber" id="btn-export-collection-card" onclick="window.openCollectionCardExportModal && window.openCollectionCardExportModal()">
+<i class="fa-solid fa-image"></i> <span data-i18n="collection_btn_export">Exportar Coleção HD</span>
+</sakuga-button>
+</div>
+</div>
+<div class="gacha-collection-grid" id="gacha-collection-grid"></div>
+</div>
+</div>
+<!-- SUBVIEW 4: SIMULADOR RÁPIDO MONTE CARLO & ROADMAP -->
+<div class="gacha-subview" id="gacha-view-sim" style="display: none;">
+<div class="ga-sim-mode-bar">
+<div class="tracker-view-toggle">
+<sakuga-button class="sk-xs ga-sim-mode-btn active" data-mode="single" onclick="window.setSimMode && window.setSimMode('single')" variant="secondary">
+<i class="fa-solid fa-bullseye"></i> <span data-i18n="sim_mode_single">Alvo Único</span>
+</sakuga-button>
+<sakuga-button class="sk-xs ga-sim-mode-btn" data-mode="roadmap" onclick="window.setSimMode && window.setSimMode('roadmap')" variant="secondary">
+<i class="fa-solid fa-route"></i> <span data-i18n="sim_mode_roadmap">Roadmap (Fila)</span>
+</sakuga-button>
+</div>
+</div>
+<div class="overview-card gacha-hub-card" id="gacha-roadmap-panel" style="display: none;">
+<div class="tracker-topbar">
+<div>
+<h3 class="tracker-topbar-title"><i class="fa-solid fa-route" style="color: var(--game-accent, #F5B82E);"></i> <span data-i18n="roadmap_title">Simulador Multi-Alvo (Fila de Banners)</span></h3>
+<span class="tracker-topbar-desc" data-i18n="roadmap_desc">Monte 2 a 4 alvos propagando pity, garantido, renda e cashback.</span>
+</div>
+<sakuga-button class="sk-xs" onclick="window.addRoadmapTarget && window.addRoadmapTarget()" variant="secondary">
+<i class="fa-solid fa-plus"></i> <span data-i18n="roadmap_btn_add">Adicionar Alvo</span>
+</sakuga-button>
+</div>
+<div class="ga-roadmap-settings">
+<label class="gacha-qcalc-field"><span data-i18n="roadmap_initial_pulls">Tiros atuais</span><input class="search-input" id="rm-initial-pulls" min="0" type="number" value="120"/></label>
+<label class="gacha-qcalc-field"><span data-i18n="roadmap_monthly_income">Renda/mês (tiros)</span><input class="search-input" id="rm-monthly-income" min="0" type="number" value="60"/></label>
+<label class="gacha-qcalc-field"><span data-i18n="roadmap_char_pity">Pity Pers.</span><input class="search-input" id="rm-char-pity" max="89" min="0" type="number" value="0"/></label>
+<label class="gacha-qcalc-field"><span data-i18n="roadmap_weap_pity">Pity Arma</span><input class="search-input" id="rm-weap-pity" max="79" min="0" type="number" value="0"/></label>
+</div>
+<div class="gacha-url-options-row">
+<sakuga-checkbox checked="" id="rm-char-guar"><span data-i18n="roadmap_char_guar">Pers. garantido</span></sakuga-checkbox>
+<sakuga-checkbox id="rm-weap-guar"><span data-i18n="roadmap_weap_guar">Arma garantida</span></sakuga-checkbox>
+<sakuga-checkbox checked="" id="rm-include-cb"><span data-i18n="roadmap_include_cb">Incluir cashback automático</span></sakuga-checkbox>
+</div>
+<div id="rm-targets-list" class="ga-roadmap-targets"></div>
+<sakuga-button class="sk-sm sk-accent-amber" onclick="window.runRoadmapSimulation && window.runRoadmapSimulation()">
+<i class="fa-solid fa-dice"></i> <span data-i18n="roadmap_btn_run">Simular Fila (10k)</span>
+</sakuga-button>
+<div id="rm-results-box" class="ga-roadmap-results"></div>
+</div>
+<div class="gacha-dashboard-grid" id="gacha-single-sim-grid" style="margin-top: 14px;">
 <!-- COLUNA ESQUERDA: CONFIGURAÇÕES E SELEÇÃO DE PERSONAGEM -->
 <div class="overview-card" style="margin-top: 0;">
 <!-- Selector Pill de Jogo -->
@@ -1551,8 +2019,11 @@
 <div class="gacha-form-field">
 <div class="gacha-pity-label-row">
 <label data-i18n="gacha_pity_title" id="lbl-gacha-pity-title" style="font-size: 12px; color: #9BA1AE;">Pity Atual (0-89):</label>
-<span data-i18n="gacha_pity_synced_badge" id="gacha-pity-source-badge" style="font-size: 10px; color: #38bdf8; font-weight: 600;">Sincronizado da Conta</span>
+<sakuga-button class="sk-xs sk-accent-cyan" id="btn-use-synced-pity" onclick="window.applySyncedPityToSimulator && window.applySyncedPityToSimulator()" variant="secondary">
+<i class="fa-solid fa-rotate"></i> <span data-i18n="gacha_btn_use_pity">Usar meu Pity Atual</span>
+</sakuga-button>
 </div>
+<span data-i18n="gacha_pity_synced_badge" id="gacha-pity-source-badge" style="font-size: 10px; color: #38bdf8; font-weight: 600; display: block; margin-top: 2px;">Sincronizado da Conta</span>
 <sakuga-input class="sk-num-input" id="tab-gacha-pity" inputmode="numeric" label="Pity Atual" max="89" min="0" style="margin-top: 4px;" type="text" value="0"/>
 </div>
 <div class="gacha-form-field">
@@ -1632,9 +2103,47 @@
 </div>
 </div>
 </div>
-<!-- SUBVIEW 2: GACHA FORECAST & PLANEJADOR DE BANNERS FUTUROS -->
+<!-- SUBVIEW 5: FORECAST, CALCULADORA RÁPIDA & METAS SALVAS -->
 <div class="gacha-subview" id="gacha-view-forecast" style="display: none; margin-top: 14px;">
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px;">
+<!-- Calculadora Rápida de Recursos / Cashback -->
+<div class="overview-card gacha-quick-calc-card">
+<div class="gacha-quick-calc-head">
+<h3 class="tracker-topbar-title"><i class="fa-solid fa-coins" style="color: #fbbf24;"></i> <span data-i18n="qcalc_title">Calculadora Rápida de Recursos</span></h3>
+<div class="gacha-quick-calc-total">
+<span data-i18n="qcalc_total_lbl">Total:</span>
+<strong id="qcalc-total-pulls">0</strong>
+<span data-i18n="qcalc_pulls_unit">tiros</span>
+<span class="ga-cb-est-pill" id="qcalc-cb-est"></span>
+</div>
+</div>
+<div class="gacha-quick-calc-grid">
+<label class="gacha-qcalc-field">
+<span data-i18n="qcalc_currency">Gemas / Jades / Policromos</span>
+<input class="search-input" id="qcalc-currency" min="0" oninput="window.recalcQuickResources && window.recalcQuickResources()" type="number" value="0"/>
+</label>
+<label class="gacha-qcalc-field">
+<span data-i18n="qcalc_tickets">Tickets</span>
+<input class="search-input" id="qcalc-tickets" min="0" oninput="window.recalcQuickResources && window.recalcQuickResources()" type="number" value="0"/>
+</label>
+<label class="gacha-qcalc-field">
+<span data-i18n="qcalc_cashback">Brilho / Poeira / Sinal</span>
+<input class="search-input" id="qcalc-cashback" min="0" oninput="window.recalcQuickResources && window.recalcQuickResources()" type="number" value="0"/>
+</label>
+<label class="gacha-qcalc-field">
+<span data-i18n="qcalc_pass_days">Dias de Bênção / Passe</span>
+<input class="search-input" id="qcalc-pass-days" min="0" oninput="window.recalcQuickResources && window.recalcQuickResources()" type="number" value="0"/>
+</label>
+</div>
+<div class="gacha-quick-calc-actions">
+<sakuga-button class="sk-xs sk-accent-amber" onclick="window.sendQuickResourcesToSim && window.sendQuickResourcesToSim()">
+<i class="fa-solid fa-dice"></i> <span data-i18n="qcalc_send_sim">Enviar para Simulador</span>
+</sakuga-button>
+<sakuga-button class="sk-xs sk-accent-emerald" onclick="window.applyQuickResourcesToForecast && window.applyQuickResourcesToForecast()" variant="secondary">
+<i class="fa-solid fa-arrow-down"></i> <span data-i18n="qcalc_apply_goal">Aplicar na Meta</span>
+</sakuga-button>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; margin-top: 14px;">
 <!-- PAINEL DE CONFIGURAÇÃO DO FORECAST -->
 <div class="overview-card" style="margin-top: 0; background: #16181C; border: 1px solid rgba(245, 158, 11, 0.25);">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
@@ -1810,9 +2319,8 @@
 </div>
 </div>
 </div>
-</div>
-<!-- SUBVIEW 3: LISTA DE METAS SALVAS -->
-<div class="gacha-subview" id="gacha-view-goals" style="display: none; margin-top: 14px;">
+<!-- SEÇÃO INTEGRADA: METAS DE BANNERS SALVAS -->
+<div id="gacha-view-goals" style="margin-top: 16px;">
 <div class="overview-card" style="margin-top: 0;">
 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
 <div>
@@ -1821,7 +2329,7 @@
 </h3>
 <span data-i18n="goals_section_desc" style="font-size: 12px; color: var(--text-muted);">Acompanhe o progresso das suas metas planejadas para cada jogo.</span>
 </div>
-<div style="display: flex; gap: 6px;">
+<div style="display: flex; gap: 6px; flex-wrap: wrap;">
 <sakuga-button class="filter-btn active goals-game-btn sk-xs" data-game="all" data-i18n="goals_filter_all_games" variant="secondary">Todos os Jogos</sakuga-button>
 <sakuga-button class="filter-btn goals-game-btn sk-xs" data-game="genshin" variant="secondary">Genshin</sakuga-button>
 <sakuga-button class="filter-btn goals-game-btn sk-xs" data-game="hsr" variant="secondary">HSR</sakuga-button>
@@ -1835,114 +2343,6 @@
 </div>
 </div>
 </div>
-</div>
-<!-- SUBVIEW 4: RASTREADOR REAL DE TIROS & PITY OFICIAL (ETAPA 8) -->
-<div class="gacha-subview" id="gacha-view-tracker" style="display: none; margin-top: 14px;">
-<div class="overview-card" style="margin-top: 0;">
-<!-- Barra Superior de Controle do Rastreador -->
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 14px;">
-<div>
-<h3 style="margin: 0; color: #38bdf8; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px;">
-<i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="tracker_section_title">Rastreador Oficial de Histórico &amp; Pity Real</span>
-</h3>
-<span data-i18n="tracker_section_desc" style="font-size: 12px; color: var(--text-muted);">Acompanhe seu Pity atual, status do 50/50 e estatísticas reais de sorte importadas dos logs oficiais (UIGF / SRGF).</span>
-</div>
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-<!-- Seletor de Jogo -->
-<div class="hud-synced-game-selector" style="display: flex; gap: 4px; background: rgba(0,0,0,0.4); padding: 3px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">
-<sakuga-button class="filter-btn active tracker-game-btn sk-xs" data-game="hsr" onclick="window.switchGachaTrackerGame('hsr')" variant="secondary">HSR</sakuga-button>
-<sakuga-button class="filter-btn tracker-game-btn sk-xs" data-game="genshin" onclick="window.switchGachaTrackerGame('genshin')" variant="secondary">Genshin</sakuga-button>
-<sakuga-button class="filter-btn tracker-game-btn sk-xs" data-game="zzz" onclick="window.switchGachaTrackerGame('zzz')" variant="secondary">ZZZ</sakuga-button>
-</div>
-<!-- Ações de Importar e Exportar -->
-<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-<input accept=".json" id="gacha-tracker-file-input" onchange="window.handleGachaLogFileImport(this)" style="display: none;" type="file"/>
-<sakuga-button class="sk-xs sk-accent-cyan" onclick="document.getElementById('gacha-tracker-file-input').click()">
-<i class="fa-solid fa-file-import"></i> <span data-i18n="tracker_btn_import_uigf">Importar UIGF / JSON</span>
-</sakuga-button>
-<sakuga-button class="sk-xs" onclick="window.exportGachaLogUIGF()" variant="secondary">
-<i class="fa-solid fa-file-export"></i> <span data-i18n="tracker_btn_backup_uigf">Backup UIGF</span>
-</sakuga-button>
-<sakuga-button class="sk-xs sk-accent-danger" onclick="window.clearGachaLogHistory()" title="Limpar histórico deste jogo" variant="secondary">
-<i class="fa-solid fa-trash-can"></i>
-</sakuga-button>
-</div>
-</div>
-</div>
-<!-- Card de Resumo de Sorte Global -->
-<div class="tracker-global-kpi-bar">
-<div class="tracker-global-kpi-cells">
-<div class="rpg-telemetry-cell is-accent">
-<span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_total_pulls">Total de Invocações Registradas</span>
-<strong class="rpg-telemetry-val" id="tracker-stat-total-pulls">0</strong>
-</div>
-<div class="rpg-telemetry-cell is-gold">
-<span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_5stars">5★ Conquistados</span>
-<strong class="rpg-telemetry-val" id="tracker-stat-total-fives" style="color: #F5B82E;">0</strong>
-</div>
-<div class="rpg-telemetry-cell is-cyan">
-<span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_avg_pity">Pity Médio por 5★</span>
-<strong class="rpg-telemetry-val" id="tracker-stat-avg-pity" style="color: #38BDF8;">--</strong>
-</div>
-</div>
-<span class="rpg-stamp is-cyan" id="tracker-luck-badge"><span data-i18n="tracker_no_data">Sem dados</span></span>
-</div>
-<!-- Grade Dinâmica dos Banners do Jogo Atual (Personagem, Arma, Mochileiro, Iniciante, Collab, Bangboos) -->
-<div class="tracker-banners-grid" id="tracker-banners-container">
-<!-- Renderizado dinamicamente via JS de acordo com o jogo (Genshin, HSR ou ZZZ) -->
-</div>
-<!-- Seção: Histórico Completo de Invocações (Colapsável) -->
-<details class="rpg-collapsible-log tracker-history-log" open="">
-<summary>
-<span class="tracker-log-summary-left">
-<i class="fa-solid fa-clock-rotate-left"></i>
-<span data-i18n="tracker_full_history_title">Histórico Completo de Invocações</span>
-<span class="rpg-stamp is-muted" id="tracker-history-total-label"><span data-i18n="tracker_official_records_label">Registros oficiais sincronizados</span></span>
-</span>
-<i class="fa-solid fa-chevron-down rpg-log-chevron"></i>
-</summary>
-<div class="tracker-history-body">
-<!-- Filtros de Banner e Raridade -->
-<div class="tracker-history-filters">
-<label class="tracker-filter-field">
-<span data-i18n="tracker_lbl_banner">Banner:</span>
-<select class="tracker-select" id="tracker-history-filter-banner" onchange="window.filterGachaTrackerHistory()">
-<option data-i18n="tracker_opt_all_banners" value="all">Todos os Banners</option>
-<option data-i18n="filter_character" value="character">Personagem</option>
-<option data-i18n="tracker_opt_weapon_event" value="weapon">Arma / Cone / Motor</option>
-<option data-i18n="tracker_opt_standard" value="standard">Padrão / Mochileiro</option>
-<option data-i18n="tracker_opt_beginner" value="beginner">Iniciante / Novatos</option>
-<option data-i18n="tracker_opt_collab" value="collab">Colaboração (Fate)</option>
-<option data-i18n="tracker_opt_bangboos" value="bangboo">Bangboos (ZZZ)</option>
-<option data-i18n="tracker_opt_chronicled" value="chronicled">Crônicas / Regional</option>
-</select>
-</label>
-<label class="tracker-filter-field">
-<span data-i18n="tracker_lbl_rarity">Raridade:</span>
-<select class="tracker-select" id="tracker-history-filter-rarity" onchange="window.filterGachaTrackerHistory()">
-<option data-i18n="tracker_opt_all_rarities" value="all">Todas as Raridades</option>
-<option data-i18n="tracker_opt_5star" value="5">⭐⭐⭐⭐⭐ (5 Estrelas)</option>
-<option data-i18n="tracker_opt_4star" value="4">⭐⭐⭐⭐ (4 Estrelas)</option>
-<option data-i18n="tracker_opt_3star" value="3">⭐⭐⭐ (3 Estrelas)</option>
-</select>
-</label>
-</div>
-<!-- Tabela / Lista de Histórico de Tiros com Miniaturas -->
-<div id="tracker-history-container" style="min-height: 160px;">
-<!-- Carregado via JS -->
-</div>
-<!-- Controles de Paginação -->
-<div class="tracker-history-pagination">
-<sakuga-button class="secondary-btn sk-sm" id="tracker-history-prev-btn" onclick="window.paginateGachaHistory(-1)" variant="secondary">
-<i class="fa-solid fa-chevron-left"></i> <span data-i18n="tracker_btn_prev">Anterior</span>
-</sakuga-button>
-<span data-i18n="tracker_page_one" id="tracker-history-page-info" class="tracker-page-info">Página 1</span>
-<sakuga-button class="secondary-btn sk-sm" id="tracker-history-next-btn" onclick="window.paginateGachaHistory(1)" variant="secondary">
-<span data-i18n="tracker_btn_next">Próxima</span> <i class="fa-solid fa-chevron-right"></i>
-</sakuga-button>
-</div>
-</div>
-</details>
 </div>
 </div>
 </section>
@@ -3910,6 +4310,58 @@
 <script src="/static/vendor/sakuga-vfx/toast.js"></script>
 <script src="/static/vendor/sakuga-vfx/tooltip.js"></script>
 <!-- JavaScript Lógica do Frontend Modularizado (ES6 Native Modules) -->
-<script src="js/app.js?v=70.2" type="module"></script>
+<!-- MODAL EXPORTADOR GACHA CARD HD (2400 × 1350) -->
+<div class="modal-overlay" id="modal-gacha-card-export" onclick="if(event.target===this) window.closeGachaCardExportModal && window.closeGachaCardExportModal();" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(9, 10, 13, 0.88); z-index: 9999; justify-content: center; align-items: center;">
+<div class="modal-card-content gacha-export-modal-card">
+<div class="modal-card-header">
+<h3 data-i18n="ga_card_modal_title" id="ga-card-modal-title-el" style="margin: 0; font-size: 16px; color: #F2F4F8;">Gacha Card HD (2400×1350)</h3>
+<sakuga-button class="sk-xs" id="btn-close-gacha-card-export" onclick="window.closeGachaCardExportModal && window.closeGachaCardExportModal()" variant="secondary"><i class="fa-solid fa-xmark"></i></sakuga-button>
+</div>
+<div class="modal-card-body">
+<canvas id="gacha-export-canvas" class="gacha-export-canvas"></canvas>
+<div class="gacha-export-modal-actions">
+<span class="ga-muted" id="gacha-export-status"></span>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<sakuga-button class="sk-sm sk-accent-cyan" onclick="window.copyGachaCardToClipboard && window.copyGachaCardToClipboard()" variant="secondary">
+<i class="fa-brands fa-discord"></i> <span data-i18n="ga_card_btn_copy">Copiar para Discord</span>
+</sakuga-button>
+<sakuga-button class="sk-sm sk-accent-amber" onclick="window.downloadGachaCardPng && window.downloadGachaCardPng()">
+<i class="fa-solid fa-download"></i> <span data-i18n="ga_card_btn_download">Baixar PNG</span>
+</sakuga-button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- MODAL EXPORTADOR ENDGAME CLEAR CARD HD (2400 × 1350) -->
+<div class="modal-overlay" id="modal-endgame-card-export" onclick="if(event.target===this) window.closeEndgameCardExportModal && window.closeEndgameCardExportModal();" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(9, 10, 13, 0.88); z-index: 9999; justify-content: center; align-items: center;">
+<div class="modal-card-content gacha-export-modal-card endgame-export-modal-card">
+<div class="modal-card-header">
+<div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+<h3 data-i18n="eg_card_modal_title" id="eg-card-modal-title-el" style="margin: 0; font-size: 16px; color: #F2F4F8;">Endgame Clear Card HD (2400×1350)</h3>
+<div class="eg-export-mode-toggle">
+<sakuga-button class="sk-xs active" data-eg-export-mode="single" onclick="window.switchEndgameExportMode && window.switchEndgameExportMode('single')" variant="secondary"><span data-i18n="eg_card_mode_single">Modo Atual</span></sakuga-button>
+<sakuga-button class="sk-xs" data-eg-export-mode="dossier" onclick="window.switchEndgameExportMode && window.switchEndgameExportMode('dossier')" variant="secondary"><span data-i18n="eg_card_mode_dossier">Dossiê Completo</span></sakuga-button>
+</div>
+</div>
+<sakuga-button class="sk-xs" id="btn-close-endgame-card-export" onclick="window.closeEndgameCardExportModal && window.closeEndgameCardExportModal()" variant="secondary"><i class="fa-solid fa-xmark"></i></sakuga-button>
+</div>
+<div class="modal-card-body">
+<canvas class="gacha-export-canvas" id="endgame-export-canvas"></canvas>
+<div class="gacha-export-modal-actions">
+<span class="ga-muted" id="endgame-export-status"></span>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<sakuga-button class="sk-sm sk-accent-cyan" onclick="window.copyEndgameCardToClipboard && window.copyEndgameCardToClipboard()" variant="secondary">
+<i class="fa-brands fa-discord"></i> <span data-i18n="ga_card_btn_copy">Copiar para Discord</span>
+</sakuga-button>
+<sakuga-button class="sk-sm sk-accent-amber" onclick="window.downloadEndgameCardPng && window.downloadEndgameCardPng()">
+<i class="fa-solid fa-download"></i> <span data-i18n="ga_card_btn_download">Baixar PNG</span>
+</sakuga-button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script src="js/app.js?v=71.1" type="module"></script>
 </body>
 </html>

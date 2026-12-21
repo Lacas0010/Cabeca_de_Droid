@@ -1,0 +1,3761 @@
+{
+  "game_id": "zzz",
+  "updated_at": "2026-12-21T14:46:02.322857+00:00",
+  "source": "Enka ZZZ Avatars + Enka ZZZ W-Engines",
+  "standard_5stars": [
+    "grace",
+    "koleda",
+    "lycaon",
+    "n 11",
+    "nekomata",
+    "rina",
+    "soldado 11",
+    "soldier 11"
+  ],
+  "items": {
+    "char_1011": {
+      "item_id": "1011",
+      "name_pt": "Anby",
+      "name_en": "Anby",
+      "aliases": [
+        "anby",
+        "avatar_female_size02_anbi"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle01.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole01.png"
+    },
+    "char_1021": {
+      "item_id": "1021",
+      "name_pt": "Nekomata",
+      "name_en": "Nekomata",
+      "aliases": [
+        "avatar_female_size01_tsubaki",
+        "nekomata"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": true,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle11.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole11.png"
+    },
+    "char_1031": {
+      "item_id": "1031",
+      "name_pt": "Nicole",
+      "name_en": "Nicole",
+      "aliases": [
+        "avatar_female_size02_nostradamus",
+        "nicole"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle12.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole12.png"
+    },
+    "char_1041": {
+      "item_id": "1041",
+      "name_pt": "N.º 11",
+      "name_en": "Soldier 11",
+      "aliases": [
+        "avatar_female_size02_longinus",
+        "n 11",
+        "n.º 11",
+        "soldier 11"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": true,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle05.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole05.png"
+    },
+    "char_1051": {
+      "item_id": "1051",
+      "name_pt": "Yidhari",
+      "name_en": "Yidhari",
+      "aliases": [
+        "avatar_female_size03_yidhari",
+        "yidhari"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle52.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole52.png"
+    },
+    "char_1061": {
+      "item_id": "1061",
+      "name_pt": "Corin",
+      "name_en": "Corin",
+      "aliases": [
+        "avatar_female_size01_corin",
+        "corin"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle09.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole09.png"
+    },
+    "char_1071": {
+      "item_id": "1071",
+      "name_pt": "Caesar",
+      "name_en": "Caesar",
+      "aliases": [
+        "avatar_female_size03_caesar",
+        "caesar"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle25.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole25.png"
+    },
+    "char_1081": {
+      "item_id": "1081",
+      "name_pt": "Billy",
+      "name_en": "Billy",
+      "aliases": [
+        "avatar_male_size03_billy",
+        "billy"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle10.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole10.png"
+    },
+    "char_1091": {
+      "item_id": "1091",
+      "name_pt": "Miyabi",
+      "name_en": "Miyabi",
+      "aliases": [
+        "avatar_female_size02_unagi",
+        "miyabi"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle13.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole13.png"
+    },
+    "char_1101": {
+      "item_id": "1101",
+      "name_pt": "Koleda",
+      "name_en": "Koleda",
+      "aliases": [
+        "avatar_female_size01_ookumamari",
+        "koleda"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Stun",
+      "is_standard": true,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle14.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole14.png"
+    },
+    "char_1111": {
+      "item_id": "1111",
+      "name_pt": "Anton",
+      "name_en": "Anton",
+      "aliases": [
+        "anton",
+        "avatar_male_size03_anton"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle15.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole15.png"
+    },
+    "char_1121": {
+      "item_id": "1121",
+      "name_pt": "Ben",
+      "name_en": "Ben",
+      "aliases": [
+        "avatar_male_size03_ben",
+        "ben"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle16.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole16.png"
+    },
+    "char_1131": {
+      "item_id": "1131",
+      "name_pt": "Soukaku",
+      "name_en": "Soukaku",
+      "aliases": [
+        "avatar_female_size01_aokaku",
+        "soukaku"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle17.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole17.png"
+    },
+    "char_1141": {
+      "item_id": "1141",
+      "name_pt": "Lycaon",
+      "name_en": "Lycaon",
+      "aliases": [
+        "avatar_male_size03_lycaon",
+        "lycaon"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Stun",
+      "is_standard": true,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle18.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole18.png"
+    },
+    "char_1151": {
+      "item_id": "1151",
+      "name_pt": "Lucy",
+      "name_en": "Lucy",
+      "aliases": [
+        "avatar_female_size01_lucy",
+        "lucy"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle27.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole27.png"
+    },
+    "char_1161": {
+      "item_id": "1161",
+      "name_pt": "Lighter",
+      "name_en": "Lighter",
+      "aliases": [
+        "avatar_male_size02_lighter",
+        "lighter"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle26.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole26.png"
+    },
+    "char_1171": {
+      "item_id": "1171",
+      "name_pt": "Burnice",
+      "name_en": "Burnice",
+      "aliases": [
+        "avatar_female_size02_burnice",
+        "burnice"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle32.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole32.png"
+    },
+    "char_1181": {
+      "item_id": "1181",
+      "name_pt": "Grace",
+      "name_en": "Grace",
+      "aliases": [
+        "avatar_female_size03_lisa",
+        "grace"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": true,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle20.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole20.png"
+    },
+    "char_1191": {
+      "item_id": "1191",
+      "name_pt": "Ellen",
+      "name_en": "Ellen",
+      "aliases": [
+        "avatar_female_size02_ellen",
+        "ellen"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle21.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole21.png"
+    },
+    "char_1201": {
+      "item_id": "1201",
+      "name_pt": "Harumasa",
+      "name_en": "Harumasa",
+      "aliases": [
+        "avatar_male_size01_harumasa",
+        "harumasa"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle35.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole35.png"
+    },
+    "char_1211": {
+      "item_id": "1211",
+      "name_pt": "Rina",
+      "name_en": "Rina",
+      "aliases": [
+        "avatar_female_size03_rina",
+        "rina"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Support",
+      "is_standard": true,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle22.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole22.png"
+    },
+    "char_1221": {
+      "item_id": "1221",
+      "name_pt": "Yanagi",
+      "name_en": "Yanagi",
+      "aliases": [
+        "avatar_female_size03_yanagi",
+        "yanagi"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle31.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole31.png"
+    },
+    "char_1241": {
+      "item_id": "1241",
+      "name_pt": "Zhu Yuan",
+      "name_en": "Zhu Yuan",
+      "aliases": [
+        "avatar_female_size03_zhuyuan",
+        "zhu yuan"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle23.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole23.png"
+    },
+    "char_1251": {
+      "item_id": "1251",
+      "name_pt": "Qingyi",
+      "name_en": "Qingyi",
+      "aliases": [
+        "avatar_female_size01_qingyi",
+        "qingyi"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle29.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole29.png"
+    },
+    "char_1261": {
+      "item_id": "1261",
+      "name_pt": "Jane",
+      "name_en": "Jane",
+      "aliases": [
+        "avatar_female_size03_janedoe",
+        "jane"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle24.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole24.png"
+    },
+    "char_1271": {
+      "item_id": "1271",
+      "name_pt": "Seth",
+      "name_en": "Seth",
+      "aliases": [
+        "avatar_male_size01_seth",
+        "seth"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle30.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole30.png"
+    },
+    "char_1281": {
+      "item_id": "1281",
+      "name_pt": "Piper",
+      "name_en": "Piper",
+      "aliases": [
+        "avatar_female_size01_clara",
+        "piper"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle28.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole28.png"
+    },
+    "char_1291": {
+      "item_id": "1291",
+      "name_pt": "Hugo",
+      "name_en": "Hugo",
+      "aliases": [
+        "avatar_male_size02_hugovlad",
+        "hugo"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle42.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole42.png"
+    },
+    "char_1301": {
+      "item_id": "1301",
+      "name_pt": "Orfeu & Magus",
+      "name_en": "Orphie & Magus",
+      "aliases": [
+        "avatar_female_size02_brujas",
+        "orfeu & magus",
+        "orfeu magus",
+        "orphie & magus",
+        "orphie magus"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle49.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole49.png"
+    },
+    "char_1311": {
+      "item_id": "1311",
+      "name_pt": "Astra Yao",
+      "name_en": "Astra Yao",
+      "aliases": [
+        "astra yao",
+        "avatar_female_size03_astra"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle36.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole36.png"
+    },
+    "char_1321": {
+      "item_id": "1321",
+      "name_pt": "Evelyn",
+      "name_en": "Evelyn",
+      "aliases": [
+        "avatar_female_size03_evelyn",
+        "evelyn"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle37.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole37.png"
+    },
+    "char_1331": {
+      "item_id": "1331",
+      "name_pt": "Vivian",
+      "name_en": "Vivian",
+      "aliases": [
+        "avatar_female_size02_vivian",
+        "vivian"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle41.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole41.png"
+    },
+    "char_1341": {
+      "item_id": "1341",
+      "name_pt": "Zhao",
+      "name_en": "Zhao",
+      "aliases": [
+        "avatar_female_size00_xiaozhao",
+        "zhao"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle56.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole56.png"
+    },
+    "char_1351": {
+      "item_id": "1351",
+      "name_pt": "Pulchra",
+      "name_en": "Pulchra",
+      "aliases": [
+        "avatar_female_size03_pulchra",
+        "pulchra"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle38.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole38.png"
+    },
+    "char_1361": {
+      "item_id": "1361",
+      "name_pt": "Trigger",
+      "name_en": "Trigger",
+      "aliases": [
+        "avatar_female_size03_trigger",
+        "trigger"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle39.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole39.png"
+    },
+    "char_1371": {
+      "item_id": "1371",
+      "name_pt": "Yixuan",
+      "name_en": "Yixuan",
+      "aliases": [
+        "avatar_female_size03_yixuan",
+        "yixuan"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle44.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole44.png"
+    },
+    "char_1381": {
+      "item_id": "1381",
+      "name_pt": "Soldado\nN.º0 - Anby",
+      "name_en": "Soldier 0 - Anby",
+      "aliases": [
+        "avatar_female_size02_silveranby",
+        "soldado\nn.º0 - anby",
+        "soldado n 0 anby",
+        "soldier 0 - anby",
+        "soldier 0 anby"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle40.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole40.png"
+    },
+    "char_1391": {
+      "item_id": "1391",
+      "name_pt": "Ju Fufu",
+      "name_en": "Ju Fufu",
+      "aliases": [
+        "avatar_female_size01_jufufu",
+        "ju fufu"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle43.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole43.png"
+    },
+    "char_1401": {
+      "item_id": "1401",
+      "name_pt": "Alice",
+      "name_en": "Alice",
+      "aliases": [
+        "alice",
+        "avatar_female_size02_alice"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle46.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole46.png"
+    },
+    "char_1411": {
+      "item_id": "1411",
+      "name_pt": "Yuzuha",
+      "name_en": "Yuzuha",
+      "aliases": [
+        "avatar_female_size02_yuzuha",
+        "yuzuha"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle47.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole47.png"
+    },
+    "char_1421": {
+      "item_id": "1421",
+      "name_pt": "Pan Yinhu",
+      "name_en": "Pan Yinhu",
+      "aliases": [
+        "avatar_male_size03_panyinhu",
+        "pan yinhu"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle45.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole45.png"
+    },
+    "char_1431": {
+      "item_id": "1431",
+      "name_pt": "Ye Shunguang",
+      "name_en": "Ye Shunguang",
+      "aliases": [
+        "avatar_female_size02_zhenzhen",
+        "ye shunguang"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle55.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole55.png"
+    },
+    "char_1441": {
+      "item_id": "1441",
+      "name_pt": "Manato",
+      "name_en": "Manato",
+      "aliases": [
+        "avatar_male_size03_norano",
+        "manato"
+      ],
+      "rarity": 4,
+      "item_type": "character",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle51.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole51.png"
+    },
+    "char_1451": {
+      "item_id": "1451",
+      "name_pt": "Lúcia",
+      "name_en": "Lucia",
+      "aliases": [
+        "avatar_female_size02_lucia",
+        "lucia",
+        "lúcia"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle50.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole50.png"
+    },
+    "char_1461": {
+      "item_id": "1461",
+      "name_pt": "Seed",
+      "name_en": "Seed",
+      "aliases": [
+        "avatar_female_size02_seed",
+        "seed"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle48.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole48.png"
+    },
+    "char_1471": {
+      "item_id": "1471",
+      "name_pt": "Banyue",
+      "name_en": "Banyue",
+      "aliases": [
+        "avatar_male_size03_banyue",
+        "banyue"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle53.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole53.png"
+    },
+    "char_1481": {
+      "item_id": "1481",
+      "name_pt": "Dialyn",
+      "name_en": "Dialyn",
+      "aliases": [
+        "avatar_female_size01_azural",
+        "dialyn"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle54.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole54.png"
+    },
+    "char_1491": {
+      "item_id": "1491",
+      "name_pt": "Sunna",
+      "name_en": "Sunna",
+      "aliases": [
+        "avatar_female_size01_summer",
+        "sunna"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle58.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole58.png"
+    },
+    "char_1501": {
+      "item_id": "1501",
+      "name_pt": "Aria",
+      "name_en": "Aria",
+      "aliases": [
+        "aria",
+        "avatar_female_size01_aria"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle57.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole57.png"
+    },
+    "char_1511": {
+      "item_id": "1511",
+      "name_pt": "Nangong Yu",
+      "name_en": "Nangong Yu",
+      "aliases": [
+        "avatar_female_size01_nangongyu",
+        "nangong yu"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle59.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole59.png"
+    },
+    "char_1521": {
+      "item_id": "1521",
+      "name_pt": "Císsia",
+      "name_en": "Cissia",
+      "aliases": [
+        "avatar_female_size02_cissia",
+        "cissia",
+        "císsia"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle60.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole60.png"
+    },
+    "char_1531": {
+      "item_id": "1531",
+      "name_pt": "Billy Estelar",
+      "name_en": "Starlight - Billy",
+      "aliases": [
+        "avatar_male_size03_spbilly",
+        "billy estelar",
+        "starlight - billy",
+        "starlight billy"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle62.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole62.png"
+    },
+    "char_1541": {
+      "item_id": "1541",
+      "name_pt": "Promeia",
+      "name_en": "Promeia",
+      "aliases": [
+        "avatar_female_size03_promeia",
+        "promeia"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle61.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole61.png"
+    },
+    "char_1551": {
+      "item_id": "1551",
+      "name_pt": "Pyrois",
+      "name_en": "Pyrois",
+      "aliases": [
+        "avatar_male_size03_pyrois",
+        "pyrois"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle63.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole63.png"
+    },
+    "char_1561": {
+      "item_id": "1561",
+      "name_pt": "Velina",
+      "name_en": "Velina",
+      "aliases": [
+        "avatar_female_size03_velina",
+        "velina"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle64.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole64.png"
+    },
+    "char_1571": {
+      "item_id": "1571",
+      "name_pt": "Norma",
+      "name_en": "Norma",
+      "aliases": [
+        "avatar_female_size01_norma",
+        "norma"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle65.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole65.png"
+    },
+    "char_1581": {
+      "item_id": "1581",
+      "name_pt": "Remielle",
+      "name_en": "Remielle",
+      "aliases": [
+        "avatar_female_size02_remielle",
+        "remielle"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle67.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole67.png"
+    },
+    "char_1591": {
+      "item_id": "1591",
+      "name_pt": "Sigrid",
+      "name_en": "Sigrid",
+      "aliases": [
+        "avatar_female_size03_sigrid",
+        "sigrid"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle66.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole66.png"
+    },
+    "char_1601": {
+      "item_id": "1601",
+      "name_pt": "Alvorada",
+      "name_en": "Sunbringer",
+      "aliases": [
+        "alvorada",
+        "avatar_female_size03_sunbringer",
+        "sunbringer"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Armorer",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle1601.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole1601.png"
+    },
+    "char_1611": {
+      "item_id": "1611",
+      "name_pt": "Claret",
+      "name_en": "Claret",
+      "aliases": [
+        "avatar_female_size02_claret",
+        "claret"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Armorer",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle1611.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole1611.png"
+    },
+    "char_1621": {
+      "item_id": "1621",
+      "name_pt": "Roxy",
+      "name_en": "Roxy",
+      "aliases": [
+        "avatar_female_size01_pryce",
+        "roxy"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle68.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole68.png"
+    },
+    "char_1631": {
+      "item_id": "1631",
+      "name_pt": "Severian",
+      "name_en": "Severian",
+      "aliases": [
+        "avatar_male_size03_severian",
+        "severian"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle1631.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole1631.png"
+    },
+    "char_1641": {
+      "item_id": "1641",
+      "name_pt": "Phoenix",
+      "name_en": "Phoenix",
+      "aliases": [
+        "avatar_female_size02_pheony",
+        "phoenix"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle1641.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole1641.png"
+    },
+    "char_1651": {
+      "item_id": "1651",
+      "name_pt": "Kafka",
+      "name_en": "Kafka",
+      "aliases": [
+        "avatar_female_size03_kafka",
+        "kafka"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle1651.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole1651.png"
+    },
+    "char_1661": {
+      "item_id": "1661",
+      "name_pt": "Robin",
+      "name_en": "Robin",
+      "aliases": [
+        "avatar_female_size02_robin",
+        "robin"
+      ],
+      "rarity": 5,
+      "item_type": "character",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/IconRoleCircle1661.png",
+      "splash_url": "https://enka.network/ui/zzz/IconRole1661.png"
+    },
+    "wengine_12001": {
+      "item_id": "12001",
+      "name_pt": "[Lunar] Plenilúnio",
+      "name_en": "[Lunar] Pleniluna",
+      "aliases": [
+        "[lunar] pleniluna",
+        "[lunar] plenilúnio",
+        "lunar pleniluna",
+        "lunar plenilunio"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_01.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_01.png"
+    },
+    "wengine_12002": {
+      "item_id": "12002",
+      "name_pt": "[Lunar] Decrescente",
+      "name_en": "[Lunar] Decrescent",
+      "aliases": [
+        "[lunar] decrescent",
+        "[lunar] decrescente",
+        "lunar decrescent",
+        "lunar decrescente"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_02.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_02.png"
+    },
+    "wengine_12003": {
+      "item_id": "12003",
+      "name_pt": "[Lunar] Novilúnio",
+      "name_en": "[Lunar] Noviluna",
+      "aliases": [
+        "[lunar] noviluna",
+        "[lunar] novilúnio",
+        "lunar noviluna",
+        "lunar novilunio"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_03.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_03.png"
+    },
+    "wengine_12004": {
+      "item_id": "12004",
+      "name_pt": "[Reverberação] Tipo I",
+      "name_en": "[Reverb] Mark I",
+      "aliases": [
+        "[reverb] mark i",
+        "[reverberação] tipo i",
+        "reverb mark i",
+        "reverberacao tipo i"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_04.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_04.png"
+    },
+    "wengine_12005": {
+      "item_id": "12005",
+      "name_pt": "[Reverberação] Tipo II",
+      "name_en": "[Reverb] Mark II",
+      "aliases": [
+        "[reverb] mark ii",
+        "[reverberação] tipo ii",
+        "reverb mark ii",
+        "reverberacao tipo ii"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_05.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_05.png"
+    },
+    "wengine_12006": {
+      "item_id": "12006",
+      "name_pt": "[Reverberação] Tipo III",
+      "name_en": "[Reverb] Mark III",
+      "aliases": [
+        "[reverb] mark iii",
+        "[reverberação] tipo iii",
+        "reverb mark iii",
+        "reverberacao tipo iii"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_06.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_06.png"
+    },
+    "wengine_12007": {
+      "item_id": "12007",
+      "name_pt": "[Vórtice] Revólver",
+      "name_en": "[Vortex] Revolver",
+      "aliases": [
+        "[vortex] revolver",
+        "[vórtice] revólver",
+        "vortex revolver",
+        "vortice revolver"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_07.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_07.png"
+    },
+    "wengine_12008": {
+      "item_id": "12008",
+      "name_pt": "[Vórtice] Flecha",
+      "name_en": "[Vortex] Arrow",
+      "aliases": [
+        "[vortex] arrow",
+        "[vórtice] flecha",
+        "vortex arrow",
+        "vortice flecha"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_08.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_08.png"
+    },
+    "wengine_12009": {
+      "item_id": "12009",
+      "name_pt": "[Vórtice] Machado",
+      "name_en": "[Vortex] Hatchet",
+      "aliases": [
+        "[vortex] hatchet",
+        "[vórtice] machado",
+        "vortex hatchet",
+        "vortice machado"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_09.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_09.png"
+    },
+    "wengine_12010": {
+      "item_id": "12010",
+      "name_pt": "[Tempestade Magnética] Alfa",
+      "name_en": "[Magnetic Storm] Alpha",
+      "aliases": [
+        "[magnetic storm] alpha",
+        "[tempestade magnética] alfa",
+        "magnetic storm alpha",
+        "tempestade magnetica alfa"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_10.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_10.png"
+    },
+    "wengine_12011": {
+      "item_id": "12011",
+      "name_pt": "[Tempestade Magnética] Bravo",
+      "name_en": "[Magnetic Storm] Bravo",
+      "aliases": [
+        "[magnetic storm] bravo",
+        "[tempestade magnética] bravo",
+        "magnetic storm bravo",
+        "tempestade magnetica bravo"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_11.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_11.png"
+    },
+    "wengine_12012": {
+      "item_id": "12012",
+      "name_pt": "[Tempestade Magnética] Charlie",
+      "name_en": "[Magnetic Storm] Charlie",
+      "aliases": [
+        "[magnetic storm] charlie",
+        "[tempestade magnética] charlie",
+        "magnetic storm charlie",
+        "tempestade magnetica charlie"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_12.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_12.png"
+    },
+    "wengine_12013": {
+      "item_id": "12013",
+      "name_pt": "[Identidade] Base",
+      "name_en": "[Identity] Base",
+      "aliases": [
+        "[identidade] base",
+        "[identity] base",
+        "identidade base",
+        "identity base"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_13.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_13.png"
+    },
+    "wengine_12014": {
+      "item_id": "12014",
+      "name_pt": "[Identidade] Inflexão",
+      "name_en": "[Identity] Inflection",
+      "aliases": [
+        "[identidade] inflexão",
+        "[identity] inflection",
+        "identidade inflexao",
+        "identity inflection"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_14.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_14.png"
+    },
+    "wengine_12015": {
+      "item_id": "12015",
+      "name_pt": "[Cinzas] Cobalto",
+      "name_en": "[Cinder] Cobalt",
+      "aliases": [
+        "[cinder] cobalt",
+        "[cinzas] cobalto",
+        "cinder cobalt",
+        "cinzas cobalto"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_15.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_15.png"
+    },
+    "wengine_12016": {
+      "item_id": "12016",
+      "name_pt": "[Lunar] Crescente",
+      "name_en": "[Lunar] Semiluna",
+      "aliases": [
+        "[lunar] crescente",
+        "[lunar] semiluna",
+        "lunar crescente",
+        "lunar semiluna"
+      ],
+      "rarity": 3,
+      "item_type": "weapon",
+      "subtype": "Armorer",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_B_Common_16.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_B_Common_16.png"
+    },
+    "wengine_13001": {
+      "item_id": "13001",
+      "name_pt": "Superestrela das Ruas",
+      "name_en": "Street Superstar",
+      "aliases": [
+        "street superstar",
+        "superestrela das ruas"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_01.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_01.png"
+    },
+    "wengine_13002": {
+      "item_id": "13002",
+      "name_pt": "Fração de Tempo",
+      "name_en": "Slice of Time",
+      "aliases": [
+        "fracao de tempo",
+        "fração de tempo",
+        "slice of time"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_02.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_02.png"
+    },
+    "wengine_13003": {
+      "item_id": "13003",
+      "name_pt": "Gourmet Tropical",
+      "name_en": "Rainforest Gourmet",
+      "aliases": [
+        "gourmet tropical",
+        "rainforest gourmet"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_03.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_03.png"
+    },
+    "wengine_13004": {
+      "item_id": "13004",
+      "name_pt": "Motor da Constelação",
+      "name_en": "Starlight Engine",
+      "aliases": [
+        "motor da constelacao",
+        "motor da constelação",
+        "starlight engine"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_04.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_04.png"
+    },
+    "wengine_13005": {
+      "item_id": "13005",
+      "name_pt": "Cozido a Vapor",
+      "name_en": "Steam Oven",
+      "aliases": [
+        "cozido a vapor",
+        "steam oven"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_05.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_05.png"
+    },
+    "wengine_13006": {
+      "item_id": "13006",
+      "name_pt": "Relíquia Óssea",
+      "name_en": "Precious Fossilized Core",
+      "aliases": [
+        "precious fossilized core",
+        "reliquia ossea",
+        "relíquia óssea"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_06.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_06.png"
+    },
+    "wengine_13007": {
+      "item_id": "13007",
+      "name_pt": "Transmorfo Original",
+      "name_en": "Original Transmorpher",
+      "aliases": [
+        "original transmorpher",
+        "transmorfo original"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_07.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_07.png"
+    },
+    "wengine_13008": {
+      "item_id": "13008",
+      "name_pt": "Lamento das Estrelas",
+      "name_en": "Weeping Gemini",
+      "aliases": [
+        "lamento das estrelas",
+        "weeping gemini"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_08.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_08.png"
+    },
+    "wengine_13009": {
+      "item_id": "13009",
+      "name_pt": "Batom Elétrico",
+      "name_en": "Electro-Lip Gloss",
+      "aliases": [
+        "batom eletrico",
+        "batom elétrico",
+        "electro lip gloss",
+        "electro-lip gloss"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_09.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_09.png"
+    },
+    "wengine_13010": {
+      "item_id": "13010",
+      "name_pt": "Band de Coelhinho",
+      "name_en": "Bunny Band",
+      "aliases": [
+        "band de coelhinho",
+        "bunny band"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_10.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_10.png"
+    },
+    "wengine_13011": {
+      "item_id": "13011",
+      "name_pt": "Abraço da Primavera",
+      "name_en": "Spring Embrace",
+      "aliases": [
+        "abraco da primavera",
+        "abraço da primavera",
+        "spring embrace"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_11.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_11.png"
+    },
+    "wengine_13012": {
+      "item_id": "13012",
+      "name_pt": "Cubo Mágico",
+      "name_en": "Puzzle Sphere",
+      "aliases": [
+        "cubo magico",
+        "cubo mágico",
+        "puzzle sphere"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_12.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_12.png"
+    },
+    "wengine_13013": {
+      "item_id": "13013",
+      "name_pt": "Florescer Dourado",
+      "name_en": "Gilded Blossom",
+      "aliases": [
+        "florescer dourado",
+        "gilded blossom"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_13.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_13.png"
+    },
+    "wengine_13014": {
+      "item_id": "13014",
+      "name_pt": "Passeio Eletromagnético",
+      "name_en": "Radiowave Journey",
+      "aliases": [
+        "passeio eletromagnetico",
+        "passeio eletromagnético",
+        "radiowave journey"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_14.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_14.png"
+    },
+    "wengine_13015": {
+      "item_id": "13015",
+      "name_pt": "Desejo Irreprimível",
+      "name_en": "Marcato Desire",
+      "aliases": [
+        "desejo irreprimivel",
+        "desejo irreprimível",
+        "marcato desire"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_15.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_15.png"
+    },
+    "wengine_13016": {
+      "item_id": "13016",
+      "name_pt": "Projetor Analógico",
+      "name_en": "Reel Projector",
+      "aliases": [
+        "projetor analogico",
+        "projetor analógico",
+        "reel projector"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_16.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_16.png"
+    },
+    "wengine_13017": {
+      "item_id": "13017",
+      "name_pt": "Sorte Felina",
+      "name_en": "Catty Luck",
+      "aliases": [
+        "catty luck",
+        "sorte felina"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Armorer",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_17.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_17.png"
+    },
+    "wengine_13018": {
+      "item_id": "13018",
+      "name_pt": "Eco Rítmico",
+      "name_en": "Boisterous Echoes",
+      "aliases": [
+        "boisterous echoes",
+        "eco ritmico",
+        "eco rítmico"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_18.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_18.png"
+    },
+    "wengine_13019": {
+      "item_id": "13019",
+      "name_pt": "Caldeirão da Lucidez",
+      "name_en": "Cauldron of Clarity",
+      "aliases": [
+        "caldeirao da lucidez",
+        "caldeirão da lucidez",
+        "cauldron of clarity"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_19.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_19.png"
+    },
+    "wengine_13020": {
+      "item_id": "13020",
+      "name_pt": "Caldeirão Fervente",
+      "name_en": "The Simmering Pot",
+      "aliases": [
+        "caldeirao fervente",
+        "caldeirão fervente",
+        "the simmering pot"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_20.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_20.png"
+    },
+    "wengine_13021": {
+      "item_id": "13021",
+      "name_pt": "Arca de Medula Sangrenta",
+      "name_en": "Bloodmarrow Coffer",
+      "aliases": [
+        "arca de medula sangrenta",
+        "bloodmarrow coffer"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Armorer",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_21.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_21.png"
+    },
+    "wengine_13022": {
+      "item_id": "13022",
+      "name_pt": "Travessuras à Luz de Vela",
+      "name_en": "Candlelit Scheme",
+      "aliases": [
+        "candlelit scheme",
+        "travessuras a luz de vela",
+        "travessuras à luz de vela"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Armorer",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_Common_22.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_Common_22.png"
+    },
+    "wengine_13101": {
+      "item_id": "13101",
+      "name_pt": "Bateria da Demara - Tipo II",
+      "name_en": "Demara Battery Mark II",
+      "aliases": [
+        "bateria da demara - tipo ii",
+        "bateria da demara tipo ii",
+        "demara battery mark ii"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1011.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1011.png"
+    },
+    "wengine_13103": {
+      "item_id": "13103",
+      "name_pt": "Baú da Fortuna",
+      "name_en": "The Vault",
+      "aliases": [
+        "bau da fortuna",
+        "baú da fortuna",
+        "the vault"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1031.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1031.png"
+    },
+    "wengine_13106": {
+      "item_id": "13106",
+      "name_pt": "Assistente Doméstico",
+      "name_en": "Housekeeper",
+      "aliases": [
+        "assistente domestico",
+        "assistente doméstico",
+        "housekeeper"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1061.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1061.png"
+    },
+    "wengine_13108": {
+      "item_id": "13108",
+      "name_pt": "Réplica de Motor da Constelação",
+      "name_en": "Starlight Engine Replica",
+      "aliases": [
+        "replica de motor da constelacao",
+        "réplica de motor da constelação",
+        "starlight engine replica"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1081.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1081.png"
+    },
+    "wengine_13111": {
+      "item_id": "13111",
+      "name_pt": "Perfuratriz - Eixo Vermelho",
+      "name_en": "Drill Rig - Red Axis",
+      "aliases": [
+        "drill rig - red axis",
+        "drill rig red axis",
+        "perfuratriz - eixo vermelho",
+        "perfuratriz eixo vermelho"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1111.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1111.png"
+    },
+    "wengine_13112": {
+      "item_id": "13112",
+      "name_pt": "Cilindro Grande",
+      "name_en": "Big Cylinder",
+      "aliases": [
+        "big cylinder",
+        "cilindro grande"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1121.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1121.png"
+    },
+    "wengine_13113": {
+      "item_id": "13113",
+      "name_pt": "Demônio Bisonho",
+      "name_en": "Bashful Demon",
+      "aliases": [
+        "bashful demon",
+        "demonio bisonho",
+        "demônio bisonho"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1131.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1131.png"
+    },
+    "wengine_13115": {
+      "item_id": "13115",
+      "name_pt": "Canhão Cabum",
+      "name_en": "Kaboom the Cannon",
+      "aliases": [
+        "canhao cabum",
+        "canhão cabum",
+        "kaboom the cannon"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1151.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1151.png"
+    },
+    "wengine_13127": {
+      "item_id": "13127",
+      "name_pt": "Pacificador — Especializado",
+      "name_en": "Peacekeeper - Specialized",
+      "aliases": [
+        "pacificador especializado",
+        "pacificador — especializado",
+        "peacekeeper - specialized",
+        "peacekeeper specialized"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1271.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1271.png"
+    },
+    "wengine_13128": {
+      "item_id": "13128",
+      "name_pt": "Rugido das Chamas",
+      "name_en": "Roaring Ride",
+      "aliases": [
+        "roaring ride",
+        "rugido das chamas"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1281.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1281.png"
+    },
+    "wengine_13135": {
+      "item_id": "13135",
+      "name_pt": "Estilete",
+      "name_en": "Box Cutter",
+      "aliases": [
+        "box cutter",
+        "estilete"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1351.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1351.png"
+    },
+    "wengine_13142": {
+      "item_id": "13142",
+      "name_pt": "Núcleo Sísmico",
+      "name_en": "Tremor Trigram Vessel",
+      "aliases": [
+        "nucleo sismico",
+        "núcleo sísmico",
+        "tremor trigram vessel"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1421.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1421.png"
+    },
+    "wengine_13144": {
+      "item_id": "13144",
+      "name_pt": "Fogo Fátuo",
+      "name_en": "Grill O'Wisp",
+      "aliases": [
+        "fogo fatuo",
+        "fogo fátuo",
+        "grill o wisp",
+        "grill o'wisp"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_A_1441.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_A_1441.png"
+    },
+    "wengine_14001": {
+      "item_id": "14001",
+      "name_pt": "Rotor de Canhão",
+      "name_en": "Cannon Rotor",
+      "aliases": [
+        "cannon rotor",
+        "rotor de canhao",
+        "rotor de canhão"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_Common_01.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_Common_01.png"
+    },
+    "wengine_14002": {
+      "item_id": "14002",
+      "name_pt": "Jogada Livre",
+      "name_en": "Unfettered Game Ball",
+      "aliases": [
+        "jogada livre",
+        "unfettered game ball"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_Common_02.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_Common_02.png"
+    },
+    "wengine_14003": {
+      "item_id": "14003",
+      "name_pt": "Revólver Giratório",
+      "name_en": "Six Shooter",
+      "aliases": [
+        "revolver giratorio",
+        "revólver giratório",
+        "six shooter"
+      ],
+      "rarity": 4,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_Common_03.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_Common_03.png"
+    },
+    "wengine_14102": {
+      "item_id": "14102",
+      "name_pt": "Almofada de Aço",
+      "name_en": "Steel Cushion",
+      "aliases": [
+        "almofada de aco",
+        "almofada de aço",
+        "steel cushion"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1021.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1021.png"
+    },
+    "wengine_14104": {
+      "item_id": "14104",
+      "name_pt": "O Enxofre",
+      "name_en": "The Brimstone",
+      "aliases": [
+        "o enxofre",
+        "the brimstone"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1041.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1041.png"
+    },
+    "wengine_14105": {
+      "item_id": "14105",
+      "name_pt": "Ninho do Kraken",
+      "name_en": "Kraken's Cradle",
+      "aliases": [
+        "kraken s cradle",
+        "kraken's cradle",
+        "ninho do kraken"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1051.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1051.png"
+    },
+    "wengine_14107": {
+      "item_id": "14107",
+      "name_pt": "Presas da Investida",
+      "name_en": "Tusks of Fury",
+      "aliases": [
+        "presas da investida",
+        "tusks of fury"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1071.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1071.png"
+    },
+    "wengine_14109": {
+      "item_id": "14109",
+      "name_pt": "Santuário da Tormenta",
+      "name_en": "Hailstorm Shrine",
+      "aliases": [
+        "hailstorm shrine",
+        "santuario da tormenta",
+        "santuário da tormenta"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1091.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1091.png"
+    },
+    "wengine_14110": {
+      "item_id": "14110",
+      "name_pt": "Engrenagens Infernais",
+      "name_en": "Hellfire Gears",
+      "aliases": [
+        "engrenagens infernais",
+        "hellfire gears"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1101.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1101.png"
+    },
+    "wengine_14114": {
+      "item_id": "14114",
+      "name_pt": "O Restrito",
+      "name_en": "The Restrained",
+      "aliases": [
+        "o restrito",
+        "the restrained"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1141.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1141.png"
+    },
+    "wengine_14116": {
+      "item_id": "14116",
+      "name_pt": "Coroa Flamejante",
+      "name_en": "Blazing Laurel",
+      "aliases": [
+        "blazing laurel",
+        "coroa flamejante"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1161.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1161.png"
+    },
+    "wengine_14117": {
+      "item_id": "14117",
+      "name_pt": "Coqueteleira Ardente",
+      "name_en": "Flamemaker Shaker",
+      "aliases": [
+        "coqueteleira ardente",
+        "flamemaker shaker"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1171.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1171.png"
+    },
+    "wengine_14118": {
+      "item_id": "14118",
+      "name_pt": "Compilador de Fusão",
+      "name_en": "Fusion Compiler",
+      "aliases": [
+        "compilador de fusao",
+        "compilador de fusão",
+        "fusion compiler"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1181.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1181.png"
+    },
+    "wengine_14119": {
+      "item_id": "14119",
+      "name_pt": "Visitante das Profundezas",
+      "name_en": "Deep Sea Visitor",
+      "aliases": [
+        "deep sea visitor",
+        "visitante das profundezas"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1191.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1191.png"
+    },
+    "wengine_14120": {
+      "item_id": "14120",
+      "name_pt": "Caixa de Ervas Zanshin",
+      "name_en": "Zanshin Herb Case",
+      "aliases": [
+        "caixa de ervas zanshin",
+        "zanshin herb case"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1201.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1201.png"
+    },
+    "wengine_14121": {
+      "item_id": "14121",
+      "name_pt": "Berço Choroso",
+      "name_en": "Weeping Cradle",
+      "aliases": [
+        "berco choroso",
+        "berço choroso",
+        "weeping cradle"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1211.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1211.png"
+    },
+    "wengine_14122": {
+      "item_id": "14122",
+      "name_pt": "Sábio do Tempo",
+      "name_en": "Timeweaver",
+      "aliases": [
+        "sabio do tempo",
+        "sábio do tempo",
+        "timeweaver"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1221.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1221.png"
+    },
+    "wengine_14124": {
+      "item_id": "14124",
+      "name_pt": "Supressora de Motim - Tipo VI",
+      "name_en": "Riot Suppressor Mark VI",
+      "aliases": [
+        "riot suppressor mark vi",
+        "supressora de motim - tipo vi",
+        "supressora de motim tipo vi"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1241.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1241.png"
+    },
+    "wengine_14125": {
+      "item_id": "14125",
+      "name_pt": "Bule Jade-Gelo",
+      "name_en": "Ice-Jade Teapot",
+      "aliases": [
+        "bule jade gelo",
+        "bule jade-gelo",
+        "ice jade teapot",
+        "ice-jade teapot"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1251.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1251.png"
+    },
+    "wengine_14126": {
+      "item_id": "14126",
+      "name_pt": "Espinhaço Afiado",
+      "name_en": "Sharpened Stinger",
+      "aliases": [
+        "espinhaco afiado",
+        "espinhaço afiado",
+        "sharpened stinger"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1261.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1261.png"
+    },
+    "wengine_14129": {
+      "item_id": "14129",
+      "name_pt": "Eclipse de Mil Faces",
+      "name_en": "Myriad Eclipse",
+      "aliases": [
+        "eclipse de mil faces",
+        "myriad eclipse"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1291.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1291.png"
+    },
+    "wengine_14130": {
+      "item_id": "14130",
+      "name_pt": "Chamas Estrondosas",
+      "name_en": "Bellicose Blaze",
+      "aliases": [
+        "bellicose blaze",
+        "chamas estrondosas"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1301.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1301.png"
+    },
+    "wengine_14131": {
+      "item_id": "14131",
+      "name_pt": "Vaidade Elegante",
+      "name_en": "Elegant Vanity",
+      "aliases": [
+        "elegant vanity",
+        "vaidade elegante"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1311.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1311.png"
+    },
+    "wengine_14132": {
+      "item_id": "14132",
+      "name_pt": "Soar do Coração Noturno",
+      "name_en": "Heartstring Nocturne",
+      "aliases": [
+        "heartstring nocturne",
+        "soar do coracao noturno",
+        "soar do coração noturno"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1321.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1321.png"
+    },
+    "wengine_14133": {
+      "item_id": "14133",
+      "name_pt": "Sonho Estelar do Pássaro",
+      "name_en": "Flight of Fancy",
+      "aliases": [
+        "flight of fancy",
+        "sonho estelar do passaro",
+        "sonho estelar do pássaro"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1331.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1331.png"
+    },
+    "wengine_14134": {
+      "item_id": "14134",
+      "name_pt": "Coelhinha Meio Açucarada",
+      "name_en": "Half-Sugar Bunny",
+      "aliases": [
+        "coelhinha meio acucarada",
+        "coelhinha meio açucarada",
+        "half sugar bunny",
+        "half-sugar bunny"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1341.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1341.png"
+    },
+    "wengine_14136": {
+      "item_id": "14136",
+      "name_pt": "Olhos da Ceifadora",
+      "name_en": "Spectral Gaze",
+      "aliases": [
+        "olhos da ceifadora",
+        "spectral gaze"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1361.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1361.png"
+    },
+    "wengine_14137": {
+      "item_id": "14137",
+      "name_pt": "Abrigo de Qingming",
+      "name_en": "Qingming Birdcage",
+      "aliases": [
+        "abrigo de qingming",
+        "qingming birdcage"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1371.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1371.png"
+    },
+    "wengine_14138": {
+      "item_id": "14138",
+      "name_pt": "Sacrifício da Pureza",
+      "name_en": "Severed Innocence",
+      "aliases": [
+        "sacrificio da pureza",
+        "sacrifício da pureza",
+        "severed innocence"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1381.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1381.png"
+    },
+    "wengine_14139": {
+      "item_id": "14139",
+      "name_pt": "Fornalha Fufuriosa",
+      "name_en": "Roaring Fur-nace",
+      "aliases": [
+        "fornalha fufuriosa",
+        "roaring fur nace",
+        "roaring fur-nace"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1391.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1391.png"
+    },
+    "wengine_14140": {
+      "item_id": "14140",
+      "name_pt": "Forja das Dez Direções",
+      "name_en": "Practiced Perfection",
+      "aliases": [
+        "forja das dez direcoes",
+        "forja das dez direções",
+        "practiced perfection"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1401.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1401.png"
+    },
+    "wengine_14141": {
+      "item_id": "14141",
+      "name_pt": "Sete Mudanças de Tanuki",
+      "name_en": "Metanukimorphosis",
+      "aliases": [
+        "metanukimorphosis",
+        "sete mudancas de tanuki",
+        "sete mudanças de tanuki"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1411.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1411.png"
+    },
+    "wengine_14143": {
+      "item_id": "14143",
+      "name_pt": "Radiância das Nuvens",
+      "name_en": "Cloudcleave Radiance",
+      "aliases": [
+        "cloudcleave radiance",
+        "radiancia das nuvens",
+        "radiância das nuvens"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1431.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1431.png"
+    },
+    "wengine_14145": {
+      "item_id": "14145",
+      "name_pt": "Forja dos Sonhos",
+      "name_en": "Dreamlit Hearth",
+      "aliases": [
+        "dreamlit hearth",
+        "forja dos sonhos"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1451.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1451.png"
+    },
+    "wengine_14146": {
+      "item_id": "14146",
+      "name_pt": "Cordis Germina",
+      "name_en": "Cordis Germina",
+      "aliases": [
+        "cordis germina"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1461.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1461.png"
+    },
+    "wengine_14147": {
+      "item_id": "14147",
+      "name_pt": "Vajra Enfurecido",
+      "name_en": "Wrathful Vajra",
+      "aliases": [
+        "vajra enfurecido",
+        "wrathful vajra"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1471.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1471.png"
+    },
+    "wengine_14148": {
+      "item_id": "14148",
+      "name_pt": "Chamadas do Passado",
+      "name_en": "Yesterday Calls",
+      "aliases": [
+        "chamadas do passado",
+        "yesterday calls"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1481.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1481.png"
+    },
+    "wengine_14149": {
+      "item_id": "14149",
+      "name_pt": "Pensamentos em Canção",
+      "name_en": "Thoughtbop",
+      "aliases": [
+        "pensamentos em cancao",
+        "pensamentos em canção",
+        "thoughtbop"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Support",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1491.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1491.png"
+    },
+    "wengine_14150": {
+      "item_id": "14150",
+      "name_pt": "Anjo na Concha",
+      "name_en": "Angel in the Shell",
+      "aliases": [
+        "angel in the shell",
+        "anjo na concha"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1501.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1501.png"
+    },
+    "wengine_14151": {
+      "item_id": "14151",
+      "name_pt": "Fantasias de Neon",
+      "name_en": "Neon Fantasies",
+      "aliases": [
+        "fantasias de neon",
+        "neon fantasies"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1511.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1511.png"
+    },
+    "wengine_14152": {
+      "item_id": "14152",
+      "name_pt": "Rastro Serpentino",
+      "name_en": "Serpentine Seeker",
+      "aliases": [
+        "rastro serpentino",
+        "serpentine seeker"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1521.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1521.png"
+    },
+    "wengine_14153": {
+      "item_id": "14153",
+      "name_pt": "Máscara do Cavaleiro Radiante",
+      "name_en": "Starlight Rider Faceplate",
+      "aliases": [
+        "mascara do cavaleiro radiante",
+        "máscara do cavaleiro radiante",
+        "starlight rider faceplate"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Rupture",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1531.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1531.png"
+    },
+    "wengine_14154": {
+      "item_id": "14154",
+      "name_pt": "Lua Gélida",
+      "name_en": "Frostfall Sickle",
+      "aliases": [
+        "frostfall sickle",
+        "lua gelida",
+        "lua gélida"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1541.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1541.png"
+    },
+    "wengine_14155": {
+      "item_id": "14155",
+      "name_pt": "Exúvia Solar",
+      "name_en": "Sol Exuvia",
+      "aliases": [
+        "exuvia solar",
+        "exúvia solar",
+        "sol exuvia"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_Common_04.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_Common_04.png"
+    },
+    "wengine_14156": {
+      "item_id": "14156",
+      "name_pt": "Coração de Jade",
+      "name_en": "Joyau Dore",
+      "aliases": [
+        "coracao de jade",
+        "coração de jade",
+        "joyau dore"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1561.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1561.png"
+    },
+    "wengine_14157": {
+      "item_id": "14157",
+      "name_pt": "Assistente-Chefe",
+      "name_en": "Chief Sidekick",
+      "aliases": [
+        "assistente chefe",
+        "assistente-chefe",
+        "chief sidekick"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1571.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1571.png"
+    },
+    "wengine_14158": {
+      "item_id": "14158",
+      "name_pt": "Ode à Ressurreição das Asas",
+      "name_en": "Ode of Resurrected Wings",
+      "aliases": [
+        "ode a ressurreicao das asas",
+        "ode of resurrected wings",
+        "ode à ressurreição das asas"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1581.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1581.png"
+    },
+    "wengine_14159": {
+      "item_id": "14159",
+      "name_pt": "Exaltação do Cavaleiro",
+      "name_en": "Knight's Extolment",
+      "aliases": [
+        "exaltacao do cavaleiro",
+        "exaltação do cavaleiro",
+        "knight s extolment",
+        "knight's extolment"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1591.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1591.png"
+    },
+    "wengine_14160": {
+      "item_id": "14160",
+      "name_pt": "Miragem Incendiária",
+      "name_en": "Dragonfire Mirage",
+      "aliases": [
+        "dragonfire mirage",
+        "miragem incendiaria",
+        "miragem incendiária"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Armorer",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1601.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1601.png"
+    },
+    "wengine_14161": {
+      "item_id": "14161",
+      "name_pt": "Sede Escarlate",
+      "name_en": "Crimson Thirst",
+      "aliases": [
+        "crimson thirst",
+        "sede escarlate"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Armorer",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1611.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1611.png"
+    },
+    "wengine_14162": {
+      "item_id": "14162",
+      "name_pt": "Caixão da Lua Carmesim",
+      "name_en": "Crimson Moon Casket",
+      "aliases": [
+        "caixao da lua carmesim",
+        "caixão da lua carmesim",
+        "crimson moon casket"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Stun",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1621.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1621.png"
+    },
+    "wengine_14163": {
+      "item_id": "14163",
+      "name_pt": "Garra Aprisionadora",
+      "name_en": "Incarcerating Grip",
+      "aliases": [
+        "garra aprisionadora",
+        "incarcerating grip"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Attack",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1631.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1631.png"
+    },
+    "wengine_14164": {
+      "item_id": "14164",
+      "name_pt": "Pluma Renascente",
+      "name_en": "Plume of Rebirth",
+      "aliases": [
+        "pluma renascente",
+        "plume of rebirth"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1641.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1641.png"
+    },
+    "wengine_14165": {
+      "item_id": "14165",
+      "name_pt": "Sinfonia Aracnídea",
+      "name_en": "Requiem Araneae",
+      "aliases": [
+        "requiem araneae",
+        "sinfonia aracnidea",
+        "sinfonia aracnídea"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Anomaly",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1651.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1651.png"
+    },
+    "wengine_14166": {
+      "item_id": "14166",
+      "name_pt": "Gramofonia Estelar",
+      "name_en": "Iridescent Starsong",
+      "aliases": [
+        "gramofonia estelar",
+        "iridescent starsong"
+      ],
+      "rarity": 5,
+      "item_type": "weapon",
+      "subtype": "Defense",
+      "is_standard": false,
+      "icon_url": "https://enka.network/ui/zzz/Weapon_S_1661.png",
+      "splash_url": "https://enka.network/ui/zzz/Weapon_S_1661.png"
+    },
+    "legacy_paperboo": {
+      "item_id": "",
+      "name_pt": "paperboo",
+      "name_en": "paperboo",
+      "aliases": [
+        "paperboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/paperboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/paperboo.webp"
+    },
+    "legacy_bangvolver": {
+      "item_id": "",
+      "name_pt": "bangvolver",
+      "name_en": "bangvolver",
+      "aliases": [
+        "bangvolver"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/bangvolver.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/bangvolver.webp"
+    },
+    "legacy_avocaboo": {
+      "item_id": "",
+      "name_pt": "avocaboo",
+      "name_en": "avocaboo",
+      "aliases": [
+        "avocaboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/avocaboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/avocaboo.webp"
+    },
+    "legacy_bagboo": {
+      "item_id": "",
+      "name_pt": "bagboo",
+      "name_en": "bagboo",
+      "aliases": [
+        "bagboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/bagboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/bagboo.webp"
+    },
+    "legacy_boollseye": {
+      "item_id": "",
+      "name_pt": "boollseye",
+      "name_en": "boollseye",
+      "aliases": [
+        "boollseye"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/boollseye.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/boollseye.webp"
+    },
+    "legacy_devilboo": {
+      "item_id": "",
+      "name_pt": "devilboo",
+      "name_en": "devilboo",
+      "aliases": [
+        "devilboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/devilboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/devilboo.webp"
+    },
+    "legacy_electroboo": {
+      "item_id": "",
+      "name_pt": "electroboo",
+      "name_en": "electroboo",
+      "aliases": [
+        "electroboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/electroboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/electroboo.webp"
+    },
+    "legacy_sumoboo": {
+      "item_id": "",
+      "name_pt": "sumoboo",
+      "name_en": "sumoboo",
+      "aliases": [
+        "sumoboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/sumoboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/sumoboo.webp"
+    },
+    "legacy_sharkboo": {
+      "item_id": "",
+      "name_pt": "sharkboo",
+      "name_en": "sharkboo",
+      "aliases": [
+        "sharkboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/sharkboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/sharkboo.webp"
+    },
+    "legacy_penguinboo": {
+      "item_id": "",
+      "name_pt": "penguinboo",
+      "name_en": "penguinboo",
+      "aliases": [
+        "penguinboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/penguinboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/penguinboo.webp"
+    },
+    "legacy_safety": {
+      "item_id": "",
+      "name_pt": "safety",
+      "name_en": "safety",
+      "aliases": [
+        "safety"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/safety.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/safety.webp"
+    },
+    "legacy_magnetiboo": {
+      "item_id": "",
+      "name_pt": "magnetiboo",
+      "name_en": "magnetiboo",
+      "aliases": [
+        "magnetiboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/magnetiboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/magnetiboo.webp"
+    },
+    "legacy_cryboo": {
+      "item_id": "",
+      "name_pt": "cryboo",
+      "name_en": "cryboo",
+      "aliases": [
+        "cryboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/cryboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/cryboo.webp"
+    },
+    "legacy_exploreboo": {
+      "item_id": "",
+      "name_pt": "exploreboo",
+      "name_en": "exploreboo",
+      "aliases": [
+        "exploreboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/exploreboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/exploreboo.webp"
+    },
+    "legacy_baddieboo": {
+      "item_id": "",
+      "name_pt": "baddieboo",
+      "name_en": "baddieboo",
+      "aliases": [
+        "baddieboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/baddieboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/baddieboo.webp"
+    },
+    "legacy_red moccus": {
+      "item_id": "",
+      "name_pt": "red moccus",
+      "name_en": "red moccus",
+      "aliases": [
+        "red moccus"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/red-moccus.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/red-moccus.webp"
+    },
+    "legacy_butler": {
+      "item_id": "",
+      "name_pt": "butler",
+      "name_en": "butler",
+      "aliases": [
+        "butler"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/butler.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/butler.webp"
+    },
+    "legacy_plugboo": {
+      "item_id": "",
+      "name_pt": "plugboo",
+      "name_en": "plugboo",
+      "aliases": [
+        "plugboo"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/plugboo.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/plugboo.webp"
+    },
+    "legacy_belion": {
+      "item_id": "",
+      "name_pt": "belion",
+      "name_en": "belion",
+      "aliases": [
+        "belion"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/belion.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/belion.webp"
+    },
+    "legacy_miss esme": {
+      "item_id": "",
+      "name_pt": "miss esme",
+      "name_en": "miss esme",
+      "aliases": [
+        "miss esme"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/miss-esme.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/miss-esme.webp"
+    },
+    "legacy_snap": {
+      "item_id": "",
+      "name_pt": "snap",
+      "name_en": "snap",
+      "aliases": [
+        "snap"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/snap.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/snap.webp"
+    },
+    "legacy_sprout": {
+      "item_id": "",
+      "name_pt": "sprout",
+      "name_en": "sprout",
+      "aliases": [
+        "sprout"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/sprout.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/sprout.webp"
+    },
+    "legacy_ultra jake": {
+      "item_id": "",
+      "name_pt": "ultra jake",
+      "name_en": "ultra jake",
+      "aliases": [
+        "ultra jake"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/ultra-jake.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/ultra-jake.webp"
+    },
+    "legacy_ariel": {
+      "item_id": "",
+      "name_pt": "ariel",
+      "name_en": "ariel",
+      "aliases": [
+        "ariel"
+      ],
+      "rarity": 0,
+      "item_type": "bangboo",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/ariel.webp",
+      "splash_url": "https://cdn.prydwen.gg/images/zenless-zone-zero/bangboos/ariel.webp"
+    },
+    "legacy_category exclusive w engines": {
+      "item_id": "",
+      "name_pt": "category:exclusive w-engines",
+      "name_en": "category:exclusive w-engines",
+      "aliases": [
+        "category exclusive w engines",
+        "category:exclusive w-engines"
+      ],
+      "rarity": 0,
+      "item_type": "weapon",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/5/53/W-Engine_Ice-Jade_Teapot.png/revision/latest?cb=20250426033850",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/5/53/W-Engine_Ice-Jade_Teapot.png/revision/latest?cb=20250426033850"
+    },
+    "legacy_agent": {
+      "item_id": "",
+      "name_pt": "agent",
+      "name_en": "agent",
+      "aliases": [
+        "agent"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/0/0a/Icon_Agents.png/revision/latest?cb=20240602213222",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/0/0a/Icon_Agents.png/revision/latest?cb=20240602213222"
+    },
+    "legacy_alexandrina sebastiane": {
+      "item_id": "",
+      "name_pt": "alexandrina sebastiane",
+      "name_en": "alexandrina sebastiane",
+      "aliases": [
+        "alexandrina sebastiane"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/4/40/Agent_Alexandrina_Sebastiane_Portrait.png/revision/latest?cb=20240707002357",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/4/40/Agent_Alexandrina_Sebastiane_Portrait.png/revision/latest?cb=20240707002357"
+    },
+    "legacy_alice thymefield": {
+      "item_id": "",
+      "name_pt": "alice thymefield",
+      "name_en": "alice thymefield",
+      "aliases": [
+        "alice thymefield"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/2/2d/Agent_Alice_Thymefield_Portrait.png/revision/latest?cb=20250716175906",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/2/2d/Agent_Alice_Thymefield_Portrait.png/revision/latest?cb=20250716175906"
+    },
+    "legacy_anby demara": {
+      "item_id": "",
+      "name_pt": "anby demara",
+      "name_en": "anby demara",
+      "aliases": [
+        "anby demara"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/b/bd/Agent_Anby_Demara_Portrait.png/revision/latest?cb=20240706234414",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/b/bd/Agent_Anby_Demara_Portrait.png/revision/latest?cb=20240706234414"
+    },
+    "legacy_anton ivanov": {
+      "item_id": "",
+      "name_pt": "anton ivanov",
+      "name_en": "anton ivanov",
+      "aliases": [
+        "anton ivanov"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/1/1d/Agent_Anton_Ivanov_Portrait.png/revision/latest?cb=20240707011622",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/1/1d/Agent_Anton_Ivanov_Portrait.png/revision/latest?cb=20240707011622"
+    },
+    "legacy_asaba harumasa": {
+      "item_id": "",
+      "name_pt": "asaba harumasa",
+      "name_en": "asaba harumasa",
+      "aliases": [
+        "asaba harumasa"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/f/f6/Agent_Asaba_Harumasa_Portrait.png/revision/latest?cb=20241218024124",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/f/f6/Agent_Asaba_Harumasa_Portrait.png/revision/latest?cb=20241218024124"
+    },
+    "legacy_belle": {
+      "item_id": "",
+      "name_pt": "belle",
+      "name_en": "belle",
+      "aliases": [
+        "belle"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/6/6e/Agent_Belle_Portrait.png/revision/latest?cb=20240707002545",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/6/6e/Agent_Belle_Portrait.png/revision/latest?cb=20240707002545"
+    },
+    "legacy_ben bigger": {
+      "item_id": "",
+      "name_pt": "ben bigger",
+      "name_en": "ben bigger",
+      "aliases": [
+        "ben bigger"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/3/35/Agent_Ben_Bigger_Portrait.png/revision/latest?cb=20240707004233",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/3/35/Agent_Ben_Bigger_Portrait.png/revision/latest?cb=20240707004233"
+    },
+    "legacy_billy kid": {
+      "item_id": "",
+      "name_pt": "billy kid",
+      "name_en": "billy kid",
+      "aliases": [
+        "billy kid"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/dc/Agent_Billy_Kid_Portrait.png/revision/latest?cb=20240707002211",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/dc/Agent_Billy_Kid_Portrait.png/revision/latest?cb=20240707002211"
+    },
+    "legacy_burnice white": {
+      "item_id": "",
+      "name_pt": "burnice white",
+      "name_en": "burnice white",
+      "aliases": [
+        "burnice white"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d1/Agent_Burnice_White_Portrait.png/revision/latest?cb=20241016140944",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d1/Agent_Burnice_White_Portrait.png/revision/latest?cb=20241016140944"
+    },
+    "legacy_caesar king": {
+      "item_id": "",
+      "name_pt": "caesar king",
+      "name_en": "caesar king",
+      "aliases": [
+        "caesar king"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/b/b8/Agent_Caesar_King_Portrait.png/revision/latest?cb=20240925031439",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/b/b8/Agent_Caesar_King_Portrait.png/revision/latest?cb=20240925031439"
+    },
+    "legacy_claret flint": {
+      "item_id": "",
+      "name_pt": "claret flint",
+      "name_en": "claret flint",
+      "aliases": [
+        "claret flint"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/7/7c/Agent_Claret_Flint_Portrait.png/revision/latest?cb=20260909031926",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/7/7c/Agent_Claret_Flint_Portrait.png/revision/latest?cb=20260909031926"
+    },
+    "legacy_corin wickes": {
+      "item_id": "",
+      "name_pt": "corin wickes",
+      "name_en": "corin wickes",
+      "aliases": [
+        "corin wickes"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/c/cf/Agent_Corin_Wickes_Portrait.png/revision/latest?cb=20240706234305",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/c/cf/Agent_Corin_Wickes_Portrait.png/revision/latest?cb=20240706234305"
+    },
+    "legacy_ellen joe": {
+      "item_id": "",
+      "name_pt": "ellen joe",
+      "name_en": "ellen joe",
+      "aliases": [
+        "ellen joe"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/e/e3/Agent_Ellen_Joe_Portrait.png/revision/latest?cb=20241007222138",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/e/e3/Agent_Ellen_Joe_Portrait.png/revision/latest?cb=20241007222138"
+    },
+    "legacy_evelyn chevalier": {
+      "item_id": "",
+      "name_pt": "evelyn chevalier",
+      "name_en": "evelyn chevalier",
+      "aliases": [
+        "evelyn chevalier"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d2/Agent_Evelyn_Chevalier_Portrait.png/revision/latest?cb=20250212182125",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d2/Agent_Evelyn_Chevalier_Portrait.png/revision/latest?cb=20250212182125"
+    },
+    "legacy_grace howard": {
+      "item_id": "",
+      "name_pt": "grace howard",
+      "name_en": "grace howard",
+      "aliases": [
+        "grace howard"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/9/9a/Agent_Grace_Howard_Portrait.png/revision/latest?cb=20240707002436",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/9/9a/Agent_Grace_Howard_Portrait.png/revision/latest?cb=20240707002436"
+    },
+    "legacy_hoshimi miyabi": {
+      "item_id": "",
+      "name_pt": "hoshimi miyabi",
+      "name_en": "hoshimi miyabi",
+      "aliases": [
+        "hoshimi miyabi"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/da/Agent_Hoshimi_Miyabi_Portrait.png/revision/latest?cb=20250329051641",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/da/Agent_Hoshimi_Miyabi_Portrait.png/revision/latest?cb=20250329051641"
+    },
+    "legacy_hugo vlad": {
+      "item_id": "",
+      "name_pt": "hugo vlad",
+      "name_en": "hugo vlad",
+      "aliases": [
+        "hugo vlad"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/5/5e/Agent_Hugo_Vlad_Portrait.png/revision/latest?cb=20250423151417",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/5/5e/Agent_Hugo_Vlad_Portrait.png/revision/latest?cb=20250423151417"
+    },
+    "legacy_jane doe": {
+      "item_id": "",
+      "name_pt": "jane doe",
+      "name_en": "jane doe",
+      "aliases": [
+        "jane doe"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/1/11/Agent_Jane_Doe_Portrait.png/revision/latest?cb=20240904165715",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/1/11/Agent_Jane_Doe_Portrait.png/revision/latest?cb=20240904165715"
+    },
+    "legacy_koleda belobog": {
+      "item_id": "",
+      "name_pt": "koleda belobog",
+      "name_en": "koleda belobog",
+      "aliases": [
+        "koleda belobog"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d6/Agent_Koleda_Belobog_Portrait.png/revision/latest?cb=20240706234545",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d6/Agent_Koleda_Belobog_Portrait.png/revision/latest?cb=20240706234545"
+    },
+    "legacy_komano manato": {
+      "item_id": "",
+      "name_pt": "komano manato",
+      "name_en": "komano manato",
+      "aliases": [
+        "komano manato"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/a/a1/Agent_Komano_Manato_Portrait.png/revision/latest?cb=20251015180310",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/a/a1/Agent_Komano_Manato_Portrait.png/revision/latest?cb=20251015180310"
+    },
+    "legacy_lucia elowen": {
+      "item_id": "",
+      "name_pt": "lucia elowen",
+      "name_en": "lucia elowen",
+      "aliases": [
+        "lucia elowen"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/4/49/Agent_Lucia_Elowen_Portrait.png/revision/latest?cb=20251015180230",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/4/49/Agent_Lucia_Elowen_Portrait.png/revision/latest?cb=20251015180230"
+    },
+    "legacy_luciana de montefio": {
+      "item_id": "",
+      "name_pt": "luciana de montefio",
+      "name_en": "luciana de montefio",
+      "aliases": [
+        "luciana de montefio"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/9/9f/Agent_Luciana_de_Montefio_Portrait.png/revision/latest?cb=20240707002258",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/9/9f/Agent_Luciana_de_Montefio_Portrait.png/revision/latest?cb=20240707002258"
+    },
+    "legacy_nekomiya mana": {
+      "item_id": "",
+      "name_pt": "nekomiya mana",
+      "name_en": "nekomiya mana",
+      "aliases": [
+        "nekomiya mana"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/b/bc/Agent_Nekomiya_Mana_Portrait.png/revision/latest?cb=20240706234603",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/b/bc/Agent_Nekomiya_Mana_Portrait.png/revision/latest?cb=20240706234603"
+    },
+    "legacy_nicole demara": {
+      "item_id": "",
+      "name_pt": "nicole demara",
+      "name_en": "nicole demara",
+      "aliases": [
+        "nicole demara"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/7/7a/Agent_Nicole_Demara_Portrait.png/revision/latest?cb=20240707011646",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/7/7a/Agent_Nicole_Demara_Portrait.png/revision/latest?cb=20240707011646"
+    },
+    "legacy_norma hollowell": {
+      "item_id": "",
+      "name_pt": "norma hollowell",
+      "name_en": "norma hollowell",
+      "aliases": [
+        "norma hollowell"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/1/10/Agent_Norma_Hollowell_Portrait.png/revision/latest?cb=20260618004923",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/1/10/Agent_Norma_Hollowell_Portrait.png/revision/latest?cb=20260618004923"
+    },
+    "legacy_orphie magnusson magus": {
+      "item_id": "",
+      "name_pt": "orphie magnusson & magus",
+      "name_en": "orphie magnusson & magus",
+      "aliases": [
+        "orphie magnusson & magus",
+        "orphie magnusson magus"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/c/cf/Agent_Orphie_Magnusson_%26_Magus_Portrait.png/revision/latest?cb=20250907125720",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/c/cf/Agent_Orphie_Magnusson_%26_Magus_Portrait.png/revision/latest?cb=20250907125720"
+    },
+    "legacy_orphie magnusson and magus": {
+      "item_id": "",
+      "name_pt": "orphie magnusson and magus",
+      "name_en": "orphie magnusson and magus",
+      "aliases": [
+        "orphie magnusson and magus"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/c/cf/Agent_Orphie_Magnusson_%26_Magus_Portrait.png/revision/latest?cb=20250907125720",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/c/cf/Agent_Orphie_Magnusson_%26_Magus_Portrait.png/revision/latest?cb=20250907125720"
+    },
+    "legacy_phoenix reffaella": {
+      "item_id": "",
+      "name_pt": "phoenix reffaella",
+      "name_en": "phoenix reffaella",
+      "aliases": [
+        "phoenix reffaella"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/0/03/Agent_Phoenix_Reffaella_Portrait.png/revision/latest?cb=20261021040520",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/0/03/Agent_Phoenix_Reffaella_Portrait.png/revision/latest?cb=20261021040520"
+    },
+    "legacy_piper wheel": {
+      "item_id": "",
+      "name_pt": "piper wheel",
+      "name_en": "piper wheel",
+      "aliases": [
+        "piper wheel"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/a/a9/Agent_Piper_Wheel_Portrait.png/revision/latest?cb=20240707002233",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/a/a9/Agent_Piper_Wheel_Portrait.png/revision/latest?cb=20240707002233"
+    },
+    "legacy_pulchra fellini": {
+      "item_id": "",
+      "name_pt": "pulchra fellini",
+      "name_en": "pulchra fellini",
+      "aliases": [
+        "pulchra fellini"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/7/77/Agent_Pulchra_Fellini_Portrait.png/revision/latest?cb=20250312030231",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/7/77/Agent_Pulchra_Fellini_Portrait.png/revision/latest?cb=20250312030231"
+    },
+    "legacy_remielle dan": {
+      "item_id": "",
+      "name_pt": "remielle dan",
+      "name_en": "remielle dan",
+      "aliases": [
+        "remielle dan"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/b/b1/Agent_Remielle_Dan_Portrait.png/revision/latest?cb=20260729034304",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/b/b1/Agent_Remielle_Dan_Portrait.png/revision/latest?cb=20260729034304"
+    },
+    "legacy_roxy ifrita pryce": {
+      "item_id": "",
+      "name_pt": "roxy ifrita pryce",
+      "name_en": "roxy ifrita pryce",
+      "aliases": [
+        "roxy ifrita pryce"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/e/e8/Agent_Roxy_Ifrita_Pryce_Portrait.png/revision/latest?cb=20260910144945",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/e/e8/Agent_Roxy_Ifrita_Pryce_Portrait.png/revision/latest?cb=20260910144945"
+    },
+    "legacy_seth lowell": {
+      "item_id": "",
+      "name_pt": "seth lowell",
+      "name_en": "seth lowell",
+      "aliases": [
+        "seth lowell"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/f/f9/Agent_Seth_Lowell_Portrait.png/revision/latest?cb=20240904165831",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/f/f9/Agent_Seth_Lowell_Portrait.png/revision/latest?cb=20240904165831"
+    },
+    "legacy_severian lowell": {
+      "item_id": "",
+      "name_pt": "severian lowell",
+      "name_en": "severian lowell",
+      "aliases": [
+        "severian lowell"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/2/27/Agent_Severian_Lowell_Portrait.png/revision/latest?cb=20261021043439",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/2/27/Agent_Severian_Lowell_Portrait.png/revision/latest?cb=20261021043439"
+    },
+    "legacy_sigrid de l azur": {
+      "item_id": "",
+      "name_pt": "sigrid de l'azur",
+      "name_en": "sigrid de l'azur",
+      "aliases": [
+        "sigrid de l azur",
+        "sigrid de l'azur"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d4/Agent_Sigrid_de_L%27Azur_Portrait.png/revision/latest?cb=20260729034505",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d4/Agent_Sigrid_de_L%27Azur_Portrait.png/revision/latest?cb=20260729034505"
+    },
+    "legacy_starlight billy kid": {
+      "item_id": "",
+      "name_pt": "starlight - billy kid",
+      "name_en": "starlight - billy kid",
+      "aliases": [
+        "starlight - billy kid",
+        "starlight billy kid"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/4/46/Agent_Starlight_-_Billy_Kid_Portrait.png/revision/latest?cb=20260506055312",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/4/46/Agent_Starlight_-_Billy_Kid_Portrait.png/revision/latest?cb=20260506055312"
+    },
+    "legacy_tsukishiro yanagi": {
+      "item_id": "",
+      "name_pt": "tsukishiro yanagi",
+      "name_en": "tsukishiro yanagi",
+      "aliases": [
+        "tsukishiro yanagi"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/c/cb/Agent_Tsukishiro_Yanagi_Portrait.png/revision/latest?cb=20241106030347",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/c/cb/Agent_Tsukishiro_Yanagi_Portrait.png/revision/latest?cb=20241106030347"
+    },
+    "legacy_ukinami yuzuha": {
+      "item_id": "",
+      "name_pt": "ukinami yuzuha",
+      "name_en": "ukinami yuzuha",
+      "aliases": [
+        "ukinami yuzuha"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/6/6d/Agent_Ukinami_Yuzuha_Portrait.png/revision/latest?cb=20250716024914",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/6/6d/Agent_Ukinami_Yuzuha_Portrait.png/revision/latest?cb=20250716024914"
+    },
+    "legacy_velina airgid": {
+      "item_id": "",
+      "name_pt": "velina airgid",
+      "name_en": "velina airgid",
+      "aliases": [
+        "velina airgid"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/c/cf/Agent_Velina_Airgid_Portrait.png/revision/latest?cb=20260617071555",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/c/cf/Agent_Velina_Airgid_Portrait.png/revision/latest?cb=20260617071555"
+    },
+    "legacy_vivian banshee": {
+      "item_id": "",
+      "name_pt": "vivian banshee",
+      "name_en": "vivian banshee",
+      "aliases": [
+        "vivian banshee"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/f/f5/Agent_Vivian_Banshee_Portrait.png/revision/latest?cb=20250423003356",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/f/f5/Agent_Vivian_Banshee_Portrait.png/revision/latest?cb=20250423003356"
+    },
+    "legacy_von lycaon": {
+      "item_id": "",
+      "name_pt": "von lycaon",
+      "name_en": "von lycaon",
+      "aliases": [
+        "von lycaon"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/5/5f/Agent_Von_Lycaon_Portrait.png/revision/latest?cb=20240707002420",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/5/5f/Agent_Von_Lycaon_Portrait.png/revision/latest?cb=20240707002420"
+    },
+    "legacy_wise": {
+      "item_id": "",
+      "name_pt": "wise",
+      "name_en": "wise",
+      "aliases": [
+        "wise"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/e/e8/Agent_Wise_Portrait.png/revision/latest?cb=20240707002534",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/e/e8/Agent_Wise_Portrait.png/revision/latest?cb=20240707002534"
+    },
+    "legacy_yidhari murphy": {
+      "item_id": "",
+      "name_pt": "yidhari murphy",
+      "name_en": "yidhari murphy",
+      "aliases": [
+        "yidhari murphy"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/0/03/Agent_Yidhari_Murphy_Portrait.png/revision/latest?cb=20251015180526",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/0/03/Agent_Yidhari_Murphy_Portrait.png/revision/latest?cb=20251015180526"
+    },
+    "legacy_category agent dialogue": {
+      "item_id": "",
+      "name_pt": "category:agent dialogue",
+      "name_en": "category:agent dialogue",
+      "aliases": [
+        "category agent dialogue",
+        "category:agent dialogue"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/0/03/Hollow_Event_Von_Lycaon_Telephone.gif/revision/latest?cb=20250304235105",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/0/03/Hollow_Event_Von_Lycaon_Telephone.gif/revision/latest?cb=20250304235105"
+    },
+    "legacy_category agents by rank": {
+      "item_id": "",
+      "name_pt": "category:agents by rank",
+      "name_en": "category:agents by rank",
+      "aliases": [
+        "category agents by rank",
+        "category:agents by rank"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d1/Agent_Burnice_White_Portrait.png/revision/latest?cb=20241016140944",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d1/Agent_Burnice_White_Portrait.png/revision/latest?cb=20241016140944"
+    },
+    "legacy_category agents by rank and release date": {
+      "item_id": "",
+      "name_pt": "category:agents by rank and release date",
+      "name_en": "category:agents by rank and release date",
+      "aliases": [
+        "category agents by rank and release date",
+        "category:agents by rank and release date"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d1/Agent_Burnice_White_Portrait.png/revision/latest?cb=20241016140944",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d1/Agent_Burnice_White_Portrait.png/revision/latest?cb=20241016140944"
+    },
+    "legacy_category agents by release date": {
+      "item_id": "",
+      "name_pt": "category:agents by release date",
+      "name_en": "category:agents by release date",
+      "aliases": [
+        "category agents by release date",
+        "category:agents by release date"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d1/Agent_Burnice_White_Portrait.png/revision/latest?cb=20241016140944",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/d/d1/Agent_Burnice_White_Portrait.png/revision/latest?cb=20241016140944"
+    },
+    "legacy_category dms": {
+      "item_id": "",
+      "name_pt": "category:dms",
+      "name_en": "category:dms",
+      "aliases": [
+        "category dms",
+        "category:dms"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/4/4e/The_Prophecy_Prophet.png/revision/latest?cb=20250101112926",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/4/4e/The_Prophecy_Prophet.png/revision/latest?cb=20250101112926"
+    },
+    "legacy_category agent media": {
+      "item_id": "",
+      "name_pt": "category:agent media",
+      "name_en": "category:agent media",
+      "aliases": [
+        "category agent media",
+        "category:agent media"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/2/26/Brilliance_of_Stars_%26_Oath_of_Skies_-_Phaethon%27s_New_Outfits_Showcase_1.png/revision/latest?cb=20260615045904",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/2/26/Brilliance_of_Stars_%26_Oath_of_Skies_-_Phaethon%27s_New_Outfits_Showcase_1.png/revision/latest?cb=20260615045904"
+    },
+    "legacy_category trust events": {
+      "item_id": "",
+      "name_pt": "category:trust events",
+      "name_en": "category:trust events",
+      "aliases": [
+        "category trust events",
+        "category:trust events"
+      ],
+      "rarity": 0,
+      "item_type": "character",
+      "subtype": "",
+      "is_standard": false,
+      "icon_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/0/03/Hollow_Event_Von_Lycaon_Telephone.gif/revision/latest?cb=20250304235105",
+      "splash_url": "https://static.wikia.nocookie.net/zenless-zone-zero/images/0/03/Hollow_Event_Von_Lycaon_Telephone.gif/revision/latest?cb=20250304235105"
+    }
+  }
+}

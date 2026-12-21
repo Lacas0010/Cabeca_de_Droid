@@ -1,183 +1,434 @@
 // ==========================================================================
 // Módulo: gacha_tracker.js
-// Cabeça de Droid - Vanilla ES6 Module (v5.1+)
-// Rastreamento Real de Tiros, Banners Específicos & Histórico com Miniaturas
+// Cabeça de Droid - Vanilla ES6 Module (v6.1+)
+// Central Completa 04 Gacha: Histórico, Analytics SVG, Scripts, Coleção & Sync
 // ==========================================================================
 
-window.currentTrackerGame = "hsr";
+window.currentTrackerGame = window.currentTrackerGame || "hsr";
+window.currentTrackerUid = null;
 window.currentHistoryPage = 1;
-window.currentHistoryPageSize = 25;
+window.currentHistoryPageSize = 48;
 window.currentHistoryTotal = 0;
+window.currentHistoryTotalPages = 1;
+window.trackerViewMode = (function() {
+    try {
+        const saved = localStorage.getItem("gacha_tracker_view_mode");
+        return saved === "grid" ? "grid" : "list";
+    } catch (_) {
+        return "list";
+    }
+})();
+window.trackerRaritySet = new Set([3, 4, 5]);
+window.collectionRaritySet = new Set([3, 4, 5]);
+window._gachaScriptPlatform = "windows";
+window._gachaScriptRegion = "global";
+window._pendingGachaImport = null;
+window._gachaSyncPollTimer = null;
 
-/**
- * Alterna o jogo ativo no Gacha Tracker (Genshin, HSR ou ZZZ)
- */
-window.switchGachaTrackerGame = function(gameId) {
-    window.currentTrackerGame = gameId || "hsr";
-    window.currentHistoryPage = 1;
+function _isEn() {
+    return Boolean(window.isEn);
+}
 
-    // Atualiza botões da interface
-    document.querySelectorAll(".tracker-game-btn").forEach(btn => {
-        if (btn.getAttribute("data-game") === window.currentTrackerGame) {
-            btn.classList.add("active");
-        } else {
-            btn.classList.remove("active");
-        }
-    });
+function _escHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
 
-    // Atualiza opções do select de filtro de banner para refletir o jogo selecionado
-    updateBannerFilterOptions(window.currentTrackerGame);
+function _isLocalhostClient() {
+    const h = (window.location.hostname || "").toLowerCase();
+    return h === "127.0.0.1" || h === "localhost" || h === "::1" || h === "[::1]";
+}
 
-    window.loadGachaTracker(window.currentTrackerGame);
+function _rarityMeta(rarity) {
+    const r = Number(rarity || 3);
+    if (r === 5) return { cls: "rarity-5", color: "#F5B82E", label: "5★" };
+    if (r === 4) return { cls: "rarity-4", color: "#C084FC", label: "4★" };
+    return { cls: "rarity-3", color: "#38BDF8", label: "3★" };
+}
+
+function _outcomeBadgeHtml(outcome) {
+    const o = String(outcome || "none").toLowerCase();
+    if (o === "capturing_radiance") {
+        return `<span class="tracker-outcome-tag is-radiance">${_isEn() ? "RADIANCE" : "CAPTURA"}</span>`;
+    }
+    if (o === "win") return `<span class="tracker-outcome-tag is-win">WIN</span>`;
+    if (o === "loss") return `<span class="tracker-outcome-tag is-loss">LOSS</span>`;
+    if (o === "guaranteed") return `<span class="tracker-outcome-tag is-guaranteed">${_isEn() ? "GUAR." : "GARANT."}</span>`;
+    if (o === "standard") return `<span class="tracker-outcome-tag is-std">STD</span>`;
+    return "";
+}
+
+function _bannerShortLabel(cat) {
+    const map = _isEn()
+        ? {
+              character: "Character",
+              weapon: "Weapon / Cone",
+              standard: "Standard",
+              beginner: "Beginner",
+              collab: "Collab",
+              bangboo: "Bangboo",
+              chronicled: "Chronicled",
+          }
+        : {
+              character: "Personagem",
+              weapon: "Arma / Cone",
+              standard: "Mochileiro",
+              beginner: "Iniciante",
+              collab: "Collab",
+              bangboo: "Bangboo",
+              chronicled: "Crônicas",
+          };
+    return map[cat] || cat;
+}
+
+function _buildInlineSvgFallback(itemType, rarity) {
+    const r = Number(rarity || 3);
+    const col = r === 5 ? "#F5B82E" : r === 4 ? "#A855F7" : "#38BDF8";
+    const bg = r === 5 ? "#2B2210" : r === 4 ? "#231730" : "#102430";
+    const icon = itemType === "bangboo"
+        ? `<rect x='34' y='38' width='52' height='42' rx='10' fill='none' stroke='${col}' stroke-width='3'/>`
+        : itemType === "character"
+            ? `<circle cx='60' cy='46' r='16' fill='none' stroke='${col}' stroke-width='3'/><path d='M32 94c4-18 16-28 28-28s24 10 28 28' fill='none' stroke='${col}' stroke-width='3'/>`
+            : `<path d='M60 22l10 34 26 4-20 18 6 26-22-14-22 14 6-26-20-18 26-4z' fill='none' stroke='${col}' stroke-width='3'/>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="${bg}"/>${icon.replace(/'/g, '"')}</svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+let _trackerSummaryController = null;
+let _trackerSummaryReqSeq = 0;
+let _trackerHistoryController = null;
+let _trackerHistoryReqSeq = 0;
+let _trackerCollectionController = null;
+let _trackerCollectionReqSeq = 0;
+
+window.abortGachaTrackerRequests = function() {
+    if (_trackerSummaryController) {
+        _trackerSummaryController.abort();
+        _trackerSummaryController = null;
+    }
+    if (_trackerHistoryController) {
+        _trackerHistoryController.abort();
+        _trackerHistoryController = null;
+    }
+    if (_trackerCollectionController) {
+        _trackerCollectionController.abort();
+        _trackerCollectionController = null;
+    }
 };
 
 /**
- * Atualiza dinamicamente as opções do select de filtro de histórico conforme o jogo
+ * Alterna o jogo ativo no Gacha Tracker e sincroniza filtros/scripts.
  */
+window.switchGachaTrackerGame = function(gameId) {
+    const gid = gameId || "hsr";
+    window.abortGachaTrackerRequests();
+    window.currentTrackerGame = gid;
+    window.currentTrackerUid = null;
+    window.currentHistoryPage = 1;
+    window._lastGachaSummaryData = null;
+    window._lastGachaCollectionData = null;
+
+    const resetIds = {
+        "tracker-history-filter-banner": "all",
+        "tracker-history-filter-type": "all",
+        "tracker-history-filter-outcome": "all",
+        "tracker-history-filter-pity": "all",
+        "tracker-history-search": "",
+        "collection-filter-type": "all",
+        "collection-search-input": "",
+    };
+    Object.entries(resetIds).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+    });
+
+    document.querySelectorAll(".tracker-game-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-game") === gid);
+    });
+
+    updateBannerFilterOptions(gid);
+    window.loadGachaTracker(gid);
+    if (document.getElementById("gacha-view-import")?.classList.contains("active")) {
+        window.initGachaImportHub?.();
+        window.renderActiveGachaScript?.();
+    }
+    if (document.getElementById("gacha-view-collection")?.classList.contains("active")) {
+        window.loadGachaCollection?.(gid);
+    }
+};
+
+window.switchGachaTrackerUid = function(uid) {
+    window.currentTrackerUid = uid || null;
+    window.currentHistoryPage = 1;
+    window.loadGachaTracker(window.currentTrackerGame);
+};
+
 function updateBannerFilterOptions(gameId) {
     const bannerSelect = document.getElementById("tracker-history-filter-banner");
     if (!bannerSelect) return;
-
-    let optionsHtml = isEn ? `
-        <option value="all">All Banners</option>
-        <option value="character">Character / Agent</option>
-        <option value="weapon">Weapon / Light Cone / W-Engine</option>
-        <option value="standard">Standard / Wanderlust</option>
-    ` : `
-        <option value="all">Todos os Banners</option>
-        <option value="character">Personagem / Agente</option>
-        <option value="weapon">Arma / Cone / Motor-W</option>
-        <option value="standard">Padrão / Mochileiro</option>
-    `;
+    const prev = bannerSelect.value || "all";
+    const en = _isEn();
+    let html = en
+        ? `<option value="all">All Banners</option>
+           <option value="character">Character / Agent</option>
+           <option value="weapon">Weapon / Light Cone / W-Engine</option>
+           <option value="standard">Standard / Wanderlust</option>`
+        : `<option value="all">Todos os Banners</option>
+           <option value="character">Personagem / Agente</option>
+           <option value="weapon">Arma / Cone / Motor-W</option>
+           <option value="standard">Padrão / Mochileiro</option>`;
 
     if (gameId === "genshin") {
-        optionsHtml += isEn ? `
-            <option value="beginner">Beginners' Wish</option>
-            <option value="chronicled">Chronicled Wish</option>
-        ` : `
-            <option value="beginner">Desejo dos Novatos (Iniciante)</option>
-            <option value="chronicled">Oração das Crônicas (Regional)</option>
-        `;
+        html += en
+            ? `<option value="beginner">Beginners' Wish</option><option value="chronicled">Chronicled Wish</option>`
+            : `<option value="beginner">Desejo dos Novatos</option><option value="chronicled">Oração das Crônicas</option>`;
     } else if (gameId === "hsr") {
-        optionsHtml += isEn ? `
-            <option value="beginner">Departure Warp (Beginner)</option>
-            <option value="collab">Collab Warp (Fate)</option>
-        ` : `
-            <option value="beginner">Salto de Partida (Iniciante)</option>
-            <option value="collab">Salto de Colaboração (Fate)</option>
-        `;
+        html += en
+            ? `<option value="beginner">Departure Warp</option><option value="collab">Collab Warp (Fate)</option>`
+            : `<option value="beginner">Salto de Partida</option><option value="collab">Salto de Colaboração (Fate)</option>`;
     } else if (gameId === "zzz") {
-        optionsHtml += isEn ? `
-            <option value="bangboo">Bangboo Channel (Boopon)</option>
-        ` : `
-            <option value="bangboo">Canal de Bangboos (Boopon)</option>
-        `;
+        html += en
+            ? `<option value="bangboo">Bangboo Channel</option>`
+            : `<option value="bangboo">Canal de Bangboos</option>`;
     }
+    bannerSelect.innerHTML = html;
+    if (Array.from(bannerSelect.options).some(o => o.value === prev)) {
+        bannerSelect.value = prev;
+    }
+}
 
-    bannerSelect.innerHTML = optionsHtml;
+function _syncViewModeButtons() {
+    document.querySelectorAll("#tracker-view-mode-toggle .tracker-vm-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === window.trackerViewMode);
+    });
+}
+
+window.setTrackerViewMode = function(mode) {
+    window.trackerViewMode = mode === "grid" ? "grid" : "list";
+    try {
+        localStorage.setItem("gacha_tracker_view_mode", window.trackerViewMode);
+    } catch (_) {}
+    _syncViewModeButtons();
+    window.loadGachaTrackerHistory();
+};
+
+window.toggleTrackerRarityFilter = function(rarity) {
+    const r = Number(rarity);
+    if (window.trackerRaritySet.has(r) && window.trackerRaritySet.size > 1) {
+        window.trackerRaritySet.delete(r);
+    } else {
+        window.trackerRaritySet.add(r);
+    }
+    document.querySelectorAll("#tracker-rarity-toggles .tracker-rar-btn").forEach(btn => {
+        const br = Number(btn.dataset.rarity);
+        btn.classList.toggle("active", window.trackerRaritySet.has(br));
+    });
+    window.currentHistoryPage = 1;
+    window.loadGachaTrackerHistory();
+};
+
+window.selectBannerCardFilter = function(bannerCategory) {
+    const sel = document.getElementById("tracker-history-filter-banner");
+    if (!sel) return;
+    sel.value = sel.value === bannerCategory ? "all" : bannerCategory;
+    document.querySelectorAll(".tracker-banner-card").forEach(card => {
+        card.classList.toggle("is-filtered", card.dataset.bannerCat === sel.value);
+    });
+    _updateHistoryChartsForFilter(sel.value);
+    window.currentHistoryPage = 1;
+    window.loadGachaTrackerHistory();
+};
+
+function _updateHistoryChartsForFilter(bannerCat) {
+    const summary = window._lastGachaSummaryData;
+    if (!summary) return;
+    const gid = window.currentTrackerGame || "hsr";
+    if (bannerCat && bannerCat !== "all") {
+        const b = (summary.banners || []).find(x => x.banner_category === bannerCat);
+        renderPityHistogramSvg(b ? (b.pity_histogram || []) : (summary.pity_histogram || []), gid);
+    } else {
+        renderPityHistogramSvg(summary.pity_histogram || [], gid);
+    }
+    renderMonthlyTimelineSvg(summary.monthly_timeline || []);
 }
 
 /**
- * Carrega as métricas consolidadas e os banners específicos do jogo selecionado
+ * Carrega KPIs globais, banner cards, gráficos SVG e histórico paginado via /summary + /pulls.
  */
 window.loadGachaTracker = async function(gameId) {
+    if (_trackerSummaryController) _trackerSummaryController.abort();
+    _trackerSummaryController = new AbortController();
+    const { signal } = _trackerSummaryController;
+    const reqSeq = ++_trackerSummaryReqSeq;
+
     const gid = gameId || window.currentTrackerGame || "hsr";
+    window.currentTrackerGame = gid;
+    _syncViewModeButtons();
+    updateBannerFilterOptions(gid);
+
     const bannersContainer = document.getElementById("tracker-banners-container");
     if (bannersContainer) {
         bannersContainer.innerHTML = [1, 2, 3].map(() => `
-            <div class="tracker-banner-card" style="min-height: 220px; justify-content: space-between;">
-                <div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <div class="skeleton-box" style="width: 20px; height: 20px; border-radius: 4px;"></div>
-                            <div class="skeleton-line" style="width: 140px; height: 16px;"></div>
-                        </div>
-                        <div class="skeleton-box" style="width: 80px; height: 20px; border-radius: 12px;"></div>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
-                        <div class="skeleton-line" style="width: 60px; height: 28px;"></div>
-                        <div class="skeleton-line" style="width: 100px; height: 12px;"></div>
-                    </div>
-                    <div class="skeleton-box" style="width: 100%; height: 10px; border-radius: 6px; margin-bottom: 14px;"></div>
-                </div>
-                <div style="display: flex; gap: 6px;">
-                    <div class="skeleton-box" style="width: 38px; height: 38px; border-radius: 8px;"></div>
-                    <div class="skeleton-box" style="width: 38px; height: 38px; border-radius: 8px;"></div>
-                    <div class="skeleton-box" style="width: 38px; height: 38px; border-radius: 8px;"></div>
+            <div class="tracker-banner-card" style="min-height: 200px;">
+                <div class="skeleton-line" style="width: 55%; height: 14px; margin-bottom: 14px;"></div>
+                <div class="skeleton-line" style="width: 38%; height: 28px; margin-bottom: 14px;"></div>
+                <div class="skeleton-box" style="width: 100%; height: 10px; margin-bottom: 14px;"></div>
+                <div style="display:flex; gap:6px;">
+                    <div class="skeleton-box" style="width:36px; height:36px;"></div>
+                    <div class="skeleton-box" style="width:36px; height:36px;"></div>
                 </div>
             </div>
         `).join("");
     }
 
     try {
-        const res = await fetch(`/api/gacha/tracker/${gid}`);
-        if (!res.ok) throw new Error("Falha ao carregar dados do rastreador");
+        const uidQs = window.currentTrackerUid ? `?uid=${encodeURIComponent(window.currentTrackerUid)}` : "";
+        const res = await fetch(`/api/gacha/tracker/${gid}/summary${uidQs}`, { signal });
+        if (!res.ok) throw new Error("Falha ao carregar resumo");
         const data = await res.json();
+        if (signal.aborted || reqSeq !== _trackerSummaryReqSeq || window.currentTrackerGame !== gid) return;
+        window._lastGachaSummaryData = data;
+        window.currentTrackerUid = data.uid || window.currentTrackerUid;
 
-        // 1. Métricas Globais de Sorte
-        const totalPullsEl = document.getElementById("tracker-stat-total-pulls");
-        const totalFivesEl = document.getElementById("tracker-stat-total-fives");
-        const avgPityEl = document.getElementById("tracker-stat-avg-pity");
-        const luckBadgeEl = document.getElementById("tracker-luck-badge");
-
-        if (totalPullsEl) {
-            const totalNum = Number(data.total_pulls_all_banners || 0);
-            const totalGems = totalNum * 160;
-            const currNames = isEn
-                ? { genshin: "Primogems", hsr: "Stellar Jades", zzz: "Polychromes" }
-                : { genshin: "Gemas", hsr: "Jades", zzz: "Policromos" };
-            const currName = currNames[gid] || currNames.genshin;
-            const ticketIcon = typeof window.renderResourceIcon === "function"
-                ? window.renderResourceIcon(gid, "ticket", { size: 18 })
-                : "";
-            const currIcon = typeof window.renderResourceIcon === "function"
-                ? window.renderResourceIcon(gid, "currency", { size: 14, title: currName })
-                : "";
-            totalPullsEl.innerHTML = `
-                <span class="tracker-kpi-with-icon">${ticketIcon}<span>${totalNum.toLocaleString()}</span></span>
-                ${totalNum > 0 ? `<span class="tracker-kpi-currency-sub">${currIcon}<span>${totalGems.toLocaleString()} ${currName}</span></span>` : ""}
-            `;
-        }
-        if (totalFivesEl) totalFivesEl.textContent = data.total_five_stars_all_banners || 0;
-        if (avgPityEl) {
-            const charB = data.character_banner || {};
-            const avg = charB.avg_five_star_pity || 0;
-            if (avg > 0) {
-                const ticketIcon = typeof window.renderResourceIcon === "function"
-                    ? window.renderResourceIcon(gid, "ticket", { size: 16 })
-                    : "";
-                avgPityEl.innerHTML = `<span class="tracker-kpi-with-icon">${ticketIcon}<span>${isEn ? `${avg} pulls` : `${avg} tiros`}</span></span>`;
+        // Seletor de UID
+        const uidSel = document.getElementById("tracker-uid-select");
+        if (uidSel) {
+            const uids = data.available_uids || [];
+            if (uids.length > 1) {
+                uidSel.style.display = "";
+                uidSel.innerHTML = uids.map(u =>
+                    `<option value="${_escHtml(u.uid)}" ${u.uid === data.uid ? "selected" : ""}>UID ${_escHtml(u.uid)} (${u.total_pulls})</option>`
+                ).join("");
             } else {
-                avgPityEl.textContent = "--";
+                uidSel.style.display = "none";
             }
         }
-        if (luckBadgeEl) {
-            luckBadgeEl.innerHTML = `<i class="fa-solid fa-clover" style="color: #34d399;"></i> ${data.overall_luck_rating || 'Sem dados'}`;
+
+        // KPIs Globais
+        const en = _isEn();
+        const totalPullsEl = document.getElementById("tracker-stat-total-pulls");
+        if (totalPullsEl) {
+            const totalNum = Number(data.total_pulls || 0);
+            const totalGems = Number(data.total_currency_spent || totalNum * 160);
+            const currNames = en
+                ? { genshin: "Primogems", hsr: "Stellar Jades", zzz: "Polychromes" }
+                : { genshin: "Gemas", hsr: "Jades", zzz: "Policromos" };
+            const ticketIcon = typeof window.renderResourceIcon === "function" ? window.renderResourceIcon(gid, "ticket", { size: 17 }) : "";
+            const currIcon = typeof window.renderResourceIcon === "function" ? window.renderResourceIcon(gid, "currency", { size: 13 }) : "";
+            totalPullsEl.innerHTML = `
+                <span class="tracker-kpi-with-icon">${ticketIcon}<span>${totalNum.toLocaleString()}</span></span>
+                ${totalNum > 0 ? `<span class="tracker-kpi-currency-sub">${currIcon}<span>${totalGems.toLocaleString()} ${currNames[gid] || ""}</span></span>` : ""}
+            `;
         }
 
-        // 2. Renderização Dinâmica dos Banners do Jogo Atual
-        if (bannersContainer) {
-            const bannerList = data.banners && data.banners.length > 0
-                ? data.banners
-                : [data.character_banner, data.weapon_banner, data.standard_banner].filter(Boolean);
+        const totalFivesEl = document.getElementById("tracker-stat-total-fives");
+        if (totalFivesEl) {
+            const rateStr = data.five_star_rate ? ` (${data.five_star_rate}%)` : "";
+            totalFivesEl.innerHTML = `${Number(data.five_stars_count || 0)}<small class="tracker-kpi-rate">${rateStr}</small>`;
+        }
 
-            bannersContainer.innerHTML = bannerList.map(b => renderBannerCardHtml(gid, b)).join("");
+        const avgPityEl = document.getElementById("tracker-stat-avg-pity");
+        if (avgPityEl) {
+            avgPityEl.textContent = data.avg_five_star_pity > 0 ? `${data.avg_five_star_pity}` : "--";
+        }
+        const pityPctEl = document.getElementById("tracker-stat-pity-pct");
+        if (pityPctEl) {
+            const pl = data.pity_luck;
+            pityPctEl.textContent = pl ? (en ? pl.label_en : pl.label_pt) : "";
+            pityPctEl.className = `tracker-kpi-sub-pill tier-${pl?.tier || "average"}`;
+        }
+
+        const wrEl = document.getElementById("tracker-stat-winrate");
+        if (wrEl) {
+            const cf = Number(data.win_5050_count || 0) + Number(data.loss_5050_count || 0);
+            wrEl.textContent = cf > 0 ? `${data.win_5050_rate}% (${data.win_5050_count}W/${data.loss_5050_count}L)` : "--";
+        }
+        const streakEl = document.getElementById("tracker-stat-streak");
+        if (streakEl) {
+            if (data.current_streak_count > 0 && data.current_streak_type) {
+                const stLbl = data.current_streak_type === "win" ? (en ? "Win streak" : "Vitórias") : (en ? "Loss streak" : "Derrotas");
+                streakEl.textContent = `${stLbl}: ${data.current_streak_count} (Max ${data.max_win_streak}W)`;
+            } else {
+                streakEl.textContent = "";
+            }
+        }
+
+        const mainBanner = (data.banners || []).find(b => b.banner_category === "character") || (data.banners || [])[0];
+        const statusEl = document.getElementById("tracker-stat-main-status");
+        if (statusEl) {
+            if (mainBanner) {
+                statusEl.textContent = mainBanner.is_guaranteed ? (en ? "GUARANTEED" : "GARANTIDO") : "50/50";
+                statusEl.style.color = mainBanner.is_guaranteed ? "#34D399" : "#FBBF24";
+            } else {
+                statusEl.textContent = "--";
+            }
+        }
+        const crEl = document.getElementById("tracker-stat-cr-pill");
+        if (crEl) {
+            if (gid === "genshin" && Number(data.capturing_radiance_count || 0) > 0) {
+                crEl.textContent = `${en ? "Radiance" : "Captura"}: ${data.capturing_radiance_count}/3`;
+            } else {
+                crEl.textContent = "";
+            }
+        }
+
+        const luckBadgeEl = document.getElementById("tracker-luck-badge");
+        if (luckBadgeEl) {
+            const label = data.pity_luck ? (en ? data.pity_luck.label_en : data.pity_luck.label_pt) : (data.overall_luck_rating || (en ? "No data" : "Sem dados"));
+            luckBadgeEl.innerHTML = `<i class="fa-solid fa-clover" style="color: #34d399;"></i> ${_escHtml(label)}`;
+        }
+
+        // Banner Pity Cards (banner iniciante concluído vira chip compacto CONCLUÍDO)
+        if (bannersContainer) {
+            const list = data.banners || [];
+            const activeFilter = document.getElementById("tracker-history-filter-banner")?.value || "all";
+            const isBeginnerDone = (b) => b.banner_category === "beginner" && (Number(b.total_pulls || 0) >= Number(b.hard_pity_cap || 50) || Number(b.five_stars_count || 0) >= 1);
+            const activeCards = list.filter(b => !isBeginnerDone(b));
+            const doneBeginners = list.filter(isBeginnerDone);
+            const cardsHtml = activeCards.length
+                ? activeCards.map(b => renderBannerCardHtml(gid, b, activeFilter === b.banner_category)).join("")
+                : `<div class="tracker-empty-box">${en ? "No banner data yet." : "Sem dados de banners ainda."}</div>`;
+            const doneStrip = doneBeginners.map(b => {
+                const f5 = (b.recent_five_stars || [])[0];
+                const f5Txt = f5 ? ` · ${f5.name} (P${f5.pity})` : "";
+                return `<div class="tracker-beginner-done-chip" onclick="window.selectBannerCardFilter('beginner')" role="button" tabindex="0">
+                    <i class="fa-solid fa-circle-check" style="color:#34D399;"></i>
+                    <span>${_escHtml(b.display_name)}</span>
+                    <span class="rpg-stamp is-green">${en ? "COMPLETED" : "CONCLUÍDO"}</span>
+                    <small>${b.total_pulls} ${en ? "pulls" : "tiros"}${_escHtml(f5Txt)}</small>
+                </div>`;
+            }).join("");
+            bannersContainer.innerHTML = cardsHtml;
+            let doneHost = document.getElementById("tracker-beginner-done-strip");
+            if (!doneHost) {
+                doneHost = document.createElement("div");
+                doneHost.id = "tracker-beginner-done-strip";
+                doneHost.className = "tracker-beginner-done-strip";
+                bannersContainer.insertAdjacentElement("afterend", doneHost);
+            }
+            doneHost.innerHTML = doneStrip;
+            doneHost.style.display = doneStrip ? "flex" : "none";
             window.UiMotion?.applyStagger?.(bannersContainer, ".tracker-banner-card", 8);
         }
 
-        // 3. Carrega o Histórico Detalhado Paginado
-        await window.loadGachaTrackerHistory();
+        // Gráficos SVG Offline (sincronizados ao filtro ativo)
+        const curBanFilter = document.getElementById("tracker-history-filter-banner")?.value || "all";
+        _updateHistoryChartsForFilter(curBanFilter);
 
+        await window.loadGachaTrackerHistory();
     } catch (err) {
-        console.error("Erro ao carregar dados do Gacha Tracker:", err);
+        if (err.name === "AbortError" || reqSeq !== _trackerSummaryReqSeq) return;
+        console.error("Erro ao carregar resumo do Gacha Tracker:", err);
         if (bannersContainer) {
             bannersContainer.innerHTML = `
-                <div style="grid-column: 1 / -1; padding: 30px 20px; text-align: center; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px;">
-                    <i class="fa-solid fa-triangle-exclamation fa-2x" style="color: #ef4444; margin-bottom: 10px;"></i>
-                    <h4 style="color: #f87171; margin: 0 0 6px 0; font-size: 15px;">${isEn ? "Failed to Load Gacha Tracker" : "Falha ao carregar o rastreador de gacha"}</h4>
-                    <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 14px 0;">${isEn ? "Could not retrieve pity and banner information." : "Não foi possível carregar os dados de pity e banners."}</p>
-                    <sakuga-button class="sk-sm" onclick="window.loadGachaTracker && window.loadGachaTracker('${gid}')">
-                        <i class="fa-solid fa-arrow-rotate-right"></i> ${isEn ? "Try Again" : "Tentar de novo"}
+                <div class="tracker-error-box">
+                    <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
+                    <h4>${_isEn() ? "Failed to Load Gacha Summary" : "Falha ao carregar o resumo de gacha"}</h4>
+                    <sakuga-button class="sk-sm" onclick="window.loadGachaTracker('${gid}')">
+                        <i class="fa-solid fa-arrow-rotate-right"></i> ${_isEn() ? "Try Again" : "Tentar de novo"}
                     </sakuga-button>
                 </div>
             `;
@@ -185,148 +436,131 @@ window.loadGachaTracker = async function(gameId) {
     }
 };
 
-/**
- * Renderiza o template HTML de um Card de Banner individual com miniaturas de 5★
- */
-function renderBannerCardHtml(gameId, banner) {
+function renderBannerCardHtml(gameId, banner, isFiltered = false) {
     if (!banner) return "";
-
+    const en = _isEn();
     const cat = banner.banner_category || "character";
     const cap = banner.hard_pity_cap || 90;
     const softStart = banner.soft_pity_start || 74;
     const currentPity = banner.current_pity || 0;
+    const current4Pity = banner.current_4star_pity || 0;
     const pct = Math.min(100, Math.round((currentPity / cap) * 100));
 
-    // Determina ícone, cores e badges por categoria
     let iconClass = "fa-user-astronaut";
     let iconColor = "var(--game-accent, #38D6FF)";
-    let customCardClass = "";
     let badgeText = "50/50";
+    let badgeColor = "#fbbf24";
     let badgeBg = "rgba(251, 191, 36, 0.15)";
     let badgeBorder = "rgba(251, 191, 36, 0.45)";
-    let badgeColor = "#fbbf24";
     let progressBarBg = "var(--game-accent, #38D6FF)";
+    let customCardClass = "";
 
     if (cat === "character") {
-        iconClass = "fa-user-astronaut";
-        iconColor = "var(--game-accent, #38D6FF)";
         if (banner.is_guaranteed) {
-            badgeText = isEn ? "GUARANTEED (100%)" : "GARANTIDO (100%)";
+            badgeText = en ? "GUARANTEED" : "GARANTIDO";
             badgeBg = "rgba(34, 197, 94, 0.18)";
             badgeBorder = "#22C55E";
             badgeColor = "#34d399";
         } else {
-            badgeText = isEn ? "50/50 LIVE" : "50/50 EM DISPUTA";
+            badgeText = en ? "50/50" : "50/50";
         }
-    } else if (cat === "collab") {
-        iconClass = "fa-burst";
-        iconColor = "#f87171";
-        customCardClass = "tracker-banner-collab";
-        if (banner.is_guaranteed) {
-            badgeText = isEn ? "GUARANTEED (100%)" : "GARANTIDO (100%)";
-            badgeBg = "rgba(34, 197, 94, 0.18)";
-            badgeBorder = "#22C55E";
-            badgeColor = "#34d399";
-        } else {
-            badgeText = "COLLAB 50/50";
-            badgeBg = "rgba(239, 68, 68, 0.2)";
-            badgeBorder = "#ef4444";
-            badgeColor = "#f87171";
-        }
-        progressBarBg = "#f87171";
     } else if (cat === "weapon") {
         iconClass = "fa-wand-magic-sparkles";
         iconColor = "#38BDF8";
-        badgeText = gameId === "zzz" ? (isEn ? "75/25 ENGINE" : "75/25 MOTOR") : (isEn ? "75/25 CONE" : "75/25 CONE");
-        badgeBg = "rgba(56, 189, 248, 0.16)";
-        badgeBorder = "#38BDF8";
-        badgeColor = "#38BDF8";
+        badgeText = banner.is_guaranteed ? (en ? "GUARANTEED" : "GARANTIDO") : "75/25";
+        badgeBg = banner.is_guaranteed ? "rgba(34, 197, 94, 0.18)" : "rgba(56, 189, 248, 0.16)";
+        badgeBorder = banner.is_guaranteed ? "#22C55E" : "#38BDF8";
+        badgeColor = banner.is_guaranteed ? "#34d399" : "#38BDF8";
         progressBarBg = "#38BDF8";
     } else if (cat === "bangboo") {
         iconClass = "fa-robot";
         iconColor = "#fbbf24";
         customCardClass = "tracker-banner-bangboo";
-        badgeText = isEn ? "100% GUARANTEED" : "100% GARANTIDO";
+        badgeText = en ? "100% GUARANTEED" : "100% GARANTIDO";
         badgeBg = "rgba(234, 179, 8, 0.2)";
         badgeBorder = "#eab308";
-        badgeColor = "#fbbf24";
         progressBarBg = "#F5B82E";
+    } else if (cat === "collab") {
+        iconClass = "fa-burst";
+        iconColor = "#f87171";
+        customCardClass = "tracker-banner-collab";
+        badgeText = banner.is_guaranteed ? (en ? "GUARANTEED" : "GARANTIDO") : "COLLAB 50/50";
+        badgeColor = banner.is_guaranteed ? "#34d399" : "#f87171";
+        badgeBorder = banner.is_guaranteed ? "#22C55E" : "#ef4444";
+        badgeBg = banner.is_guaranteed ? "rgba(34, 197, 94, 0.18)" : "rgba(239, 68, 68, 0.2)";
+        progressBarBg = "#f87171";
     } else if (cat === "beginner") {
         iconClass = "fa-graduation-cap";
         iconColor = "#34d399";
         customCardClass = "tracker-banner-beginner";
-        badgeText = gameId === "genshin" ? "20% OFF (NOELLE)" : (isEn ? "5★ GUARANTEED" : "5★ GARANTIDO");
-        badgeBg = "rgba(34, 197, 94, 0.18)";
-        badgeBorder = "#22C55E";
+        badgeText = en ? "BEGINNER" : "INICIANTE";
         badgeColor = "#34d399";
+        badgeBorder = "#22C55E";
+        badgeBg = "rgba(34, 197, 94, 0.18)";
         progressBarBg = "#10b981";
     } else if (cat === "chronicled") {
         iconClass = "fa-book-bookmark";
         iconColor = "#F5B82E";
         customCardClass = "tracker-banner-chronicled";
-        badgeText = isEn ? "CHRONICLED WISH" : "ORÁCULO REGIONAL";
-        badgeBg = "rgba(245, 184, 46, 0.16)";
-        badgeBorder = "#F5B82E";
+        badgeText = en ? "CHRONICLED" : "CRÔNICAS";
         badgeColor = "#F5B82E";
+        badgeBorder = "#F5B82E";
+        badgeBg = "rgba(245, 184, 46, 0.16)";
         progressBarBg = "#F5B82E";
     } else {
         iconClass = "fa-compass";
         iconColor = "#9BA1AE";
-        badgeText = isEn ? "STANDARD" : "PERMANENTE";
-        badgeBg = "rgba(255, 255, 255, 0.08)";
-        badgeBorder = "#2B303B";
+        badgeText = en ? "STANDARD" : "PERMANENTE";
         badgeColor = "#cbd5e1";
+        badgeBorder = "#2B303B";
+        badgeBg = "rgba(255, 255, 255, 0.08)";
         progressBarBg = "#9BA1AE";
     }
 
-    // Alerta de Soft Pity ativo
-    if (currentPity >= softStart) {
-        progressBarBg = "#F59E0B";
-    }
+    if (currentPity >= softStart) progressBarBg = "#F59E0B";
     const softLeftPct = Math.min(95, Math.max(5, Math.round((softStart / cap) * 100)));
     const softZoneWidthPct = Math.max(5, 100 - softLeftPct);
-
     const softText = banner.next_soft_pity_in > 0
-        ? (isEn ? `${banner.next_soft_pity_in} pulls until Soft Pity (${softStart}+)` : `Faltam ${banner.next_soft_pity_in} tiros p/ Soft Pity (${softStart}+)`)
-        : (isEn ? `Soft Pity Active! (+ accelerated rate)` : `Soft Pity Ativo! (+ chance acelerada)`);
+        ? (en ? `${banner.next_soft_pity_in} pulls to Soft Pity (${softStart}+)` : `Faltam ${banner.next_soft_pity_in} p/ Soft Pity (${softStart}+)`)
+        : (en ? "Soft Pity Active" : "Soft Pity Ativo");
 
-    // Histórico dos 5★ em Fita Horizontal de Chips Chanfrados
+    // Capturing Radiance pips (Genshin character banner)
+    let crHtml = "";
+    if (gameId === "genshin" && cat === "character") {
+        const cr = Number(banner.capturing_radiance_count || 0);
+        const pips = [1, 2, 3].map(i => `<span class="cr-pip ${i <= cr ? "is-on" : ""}"></span>`).join("");
+        crHtml = `<div class="tracker-cr-row" title="Capturing Radiance"><span>${en ? "Radiance" : "Captura"}</span><div class="cr-pips">${pips}</div><small>${cr}/3</small></div>`;
+    }
+
     const recents = banner.recent_five_stars || [];
-    let recentsHtml = "";
-    if (recents.length === 0) {
-        recentsHtml = `<span class="tracker-recent-empty">${isEn ? "No 5★ records on this banner yet." : "Nenhum registro de 5★ neste banner."}</span>`;
-    } else {
-        recentsHtml = recents.map(f => {
-            const winColor = f.is_win_5050 ? "#34d399" : "#f87171";
-            const winLabel = f.is_win_5050 ? "WIN" : "LOSS";
+    const recentsHtml = recents.length === 0
+        ? `<span class="tracker-recent-empty">${en ? "No 5★ yet." : "Sem 5★ neste banner."}</span>`
+        : recents.map(f => {
             const pVal = Number(f.pity) || 0;
             const pityTierCls = pVal <= 40 ? "pity-tier-early" : (pVal >= softStart ? "pity-tier-hard" : "pity-tier-mid");
+            const winColor = f.is_win_5050 ? "#34d399" : "#f87171";
             const imgTag = f.icon
-                ? `<img src="${f.icon}" alt="${f.name}" width="32" height="32" loading="lazy" decoding="async" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';"><i class="fa-solid fa-star" style="display: none; color: #F5B82E; font-size: 13px;"></i>`
+                ? `<img src="${_escHtml(f.icon)}" alt="${_escHtml(f.name)}" width="32" height="32" loading="lazy" decoding="async" onerror="this.src='${_buildInlineSvgFallback(f.item_type, 5)}'">`
                 : `<i class="fa-solid fa-star" style="color: #F5B82E; font-size: 13px;"></i>`;
-
             return `
-                <div class="tracker-recent-row tracker-recent-chip ${pityTierCls}" title="${f.name} · Pity ${f.pity}${f.time ? ' · ' + f.time.split(' ')[0] : ''}">
-                    <div class="tracker-item-avatar-box rarity-5">
-                        ${imgTag}
-                    </div>
+                <div class="tracker-recent-row tracker-recent-chip ${pityTierCls}" title="${_escHtml(f.name)} · Pity ${f.pity}">
+                    <div class="tracker-item-avatar-box rarity-5">${imgTag}</div>
                     <div class="tracker-recent-meta">
-                        <strong class="tracker-recent-name">${f.name}</strong>
+                        <strong class="tracker-recent-name">${_escHtml(f.name)}</strong>
                         <div class="tracker-recent-tags">
                             <span class="tracker-pity-tag ${pityTierCls}">P${f.pity}</span>
-                            ${cat === 'character' || cat === 'collab' ? `<span class="tracker-wl-tag" style="color: ${winColor};">${winLabel}</span>` : ''}
+                            ${(cat === "character" || cat === "collab" || cat === "weapon") ? `<span class="tracker-wl-tag" style="color:${winColor};">${f.is_win_5050 ? "W" : "L"}</span>` : ""}
                         </div>
                     </div>
                 </div>
             `;
         }).join("");
-    }
 
     return `
-        <div class="tracker-banner-card tracker-pity-gauge-card ${customCardClass}">
+        <div class="tracker-banner-card tracker-pity-gauge-card ${customCardClass} ${isFiltered ? "is-filtered" : ""}" data-banner-cat="${cat}" onclick="window.selectBannerCardFilter('${cat}')" role="button" tabindex="0">
             <div class="tracker-gauge-head">
                 <span class="tracker-gauge-title">
-                    <i class="fa-solid ${iconClass}" style="color: ${iconColor};"></i> ${banner.display_name}
+                    <i class="fa-solid ${iconClass}" style="color: ${iconColor};"></i> ${_escHtml(banner.display_name)}
                 </span>
                 <span class="tracker-status-stamp rpg-stamp" style="background: ${badgeBg}; border-color: ${badgeBorder}; color: ${badgeColor};">
                     <span>${badgeText}</span>
@@ -335,19 +569,16 @@ function renderBannerCardHtml(gameId, banner) {
 
             <div class="tracker-gauge-body">
                 <div class="tracker-gauge-counter-wrap">
-                    <span class="tracker-gauge-counter-kicker">${isEn ? "Current Pity" : "Pity Atual"}</span>
-                    <div class="tracker-gauge-big-num">
-                        <span>${currentPity}</span><small> / ${cap}</small>
-                    </div>
+                    <span class="tracker-gauge-counter-kicker">5★ PITY · 4★ ${current4Pity}/10</span>
+                    <div class="tracker-gauge-big-num"><span>${currentPity}</span><small> / ${cap}</small></div>
                 </div>
                 <div class="tracker-gauge-stats-mini">
-                    <div class="rpg-telemetry-cell"><span class="rpg-telemetry-lbl">${isEn ? "Total" : "Total"}</span><span class="rpg-telemetry-val">${banner.total_pulls}</span></div>
+                    <div class="rpg-telemetry-cell"><span class="rpg-telemetry-lbl">${en ? "Total" : "Total"}</span><span class="rpg-telemetry-val">${banner.total_pulls}</span></div>
                     <div class="rpg-telemetry-cell is-gold"><span class="rpg-telemetry-lbl">5★</span><span class="rpg-telemetry-val" style="color: #F5B82E;">${banner.five_stars_count}</span></div>
-                    <div class="rpg-telemetry-cell is-cyan"><span class="rpg-telemetry-lbl">${isEn ? "Avg" : "Média"}</span><span class="rpg-telemetry-val" style="color: #38BDF8;">${banner.avg_five_star_pity || '--'}</span></div>
+                    <div class="rpg-telemetry-cell is-cyan"><span class="rpg-telemetry-lbl">${en ? "Avg" : "Média"}</span><span class="rpg-telemetry-val" style="color: #38BDF8;">${banner.avg_five_star_pity || "--"}</span></div>
                 </div>
             </div>
 
-            <!-- Barra Larga Estilo HP/SP com Zona de Soft Pity Destacada -->
             <div class="tracker-pity-track-wrap">
                 <div class="tracker-pity-track is-wide" title="Soft Pity: ${softStart}/${cap}">
                     <div class="tracker-soft-pity-zone" style="left: ${softLeftPct}%; width: ${softZoneWidthPct}%;"></div>
@@ -358,346 +589,825 @@ function renderBannerCardHtml(gameId, banner) {
                 </div>
                 <span class="tracker-soft-caption">${softText}</span>
             </div>
-
-            <!-- Faixa Horizontal de Últimos 5★ / Rank S -->
+            ${crHtml}
             <div class="tracker-recents-wrap">
-                <span class="tracker-recents-kicker">${isEn ? "Recent 5★ / Rank S:" : "Últimos 5★ / Rank S:"}</span>
+                <span class="tracker-recents-kicker">${en ? "Recent 5★:" : "Últimos 5★:"}</span>
                 <div class="tracker-recent-strip">${recentsHtml}</div>
             </div>
         </div>
     `;
 }
 
-let _trackerHistoryController = null;
-
 /**
- * Consulta e renderiza o histórico detalhado paginado com imagens oficiais
+ * Gráficos SVG 100% offline: Histograma de Pity 5★ e Timeline Mensal.
  */
-window.loadGachaTrackerHistory = async function() {
-    if (_trackerHistoryController) {
-        _trackerHistoryController.abort();
-    }
-    _trackerHistoryController = new AbortController();
-    const signal = _trackerHistoryController.signal;
-
-    const gid = window.currentTrackerGame || "hsr";
-    const historyContainer = document.getElementById("tracker-history-container");
-    if (!historyContainer) return;
-
-    const bannerFilter = document.getElementById("tracker-history-filter-banner")?.value || "all";
-    const rarityFilter = document.getElementById("tracker-history-filter-rarity")?.value || "all";
-
-    const offset = (window.currentHistoryPage - 1) * window.currentHistoryPageSize;
-    let url = `/api/gacha/tracker/history/${gid}?limit=${window.currentHistoryPageSize}&offset=${offset}`;
-
-    if (bannerFilter && bannerFilter !== "all") {
-        url += `&banner_category=${encodeURIComponent(bannerFilter)}`;
-    }
-    if (rarityFilter && rarityFilter !== "all") {
-        url += `&rarity=${encodeURIComponent(rarityFilter)}`;
+function renderPityHistogramSvg(bins, gameId) {
+    const host = document.getElementById("tracker-pity-histogram-svg");
+    if (!host) return;
+    const hint = document.getElementById("tracker-chart-pity-hint");
+    const total = (bins || []).reduce((acc, b) => acc + Number(b.count || 0), 0);
+    if (hint) hint.textContent = total > 0 ? `${total} × 5★` : "";
+    if (!bins || !bins.length || total === 0) {
+        host.innerHTML = `<div class="tracker-chart-empty">${_isEn() ? "No 5★ drops to plot." : "Sem 5★ registrados ainda."}</div>`;
+        return;
     }
 
-    try {
-        historyContainer.innerHTML = `
-            <div style="display: flex; flex-direction: column; gap: 8px; padding: 6px 0;">
-                ${Array(5).fill(0).map(() => `
-                    <div class="skeleton-row" style="height: 44px; justify-content: space-between;">
-                        <div style="display: flex; align-items: center; gap: 10px; width: 50%;">
-                            <div class="skeleton-box" style="width: 28px; height: 28px; border-radius: 4px;"></div>
-                            <div class="skeleton-line" style="width: 60%; height: 12px;"></div>
-                        </div>
-                        <div class="skeleton-line" style="width: 20%; height: 10px;"></div>
-                        <div class="skeleton-box" style="width: 45px; height: 18px; border-radius: 12px;"></div>
-                    </div>
-                `).join("")}
-            </div>
+    const W = 420;
+    const H = 165;
+    const padL = 24;
+    const padR = 10;
+    const padT = 18;
+    const padB = 26;
+    const chartW = W - padL - padR;
+    const chartH = H - padT - padB;
+    const maxVal = Math.max(1, ...bins.map(b => Number(b.count || 0)));
+    const barGap = 8;
+    const barW = Math.max(14, (chartW - barGap * (bins.length - 1)) / bins.length);
+
+    const bars = bins.map((b, i) => {
+        const val = Number(b.count || 0);
+        const h = (val / maxVal) * chartH;
+        const x = padL + i * (barW + barGap);
+        const y = padT + (chartH - h);
+        const lo = Number(b.min || 0);
+        const fill = lo >= 74 ? "#EF4444" : (lo >= 61 ? "#F59E0B" : (lo <= 40 ? "#22C55E" : "var(--game-accent, #38BDF8)"));
+        return `
+            <g class="svg-bar-grp">
+                <title>Pity ${_escHtml(b.label)}: ${val}</title>
+                <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" fill="${fill}" opacity="${val ? 0.92 : 0.2}"/>
+                ${val > 0 ? `<text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(12, y - 4).toFixed(1)}" text-anchor="middle" fill="#F2F4F8" font-size="10" font-weight="700">${val}</text>` : ""}
+                <text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#9BA1AE" font-size="9.5">${_escHtml(b.label)}</text>
+            </g>
         `;
+    }).join("");
 
-        const res = await fetch(url, { signal });
-        if (!res.ok) throw new Error("Erro ao consultar histórico de tiros");
-        const data = await res.json();
-        if (signal.aborted) return;
-
-        window.currentHistoryTotal = data.total_pulls || 0;
-
-        // Atualiza label de total
-        const totalLabel = document.getElementById("tracker-history-total-label");
-        if (totalLabel) {
-
-    totalLabel.textContent = isEn ? `${window.currentHistoryTotal.toLocaleString()} pulls found in database` : `${window.currentHistoryTotal.toLocaleString()} tiros encontrados no banco de dados`;
-        }
-
-        // Atualiza controles de paginação
-        const totalPages = Math.max(1, Math.ceil(window.currentHistoryTotal / window.currentHistoryPageSize));
-        const pageInfoEl = document.getElementById("tracker-history-page-info");
-        const prevBtn = document.getElementById("tracker-history-prev-btn");
-        const nextBtn = document.getElementById("tracker-history-next-btn");
-
-        if (pageInfoEl) pageInfoEl.textContent = isEn ? `Page ${window.currentHistoryPage} of ${totalPages}` : `Página ${window.currentHistoryPage} de ${totalPages}`;
-        if (prevBtn) prevBtn.disabled = window.currentHistoryPage <= 1;
-        if (nextBtn) nextBtn.disabled = window.currentHistoryPage >= totalPages;
-
-        const pulls = data.pulls || [];
-        if (pulls.length === 0) {
-            if (window.currentHistoryTotal === 0) {
-                historyContainer.innerHTML = `
-                    <div style="text-align: center; padding: 40px 20px; background: #0D0E11; border: 1px dashed #2B303B; max-width: 520px; margin: 10px auto;">
-                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 32px; color: #38bdf8; margin-bottom: 12px;"></i>
-                        <h4 style="margin: 0 0 6px 0; color: var(--text-primary); font-size: 15px;">${isEn ? "No Pulls in Database" : "Nenhum Tiro no Histórico"}</h4>
-                        <p style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0 0 16px 0;">
-                            ${isEn ? "The Gacha Tracker consolidates your warp/wish history, current pity, and 50/50 status. Import your log via JSON (UIGF/SRGF) to view records." : "O Rastreador de Gacha consolida seu histórico de orações e saltos, taxa de pity e 50/50. Importe seu arquivo JSON (UIGF/SRGF) para visualizar todos os seus registros."}
-                        </p>
-                        <sakuga-button class="sk-sm" onclick="document.getElementById('gacha-tracker-file-input')?.click()">
-                            <i class="fa-solid fa-file-import"></i> ${isEn ? "Import JSON History" : "Importar Histórico (UIGF/SRGF)"}
-                        </sakuga-button>
-                    </div>
-                `;
-            } else {
-                historyContainer.innerHTML = `
-                    <div style="text-align: center; padding: 30px 20px; background: #0D0E11; border: 1px dashed #2B303B;">
-                        <i class="fa-solid fa-filter" style="font-size: 24px; color: #64748b; margin-bottom: 8px;"></i>
-                        <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 12px 0;">${isEn ? "No pulls match the selected filters." : "Nenhum tiro encontrado com os filtros selecionados."}</p>
-                        <sakuga-button class="sk-xs" variant="secondary" onclick="document.getElementById('tracker-history-filter-banner').value='all'; document.getElementById('tracker-history-filter-rarity').value='all'; window.loadGachaTrackerHistory();">
-                            <i class="fa-solid fa-rotate-left"></i> ${isEn ? "Clear Filters" : "Limpar Filtros"}
-                        </sakuga-button>
-                    </div>
-                `;
-            }
-            return;
-        }
-
-        // Renderiza tabela com miniaturas de imagem
-        historyContainer.innerHTML = `
-            <table class="tracker-history-table">
-                <thead>
-                    <tr>
-                        <th style="text-align: left;">${isEn ? "Item" : "Item Conquistado"}</th>
-                        <th style="text-align: left;">${isEn ? "Type / Banner" : "Tipo / Banner"}</th>
-                        <th style="text-align: center;">Pity</th>
-                        <th style="text-align: right;">${isEn ? "Date & Time" : "Data e Hora"}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${pulls.map(p => renderHistoryRowHtml(p)).join("")}
-                </tbody>
-            </table>
-        `;
-
-    } catch (err) {
-        if (err.name === "AbortError") {
-            // Requisição anterior cancelada intencionalmente para dar lugar à mais recente
-            return;
-        }
-        console.error("Erro ao carregar histórico detalhado:", err);
-        historyContainer.innerHTML = `
-            <div style="padding: 30px 20px; text-align: center; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; max-width: 480px; margin: 15px auto;">
-                <i class="fa-solid fa-triangle-exclamation fa-2x" style="color: #ef4444; margin-bottom: 10px;"></i>
-                <h4 style="color: #f87171; margin: 0 0 6px 0; font-size: 15px;">${isEn ? "Failed to Load Pull History" : "Falha ao carregar o histórico de tiros"}</h4>
-                <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 14px 0;">${isEn ? "Could not retrieve gacha logs." : "Não foi possível carregar os registros de histórico do gacha."}</p>
-                <sakuga-button class="sk-sm sk-accent-danger" onclick="window.loadGachaTrackerHistory && window.loadGachaTrackerHistory()">
-                    <i class="fa-solid fa-arrow-rotate-right"></i> ${isEn ? "Try Again" : "Tentar de novo"}
-                </sakuga-button>
-            </div>
-        `;
-    }
-};
-
-/**
- * Renderiza uma linha de puxada no histórico detalhado
- */
-function renderHistoryRowHtml(pull) {
-    const rarity = pull.rarity || 3;
-    const rarityClass = rarity === 5 ? "rarity-5" : rarity === 4 ? "rarity-4" : "rarity-3";
-    const nameColor = rarity === 5 ? "#fbbf24" : rarity === 4 ? "#c084fc" : "#38bdf8";
-    const pityTagClass = rarity === 5 ? "pity-gold" : rarity === 4 ? "pity-purple" : "pity-blue";
-
-    // Tipo legível
-    let typeLabel = "Personagem";
-    if (pull.item_type === "bangboo") typeLabel = "Bangboo";
-    else if (pull.item_type === "weapon") typeLabel = "Arma / Cone / Motor";
-
-    // Banner legível
-    const bannerNames = {
-        character: isEn ? "Character" : "Personagem",
-        weapon: isEn ? "Weapon / Cone" : "Arma / Cone",
-        standard: "Mochileiro",
-        beginner: "Iniciante",
-        collab: "Collab (Fate)",
-        bangboo: "Bangboo",
-        chronicled: "Crônica"
-    };
-    const bannerDisplay = bannerNames[pull.banner_category] || pull.banner_category;
-
-    // Miniatura de imagem com fallback gracioso
-    const defaultIconClass = pull.item_type === 'bangboo' ? 'fa-robot' : pull.item_type === 'weapon' ? 'fa-wand-magic-sparkles' : 'fa-user';
-    const imgHtml = pull.icon
-        ? `<img src="${pull.icon}" alt="${pull.name}" width="28" height="28" loading="lazy" decoding="async" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';"><i class="fa-solid ${defaultIconClass}" style="display: none; color: ${nameColor}; font-size: 14px;"></i>`
-        : `<i class="fa-solid ${defaultIconClass}" style="color: ${nameColor}; font-size: 14px;"></i>`;
-
-    const starsDisplay = "★".repeat(rarity);
-
-    return `
-        <tr class="tracker-history-row">
-            <td class="tracker-history-cell">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <div class="tracker-item-avatar-box ${rarityClass}">
-                        ${imgHtml}
-                    </div>
-                    <div>
-                        <strong style="color: ${nameColor}; font-size: 13px; display: block;">${pull.name}</strong>
-                        <span style="font-size: 11px; color: ${nameColor}; letter-spacing: 1px;">${starsDisplay}</span>
-                    </div>
-                </div>
-            </td>
-            <td class="tracker-history-cell">
-                <div style="display: flex; flex-direction: column;">
-                    <span style="font-size: 12px; color: #fff; font-weight: 600;">${typeLabel}</span>
-                    <span style="font-size: 10px; color: var(--text-muted);">${bannerDisplay}</span>
-                </div>
-            </td>
-            <td class="tracker-history-cell" style="text-align: center;">
-                <span class="tracker-pity-tag ${pityTagClass}">Pity ${pull.pity}</span>
-            </td>
-            <td class="tracker-history-cell" style="text-align: right;">
-                <span style="font-size: 11px; color: var(--text-muted);">${pull.time || '--'}</span>
-            </td>
-        </tr>
+    host.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="tracker-svg-chart" role="img" aria-label="Pity histogram ${gameId}">
+            <line x1="${padL}" y1="${padT + chartH}" x2="${W - padR}" y2="${padT + chartH}" stroke="#2B303B" stroke-width="1"/>
+            ${bars}
+        </svg>
     `;
 }
 
-/**
- * Disparado ao alterar qualquer select de filtro de histórico
- */
-window.filterGachaTrackerHistory = function() {
+function renderMonthlyTimelineSvg(months) {
+    const host = document.getElementById("tracker-monthly-timeline-svg");
+    if (!host) return;
+    if (!months || !months.length) {
+        host.innerHTML = `<div class="tracker-chart-empty">${_isEn() ? "No monthly data yet." : "Sem histórico mensal ainda."}</div>`;
+        return;
+    }
+
+    const recent = months.slice(-12);
+    const W = 420;
+    const H = 165;
+    const padL = 24;
+    const padR = 10;
+    const padT = 18;
+    const padB = 26;
+    const chartW = W - padL - padR;
+    const chartH = H - padT - padB;
+    const maxVal = Math.max(1, ...recent.map(m => Number(m.total || 0)));
+    const barGap = 5;
+    const barW = Math.max(10, (chartW - barGap * (recent.length - 1)) / recent.length);
+
+    const bars = recent.map((m, i) => {
+        const tot = Number(m.total || 0);
+        const f5 = Number(m.five_stars || 0);
+        const f4 = Number(m.four_stars || 0);
+        const hTot = (tot / maxVal) * chartH;
+        const h4 = (f4 / maxVal) * chartH;
+        const h5 = (f5 / maxVal) * chartH;
+        const x = padL + i * (barW + barGap);
+        const yTot = padT + (chartH - hTot);
+        const y4 = padT + (chartH - h4);
+        const y5 = Math.max(yTot, y4 - h5);
+        const lbl = String(m.month || "").slice(2);
+        return `
+            <g class="svg-bar-grp">
+                <title>${_escHtml(m.month)} — Total: ${tot} · 4★: ${f4} · 5★: ${f5}</title>
+                <rect x="${x.toFixed(1)}" y="${yTot.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, hTot).toFixed(1)}" fill="#242832" stroke="#3C4352" stroke-width="0.5"/>
+                ${f4 > 0 ? `<rect x="${x.toFixed(1)}" y="${y4.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h4).toFixed(1)}" fill="#A855F7" opacity="0.85"/>` : ""}
+                ${f5 > 0 ? `<rect x="${x.toFixed(1)}" y="${y5.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h5).toFixed(1)}" fill="#F5B82E"/>` : ""}
+                <text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(11, yTot - 3).toFixed(1)}" text-anchor="middle" fill="#9BA1AE" font-size="8.5">${tot}</text>
+                <text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#9BA1AE" font-size="8.5">${_escHtml(lbl)}</text>
+            </g>
+        `;
+    }).join("");
+
+    host.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="tracker-svg-chart" role="img" aria-label="Monthly pulls timeline">
+            <line x1="${padL}" y1="${padT + chartH}" x2="${W - padR}" y2="${padT + chartH}" stroke="#2B303B" stroke-width="1"/>
+            ${bars}
+        </svg>
+    `;
+}
+
+let _trackerSearchTimer = null;
+
+window.debouncedTrackerSearch = function() {
+    clearTimeout(_trackerSearchTimer);
+    _trackerSearchTimer = setTimeout(() => {
+        window.currentHistoryPage = 1;
+        window.loadGachaTrackerHistory();
+    }, 300);
+};
+
+window.changeTrackerPageSize = function(val) {
+    window.currentHistoryPageSize = Math.max(12, Math.min(200, Number(val) || 48));
     window.currentHistoryPage = 1;
     window.loadGachaTrackerHistory();
 };
 
-/**
- * Controla a navegação de páginas do histórico (-1 ou +1)
- */
+window.goToTrackerPage = function(pageNum) {
+    const p = Math.max(1, Math.min(window.currentHistoryTotalPages || 1, Number(pageNum) || 1));
+    window.currentHistoryPage = p;
+    window.loadGachaTrackerHistory();
+};
+
 window.paginateGachaHistory = function(direction) {
-    const totalPages = Math.max(1, Math.ceil(window.currentHistoryTotal / window.currentHistoryPageSize));
-    const newPage = window.currentHistoryPage + direction;
-    if (newPage >= 1 && newPage <= totalPages) {
-        window.currentHistoryPage = newPage;
-        window.loadGachaTrackerHistory();
+    window.goToTrackerPage(window.currentHistoryPage + direction);
+};
+
+window.filterGachaTrackerHistory = function() {
+    window.currentHistoryPage = 1;
+    const bannerFilter = document.getElementById("tracker-history-filter-banner")?.value || "all";
+    document.querySelectorAll(".tracker-banner-card").forEach(card => {
+        card.classList.toggle("is-filtered", bannerFilter !== "all" && card.dataset.bannerCat === bannerFilter);
+    });
+    _updateHistoryChartsForFilter(bannerFilter);
+    window.loadGachaTrackerHistory();
+};
+
+window.openGachaCharacterInInspector = async function(gameId, charName) {
+    if (!charName || typeof window.inspectCharacter !== "function") return;
+    let list = window.filteredRoster?.[gameId] || [];
+    const targetLower = String(charName).toLowerCase();
+    let match = Array.isArray(list)
+        ? list.find(c => String(c?.name || "").toLowerCase() === targetLower)
+        : null;
+    if (!match) {
+        try {
+            const res = await fetch(`/api/roster/${encodeURIComponent(gameId)}`);
+            if (res.ok) {
+                const roster = await res.json();
+                if (Array.isArray(roster)) {
+                    match = roster.find(c => String(c?.name || "").toLowerCase() === targetLower) || null;
+                }
+            }
+        } catch (_) {}
+    }
+    if (match) {
+        window.inspectCharacter(gameId, match);
+    } else if (typeof window.showToast === "function") {
+        window.showToast(_isEn() ? `${charName} is not in your synced roster.` : `${charName} não está no seu roster sincronizado.`, "info");
     }
 };
 
 /**
- * Manipula a importação de arquivos de histórico (.json UIGF v4 / legado)
+ * Consulta paginada SQLite via GET /api/gacha/tracker/{game_id}/pulls (Lista & Grade).
  */
-window.handleGachaLogFileImport = async function(inputEl) {
-    if (!inputEl || !inputEl.files || inputEl.files.length === 0) return;
-    const file = inputEl.files[0];
+window.loadGachaTrackerHistory = async function() {
+    if (_trackerHistoryController) _trackerHistoryController.abort();
+    _trackerHistoryController = new AbortController();
+    const { signal } = _trackerHistoryController;
+    const reqSeq = ++_trackerHistoryReqSeq;
+
     const gid = window.currentTrackerGame || "hsr";
+    const container = document.getElementById("tracker-history-container");
+    if (!container) return;
+
+    const bannerFilter = document.getElementById("tracker-history-filter-banner")?.value || "all";
+    const typeFilter = document.getElementById("tracker-history-filter-type")?.value || "all";
+    const outcomeFilter = document.getElementById("tracker-history-filter-outcome")?.value || "all";
+    const pityFilter = document.getElementById("tracker-history-filter-pity")?.value || "all";
+    const sortVal = document.getElementById("tracker-history-sort")?.value || "newest";
+    const qVal = (document.getElementById("tracker-history-search")?.value || "").trim();
+    const rarities = Array.from(window.trackerRaritySet).sort().join(",");
+
+    const params = new URLSearchParams({
+        page: String(window.currentHistoryPage || 1),
+        page_size: String(window.currentHistoryPageSize || 48),
+        sort: sortVal,
+    });
+    if (window.currentTrackerUid) params.set("uid", window.currentTrackerUid);
+    if (bannerFilter && bannerFilter !== "all") params.set("banner_category", bannerFilter);
+    if (rarities) params.set("rarities", rarities);
+    if (typeFilter && typeFilter !== "all") params.set("item_type", typeFilter);
+    if (outcomeFilter && outcomeFilter !== "all") params.set("outcome", outcomeFilter);
+    if (pityFilter && pityFilter !== "all") params.set("pity_band", pityFilter);
+    if (qVal) params.set("q", qVal);
 
     try {
-        if (typeof showToast === "function") {
-            showToast(`Lendo arquivo ${file.name}...`, "info");
+        const res = await fetch(`/api/gacha/tracker/${gid}/pulls?${params.toString()}`, { signal });
+        if (!res.ok) throw new Error("Erro ao consultar pulls");
+        const data = await res.json();
+        if (signal.aborted || reqSeq !== _trackerHistoryReqSeq || window.currentTrackerGame !== gid) return;
+
+        window.currentHistoryTotal = Number(data.total_pulls || 0);
+        window.currentHistoryTotalPages = Math.max(1, Number(data.total_pages || 1));
+        const pulls = data.pulls || [];
+
+        const totalLabel = document.getElementById("tracker-history-total-label");
+        if (totalLabel) {
+            const startIdx = window.currentHistoryTotal ? ((data.page - 1) * data.page_size + 1) : 0;
+            const endIdx = Math.min(window.currentHistoryTotal, data.page * data.page_size);
+            totalLabel.textContent = _isEn()
+                ? `Showing ${startIdx}–${endIdx} of ${window.currentHistoryTotal.toLocaleString()}`
+                : `Mostrando ${startIdx}–${endIdx} de ${window.currentHistoryTotal.toLocaleString()}`;
         }
 
+        const pageInfo = document.getElementById("tracker-history-page-info");
+        if (pageInfo) pageInfo.textContent = _isEn() ? `Page ${data.page} / ${window.currentHistoryTotalPages}` : `Página ${data.page} / ${window.currentHistoryTotalPages}`;
+        const prevBtn = document.getElementById("tracker-history-prev-btn");
+        const nextBtn = document.getElementById("tracker-history-next-btn");
+        if (prevBtn) prevBtn.disabled = data.page <= 1;
+        if (nextBtn) nextBtn.disabled = data.page >= window.currentHistoryTotalPages;
+        _renderPageNumbers(data.page, window.currentHistoryTotalPages);
+
+        if (!pulls.length) {
+            container.innerHTML = `
+                <div class="tracker-empty-box">
+                    <i class="fa-solid fa-cloud-arrow-up" style="font-size: 28px; color: #38bdf8;"></i>
+                    <h4>${_isEn() ? "No pulls found" : "Nenhum pull encontrado"}</h4>
+                    <p>${_isEn() ? "Adjust filters or import your history in Import & Scripts." : "Ajuste os filtros ou importe seu histórico na sub-aba Importar & Scripts."}</p>
+                    <sakuga-button class="sk-xs sk-accent-cyan" onclick="window.switchGachaTab && window.switchGachaTab('import')">
+                        <i class="fa-solid fa-file-import"></i> ${_isEn() ? "Go to Import & Scripts" : "Abrir Importar & Scripts"}
+                    </sakuga-button>
+                </div>
+            `;
+            return;
+        }
+
+        if (window.trackerViewMode === "grid") {
+            container.innerHTML = `<div class="tracker-pull-grid">${pulls.map(p => renderPullGridCardHtml(gid, p)).join("")}</div>`;
+        } else {
+            container.innerHTML = `
+                <div class="tracker-table-scroll">
+                    <table class="tracker-history-table">
+                        <thead>
+                            <tr>
+                                <th style="text-align:center; width:46px;">#</th>
+                                <th style="text-align:left;">${_isEn() ? "Date & Time" : "Data / Hora"}</th>
+                                <th style="text-align:left;">${_isEn() ? "Item" : "Item"}</th>
+                                <th style="text-align:left;">${_isEn() ? "Type / Banner" : "Tipo / Banner"}</th>
+                                <th style="text-align:center;">Pity</th>
+                                <th style="text-align:center;">${_isEn() ? "Result" : "Resultado"}</th>
+                            </tr>
+                        </thead>
+                        <tbody>${pulls.map(p => renderHistoryRowHtml(gid, p)).join("")}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+    } catch (err) {
+        if (err.name === "AbortError" || reqSeq !== _trackerHistoryReqSeq) return;
+        console.error("Erro ao carregar pulls:", err);
+        container.innerHTML = `<div class="tracker-error-box">${_isEn() ? "Failed to load pulls." : "Falha ao carregar pulls."}</div>`;
+    }
+};
+
+function _renderPageNumbers(cur, total) {
+    const host = document.getElementById("tracker-page-numbers");
+    if (!host) return;
+    if (total <= 1) {
+        host.innerHTML = "";
+        return;
+    }
+    const pages = new Set([1, total, cur - 1, cur, cur + 1]);
+    const sorted = Array.from(pages).filter(p => p >= 1 && p <= total).sort((a, b) => a - b);
+    let html = "";
+    let last = 0;
+    for (const p of sorted) {
+        if (last && p - last > 1) html += `<span class="tracker-page-dots">…</span>`;
+        html += `<sakuga-button class="sk-xs tracker-page-num-btn ${p === cur ? "active" : ""}" onclick="window.goToTrackerPage(${p})" variant="secondary">${p}</sakuga-button>`;
+        last = p;
+    }
+    host.innerHTML = html;
+}
+
+function renderHistoryRowHtml(gid, pull) {
+    const meta = _rarityMeta(pull.rarity);
+    const pVal = Number(pull.pity || 1);
+    const pityCls = pull.rarity === 5
+        ? (pVal <= 30 ? "pity-tier-early" : (pVal >= 74 ? "pity-tier-hard" : "pity-tier-mid"))
+        : (pull.rarity === 4 ? "pity-purple" : "pity-blue");
+    const typeLbl = pull.item_type === "bangboo" ? "Bangboo" : (pull.item_type === "weapon" ? (_isEn() ? "Weapon/Cone" : "Arma/Cone") : (_isEn() ? "Character" : "Personagem"));
+    const fbSvg = _buildInlineSvgFallback(pull.item_type, pull.rarity);
+    const imgSrc = pull.icon_url || fbSvg;
+    const isChar = pull.item_type === "character";
+    const clickAttr = isChar ? `onclick="window.openGachaCharacterInInspector('${gid}', '${_escHtml(pull.name).replace(/'/g, "\\'")}')"` : "";
+    return `
+        <tr class="tracker-history-row ${isChar ? "is-clickable" : ""}" ${clickAttr}>
+            <td class="tracker-history-cell" style="text-align:center; color:#68707E; font-variant-numeric:tabular-nums;">${pull.pull_index || "—"}</td>
+            <td class="tracker-history-cell" style="white-space:nowrap; font-size:11px; color:#9BA1AE; font-variant-numeric:tabular-nums;">${_escHtml(pull.time || "--")}</td>
+            <td class="tracker-history-cell">
+                <div class="tracker-row-item">
+                    <div class="tracker-item-avatar-box ${meta.cls}">
+                        <img src="${_escHtml(imgSrc)}" alt="${_escHtml(pull.name)}" width="30" height="30" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fbSvg}'">
+                    </div>
+                    <div>
+                        <strong style="color:${meta.color}; font-size:13px;">${_escHtml(pull.name)}</strong>
+                        <span class="tracker-row-stars" style="color:${meta.color};">${"★".repeat(pull.rarity || 3)}</span>
+                    </div>
+                </div>
+            </td>
+            <td class="tracker-history-cell">
+                <span style="font-size:12px; color:#F2F4F8; font-weight:600;">${typeLbl}</span>
+                <span style="font-size:10px; color:#9BA1AE; display:block;">${_bannerShortLabel(pull.banner_category)}</span>
+            </td>
+            <td class="tracker-history-cell" style="text-align:center;">
+                <span class="tracker-pity-tag ${pityCls}">P${pVal}</span>
+            </td>
+            <td class="tracker-history-cell" style="text-align:center;">${_outcomeBadgeHtml(pull.outcome)}</td>
+        </tr>
+    `;
+}
+
+function renderPullGridCardHtml(gid, pull) {
+    const meta = _rarityMeta(pull.rarity);
+    const pVal = Number(pull.pity || 1);
+    const pityCls = pull.rarity === 5
+        ? (pVal <= 30 ? "pity-tier-early" : (pVal >= 74 ? "pity-tier-hard" : "pity-tier-mid"))
+        : (pull.rarity === 4 ? "pity-purple" : "pity-blue");
+    const fbSvg = _buildInlineSvgFallback(pull.item_type, pull.rarity);
+    const artSrc = pull.splash_url || pull.icon_url || fbSvg;
+    const isChar = pull.item_type === "character";
+    const clickAttr = isChar ? `onclick="window.openGachaCharacterInInspector('${gid}', '${_escHtml(pull.name).replace(/'/g, "\\'")}')"` : "";
+    const dateShort = String(pull.time || "").split(" ")[0];
+    return `
+        <article class="tracker-pull-card ${meta.cls} ${isChar ? "is-clickable" : ""}" ${clickAttr} title="${_escHtml(pull.name)} · Pity ${pVal}">
+            <div class="tracker-pull-card-art">
+                <img src="${_escHtml(artSrc)}" alt="${_escHtml(pull.name)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${_escHtml(pull.icon_url || fbSvg)}'">
+                <span class="tracker-pull-card-pity tracker-pity-tag ${pityCls}">P${pVal}</span>
+                ${pull.outcome && pull.outcome !== "none" ? `<div class="tracker-pull-card-outcome">${_outcomeBadgeHtml(pull.outcome)}</div>` : ""}
+            </div>
+            <div class="tracker-pull-card-foot">
+                <strong class="tracker-pull-card-name" style="color:${meta.color};">${_escHtml(pull.name)}</strong>
+                <div class="tracker-pull-card-meta">
+                    <span>${_escHtml(meta.label)} · ${_bannerShortLabel(pull.banner_category)}</span>
+                    <span>${_escHtml(dateShort)}</span>
+                </div>
+            </div>
+        </article>
+    `;
+}
+
+// ==========================================================================
+// SUB-ABA 2: IMPORTAR & SCRIPTS (URL SYNC, AUTO-DETECT, POWERSHELL, DROPZONE)
+// ==========================================================================
+
+window.initGachaImportHub = function() {
+    const isLocal = _isLocalhostClient();
+    const detectBtn = document.getElementById("btn-detect-local-url");
+    const detectNote = document.getElementById("gacha-local-detect-note");
+    if (detectBtn) detectBtn.style.display = isLocal ? "" : "none";
+    if (detectNote) detectNote.style.display = isLocal ? "" : "none";
+
+    window.renderActiveGachaScript();
+
+    const dz = document.getElementById("gacha-import-dropzone");
+    if (dz && !dz.dataset.dndBound) {
+        dz.dataset.dndBound = "true";
+        dz.addEventListener("dragover", e => {
+            e.preventDefault();
+            dz.classList.add("is-dragover");
+        });
+        dz.addEventListener("dragleave", () => dz.classList.remove("is-dragover"));
+        dz.addEventListener("drop", e => {
+            e.preventDefault();
+            dz.classList.remove("is-dragover");
+            const file = e.dataTransfer?.files?.[0];
+            if (file) window.previewGachaImportFile(file);
+        });
+    }
+};
+
+window.toggleSyncUrlVisibility = function() {
+    const inp = document.getElementById("gacha-sync-url-input");
+    if (!inp) return;
+    inp.type = inp.type === "password" ? "text" : "password";
+};
+
+window.setScriptPlatform = function(plat) {
+    window._gachaScriptPlatform = plat || "windows";
+    document.querySelectorAll(".gacha-plat-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.platform === window._gachaScriptPlatform);
+    });
+    window.renderActiveGachaScript();
+};
+
+window.setScriptRegion = function(reg) {
+    window._gachaScriptRegion = reg === "cn" ? "cn" : "global";
+    document.querySelectorAll(".gacha-reg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.region === window._gachaScriptRegion);
+    });
+    window.renderActiveGachaScript();
+};
+
+window.renderActiveGachaScript = function() {
+    const box = document.getElementById("gacha-script-code-box");
+    if (!box) return;
+    const gid = window.currentTrackerGame || "hsr";
+    const plat = window._gachaScriptPlatform || "windows";
+    const reg = window._gachaScriptRegion || "global";
+
+    if (plat === "windows") {
+        const logPathMap = {
+            genshin: reg === "cn" ? "$env:USERPROFILE\\AppData\\LocalLow\\miHoYo\\原神\\output_log.txt" : "$env:USERPROFILE\\AppData\\LocalLow\\miHoYo\\Genshin Impact\\output_log.txt",
+            hsr: reg === "cn" ? "$env:USERPROFILE\\AppData\\LocalLow\\miHoYo\\崩坏：星穹铁道\\Player.log" : "$env:USERPROFILE\\AppData\\LocalLow\\Cognosphere\\Star Rail\\Player.log",
+            zzz: reg === "cn" ? "$env:USERPROFILE\\AppData\\LocalLow\\miHoYo\\绝区零\\Player.log" : "$env:USERPROFILE\\AppData\\LocalLow\\miHoYo\\ZenlessZoneZero\\Player.log",
+        };
+        const dataRe = {
+            genshin: "([A-Z]:[\\\\/].*?GenshinImpact_Data|[A-Z]:[\\\\/].*?YuanShen_Data)",
+            hsr: "([A-Z]:[\\\\/].*?StarRail_Data)",
+            zzz: "([A-Z]:[\\\\/].*?ZenlessZoneZero_Data)",
+        }[gid] || "([A-Z]:[\\\\/].*?_Data)";
+        box.textContent = [
+            `# Cabeça de Droid — Extração somente leitura (${gid.toUpperCase()} / ${reg.toUpperCase()})`,
+            `$log = "${logPathMap[gid] || logPathMap.hsr}"`,
+            `$txt = Get-Content $log -Raw -ErrorAction Stop`,
+            `$dir = ([regex]::Match($txt, '${dataRe}')).Value`,
+            `$cache = Get-ChildItem (Join-Path $dir 'webCaches\\*\\Cache\\Cache_Data\\data_2') | Sort-Object LastWriteTime -Desc | Select-Object -First 1`,
+            `$tmp = Join-Path $env:TEMP ('hoyo_cache_' + [guid]::NewGuid().ToString('N'))`,
+            `Copy-Item $cache.FullName $tmp -Force`,
+            `$raw = [IO.File]::ReadAllText($tmp, [Text.Encoding]::UTF8)`,
+            `Remove-Item $tmp -Force`,
+            `$urls = [regex]::Matches($raw, 'https://[a-z0-9.-]+/(?:gacha_info|common/gacha_record)/api/getGachaLog\\?[^\\s"''<>\\\\\\x00-\\x1f]+')`,
+            `$url = ($urls | Select-Object -Last 1).Value`,
+            `if ($url) { Set-Clipboard $url; Write-Host 'URL copiada! Cole no Cabeça de Droid.' -ForegroundColor Green } else { Write-Host 'Abra o histórico no jogo e tente de novo.' -ForegroundColor Yellow }`,
+        ].join("\n");
+    } else if (plat === "linux") {
+        const subDir = { genshin: "GenshinImpact_Data", hsr: "StarRail_Data", zzz: "ZenlessZoneZero_Data" }[gid] || "StarRail_Data";
+        box.textContent = [
+            `# Linux / Proton — Extração somente leitura (${gid.toUpperCase()})`,
+            `CACHE=$(find "$HOME" -path "*/${subDir}/webCaches/*/Cache/Cache_Data/data_2" 2>/dev/null | head -n 1)`,
+            `TMP=$(mktemp) && cp "$CACHE" "$TMP"`,
+            `grep -aoE 'https://[a-z0-9.-]+/(gacha_info|common/gacha_record)/api/getGachaLog\\?[^[:space:]"\\x27<>\\\\]+' "$TMP" | tail -n 1`,
+            `rm -f "$TMP"`,
+        ].join("\n");
+    } else {
+        box.textContent = _isEn()
+            ? `# Android / iOS (${gid.toUpperCase()})\n1. Export your history from Paimon.moe, StarDB, or RNG.moe as JSON (UIGF v4 / SRGF).\n2. Transfer the .json file to this device.\n3. Drop it in the Import File box below — duplicates are ignored automatically.`
+            : `# Android / iOS (${gid.toUpperCase()})\n1. Exporte seu histórico pelo Paimon.moe, StarDB ou RNG.moe em JSON (UIGF v4 / SRGF).\n2. Envie o arquivo .json para este dispositivo.\n3. Solte-o no bloco Importar Arquivo abaixo — duplicados são ignorados automaticamente.`;
+    }
+};
+
+window.copyActiveGachaScript = async function() {
+    const text = document.getElementById("gacha-script-code-box")?.textContent || "";
+    if (!text) return;
+    try {
+        await navigator.clipboard.writeText(text);
+        window.showToast?.(_isEn() ? "Script copied." : "Script copiado.", "success");
+    } catch (_) {
+        window.showToast?.(_isEn() ? "Select and copy manually." : "Selecione e copie manualmente.", "info");
+    }
+};
+
+function _startSyncStatusPolling(gid) {
+    if (window._gachaSyncPollTimer) clearInterval(window._gachaSyncPollTimer);
+    const box = document.getElementById("gacha-sync-progress-box");
+    const txt = document.getElementById("gacha-sync-progress-text");
+    const pctEl = document.getElementById("gacha-sync-progress-pct");
+    const fill = document.getElementById("gacha-sync-progress-fill");
+    if (box) box.style.display = "";
+
+    const poll = async () => {
+        try {
+            const res = await fetch(`/api/gacha/tracker/${gid}/sync-status`);
+            if (!res.ok) return;
+            const st = await res.json();
+            const pct = Math.round((Number(st.progress || 0)) * 100);
+            if (txt) txt.textContent = st.message || st.status || "";
+            if (pctEl) pctEl.textContent = `${pct}%`;
+            if (fill) {
+                fill.style.transform = `scaleX(${(pct / 100).toFixed(3)})`;
+                fill.style.background = st.status === "error" ? "#EF4444" : (st.status === "done" ? "#22C55E" : "#38BDF8");
+            }
+            if (!st.running) {
+                clearInterval(window._gachaSyncPollTimer);
+                window._gachaSyncPollTimer = null;
+                if (st.status === "done") {
+                    window.showToast?.(st.message || "Sync concluído.", "success");
+                    window.loadGachaTracker(gid);
+                } else if (st.status === "error" || st.status === "not_found") {
+                    window.showToast?.(st.error || st.message || "Erro no sync.", "error");
+                }
+            }
+        } catch (_) {}
+    };
+    poll();
+    window._gachaSyncPollTimer = setInterval(poll, 750);
+}
+
+window.startGachaUrlSync = async function() {
+    const inp = document.getElementById("gacha-sync-url-input");
+    const url = (inp?.value || "").trim();
+    if (!url) {
+        window.showToast?.(_isEn() ? "Paste the official getGachaLog URL." : "Cole a URL oficial de getGachaLog.", "warning");
+        return;
+    }
+    const gid = window.currentTrackerGame || "hsr";
+    const incEl = document.getElementById("gacha-sync-incremental-chk");
+    const incremental = incEl ? Boolean(incEl.checked) : true;
+    try {
+        const res = await fetch(`/api/gacha/tracker/${gid}/sync-url`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url, incremental }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "URL rejeitada");
+        if (inp) inp.value = "";
+        _startSyncStatusPolling(gid);
+    } catch (err) {
+        window.showToast?.(err.message || "Falha ao iniciar sync.", "error");
+    }
+};
+
+window.detectLocalGachaUrl = async function() {
+    const gid = window.currentTrackerGame || "hsr";
+    const incEl = document.getElementById("gacha-sync-incremental-chk");
+    const incremental = incEl ? Boolean(incEl.checked) : true;
+    try {
+        const res = await fetch(`/api/gacha/tracker/${gid}/detect-local-url?incremental=${incremental}`, { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Falha na auto-detecção");
+        if (data.status === "not_found" || data.status === "error") {
+            window.showToast?.(data.error || data.message, "warning");
+            return;
+        }
+        _startSyncStatusPolling(gid);
+    } catch (err) {
+        window.showToast?.(err.message || "Falha na auto-detecção.", "error");
+    }
+};
+
+window.handleGachaLogFileImport = async function(inputEl) {
+    const file = inputEl?.files?.[0];
+    if (!file) return;
+    await window.previewGachaImportFile(file);
+    inputEl.value = "";
+};
+
+window.previewGachaImportFile = async function(file) {
+    try {
         const text = await file.text();
-        const jsonPayload = JSON.parse(text);
+        const isCsv = file.name.toLowerCase().endsWith(".csv");
+        let count = 0;
+        let fmt = "CSV";
+        let payload = null;
+        let extraNote = "";
+        const activeGid = (window.currentTrackerGame || window.activeGlobalGame || "hsr").toLowerCase();
+        if (isCsv) {
+            count = Math.max(0, text.trim().split(/\r?\n/).length - 1);
+            payload = { csv_text: text };
+        } else {
+            const parsed = JSON.parse(text);
+            payload = { raw_data: parsed };
+            if (parsed.hk4e || parsed.hkrpg || parsed.nap) {
+                fmt = "UIGF v4";
+                const keyMap = { hk4e: "genshin", hkrpg: "hsr", nap: "zzz" };
+                const foundParts = [];
+                let activeCount = 0;
+                ["hk4e", "hkrpg", "nap"].forEach(k => {
+                    if (!(k in parsed)) return;
+                    const arr = Array.isArray(parsed[k]) ? parsed[k] : (parsed[k] ? [parsed[k]] : []);
+                    let gCount = 0;
+                    arr.forEach(a => { gCount += (a?.list || a?.pulls || []).length; });
+                    count += gCount;
+                    foundParts.push(`${keyMap[k].toUpperCase()}: ${gCount.toLocaleString()}`);
+                    if (keyMap[k] === activeGid) activeCount = gCount;
+                });
+                extraNote = foundParts.join(" | ");
+                if (activeCount === 0) {
+                    extraNote += _isEn()
+                        ? ` — ⚠️ No entries for ${activeGid.toUpperCase()}!`
+                        : ` — ⚠️ Sem registros para ${activeGid.toUpperCase()}!`;
+                }
+            } else if (parsed.info?.srgf_version) {
+                fmt = "SRGF v1";
+                count = (parsed.list || []).length;
+            } else if (Object.keys(parsed).some(k => k.startsWith("wish-counter-"))) {
+                fmt = "Paimon.moe";
+                Object.keys(parsed).filter(k => k.startsWith("wish-counter-")).forEach(k => {
+                    const blk = parsed[k];
+                    count += Array.isArray(blk) ? blk.length : (blk?.pulls?.length || 0);
+                });
+            } else if (parsed.warps) {
+                fmt = "StarDB / SRS";
+                count = parsed.warps.length;
+            } else if (parsed.signals || parsed.profiles) {
+                fmt = "RNG.moe";
+                count = Array.isArray(parsed.signals) ? parsed.signals.length : Object.keys(parsed.profiles || {}).length;
+            } else if (Array.isArray(parsed.list)) {
+                fmt = "UIGF";
+                count = parsed.list.length;
+            } else if (Array.isArray(parsed)) {
+                fmt = "JSON List";
+                count = parsed.length;
+            }
+        }
+        window._pendingGachaImport = { filename: file.name, fmt, count, payload, isMulti: fmt === "UIGF v4" };
+        const box = document.getElementById("gacha-import-preview-box");
+        const info = document.getElementById("gacha-import-preview-info");
+        if (info) {
+            info.innerHTML = `<strong>${_escHtml(file.name)}</strong> · <span>${_escHtml(fmt)}</span> · <span>${count.toLocaleString()} ${_isEn() ? "entries" : "registros"}</span>${extraNote ? `<div class="ga-muted" style="margin-top:4px;">${_escHtml(extraNote)}</div>` : ""}`;
+        }
+        if (box) box.style.display = "";
+    } catch (err) {
+        window.showToast?.((_isEn() ? "Invalid file: " : "Arquivo inválido: ") + err.message, "error");
+    }
+};
 
-        const isMultiGame = jsonPayload && (jsonPayload.hk4e || jsonPayload.hkrpg || jsonPayload.nap);
-        const endpoint = isMultiGame ? "/api/gacha/tracker/import" : `/api/gacha/tracker/import/${gid}`;
+window.cancelPendingGachaImport = function() {
+    window._pendingGachaImport = null;
+    const box = document.getElementById("gacha-import-preview-box");
+    if (box) box.style.display = "none";
+};
 
+window.confirmPendingGachaImport = async function() {
+    const pend = window._pendingGachaImport;
+    if (!pend) return;
+    const gid = (window.currentTrackerGame || window.activeGlobalGame || "hsr").toLowerCase();
+    const endpoint = `/api/gacha/tracker/import/${encodeURIComponent(gid)}`;
+    try {
         const res = await fetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ raw_data: jsonPayload })
+            body: JSON.stringify(pend.payload),
         });
-
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Erro ao importar histórico");
-
-        if (typeof showToast === "function") {
-
-        showToast(data.message || (isEn ? `${data.total_imported} pulls imported.` : `${data.total_imported} tiros importados.`), "success");
+        if (!res.ok) throw new Error(data.detail || "Falha ao importar");
+        window.showToast?.(data.message || "Importado.", "success");
+        window.cancelPendingGachaImport();
+        window.currentTrackerUid = data.uid || null;
+        window.currentHistoryPage = 1;
+        window._lastGachaSummaryData = null;
+    window._lastGachaCollectionData = null;
+        if (window._gachaAnalyticsState) {
+            window._gachaAnalyticsState.lastAnalytics = null;
+            window._gachaAnalyticsState.lastCross = null;
         }
-
         window.loadGachaTracker(gid);
+        window.switchGachaTab?.("tracker");
     } catch (err) {
-        console.error("Erro ao importar arquivo de gacha:", err);
-        if (typeof showToast === "function") {
-            showToast("Falha ao importar arquivo JSON: " + err.message, "error");
-        }
-    } finally {
-        inputEl.value = "";
+        window.showToast?.("Erro na importação: " + err.message, "error");
     }
 };
 
-/**
- * Exporta backup de tiros no padrão comunitário UIGF v2.4
- */
-window.exportGachaLogUIGF = async function() {
+window.exportGachaLogFormat = async function(fmt = "uigf4") {
     const gid = window.currentTrackerGame || "hsr";
+    const qs = new URLSearchParams({ format: fmt });
+    if (window.currentTrackerUid) qs.set("uid", window.currentTrackerUid);
     try {
-        const res = await fetch(`/api/gacha/tracker/export/${gid}`);
-        if (!res.ok) throw new Error("Erro ao exportar histórico");
-        const data = await res.json();
-
-        const jsonStr = JSON.stringify(data, null, 2);
-        const blob = new Blob([jsonStr], { type: "application/json" });
+        const res = await fetch(`/api/gacha/tracker/export/${gid}?${qs.toString()}`);
+        if (!res.ok) throw new Error("Falha ao exportar");
+        const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `UIGF_${gid.toUpperCase()}_${data.info ? data.info.uid : 'backup'}.json`;
+        a.download = `gacha_${gid}_${fmt}.${fmt === "csv" ? "csv" : "json"}`;
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
+        a.remove();
         URL.revokeObjectURL(url);
-
-        if (typeof showToast === "function") {
-
-        showToast(isEn ? "UIGF backup downloaded." : "Backup UIGF baixado.", "success");
-        }
+        window.showToast?.(_isEn() ? "Backup exported." : "Backup exportado.", "success");
     } catch (err) {
-        console.error("Erro ao exportar UIGF:", err);
-        if (typeof showToast === "function") {
-            showToast("Falha ao exportar backup: " + err.message, "error");
-        }
+        window.showToast?.("Erro ao exportar: " + err.message, "error");
     }
 };
 
-/**
- * Limpa o histórico de tiros do jogo ativo
- */
+window.exportGachaLogUIGF = () => window.exportGachaLogFormat("uigf4");
+
 window.clearGachaLogHistory = async function() {
     const gid = window.currentTrackerGame || "hsr";
+    const bannerCat = document.getElementById("gacha-delete-banner-select")?.value || "all";
+    const confirmFn = window.showSakugaConfirm
+        ? (msg, title) => window.showSakugaConfirm(msg, title)
+        : async msg => window.confirm(msg);
+    const label = bannerCat === "all" ? gid.toUpperCase() : `${gid.toUpperCase()} (${bannerCat})`;
+    if (!(await confirmFn(_isEn() ? `Clear pull history for ${label}?` : `Apagar histórico de ${label}?`, _isEn() ? "Confirm Clear" : "Confirmar Exclusão"))) return;
+    if (!(await confirmFn(_isEn() ? "This action cannot be undone. Proceed?" : "Ação irreversível. Confirmar mesmo assim?", _isEn() ? "Final Confirmation" : "Confirmação Final"))) return;
 
-    if (!(await window.showSakugaConfirm(isEn ? `Are you sure you want to clear all pull history for ${gid.toUpperCase()} from local database?` : `Tem certeza que deseja apagar todo o histórico de tiros de ${gid.toUpperCase()} do banco local?`, isEn ? "Clear Pull History" : "Apagar Histórico de Tiros"))) {
-        return;
-    }
-
+    const qs = new URLSearchParams();
+    if (window.currentTrackerUid) qs.set("uid", window.currentTrackerUid);
+    if (bannerCat !== "all") qs.set("banner_category", bannerCat);
     try {
-        const res = await fetch(`/api/gacha/tracker/${gid}`, { method: "DELETE" });
+        const res = await fetch(`/api/gacha/tracker/${gid}?${qs.toString()}`, { method: "DELETE" });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Erro ao limpar histórico");
-
-        if (typeof showToast === "function") {
-
-        showToast(data.message || (isEn ? "Pull history cleared." : "Histórico de tiros limpo."), "success");
-        }
+        if (!res.ok) throw new Error(data.detail || "Falha ao limpar");
+        window.showToast?.(data.message || "Histórico limpo.", "success");
         window.loadGachaTracker(gid);
     } catch (err) {
-        console.error("Erro ao limpar histórico:", err);
-        if (typeof showToast === "function") {
-            showToast("Falha ao limpar histórico: " + err.message, "error");
-        }
+        window.showToast?.("Erro: " + err.message, "error");
     }
 };
 
+// ==========================================================================
+// SUB-ABA 3: COLEÇÃO DE DROPS (5★ / 4★ / 3★ / BANGBOOS)
+// ==========================================================================
+
+let _collectionSearchTimer = null;
+
+window.debouncedCollectionSearch = function() {
+    clearTimeout(_collectionSearchTimer);
+    _collectionSearchTimer = setTimeout(() => window.loadGachaCollection(), 280);
+};
+
+window.toggleCollectionRarity = function(rarity) {
+    const r = Number(rarity);
+    if (window.collectionRaritySet.has(r) && window.collectionRaritySet.size > 1) {
+        window.collectionRaritySet.delete(r);
+    } else {
+        window.collectionRaritySet.add(r);
+    }
+    document.querySelectorAll("#collection-rarity-toggles .col-rar-btn").forEach(btn => {
+        btn.classList.toggle("active", window.collectionRaritySet.has(Number(btn.dataset.rarity)));
+    });
+    window.loadGachaCollection();
+};
+
+window.loadGachaCollection = async function(gameId) {
+    if (_trackerCollectionController) _trackerCollectionController.abort();
+    _trackerCollectionController = new AbortController();
+    const { signal } = _trackerCollectionController;
+    const reqSeq = ++_trackerCollectionReqSeq;
+
+    const gid = gameId || window.currentTrackerGame || "hsr";
+    const grid = document.getElementById("gacha-collection-grid");
+    const summaryLbl = document.getElementById("gacha-collection-summary-lbl");
+    if (!grid) return;
+
+    const params = new URLSearchParams();
+    if (window.currentTrackerUid) params.set("uid", window.currentTrackerUid);
+    const rars = Array.from(window.collectionRaritySet).sort().join(",");
+    if (rars) params.set("rarities", rars);
+    const tVal = document.getElementById("collection-filter-type")?.value || "all";
+    if (tVal !== "all") params.set("item_type", tVal);
+    const qVal = (document.getElementById("collection-search-input")?.value || "").trim();
+    if (qVal) params.set("q", qVal);
+
+    try {
+        const res = await fetch(`/api/gacha/tracker/${gid}/collection?${params.toString()}`, { signal });
+        if (!res.ok) throw new Error("Falha ao carregar coleção");
+        const data = await res.json();
+        if (signal.aborted || reqSeq !== _trackerCollectionReqSeq || window.currentTrackerGame !== gid) return;
+        window._lastGachaCollectionData = {
+            gameId: gid,
+            data,
+            uid: window.currentTrackerUid || "",
+            rarities: rars,
+            item_type: tVal,
+            q: qVal,
+        };
+        if (summaryLbl) {
+            summaryLbl.textContent = _isEn()
+                ? `${data.unique_characters} unique characters · ${data.unique_weapons} weapons/cones · ${data.unique_bangboos} bangboos`
+                : `${data.unique_characters} personagens únicos · ${data.unique_weapons} armas/cones/motores${data.unique_bangboos ? ` · ${data.unique_bangboos} bangboos` : ""}`;
+        }
+        const items = data.items || [];
+        if (!items.length) {
+            grid.innerHTML = `<div class="tracker-empty-box" style="grid-column:1/-1;">${_isEn() ? "No items in collection." : "Nenhum item na coleção com esses filtros."}</div>`;
+            return;
+        }
+        grid.innerHTML = items.map(it => {
+            const meta = _rarityMeta(it.rarity);
+            const fbSvg = _buildInlineSvgFallback(it.item_type, it.rarity);
+            const imgSrc = it.splash_url || it.icon_url || fbSvg;
+            return `
+                <article class="tracker-pull-card ${meta.cls}">
+                    <div class="tracker-pull-card-art">
+                        <img src="${_escHtml(imgSrc)}" alt="${_escHtml(it.item_name)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${_escHtml(it.icon_url || fbSvg)}'">
+                        <span class="gacha-col-count-badge">${_escHtml(it.rank_label)}</span>
+                    </div>
+                    <div class="tracker-pull-card-foot">
+                        <strong class="tracker-pull-card-name" style="color:${meta.color};">${_escHtml(it.item_name)}</strong>
+                        <div class="tracker-pull-card-meta">
+                            <span>${meta.label}</span>
+                            <span>×${it.count}</span>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join("");
+    } catch (err) {
+        if (err.name === "AbortError" || reqSeq !== _trackerCollectionReqSeq) return;
+        console.error("Erro ao carregar coleção:", err);
+        grid.innerHTML = `<div class="tracker-error-box" style="grid-column:1/-1;">${_isEn() ? "Failed to load collection." : "Falha ao carregar coleção."}</div>`;
+    }
+};
 
 window.addEventListener("app:languageChanged", () => {
-    if (typeof updateBannerFilterOptions === "function") {
-        updateBannerFilterOptions(window.currentTrackerGame || "hsr");
+    updateBannerFilterOptions(window.currentTrackerGame || "hsr");
+    if (document.getElementById("gacha-view-import")?.classList.contains("active")) {
+        window.renderActiveGachaScript?.();
     }
     const tabGacha = document.getElementById("tab-gacha");
     const trackerView = document.getElementById("gacha-view-tracker");
-    if (tabGacha?.classList.contains("active") && trackerView?.classList.contains("active") && typeof window.loadGachaTracker === "function") {
+    if (tabGacha?.classList.contains("active") && trackerView?.classList.contains("active")) {
         window.loadGachaTracker(window.currentTrackerGame || "hsr");
+    }
+    if (tabGacha?.classList.contains("active") && document.getElementById("gacha-view-collection")?.classList.contains("active")) {
+        window.loadGachaCollection(window.currentTrackerGame || "hsr");
     }
 });

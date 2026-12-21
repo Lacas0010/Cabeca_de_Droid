@@ -158,6 +158,7 @@ class GachaSimulatorDefaultsResponse(BaseModel):
     character_guaranteed: Optional[bool] = Field(default=False, description="Garantido no banner de personagens")
     weapon_pity: Optional[int] = Field(default=0, description="Pity do banner de armas")
     weapon_guaranteed: Optional[bool] = Field(default=False, description="Garantido no banner de armas")
+    capturing_radiance_count: int = Field(default=0, description="Contador de Captura Brilhante (Genshin v5.0+)")
     active_banner_character: Optional[str] = Field(default=None, description="Nome do item 5★ do banner ativo padrão")
     active_banner_title: Optional[str] = Field(default=None, description="Título oficial do banner in-game ativo")
     active_banner_image: Optional[str] = Field(default=None, description="URL proxy da arte do banner ativo")
@@ -180,3 +181,46 @@ class StrategyAskAIRequest(BaseModel):
     custom_question: Optional[str] = Field(
         default=None, description="Pergunta específica do usuário sobre sinergias e economia de tiros"
     )
+
+
+class GachaRoadmapTarget(BaseModel):
+    name: str = Field(default="Alvo", description="Nome do personagem ou arma")
+    banner_type: str = Field(default="character", description="'character' ou 'weapon'")
+    copies: int = Field(default=1, ge=1, le=7, description="Quantidade de cópias desejadas")
+    days_until: int = Field(default=0, ge=0, le=365, description="Dias até o banner alvo")
+
+
+class GachaRoadmapRequest(BaseModel):
+    game_id: str = Field(default="genshin")
+    initial_pulls: int = Field(default=0, ge=0)
+    char_pity: int = Field(default=0, ge=0, le=89)
+    char_guaranteed: bool = Field(default=False)
+    weapon_pity: int = Field(default=0, ge=0, le=79)
+    weapon_guaranteed: bool = Field(default=False)
+    monthly_income_pulls: float = Field(default=0.0, ge=0.0)
+    include_cashback: bool = Field(default=True)
+    targets: list[GachaRoadmapTarget] = Field(min_length=1, max_length=4)
+
+
+class GachaRoadmapStageResult(BaseModel):
+    index: int
+    name: str
+    banner_type: str
+    copies: int
+    days_until: int
+    stage_success_rate: float
+    cumulative_success_rate: float
+    avg_pulls_used: float
+    avg_pulls_remaining: float
+
+
+class GachaRoadmapResponse(BaseModel):
+    game_id: str
+    num_simulations: int
+    include_cashback: bool
+    combined_success_rate: float
+    cashback_extra_pulls_avg: float
+    cashback_rate_boost_pct: float
+    total_available_pulls_est: float
+    remaining_pulls_percentiles: dict[str, int]
+    stages: list[GachaRoadmapStageResult]

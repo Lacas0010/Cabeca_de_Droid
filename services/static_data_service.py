@@ -37,6 +37,12 @@ def sync_static_data_and_banners(
         PrydwenScraper().get_current_banners(target_game)
     except Exception as e:
         print(f"[WARN] Erro ao sincronizar banners em sync_static_data_and_banners: {e}")
+    try:
+        from scrapers.gacha_catalog_scraper import sync_gacha_catalogs
+
+        results["gacha_catalogs"] = sync_gacha_catalogs(games_to_rebuild)
+    except Exception as e:
+        print(f"[WARN] Erro ao sincronizar catálogos de gacha em sync_static_data_and_banners: {e}")
     return results
 
 

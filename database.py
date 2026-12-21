@@ -6,9 +6,10 @@ import json
 import logging
 import re
 import threading
+import unicodedata
 from datetime import datetime, timedelta
 import math
-from typing import Dict, List, Optional, Any, Tuple
+from typing import Dict, List, Optional, Any, Tuple, Set
 from extractor import clean_relic_name
 from core.paths import get_data_dir, get_resource_path
 
@@ -16,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 BASE_DIR = get_data_dir()
 DATABASE_NAME = os.path.join(BASE_DIR, "hoyo_app.db")
-CURRENT_DB_VERSION = 3
+CURRENT_DB_VERSION = 5
 
 _INIT_LOCK = threading.RLock()
 _INIT_STATE = threading.local()
@@ -516,6 +517,51 @@ def init_db() -> None:
                     )
                     """)
 
+                    # 7.1 Histórico Permanente de Ciclos de Endgame (sem sobrescrita entre temporadas)
+                    cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS endgame_cycle_history (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        game_id TEXT NOT NULL,
+                        uid TEXT NOT NULL,
+                        mode_id TEXT NOT NULL,
+                        schedule_id TEXT NOT NULL,
+                        season_name TEXT,
+                        start_time TEXT,
+                        end_time TEXT,
+                        stars INTEGER,
+                        max_stars INTEGER,
+                        total_cycles INTEGER,
+                        total_score INTEGER,
+                        total_av INTEGER,
+                        clear_time_sec INTEGER,
+                        battles INTEGER,
+                        wins INTEGER,
+                        sides_json TEXT,
+                        synced_at TEXT NOT NULL,
+                        UNIQUE(game_id, uid, mode_id, schedule_id)
+                    )
+                    """)
+
+                    _ensure_table_columns(
+                        cursor,
+                        "endgame_cycle_history",
+                        [
+                            ("season_name", "TEXT"),
+                            ("start_time", "TEXT"),
+                            ("end_time", "TEXT"),
+                            ("stars", "INTEGER"),
+                            ("max_stars", "INTEGER"),
+                            ("total_cycles", "INTEGER"),
+                            ("total_score", "INTEGER"),
+                            ("total_av", "INTEGER"),
+                            ("clear_time_sec", "INTEGER"),
+                            ("battles", "INTEGER"),
+                            ("wins", "INTEGER"),
+                            ("sides_json", "TEXT"),
+                            ("synced_at", "TEXT"),
+                        ],
+                    )
+
                     # 8. Tabela de Configurações de Segurança e PIN Local
                     cursor.execute("""
                     CREATE TABLE IF NOT EXISTS security_settings (
@@ -625,9 +671,28 @@ def init_db() -> None:
                         rarity INTEGER NOT NULL,
                         time TEXT NOT NULL,
                         pity_count INTEGER,
+                        pull_index INTEGER,
+                        outcome TEXT DEFAULT 'none',
+                        is_up INTEGER DEFAULT 0,
+                        pity_4star INTEGER DEFAULT 1,
+                        capturing_radiance INTEGER DEFAULT 0,
+                        name_norm TEXT DEFAULT '',
                         created_at TEXT NOT NULL
                     )
                     """)
+
+                    _ensure_table_columns(
+                        cursor,
+                        "gacha_pulls_history",
+                        [
+                            ("pull_index", "INTEGER"),
+                            ("outcome", "TEXT DEFAULT 'none'"),
+                            ("is_up", "INTEGER DEFAULT 0"),
+                            ("pity_4star", "INTEGER DEFAULT 1"),
+                            ("capturing_radiance", "INTEGER DEFAULT 0"),
+                            ("name_norm", "TEXT DEFAULT ''"),
+                        ],
+                    )
 
                     # Criação de índices para acelerar consultas frequentes
                     cursor.execute("CREATE INDEX IF NOT EXISTS idx_characters_game_uid ON characters(game_id, uid)")
@@ -638,6 +703,9 @@ def init_db() -> None:
                         "CREATE INDEX IF NOT EXISTS idx_snapshots_uid_created ON account_snapshots(game_id, uid, created_at DESC, id DESC)"
                     )
                     cursor.execute("CREATE INDEX IF NOT EXISTS idx_endgame_game_uid ON endgame_records(game_id, uid)")
+                    cursor.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_endgame_history_lookup ON endgame_cycle_history(game_id, uid, mode_id, start_time DESC, synced_at DESC)"
+                    )
                     cursor.execute("CREATE INDEX IF NOT EXISTS idx_promo_history_lookup ON promo_code_history(game_id, uid, code)")
                     cursor.execute("CREATE INDEX IF NOT EXISTS idx_static_data_game ON static_data_manifests(game_id)")
                     cursor.execute("CREATE INDEX IF NOT EXISTS idx_farm_tasks_lookup ON daily_farm_tasks_completed(date, game_id)")
@@ -648,6 +716,15 @@ def init_db() -> None:
                     )
                     cursor.execute(
                         "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_game_uid_time ON gacha_pulls_history(game_id, uid, time DESC, id DESC)"
+                    )
+                    cursor.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_banner_sort ON gacha_pulls_history(game_id, uid, banner_category, time DESC, id DESC)"
+                    )
+                    cursor.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_rarity ON gacha_pulls_history(game_id, uid, rarity)"
+                    )
+                    cursor.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_name_norm ON gacha_pulls_history(game_id, uid, name_norm)"
                     )
 
             _DB_SCHEMA_READY_PATHS.add(db_key)
@@ -661,6 +738,7 @@ def init_db() -> None:
                 fix_skills_json_max_levels()
                 backfill_snapshot_stats()
                 backfill_roster_rarities_and_sets()
+                backfill_endgame_cycle_history()
 
                 with get_connection(ensure_init=False) as conn:
                     conn.execute(f"PRAGMA user_version = {CURRENT_DB_VERSION}")
@@ -1786,6 +1864,8 @@ def delete_account_profile(uid: str) -> int:
         total_deleted += cursor.rowcount
         cursor.execute("DELETE FROM endgame_records WHERE uid = ?", (uid_clean,))
         total_deleted += cursor.rowcount
+        cursor.execute("DELETE FROM endgame_cycle_history WHERE uid = ?", (uid_clean,))
+        total_deleted += cursor.rowcount
         cursor.execute("DELETE FROM active_accounts WHERE active_uid = ?", (uid_clean,))
         total_deleted += cursor.rowcount
         cursor.execute("DELETE FROM gacha_pulls_history WHERE uid = ?", (uid_clean,))
@@ -1932,6 +2012,7 @@ def reset_database() -> None:
                 "daily_checkin_logs",
                 "account_snapshots",
                 "endgame_records",
+                "endgame_cycle_history",
                 "security_settings",
                 "promo_code_history",
                 "static_data_manifests",
@@ -1947,8 +2028,254 @@ def reset_database() -> None:
         init_db()
 
 
+def _safe_opt_int(val: Any) -> Optional[int]:
+    """Converte inteiros ou strings numéricas formatadas (ex.: '107.240') em int >= 0."""
+    if val is None or isinstance(val, bool):
+        return None
+    if isinstance(val, (int, float)):
+        iv = int(val)
+        return iv if iv >= 0 else None
+    raw = str(val).strip()
+    if not raw or raw in ("?", "None", "-"):
+        return None
+    digits = re.sub(r"[^\d]", "", raw)
+    if digits:
+        return int(digits)
+    return None
+
+
+def _derive_endgame_schedule_id(mode: Dict[str, Any]) -> str:
+    """Deriva chave determinística de temporada/ciclo para evitar sobrescrita de ciclos distintos."""
+    explicit = str(mode.get("schedule_id") or "").strip()
+    if explicit:
+        return explicit
+    stage = str(mode.get("stage") or "").strip()
+    m_season = re.search(r"(?:Temporada|Season)\s*#?\s*(\d+)", stage, re.IGNORECASE)
+    if m_season:
+        return f"s{m_season.group(1)}"
+    begin_at = str(mode.get("begin_at") or "").strip()
+    reset_at = str(mode.get("reset_at") or "").strip()
+    if begin_at or reset_at:
+        b_part = begin_at[:10] if len(begin_at) >= 10 else begin_at
+        r_part = reset_at[:10] if len(reset_at) >= 10 else reset_at
+        return f"{b_part}_{r_part}".strip("_")
+    mid = str(mode.get("id") or "mode").strip()
+    digest = hashlib.sha1(f"{mid}|{stage}|{begin_at}|{reset_at}".encode("utf-8")).hexdigest()[:12]
+    return f"h_{digest}"
+
+
+def _extract_mode_numeric_score(mode: Dict[str, Any]) -> Optional[int]:
+    """Extrai pontuação numérica do modo quando disponível."""
+    if mode.get("score") is not None:
+        sc = _safe_opt_int(mode.get("score"))
+        if sc is not None:
+            return sc
+    ml = str(mode.get("metric_label") or "").lower()
+    if "pontua" in ml or "score" in ml:
+        sc = _safe_opt_int(mode.get("metric_value"))
+        if sc is not None:
+            return sc
+    team_scores = [_safe_opt_int(t.get("score")) for t in (mode.get("teams") or []) if isinstance(t, dict)]
+    valid_scores = [s for s in team_scores if s is not None]
+    return sum(valid_scores) if valid_scores else None
+
+
+def _extract_mode_numeric_cycles(mode: Dict[str, Any]) -> Optional[int]:
+    if mode.get("cycles_used") is not None:
+        cy = _safe_opt_int(mode.get("cycles_used"))
+        if cy is not None:
+            return cy
+    ml = str(mode.get("metric_label") or "").lower()
+    if any(k in ml for k in ("ciclo", "cycle", "rodada", "round")):
+        cy = _safe_opt_int(mode.get("metric_value"))
+        if cy is not None:
+            return cy
+    return None
+
+
+def upsert_endgame_cycle_history(
+    uid: str,
+    game_id: str,
+    modes_data: List[Dict[str, Any]],
+    synced_at: Optional[str] = None,
+) -> int:
+    """Persiste cada modo no histórico permanente usando chave única (game_id, uid, mode_id, schedule_id)."""
+    if not modes_data:
+        return 0
+    uid_clean = str(uid or "000000000").strip() or "000000000"
+    game_id_clean = (game_id or "hsr").lower().strip()
+    ts = synced_at or datetime.now().isoformat()
+    written = 0
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        for mode in modes_data:
+            if not isinstance(mode, dict):
+                continue
+            mode_id = str(mode.get("id") or "").strip()
+            if not mode_id:
+                continue
+            teams = mode.get("teams") or []
+            stars = _safe_opt_int(mode.get("stars"))
+            max_stars = _safe_opt_int(mode.get("max_stars"))
+            if not teams and stars is None and not mode.get("metric_value"):
+                continue
+            sched_id = _derive_endgame_schedule_id(mode)
+            season_name = str(mode.get("stage") or mode.get("name") or mode_id).strip()
+            start_time = mode.get("begin_at") or None
+            end_time = mode.get("reset_at") or None
+            total_cycles = _extract_mode_numeric_cycles(mode)
+            total_score = _extract_mode_numeric_score(mode)
+            total_av = _safe_opt_int(mode.get("action_value_used"))
+            clear_time_sec = _safe_opt_int(mode.get("clear_time_seconds"))
+            battles = _safe_opt_int(mode.get("total_battles"))
+            wins = _safe_opt_int(mode.get("total_wins"))
+            sides_json = json.dumps(teams, ensure_ascii=False)
+
+            cursor.execute(
+                """
+                INSERT INTO endgame_cycle_history (
+                    game_id, uid, mode_id, schedule_id, season_name,
+                    start_time, end_time, stars, max_stars,
+                    total_cycles, total_score, total_av, clear_time_sec,
+                    battles, wins, sides_json, synced_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(game_id, uid, mode_id, schedule_id) DO UPDATE SET
+                    season_name = excluded.season_name,
+                    start_time = COALESCE(excluded.start_time, endgame_cycle_history.start_time),
+                    end_time = COALESCE(excluded.end_time, endgame_cycle_history.end_time),
+                    stars = COALESCE(excluded.stars, endgame_cycle_history.stars),
+                    max_stars = COALESCE(excluded.max_stars, endgame_cycle_history.max_stars),
+                    total_cycles = COALESCE(excluded.total_cycles, endgame_cycle_history.total_cycles),
+                    total_score = COALESCE(excluded.total_score, endgame_cycle_history.total_score),
+                    total_av = COALESCE(excluded.total_av, endgame_cycle_history.total_av),
+                    clear_time_sec = COALESCE(excluded.clear_time_sec, endgame_cycle_history.clear_time_sec),
+                    battles = COALESCE(excluded.battles, endgame_cycle_history.battles),
+                    wins = COALESCE(excluded.wins, endgame_cycle_history.wins),
+                    sides_json = CASE
+                        WHEN length(excluded.sides_json) >= 4 THEN excluded.sides_json
+                        ELSE endgame_cycle_history.sides_json
+                    END,
+                    synced_at = excluded.synced_at
+                """,
+                (
+                    game_id_clean,
+                    uid_clean,
+                    mode_id,
+                    sched_id,
+                    season_name,
+                    start_time,
+                    end_time,
+                    stars,
+                    max_stars,
+                    total_cycles,
+                    total_score,
+                    total_av,
+                    clear_time_sec,
+                    battles,
+                    wins,
+                    sides_json,
+                    ts,
+                ),
+            )
+            written += 1
+    return written
+
+
+def backfill_endgame_cycle_history() -> int:
+    """Backfill idempotente de endgame_cycle_history a partir de endgame_records."""
+    total_written = 0
+    try:
+        with get_connection() as conn:
+            rows = conn.execute(
+                "SELECT uid, game_id, modes_json, updated_at FROM endgame_records"
+            ).fetchall()
+        for row in rows:
+            modes = _safe_json_loads(row["modes_json"], list, "endgame_records.modes_json")
+            if isinstance(modes, list) and modes:
+                total_written += upsert_endgame_cycle_history(
+                    uid=row["uid"],
+                    game_id=row["game_id"],
+                    modes_data=modes,
+                    synced_at=row["updated_at"],
+                )
+    except Exception as exc:
+        logger.warning("[DB] Falha no backfill de endgame_cycle_history: %s", exc)
+    return total_written
+
+
+def get_endgame_cycle_history(
+    game_id: str,
+    uid: Optional[str] = None,
+    mode_id: Optional[str] = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """Consulta paginada do histórico permanente de ciclos de endgame."""
+    game_id_clean = (game_id or "hsr").lower().strip()
+    clauses = ["game_id = ?"]
+    params: List[Any] = [game_id_clean]
+    if uid:
+        clauses.append("uid = ?")
+        params.append(str(uid).strip())
+    if mode_id and mode_id.lower().strip() not in ("", "all"):
+        clauses.append("mode_id = ?")
+        params.append(mode_id.lower().strip())
+    where_sql = " AND ".join(clauses)
+    eff_limit = max(1, min(200, int(limit or 50)))
+    eff_offset = max(0, int(offset or 0))
+
+    with get_connection() as conn:
+        total_row = conn.execute(
+            f"SELECT COUNT(*) AS cnt FROM endgame_cycle_history WHERE {where_sql}",
+            params,
+        ).fetchone()
+        total_cnt = int(total_row["cnt"]) if total_row else 0
+        rows = conn.execute(
+            f"""
+            SELECT game_id, uid, mode_id, schedule_id, season_name,
+                   start_time, end_time, stars, max_stars,
+                   total_cycles, total_score, total_av, clear_time_sec,
+                   battles, wins, sides_json, synced_at
+            FROM endgame_cycle_history
+            WHERE {where_sql}
+            ORDER BY COALESCE(start_time, synced_at) DESC, id DESC
+            LIMIT ? OFFSET ?
+            """,
+            params + [eff_limit, eff_offset],
+        ).fetchall()
+
+    out: List[Dict[str, Any]] = []
+    for r in rows:
+        sides = _safe_json_loads(r["sides_json"], list, "endgame_cycle_history.sides_json")
+        if not isinstance(sides, list):
+            sides = []
+        out.append(
+            {
+                "game_id": r["game_id"],
+                "uid": r["uid"],
+                "mode_id": r["mode_id"],
+                "schedule_id": r["schedule_id"],
+                "season_name": r["season_name"] or "",
+                "start_time": r["start_time"],
+                "end_time": r["end_time"],
+                "stars": r["stars"],
+                "max_stars": r["max_stars"],
+                "total_cycles": r["total_cycles"],
+                "total_score": r["total_score"],
+                "total_av": r["total_av"],
+                "clear_time_sec": r["clear_time_sec"],
+                "battles": r["battles"],
+                "wins": r["wins"],
+                "sides": sides,
+                "synced_at": r["synced_at"] or "",
+            }
+        )
+    return out, total_cnt
+
+
 def save_endgame_data(uid: str, game_id: str, modes_data: List[Dict[str, Any]], raw_md: str = "") -> None:
-    """Salva ou atualiza os registros de endgame para uma conta no banco de dados SQLite."""
+    """Salva ou atualiza os registros de endgame para uma conta no banco de dados SQLite e arquiva o ciclo."""
     if not uid:
         uid = "000000000"
     game_id_clean = (game_id or "hsr").lower().strip()
@@ -1968,6 +2295,11 @@ def save_endgame_data(uid: str, game_id: str, modes_data: List[Dict[str, Any]], 
         """,
             (str(uid), game_id_clean, modes_json_str, raw_md, updated_at),
         )
+    if modes_data:
+        try:
+            upsert_endgame_cycle_history(str(uid), game_id_clean, modes_data, synced_at=updated_at)
+        except Exception as exc:
+            logger.warning("[DB] Falha ao arquivar histórico de ciclo de endgame (%s): %s", game_id_clean, exc)
 
 
 def get_endgame_data(game_id: str, uid: Optional[str] = None) -> Optional[Dict[str, Any]]:
@@ -2636,6 +2968,16 @@ def clear_chat_history(game_id: str = "all") -> int:
 # ==========================================================================
 
 
+def _normalize_gacha_name(name: str) -> str:
+    """Normaliza nome de item para busca textual sem acentos e em minúsculas."""
+    raw = str(name or "").strip().lower()
+    if not raw:
+        return ""
+    decomposed = unicodedata.normalize("NFD", raw)
+    stripped = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    return re.sub(r"[^a-z0-9]+", " ", stripped).strip()
+
+
 def save_gacha_pulls(game_id: str, uid: str, pulls: List[Dict[str, Any]]) -> Tuple[int, int]:
     """
     Salva uma lista de puxadas no banco de dados SQLite ignorando duplicatas existentes.
@@ -2668,6 +3010,7 @@ def save_gacha_pulls(game_id: str, uid: str, pulls: List[Dict[str, Any]]) -> Tup
             item_type = str(p.get("item_type") or "character").lower().strip()
             item_id = str(p.get("item_id") or "")
             pity_count = p.get("pity") or p.get("pity_count")
+            name_norm = _normalize_gacha_name(item_name)
 
             pull_id = str(p.get("id") or "").strip()
             if not pull_id:
@@ -2682,8 +3025,8 @@ def save_gacha_pulls(game_id: str, uid: str, pulls: List[Dict[str, Any]]) -> Tup
                     """
                 INSERT OR IGNORE INTO gacha_pulls_history (
                     id, uid, game_id, gacha_type, banner_category, item_id, item_name,
-                    item_type, rarity, time, pity_count, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    item_type, rarity, time, pity_count, name_norm, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                     (
                         pull_id,
@@ -2697,6 +3040,7 @@ def save_gacha_pulls(game_id: str, uid: str, pulls: List[Dict[str, Any]]) -> Tup
                         rarity,
                         time_val,
                         pity_count,
+                        name_norm,
                         now_str,
                     ),
                 )
@@ -2709,6 +3053,336 @@ def save_gacha_pulls(game_id: str, uid: str, pulls: List[Dict[str, Any]]) -> Tup
                 ignored_count += 1
 
     return inserted_count, ignored_count
+
+
+def recompute_gacha_pull_metrics(
+    game_id: str,
+    uid: str,
+    standard_5stars: Optional[Set[str]] = None,
+) -> int:
+    """
+    Recalcula cronologicamente pity 5★, pity 4★, pull_index, outcome (win/loss/guaranteed/standard/capturing_radiance),
+    is_up, contador de Capturing Radiance (Genshin) e name_norm para paginação direta no SQLite.
+    """
+    clean_game = (game_id or "").lower().strip()
+    clean_uid = str(uid or "").strip()
+    if not clean_game or not clean_uid:
+        return 0
+    std_norm = {_normalize_gacha_name(x) for x in (standard_5stars or set()) if x}
+
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT id, gacha_type, banner_category, item_name, item_type, rarity, time
+            FROM gacha_pulls_history
+            WHERE game_id = ? AND uid = ?
+            ORDER BY time ASC, id ASC
+            """,
+            (clean_game, clean_uid),
+        )
+        rows = cursor.fetchall()
+        if not rows:
+            return 0
+
+        by_cat: Dict[str, List[sqlite3.Row]] = {}
+        for r in rows:
+            cat = str(r["banner_category"] or "character").lower().strip()
+            by_cat.setdefault(cat, []).append(r)
+
+        updates: List[Tuple[Any, ...]] = []
+        for cat, items in by_cat.items():
+            pity_5 = 0
+            pity_4 = 0
+            is_guaranteed = False
+            cr_count = 0
+            for idx, r in enumerate(items, 1):
+                pity_5 += 1
+                pity_4 += 1
+                rarity = int(r["rarity"] or 3)
+                name_str = str(r["item_name"] or "")
+                name_n = _normalize_gacha_name(name_str)
+                outcome = "none"
+                is_up = 0
+                cur_pity_5 = pity_5
+                cur_pity_4 = pity_4
+
+                if rarity == 5:
+                    is_std = name_n in std_norm
+                    if cat in ("character", "collab"):
+                        if is_guaranteed:
+                            outcome = "guaranteed"
+                            is_up = 1
+                            is_guaranteed = False
+                        elif is_std:
+                            outcome = "loss"
+                            is_up = 0
+                            is_guaranteed = True
+                            if clean_game == "genshin" and cat == "character":
+                                cr_count = min(3, cr_count + 1)
+                        else:
+                            if clean_game == "genshin" and cat == "character" and cr_count >= 3:
+                                outcome = "capturing_radiance"
+                                cr_count = 0
+                            else:
+                                outcome = "win"
+                                if clean_game == "genshin" and cat == "character" and cr_count > 0:
+                                    cr_count = max(0, cr_count - 1)
+                            is_up = 1
+                            is_guaranteed = False
+                    elif cat == "bangboo":
+                        outcome = "win"
+                        is_up = 1
+                    elif cat == "weapon":
+                        if is_guaranteed:
+                            outcome = "guaranteed"
+                            is_up = 1
+                            is_guaranteed = False
+                        elif is_std:
+                            outcome = "loss"
+                            is_up = 0
+                            is_guaranteed = True
+                        else:
+                            outcome = "win"
+                            is_up = 1
+                    else:
+                        outcome = "standard"
+                        is_up = 0
+                    pity_5 = 0
+                    pity_4 = 0
+                elif rarity == 4:
+                    pity_4 = 0
+
+                updates.append(
+                    (
+                        cur_pity_5,
+                        cur_pity_4,
+                        idx,
+                        outcome,
+                        is_up,
+                        cr_count,
+                        name_n,
+                        r["id"],
+                    )
+                )
+
+        cursor.executemany(
+            """
+            UPDATE gacha_pulls_history
+            SET pity_count = ?, pity_4star = ?, pull_index = ?, outcome = ?,
+                is_up = ?, capturing_radiance = ?, name_norm = ?
+            WHERE id = ?
+            """,
+            updates,
+        )
+        return len(updates)
+
+
+def get_existing_gacha_pull_ids(
+    game_id: str,
+    uid: str,
+    gacha_types: Optional[List[str]] = None,
+) -> Set[str]:
+    """Retorna o conjunto de IDs de pulls já persistidos para permitir sync incremental."""
+    clean_game = (game_id or "").lower().strip()
+    clean_uid = str(uid or "").strip()
+    if not clean_game or not clean_uid:
+        return set()
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        sql = "SELECT id FROM gacha_pulls_history WHERE game_id = ? AND uid = ?"
+        params: List[Any] = [clean_game, clean_uid]
+        if gacha_types:
+            placeholders = ",".join("?" for _ in gacha_types)
+            sql += f" AND gacha_type IN ({placeholders})"
+            params.extend(str(gt) for gt in gacha_types)
+        cursor.execute(sql, params)
+        return {str(r[0]) for r in cursor.fetchall()}
+
+
+def list_gacha_uids(game_id: str) -> List[Dict[str, Any]]:
+    """Lista UIDs com histórico de gacha salvo para um jogo e contagem de pulls."""
+    clean_game = (game_id or "").lower().strip()
+    if not clean_game:
+        return []
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT uid, COUNT(*) AS total_pulls, MAX(time) AS last_pull_time
+            FROM gacha_pulls_history
+            WHERE game_id = ?
+            GROUP BY uid
+            ORDER BY total_pulls DESC, last_pull_time DESC
+            """,
+            (clean_game,),
+        )
+        return [dict(r) for r in cursor.fetchall()]
+
+
+def get_gacha_pulls_paginated(
+    game_id: str,
+    uid: Optional[str] = None,
+    gacha_type: Optional[str] = None,
+    banner_category: Optional[str] = None,
+    rarities: Optional[List[int]] = None,
+    item_type: Optional[str] = None,
+    outcome: Optional[str] = None,
+    pity_band: Optional[str] = None,
+    q: Optional[str] = None,
+    sort: str = "newest",
+    page: int = 1,
+    page_size: int = 50,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """Consulta paginada e filtrada diretamente no SQLite via LIMIT/OFFSET."""
+    clean_game = (game_id or "").lower().strip()
+    target_uid = str(uid).strip() if uid else get_active_uid(clean_game)
+    if not target_uid:
+        return [], 0
+
+    where_parts = ["game_id = ?", "uid = ?"]
+    params: List[Any] = [clean_game, target_uid]
+
+    if gacha_type and str(gacha_type).strip() not in ("", "all"):
+        gt = str(gacha_type).strip()
+        if clean_game == "genshin" and gt == "301":
+            where_parts.append("gacha_type IN ('301', '400')")
+        else:
+            where_parts.append("gacha_type = ?")
+            params.append(gt)
+
+    if banner_category and banner_category.lower().strip() not in ("all", "todos", ""):
+        where_parts.append("banner_category = ?")
+        params.append(banner_category.lower().strip())
+
+    if rarities:
+        valid_r = [int(r) for r in rarities if r in (3, 4, 5)]
+        if valid_r:
+            placeholders = ",".join("?" for _ in valid_r)
+            where_parts.append(f"rarity IN ({placeholders})")
+            params.extend(valid_r)
+
+    if item_type and item_type.lower().strip() not in ("all", "todos", ""):
+        where_parts.append("item_type = ?")
+        params.append(item_type.lower().strip())
+
+    if outcome and outcome.lower().strip() not in ("all", "todos", ""):
+        out_clean = outcome.lower().strip()
+        if out_clean == "win":
+            where_parts.append("outcome IN ('win', 'capturing_radiance')")
+        else:
+            where_parts.append("outcome = ?")
+            params.append(out_clean)
+
+    if pity_band and pity_band.lower().strip() not in ("all", "todos", ""):
+        pb = pity_band.lower().strip()
+        soft_expr = "CASE WHEN banner_category IN ('weapon','bangboo') THEN 64 ELSE 74 END"
+        if pb == "early":
+            where_parts.append("COALESCE(pity_count, 1) <= 30")
+        elif pb == "mid":
+            where_parts.append(f"COALESCE(pity_count, 1) > 30 AND COALESCE(pity_count, 1) < {soft_expr}")
+        elif pb == "soft":
+            where_parts.append(
+                f"COALESCE(pity_count, 1) >= {soft_expr} AND COALESCE(pity_count, 1) < (CASE WHEN banner_category IN ('weapon','bangboo') THEN 80 ELSE 90 END)"
+            )
+        elif pb == "hard":
+            where_parts.append(
+                "COALESCE(pity_count, 1) >= (CASE WHEN banner_category IN ('weapon','bangboo') THEN 80 ELSE 90 END)"
+            )
+
+    if q and q.strip():
+        q_norm = _normalize_gacha_name(q)
+        if q_norm:
+            where_parts.append("(name_norm LIKE ? OR LOWER(item_name) LIKE ?)")
+            params.extend([f"%{q_norm}%", f"%{q.strip().lower()}%"])
+
+    where_sql = "WHERE " + " AND ".join(where_parts)
+
+    sort_map = {
+        "newest": "time DESC, COALESCE(pull_index, 0) DESC, id DESC",
+        "oldest": "time ASC, COALESCE(pull_index, 0) ASC, id ASC",
+        "pity_desc": "COALESCE(pity_count, 0) DESC, time DESC, id DESC",
+        "pity_asc": "COALESCE(pity_count, 999) ASC, time DESC, id DESC",
+    }
+    order_sql = sort_map.get((sort or "newest").lower().strip(), sort_map["newest"])
+
+    safe_size = max(1, min(int(page_size or 50), 200))
+    safe_page = max(1, int(page or 1))
+    offset = (safe_page - 1) * safe_size
+
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(f"SELECT COUNT(*) FROM gacha_pulls_history {where_sql}", params)
+        total = int(cursor.fetchone()[0])
+
+        data_sql = f"""
+        SELECT id, uid, game_id, gacha_type, banner_category, item_id, item_name,
+               item_type, rarity, time, pity_count, pull_index, outcome, is_up,
+               pity_4star, capturing_radiance, created_at
+        FROM gacha_pulls_history
+        {where_sql}
+        ORDER BY {order_sql}
+        LIMIT ? OFFSET ?
+        """
+        cursor.execute(data_sql, params + [safe_size, offset])
+        rows = [dict(r) for r in cursor.fetchall()]
+        return rows, total
+
+
+def get_gacha_collection_aggregated(
+    game_id: str,
+    uid: Optional[str] = None,
+    rarities: Optional[List[int]] = None,
+    item_type: Optional[str] = None,
+    q: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """Agrega contagem de cópias obtidas no histórico por item."""
+    clean_game = (game_id or "").lower().strip()
+    target_uid = str(uid).strip() if uid else get_active_uid(clean_game)
+    if not target_uid:
+        return []
+
+    where_parts = ["game_id = ?", "uid = ?"]
+    params: List[Any] = [clean_game, target_uid]
+
+    if rarities:
+        valid_r = [int(r) for r in rarities if r in (3, 4, 5)]
+        if valid_r:
+            placeholders = ",".join("?" for _ in valid_r)
+            where_parts.append(f"rarity IN ({placeholders})")
+            params.extend(valid_r)
+
+    if item_type and item_type.lower().strip() not in ("all", "todos", ""):
+        where_parts.append("item_type = ?")
+        params.append(item_type.lower().strip())
+
+    if q and q.strip():
+        q_norm = _normalize_gacha_name(q)
+        if q_norm:
+            where_parts.append("(name_norm LIKE ? OR LOWER(item_name) LIKE ?)")
+            params.extend([f"%{q_norm}%", f"%{q.strip().lower()}%"])
+
+    where_sql = "WHERE " + " AND ".join(where_parts)
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            f"""
+            SELECT
+                MAX(item_name) AS item_name,
+                MAX(item_id) AS item_id,
+                item_type,
+                rarity,
+                COUNT(*) AS count,
+                MIN(time) AS first_time,
+                MAX(time) AS last_time
+            FROM gacha_pulls_history
+            {where_sql}
+            GROUP BY LOWER(item_name), item_type, rarity
+            ORDER BY rarity DESC, count DESC, LOWER(item_name) ASC
+            """,
+            params,
+        )
+        return [dict(r) for r in cursor.fetchall()]
 
 
 def get_gacha_pulls(

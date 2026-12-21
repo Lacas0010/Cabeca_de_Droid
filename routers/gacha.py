@@ -1,21 +1,37 @@
 import asyncio
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request, Response
 from typing import Optional
 
 import database
 from build_calculator import simulate_gacha_probabilities, calculate_gacha_forecast
+from calculators.gacha_math import simulate_gacha_roadmap
+from core.security import is_loopback_request
 from schemas.gacha import (
     GachaRequest,
     GachaForecastRequest,
     GachaGoalSaveRequest,
     GachaGoalsListResponse,
     GachaSimulatorDefaultsResponse,
+    GachaRoadmapRequest,
+    GachaRoadmapResponse,
 )
 from schemas.gacha_tracker import (
     GachaTrackerOverviewResponse,
     GachaHistoryListResponse,
+    GachaSummaryResponse,
+    GachaPullsPageResponse,
+    GachaCollectionResponse,
+    GachaUrlSyncRequest,
+    GachaSyncStatusResponse,
+    GachaAnalyticsResponse,
+    GachaCrossAnalysisResponse,
     ImportGachaRequest,
     ImportGachaResponse,
+)
+from services.gacha_analytics_service import (
+    get_gacha_deep_analytics,
+    get_gacha_cross_analysis,
+    invalidate_gacha_analytics_cache,
 )
 from services.gacha_service import (
     get_gacha_characters,
@@ -27,8 +43,15 @@ from services.gacha_service import (
 from services.gacha_tracker_service import (
     calculate_gacha_tracker_stats,
     get_gacha_pulls_history_detailed,
+    get_gacha_tracker_summary,
+    get_gacha_pulls_paginated_response,
+    get_gacha_collection_response,
+    start_url_sync,
+    get_url_sync_status,
+    detect_and_sync_local_cache,
     import_gacha_log_data,
     export_gacha_log_uigf,
+    export_gacha_log_csv,
 )
 
 router = APIRouter(tags=["Gacha & Banners"])
@@ -216,28 +239,202 @@ async def get_gacha_tracker_history(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/api/gacha/tracker/import", response_model=ImportGachaResponse)
-@router.post("/api/gacha/tracker/import/{game_id}", response_model=ImportGachaResponse)
-async def import_gacha_tracker_endpoint(req: ImportGachaRequest, game_id: Optional[str] = "all"):
-    """
-    Importa dados de histórico de tiros via JSON nos formatos UIGF v4.1 (multi-jogo), UIGF v2.4+, SRGF ou lista bruta.
-    """
+@router.post("/api/gacha/tracker/{game_id}/sync-url", response_model=GachaSyncStatusResponse)
+async def sync_gacha_tracker_by_url(game_id: str, req: GachaUrlSyncRequest):
+    """Sincroniza histórico diretamente da URL oficial da HoYoverse (allowlist anti-SSRF)."""
     try:
-        raw_payload = req.raw_data if req.raw_data is not None else req.pulls_list
+        return await asyncio.to_thread(start_url_sync, game_id, req.url, bool(req.incremental))
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Falha ao iniciar sincronização: {type(e).__name__}")
+
+
+@router.get("/api/gacha/tracker/{game_id}/sync-status", response_model=GachaSyncStatusResponse)
+async def get_gacha_tracker_sync_status(game_id: str):
+    """Retorna progresso ao vivo da sincronização por URL oficial."""
+    return await asyncio.to_thread(get_url_sync_status, game_id)
+
+
+@router.post("/api/gacha/tracker/{game_id}/detect-local-url", response_model=GachaSyncStatusResponse)
+async def detect_local_gacha_url_endpoint(game_id: str, request: Request, incremental: bool = True):
+    """Detecta cache web local (somente leitura) apenas quando acessado via loopback (127.0.0.1 / ::1)."""
+    client_host = (request.client.host if request.client else "").strip().lower()
+    if client_host not in ("127.0.0.1", "::1", "::ffff:127.0.0.1", "localhost"):
+        raise HTTPException(
+            status_code=403,
+            detail="Auto-detecção local restrita ao computador local (loopback).",
+        )
+    if not is_loopback_request(request):
+        raise HTTPException(status_code=403, detail="Auto-detecção local restrita ao loopback.")
+    try:
+        return await asyncio.to_thread(detect_and_sync_local_cache, game_id, incremental)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Falha na auto-detecção local: {type(e).__name__}")
+
+
+@router.get("/api/gacha/tracker/{game_id}/summary", response_model=GachaSummaryResponse)
+async def get_gacha_tracker_summary_endpoint(game_id: str, uid: Optional[str] = None):
+    """Retorna dashboard completo (KPIs, banners, streaks 50/50, percentis, histograma, timeline)."""
+    try:
+        return await asyncio.to_thread(get_gacha_tracker_summary, game_id=game_id, uid=uid)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/api/gacha/tracker/{game_id}/pulls", response_model=GachaPullsPageResponse)
+async def get_gacha_tracker_pulls_endpoint(
+    game_id: str,
+    uid: Optional[str] = None,
+    gacha_type: Optional[str] = None,
+    banner_category: Optional[str] = None,
+    rarities: Optional[str] = None,
+    item_type: Optional[str] = None,
+    outcome: Optional[str] = None,
+    pity_band: Optional[str] = None,
+    q: Optional[str] = None,
+    sort: str = "newest",
+    page: int = 1,
+    page_size: int = 50,
+):
+    """Retorna histórico paginado no SQLite (3★/4★/5★) com icon_url e splash_url do catálogo."""
+    try:
         return await asyncio.to_thread(
-            import_gacha_log_data, game_id=game_id or "all", raw_data=raw_payload, uid=req.uid
+            get_gacha_pulls_paginated_response,
+            game_id=game_id,
+            uid=uid,
+            gacha_type=gacha_type,
+            banner_category=banner_category,
+            rarities=rarities,
+            item_type=item_type,
+            outcome=outcome,
+            pity_band=pity_band,
+            q=q,
+            sort=sort,
+            page=page,
+            page_size=page_size,
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/api/gacha/tracker/export/{game_id}")
-async def export_gacha_tracker_endpoint(game_id: str, uid: Optional[str] = None):
+@router.get("/api/gacha/tracker/{game_id}/collection", response_model=GachaCollectionResponse)
+async def get_gacha_tracker_collection_endpoint(
+    game_id: str,
+    uid: Optional[str] = None,
+    rarities: Optional[str] = None,
+    item_type: Optional[str] = None,
+    q: Optional[str] = None,
+):
+    """Retorna contagem agregada de cópias obtidas no histórico (3★/4★/5★ e Bangboos)."""
+    try:
+        return await asyncio.to_thread(
+            get_gacha_collection_response,
+            game_id=game_id,
+            uid=uid,
+            rarities=rarities,
+            item_type=item_type,
+            q=q,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/api/gacha/tracker/import", response_model=ImportGachaResponse)
+@router.post("/api/gacha/tracker/import/{game_id}", response_model=ImportGachaResponse)
+async def import_gacha_tracker_endpoint(req: ImportGachaRequest, game_id: Optional[str] = "all"):
     """
-    Exporta o histórico de tiros do usuário no formato universal UIGF v2.4 para backup e migração.
+    Importa dados de histórico de tiros nos formatos UIGF v4/v3/v2, SRGF, Paimon.moe, StarDB, RNG.moe ou CSV.
     """
     try:
-        return await asyncio.to_thread(export_gacha_log_uigf, game_id=game_id, uid=uid)
+        raw_payload = req.raw_data if req.raw_data is not None else req.pulls_list
+        return await asyncio.to_thread(
+            import_gacha_log_data,
+            game_id=game_id or "all",
+            raw_data=raw_payload,
+            uid=req.uid,
+            csv_text=req.csv_text,
+        )
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/api/gacha/tracker/export/{game_id}")
+async def export_gacha_tracker_endpoint(game_id: str, uid: Optional[str] = None, format: str = "uigf2"):
+    """
+    Exporta o histórico de tiros em UIGF v2.4 (padrão), UIGF v4.0, SRGF v1.0 ou CSV.
+    """
+    try:
+        fmt_clean = (format or "uigf2").lower().strip()
+        if fmt_clean == "csv":
+            csv_body = await asyncio.to_thread(export_gacha_log_csv, game_id=game_id, uid=uid)
+            filename = f"gacha_{game_id}_{uid or 'export'}.csv"
+            return Response(
+                content=csv_body,
+                media_type="text/csv; charset=utf-8",
+                headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+            )
+        return await asyncio.to_thread(export_gacha_log_uigf, game_id=game_id, uid=uid, fmt=fmt_clean)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/api/gacha/simulate-roadmap", response_model=GachaRoadmapResponse)
+async def simulate_gacha_roadmap_endpoint(req: GachaRoadmapRequest):
+    """Simula uma fila sequencial de 2 a 4 alvos propagando pity, garantido, renda e cashback."""
+    try:
+        return await asyncio.to_thread(
+            simulate_gacha_roadmap,
+            game_id=req.game_id,
+            initial_pulls=req.initial_pulls,
+            targets=[t.model_dump() for t in req.targets],
+            char_pity=req.char_pity,
+            char_guaranteed=req.char_guaranteed,
+            weapon_pity=req.weapon_pity,
+            weapon_guaranteed=req.weapon_guaranteed,
+            monthly_income_pulls=req.monthly_income_pulls,
+            include_cashback=req.include_cashback,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/api/gacha/tracker/{game_id}/analytics", response_model=GachaAnalyticsResponse)
+async def get_gacha_tracker_analytics_endpoint(
+    game_id: str,
+    uid: Optional[str] = None,
+    gacha_type: str = "all",
+    year: Optional[int] = None,
+):
+    """Retorna telemetria profunda (pity timeline, radar, sabotadores 50/50, heatmap, cashback, 4★, Hall da Fama)."""
+    try:
+        return await asyncio.to_thread(
+            get_gacha_deep_analytics,
+            game_id=game_id,
+            uid=uid,
+            gacha_type=gacha_type,
+            year=year,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/api/gacha/tracker/{game_id}/cross-analysis", response_model=GachaCrossAnalysisResponse)
+async def get_gacha_tracker_cross_analysis_endpoint(game_id: str, uid: Optional[str] = None):
+    """Cruza histórico de pulls com notas RV do roster, clears de endgame e lacunas da conta."""
+    try:
+        from services.roster_service import get_roster
+
+        roster = None
+        try:
+            roster = await get_roster(game_id)
+        except Exception:
+            roster = None
+        return await asyncio.to_thread(
+            get_gacha_cross_analysis, game_id=game_id, uid=uid, roster_override=roster
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -251,6 +448,7 @@ async def clear_gacha_tracker_endpoint(game_id: str, uid: Optional[str] = None, 
         deleted = await asyncio.to_thread(
             database.delete_gacha_pulls, game_id=game_id, uid=uid, banner_category=banner_category
         )
+        invalidate_gacha_analytics_cache(game_id)
         return {
             "status": "success",
             "game_id": game_id,

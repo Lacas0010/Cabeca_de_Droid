@@ -323,6 +323,20 @@ def _bg_sync_thread(game_id: str, run_roster: bool, run_guides: bool, run_meta: 
         except Exception as eq_err:
             log_game(game_id, f"Aviso ao sincronizar efeitos de equipamentos: {eq_err}", "WARN")
 
+        # Atualiza catálogo dinâmico de itens pulláveis (3★/4★/5★ e Bangboos)
+        try:
+            from scrapers.gacha_catalog_scraper import sync_gacha_catalogs
+
+            sync_gacha_catalogs([game_id], force=False)
+            log_game(
+                game_id,
+                f"Catálogo de gacha ({game_id.upper()}) sincronizado.",
+                "INFO",
+                progresso=0.99,
+            )
+        except Exception as cat_err:
+            log_game(game_id, f"Aviso ao sincronizar catálogo de gacha: {cat_err}", "WARN")
+
         # Invalida os caches em memória de Roster e Endgame para refletir a sincronização imediatamente
         try:
             from services.roster_service import invalidate_roster_cache

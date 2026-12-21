@@ -278,21 +278,22 @@ class TestResetRadarSuite(unittest.TestCase):
         from services.gacha_tracker_service import get_gacha_item_icon
         from services.media_service import get_raw_url
 
-        sw_url = get_raw_url(get_gacha_item_icon("hsr", "Silver Wolf • Lv. 999", db_icons_map={}))
-        self.assertEqual(
-            sw_url,
-            "https://cdn.prydwen.gg/images/honkai-star-rail/characters/silver-wolf-lv-999_icon.webp",
-        )
-        aha_url = get_raw_url(get_gacha_item_icon("hsr", "Aha", db_icons_map={}))
-        self.assertEqual(
-            aha_url,
-            "https://cdn.prydwen.gg/images/honkai-star-rail/characters/aha_icon.webp",
-        )
-        sev_url = get_raw_url(get_gacha_item_icon("zzz", "Severian", db_icons_map={}))
-        self.assertEqual(
-            sev_url,
-            "https://cdn.prydwen.gg/images/zenless-zone-zero/characters/severian_card.webp",
-        )
+        with patch("services.gacha_tracker_service._get_catalog_indices", return_value=({}, {}, set())):
+            sw_url = get_raw_url(get_gacha_item_icon("hsr", "Silver Wolf • Lv. 999", db_icons_map={}))
+            self.assertEqual(
+                sw_url,
+                "https://cdn.prydwen.gg/images/honkai-star-rail/characters/silver-wolf-lv-999_icon.webp",
+            )
+            aha_url = get_raw_url(get_gacha_item_icon("hsr", "Aha", db_icons_map={}))
+            self.assertEqual(
+                aha_url,
+                "https://cdn.prydwen.gg/images/honkai-star-rail/characters/aha_icon.webp",
+            )
+            sev_url = get_raw_url(get_gacha_item_icon("zzz", "Severian", db_icons_map={}))
+            self.assertEqual(
+                sev_url,
+                "https://cdn.prydwen.gg/images/zenless-zone-zero/characters/severian_card.webp",
+            )
 
     def test_legacy_banner_cache_triggers_schema_upgrade_from_bundle(self):
         import json, os, tempfile

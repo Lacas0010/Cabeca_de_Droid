@@ -141,6 +141,22 @@ def _parse_duration_to_seconds(text: Any) -> Optional[int]:
     return total if total > 0 else None
 
 
+def _extract_schedule_id(payload: Any) -> Optional[str]:
+    """Extrai schedule_id oficial da temporada ativa (HSR/Genshin/ZZZ) como string."""
+    seasons = getattr(payload, "seasons", None) or []
+    s0 = seasons[0] if seasons else None
+    for candidate in (
+        getattr(s0, "id", None) if s0 else None,
+        getattr(payload, "schedule_id", None),
+        getattr(payload, "season", None),
+        getattr(payload, "zone_id", None),
+        getattr(payload, "hadal_begin_time", None),
+    ):
+        if candidate is not None and str(candidate).strip():
+            return str(candidate).strip()
+    return None
+
+
 def _extract_hsr_season_times(payload: Any, uid: Any) -> Tuple[Optional[str], Optional[str]]:
     """Extrai (begin_at, reset_at) em UTC ISO da temporada ativa de um modo endgame de HSR."""
     seasons = getattr(payload, "seasons", None) or []
@@ -969,6 +985,9 @@ async def extrair_endgame_hsr_data(client: genshin.Client, uid: int) -> Tuple[st
                 "reset_at": moc_reset,
                 "teams": teams,
             }
+            moc_sid = _extract_schedule_id(moc)
+            if moc_sid:
+                moc_mode["schedule_id"] = moc_sid
             if cycles_used is not None:
                 moc_mode["cycles_used"] = cycles_used
             modes.append(moc_mode)
@@ -1038,6 +1057,9 @@ async def extrair_endgame_hsr_data(client: genshin.Client, uid: int) -> Tuple[st
                 "reset_at": pf_reset,
                 "teams": teams,
             }
+            pf_sid = _extract_schedule_id(pf)
+            if pf_sid:
+                pf_mode["schedule_id"] = pf_sid
             if pf_cycles is not None:
                 pf_mode["cycles_used"] = pf_cycles
             modes.append(pf_mode)
@@ -1129,6 +1151,9 @@ async def extrair_endgame_hsr_data(client: genshin.Client, uid: int) -> Tuple[st
                 "reset_at": apc_reset,
                 "teams": teams,
             }
+            apc_sid = _extract_schedule_id(apc)
+            if apc_sid:
+                apc_mode["schedule_id"] = apc_sid
             if total_av is not None:
                 apc_mode["action_value_used"] = total_av
             modes.append(apc_mode)
@@ -1207,6 +1232,9 @@ async def extrair_endgame_genshin_data(client: genshin.Client, uid: int) -> Tupl
                 "reset_at": abyss_reset,
                 "teams": payload["teams"],
             }
+            abyss_sid = _extract_schedule_id(abyss)
+            if abyss_sid:
+                abyss_mode["schedule_id"] = abyss_sid
             if total_battles is not None:
                 abyss_mode["total_battles"] = total_battles
             if total_wins is not None:
@@ -1314,6 +1342,8 @@ async def extrair_endgame_genshin_data(client: genshin.Client, uid: int) -> Tupl
                 "reset_at": it_reset,
                 "teams": teams,
             }
+            if season_id is not None and str(season_id).strip():
+                it_mode["schedule_id"] = str(season_id).strip()
             if total_secs is not None and total_disp:
                 it_mode["clear_time_seconds"] = total_secs
                 it_mode["clear_time_display"] = total_disp
@@ -1421,6 +1451,9 @@ async def extrair_endgame_zzz_data(client: genshin.Client, uid: int) -> Tuple[st
                 "reset_at": shiyu_reset,
                 "teams": teams,
             }
+            shiyu_sid = _extract_schedule_id(shiyu)
+            if shiyu_sid:
+                shiyu_mode["schedule_id"] = shiyu_sid
             if total_secs is not None and total_disp:
                 shiyu_mode["clear_time_seconds"] = total_secs
                 shiyu_mode["clear_time_display"] = total_disp
@@ -1512,6 +1545,9 @@ async def extrair_endgame_zzz_data(client: genshin.Client, uid: int) -> Tuple[st
                     "reset_at": shiyu_reset,
                     "teams": teams,
                 }
+                shiyu_v2_sid = _extract_schedule_id(shiyu)
+                if shiyu_v2_sid:
+                    shiyu_v2_mode["schedule_id"] = shiyu_v2_sid
                 if total_secs is not None and total_disp:
                     shiyu_v2_mode["clear_time_seconds"] = total_secs
                     shiyu_v2_mode["clear_time_display"] = total_disp
@@ -1575,21 +1611,23 @@ async def extrair_endgame_zzz_data(client: genshin.Client, uid: int) -> Tuple[st
                     if boss_entry:
                         da_team["boss"] = boss_entry
                     teams.append(da_team)
-                modes.append(
-                    {
-                        "id": "deadly_assault",
-                        "name": "Assalto Mortal",
-                        "badge": "DA",
-                        "stage": f"{len(challenges)} Chefes",
-                        "stars": total_stars,
-                        "max_stars": max_stars,
-                        "metric_label": "Pontuação",
-                        "metric_value": f"{total_score:,}".replace(",", "."),
-                        "begin_at": da_begin,
-                        "reset_at": da_reset,
-                        "teams": teams,
-                    }
-                )
+                da_mode_item: Dict[str, Any] = {
+                    "id": "deadly_assault",
+                    "name": "Assalto Mortal",
+                    "badge": "DA",
+                    "stage": f"{len(challenges)} Chefes",
+                    "stars": total_stars,
+                    "max_stars": max_stars,
+                    "metric_label": "Pontuação",
+                    "metric_value": f"{total_score:,}".replace(",", "."),
+                    "begin_at": da_begin,
+                    "reset_at": da_reset,
+                    "teams": teams,
+                }
+                da_sid = _extract_schedule_id(da)
+                if da_sid:
+                    da_mode_item["schedule_id"] = da_sid
+                modes.append(da_mode_item)
         except Exception as e:
             print(f"[Aviso] Erro ao extrair Assalto Mortal ZZZ: {e}")
 

@@ -893,6 +893,14 @@ class StaticDataManager:
         except Exception:
             pass
 
+        try:
+            from scrapers.gacha_catalog_scraper import sync_gacha_catalogs
+
+            catalog_res = sync_gacha_catalogs(target_games)
+            sync_results["gacha_catalogs"] = catalog_res
+        except Exception:
+            pass
+
         return sync_results
 
     def _sync_hsr(self) -> Dict[str, Any]:

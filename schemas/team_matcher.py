@@ -49,6 +49,22 @@ class MatchedTeamItem(BaseModel):
     members: List[TeamMemberMatch] = Field(..., description="Membros recomendados com status de posse")
     synergy_notes: Optional[str] = Field("", description="Notas táticas de sinergia da equipe")
     recommended_buffs_bosses: Optional[str] = Field("", description="Chefes enfrentados ou bônus de fase recomendados")
+    cycle_affinity_score: float = Field(0.0, description="Afinidade estimada (0-100) com elementos/chefes do ciclo ativo")
+    cycle_affinity_tags: List[str] = Field(default_factory=list, description="Tags de afinidade com o ciclo atual")
+
+
+class EndgameTeamPairingSuggestion(BaseModel):
+    """Sugestão de pareamento Lado 1 + Lado 2 sem conflito de personagens."""
+
+    side_1_team_id: str
+    side_1_name: str
+    side_2_team_id: str
+    side_2_name: str
+    combined_match_pct: float = 0.0
+    combined_readiness: float = 0.0
+    conflict_free: bool = True
+    shared_characters: List[str] = Field(default_factory=list)
+    reason: str = ""
 
 
 class EndgameTeamMatchResponse(BaseModel):
@@ -65,6 +81,9 @@ class EndgameTeamMatchResponse(BaseModel):
     )
     available_modes: List[str] = Field(
         default_factory=list, description="Lista de modos de endgame disponíveis para filtro"
+    )
+    recommended_pairing: Optional[EndgameTeamPairingSuggestion] = Field(
+        None, description="Sugestão automática de par Lado 1 + Lado 2 sem repetir personagens"
     )
 
 
