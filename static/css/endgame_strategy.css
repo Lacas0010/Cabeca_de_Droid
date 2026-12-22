@@ -1069,14 +1069,19 @@ overflow-x: auto;
     flex-shrink: 0;
 }
 
-/* Tooltip sólido fosco para Chefes e Buffs */
-.endgame-tactical-tooltip {
-    position: absolute;
+/* Tooltip sólido fosco para Chefes e Buffs (renderizado via portal fixed) */
+.endgame-boss-pill .endgame-tactical-tooltip,
+.endgame-buff-chip .endgame-tactical-tooltip {
+    display: none;
+}
+
+#endgame-tactical-floating-tooltip.endgame-tactical-tooltip {
+    position: fixed;
     left: 0;
-    bottom: calc(100% + 8px);
+    top: 0;
     width: max-content;
     min-width: 190px;
-    max-width: 290px;
+    max-width: min(290px, calc(100vw - 24px));
     padding: 9px 11px;
     border-radius: 0;
     background: #0D0E11;
@@ -1089,28 +1094,15 @@ overflow-x: auto;
     transform: translateY(4px);
     transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
     pointer-events: none;
-    z-index: 60;
+    z-index: 200000;
     text-align: left;
     white-space: normal;
 }
 
-.endgame-boss-pill:hover .endgame-tactical-tooltip,
-.endgame-boss-pill:focus-visible .endgame-tactical-tooltip,
-.endgame-buff-chip:hover .endgame-tactical-tooltip,
-.endgame-buff-chip:focus-visible .endgame-tactical-tooltip {
+#endgame-tactical-floating-tooltip.endgame-tactical-tooltip.visible {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
-}
-
-@media (min-width: 1024px) {
-    .endgame-teams-grid.teams-count-3 .endgame-team-node:nth-child(3n) .endgame-tactical-tooltip,
-    .endgame-teams-grid.teams-count-2 .endgame-team-node:nth-child(2n) .endgame-tactical-tooltip,
-    .endgame-teams-grid.teams-count-4 .endgame-team-node:nth-child(2n) .endgame-tactical-tooltip,
-    .endgame-teams-grid.teams-count-6 .endgame-team-node:nth-child(2n) .endgame-tactical-tooltip {
-        left: auto;
-        right: 0;
-    }
 }
 
 .endgame-tooltip-head {
@@ -3281,7 +3273,7 @@ overflow-x: auto;
 
 .eg-floating-tooltip {
     position: fixed;
-    z-index: 12000;
+    z-index: 200000;
     pointer-events: none;
     background: #0D0E11;
     border: 1px solid var(--game-accent, #F5B82E);

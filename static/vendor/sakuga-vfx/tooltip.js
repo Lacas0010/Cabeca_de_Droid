@@ -8,32 +8,292 @@ function component(fx) {
 const { Spring, later, at, esc, puff, ticks, ring, sfx, squashy, hollow } = fx;
 let count = 0;
 
+const PORTAL_STYLE_ID = 'sakuga-tooltip-portal-style';
+function ensurePortalStyle() {
+  if (document.getElementById(PORTAL_STYLE_ID)) return;
+  const st = document.createElement('style');
+  st.id = PORTAL_STYLE_ID;
+  st.textContent = `
+    .sk-tip-portal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 200000;
+      pointer-events: none;
+      max-width: min(300px, calc(100vw - 24px));
+      min-width: 140px;
+      padding: 9px 12px;
+      background: var(--sk-card, #14161A);
+      color: var(--sk-ink, #F2F4F8);
+      border: 1.5px solid var(--game-accent, var(--sk-ink, #3C4352));
+      border-radius: 6px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
+      font-family: var(--font-ui, inherit);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.42;
+      text-align: left;
+      white-space: normal;
+      opacity: 0;
+      visibility: hidden;
+      will-change: transform, opacity;
+      --arrow-x: 50%;
+    }
+    .sk-tip-portal::after,
+    .sk-tip-portal::before {
+      content: "";
+      position: absolute;
+      left: var(--arrow-x, 50%);
+      transform: translateX(-50%);
+      border: 7px solid transparent;
+    }
+    .sk-tip-portal[data-placement="top"]::after {
+      top: 100%;
+      border-top-color: var(--game-accent, var(--sk-ink, #3C4352));
+      border-bottom-width: 0;
+    }
+    .sk-tip-portal[data-placement="top"]::before {
+      top: calc(100% - 1.5px);
+      border: 5.5px solid transparent;
+      border-top-color: var(--sk-card, #14161A);
+      border-bottom-width: 0;
+      z-index: 1;
+    }
+    .sk-tip-portal[data-placement="bottom"]::after {
+      bottom: 100%;
+      border-bottom-color: var(--game-accent, var(--sk-ink, #3C4352));
+      border-top-width: 0;
+    }
+    .sk-tip-portal[data-placement="bottom"]::before {
+      bottom: calc(100% - 1.5px);
+      border: 5.5px solid transparent;
+      border-bottom-color: var(--sk-card, #14161A);
+      border-top-width: 0;
+      z-index: 1;
+    }`;
+  document.head.appendChild(st);
+}
+
+function isReducedMotionActive() {
+  return document.documentElement?.dataset?.motion === 'reduced' || !!fx.calm;
+}
+
 class SakugaTooltip extends fx.Base {
   static delegates = true;
   static observedAttributes = ['text', 'label'];
   static css = `
-    :host { margin-top: 60px; }
-    .tip { position: absolute; left: 50%; bottom: calc(100% + 16px); width: max-content; max-width: 220px; min-width: 120px; padding: 11px 14px; border: var(--sk-bw) solid var(--sk-ink); border-radius: 13px; background: var(--sk-card); box-shadow: var(--sk-sh); font-size: 16px; font-weight: 800; text-align: center; translate: -50% 0; transform-origin: 50% 120%; transform: scale(0); will-change: transform; pointer-events: none; }
-    .tip::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -9px; border: 9px solid transparent; border-top: 12px solid var(--sk-ink); }
-    .tip::before { content: ""; position: absolute; left: 50%; top: calc(100% - 4.5px); margin-left: -6px; border: 6px solid transparent; border-top: 8.5px solid var(--sk-card); z-index: 1; }
+    :host { display: inline-flex; align-items: center; }
     .help { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: var(--sk-bw) solid var(--sk-ink); border-radius: 50%; background: var(--sk-card); box-shadow: 4px 5px 0 var(--sk-soft); font-weight: 900; cursor: pointer; }`;
   get open() { return !!this.isOpen; }
-  attributeChangedCallback(name, _, v) { if (!this.b) return; if (name === 'text') this.tip.textContent = v || ''; else this.b.setAttribute('aria-label', v || 'Help'); }
-  render() { const id = 'sk-tip-' + ++count; return `<div class="tip" role="tooltip" id="${id}" part="tip">${esc(this.getAttribute('text') || 'Helpful hint!')}</div><button class="help" type="button" part="button" aria-describedby="${id}" aria-label="${esc(this.getAttribute('label') || 'Help')}"><slot>?</slot></button>`; }
+  attributeChangedCallback(name, _, v) {
+    if (!this.b) return;
+    if (name === 'text') {
+      if (this.portal) {
+        this.portal.textContent = v || '';
+        if (this.isOpen) this.positionPortal();
+      }
+    } else if (name === 'label') {
+      this.b.setAttribute('aria-label', v || 'Help');
+    }
+  }
+  render() {
+    this._tipId = 'sk-tip-' + ++count;
+    return `<button class="help" type="button" part="button" aria-expanded="false" aria-label="${esc(this.getAttribute('label') || 'Help')}"><slot>?</slot></button>`;
+  }
   setup() {
-    const b = this.b = this.$('.help'); this.tip = this.$('.tip'); this.s = new Spring(0, 460, 15); this.bs = squashy(b, { low: 0.78, wide: 0.3 }); this.isOpen = false;
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') this.show(true); }); b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') this.show(false); });
-    b.addEventListener('focus', () => this.show(true)); b.addEventListener('blur', () => this.show(false)); b.addEventListener('click', () => this.show(!this.isOpen || this.root.activeElement === b));
-    b.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.show(false); });
+    const b = this.b = this.$('.help');
+    this.portal = null;
+    this.s = new Spring(0, 460, 18);
+    this.bs = squashy(b, { low: 0.84, wide: 0.24 });
+    this.isOpen = false;
+    this._hovering = false;
+    this._pinned = false;
+    this._repositionBound = () => {
+      if (!this.isOpen) return;
+      const r = this.b.getBoundingClientRect();
+      if ((r.width === 0 && r.height === 0) || r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) {
+        this.show(false);
+        return;
+      }
+      this.positionPortal();
+    };
+    this._outsideBound = (e) => {
+      if (!this.isOpen) return;
+      const path = e.composedPath ? e.composedPath() : [];
+      if (path.includes(this) || path.includes(this.b) || (this.portal && path.includes(this.portal))) return;
+      this._pinned = false;
+      this.show(false);
+    };
+    this._escBound = (e) => {
+      if (e.key === 'Escape' && this.isOpen) {
+        this._pinned = false;
+        this.show(false);
+      }
+    };
+
+    b.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') {
+        this._hovering = true;
+        this.show(true);
+      }
+    });
+    b.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') {
+        this._hovering = false;
+        if (!this._pinned && this.root.activeElement !== b) this.show(false);
+      }
+    });
+    b.addEventListener('focus', () => this.show(true));
+    b.addEventListener('blur', () => {
+      this._pinned = false;
+      if (!this._hovering) this.show(false);
+    });
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this._hovering) {
+        this._pinned = !this._pinned;
+        this.show(true);
+      } else {
+        this._pinned = !this.isOpen;
+        this.show(this._pinned);
+      }
+    });
+    b.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        this._pinned = false;
+        this.show(false);
+      }
+    });
+  }
+  ensurePortal() {
+    ensurePortalStyle();
+    if (!this.portal) {
+      const el = document.createElement('div');
+      el.className = 'sk-tip-portal';
+      el.setAttribute('role', 'tooltip');
+      el.id = this._tipId;
+      el.textContent = this.getAttribute('text') || '';
+      this.portal = el;
+    }
+    if (!this.portal.isConnected && document.body) {
+      document.body.appendChild(this.portal);
+    }
+    return this.portal;
+  }
+  positionPortal() {
+    if (!this.portal || !this.b) return;
+    const rect = this.b.getBoundingClientRect();
+    const p = this.portal;
+    const tipW = p.offsetWidth || 220;
+    const tipH = p.offsetHeight || 56;
+    const gap = 10;
+    const margin = 10;
+
+    let placement = 'top';
+    let top = rect.top - tipH - gap;
+    if (top < margin) {
+      placement = 'bottom';
+      top = rect.bottom + gap;
+    }
+    top = Math.min(Math.max(margin, top), Math.max(margin, window.innerHeight - tipH - margin));
+
+    const centerX = rect.left + rect.width / 2;
+    let left = centerX - tipW / 2;
+    left = Math.min(Math.max(margin, left), Math.max(margin, window.innerWidth - tipW - margin));
+
+    const arrowX = Math.min(Math.max(14, centerX - left), Math.max(14, tipW - 14));
+    p.dataset.placement = placement;
+    p.style.left = `${Math.round(left)}px`;
+    p.style.top = `${Math.round(top)}px`;
+    p.style.setProperty('--arrow-x', `${Math.round(arrowX)}px`);
+  }
+  bindGlobalListeners(on) {
+    if (on && !this._globalsBound) {
+      this._globalsBound = true;
+      window.addEventListener('scroll', this._repositionBound, { capture: true, passive: true });
+      window.addEventListener('resize', this._repositionBound, { passive: true });
+      document.addEventListener('pointerdown', this._outsideBound, { capture: true });
+      document.addEventListener('keydown', this._escBound);
+    } else if (!on && this._globalsBound) {
+      this._globalsBound = false;
+      window.removeEventListener('scroll', this._repositionBound, { capture: true });
+      window.removeEventListener('resize', this._repositionBound);
+      document.removeEventListener('pointerdown', this._outsideBound, { capture: true });
+      document.removeEventListener('keydown', this._escBound);
+    }
   }
   show(on = true) {
-    if (on === this.isOpen) return; this.isOpen = on; this.s.to = on ? 1 : 0; this.s.d = on ? 15 : 34; if (!on) return; this.bs.s.v += 2;
-    later(120, () => { if (!this.isOpen) return; const c = at(this.tip), q = at(this.b);
-      puff(c.x - c.w / 2 - 8, c.y - 12, { size: 8, n: 4, vx: -14, vy: -10, life: 0.8 }); puff(c.x + c.w / 2 + 10, c.y + 12, { size: 8, n: 4, vx: 14, vy: -6, life: 0.8 }); puff(c.x - c.w / 2 - 4, c.y + 22, { size: 5, n: 3, vx: -10, life: 0.6 });
-      ticks(c.x + c.w / 2 - 2, c.y - c.h / 2 - 6, { dir: -1.0, n: 3, r: 5, len: 16, fan: 0.36, life: 0.5 }); ring(q.x, q.y - q.h / 2 - 3, { rx: 22, ry: 5, life: 0.5, w: 3 }); sfx('kachi', c.x + 6, c.y - 46, { size: 96, rot: -0.08, life: 0.8, ...hollow() }); });
+    if (on) {
+      const p = this.ensurePortal();
+      p.textContent = this.getAttribute('text') || '';
+      p.style.visibility = 'visible';
+      this.positionPortal();
+      this.bindGlobalListeners(true);
+    }
+    if (on === this.isOpen) return;
+    this.isOpen = on;
+    this.b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (isReducedMotionActive()) {
+      this.s.x = this.s.to = on ? 1 : 0;
+      this.s.v = 0;
+      this.applyPortalVisual(on ? 1 : 0);
+    } else {
+      this.s.to = on ? 1 : 0;
+      this.s.d = on ? 18 : 34;
+    }
+    if (!on) {
+      this._pinned = false;
+      this.bindGlobalListeners(false);
+      return;
+    }
+    this.bs.s.v += 2;
+    later(120, () => {
+      if (!this.isOpen || !this.portal || window.SakugaFX?.isOccluded?.()) return;
+      if (isReducedMotionActive()) return;
+      const c = at(this.portal), q = at(this.b);
+      puff(c.x - c.w / 2 - 6, c.y - 6, { size: 5, n: 3, vx: -10, vy: -8, life: 0.55 });
+      puff(c.x + c.w / 2 + 6, c.y + 6, { size: 5, n: 3, vx: 10, vy: -4, life: 0.55 });
+      ring(q.x, q.y, { rx: 14, ry: 14, life: 0.4, w: 2 });
+    });
   }
-  hide() { this.show(false); }
-  frame(dt) { this.bs.step(dt); const y = Math.max(0, this.s.step(dt)); this.tip.style.transform = `scale(${y}) rotate(${(1 - y) * -10}deg)`; }
+  applyPortalVisual(y) {
+    if (!this.portal) return;
+    const p = this.portal;
+    const clamped = Math.max(0, y);
+    const scale = 0.92 + 0.08 * clamped;
+    const dir = p.dataset.placement === 'bottom' ? -1 : 1;
+    p.style.opacity = String(Math.min(1, clamped));
+    p.style.transform = `translateY(${(1 - clamped) * 5 * dir}px) scale(${scale})`;
+    if (!this.isOpen && clamped < 0.01) {
+      p.style.visibility = 'hidden';
+      p.style.opacity = '0';
+    }
+  }
+  hide() {
+    this._pinned = false;
+    this._hovering = false;
+    this.show(false);
+  }
+  disconnectedCallback() {
+    this.bindGlobalListeners(false);
+    if (this.portal && this.portal.isConnected) {
+      this.portal.remove();
+    }
+    super.disconnectedCallback();
+  }
+  frame(dt) {
+    this.bs.step(dt);
+    if (!this.portal) return;
+    if (!this.isOpen && this.s.x <= 0.01 && Math.abs(this.s.v) < 0.02) {
+      if (this.portal.style.visibility !== 'hidden') {
+        this.portal.style.visibility = 'hidden';
+        this.portal.style.opacity = '0';
+      }
+      return;
+    }
+    const y = this.s.step(dt);
+    this.applyPortalVisual(y);
+  }
 }
 fx.define('sakuga-tooltip', SakugaTooltip);
 }

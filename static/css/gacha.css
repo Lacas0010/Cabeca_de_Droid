@@ -2411,12 +2411,20 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     font-size: 11px;
     font-weight: 800;
     color: #F2F4F8;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     margin-bottom: 6px;
+}
+
+.ga-head-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
 }
 
 .tracker-chart-hint {
@@ -3157,6 +3165,9 @@
 }
 
 .ga-deal-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     margin: 0 0 6px 0;
     font-size: 11px;
     text-transform: uppercase;
@@ -3184,7 +3195,7 @@
 
 .ga-floating-tooltip {
     position: fixed;
-    z-index: 9999;
+    z-index: 200000;
     background: #0D0E11;
     border: 1px solid var(--game-accent, #F5B82E);
     color: #F2F4F8;

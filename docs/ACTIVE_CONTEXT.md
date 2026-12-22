@@ -1,18 +1,20 @@
 # Contexto Ativo — Cabeça de Droid
 
-Última atualização: 2026-12-21
-Estado da branch `main`: v6.2.0 / Standalone v2.2.0 publicada (401 testes `unittest` verdes; tag `v2.2.0` + deploy VM Oracle)
+Última atualização: 2026-12-22
+Estado da branch `main`: v6.2.1 / Standalone v2.2.1 publicada (401 testes `unittest` verdes; tag `v2.2.1` + deploy VM Oracle)
 
-## Entregue em v2.2.0
+## Entregue em v2.2.1
 
-- **`03 Endgame` Completa:**
-  - **SQLite v5 (`endgame_cycle_history`):** histórico permanente por `(game_id, uid, mode_id, schedule_id)`, paginação `LIMIT/OFFSET`, backfill idempotente e extração de `schedule_id` nos 3 jogos.
-  - **Analytics, `Cost` & RV:** `GET /api/endgame/{game_id}/analytics` (`cycle_timeline`, `cycle_diff`, `side_telemetry` com `team_cost` dinâmico sem hardcoding, `avg_rv_score`/`avg_rv_grade`, MVPs, núcleos `2+`, `benched_report` e `boss_history`) + fallback de ícones de arma via catálogo.
-  - **Speed Tuning AV (HSR) & Team Matcher:** `calculators/action_value.py` + `POST /api/endgame/hsr/simulate-av` (`Ciclo 0 = 150 AV`, `Vonwacq`, `Águia 4p`, `DDD S1–S5`, breakpoints) e `recommended_pairing` anti-conflito + afinidade de ciclo.
-  - **Frontend em 4 sub-abas + Clear Card HD:** `Ciclo Atual`, `Analytics & MVPs`, `Planejador & AV` e `Team Matcher` sem sidebar antiga (`endgame.js`, `endgame_analytics.js`, `endgame_tools.js`, `endgame_card_exporter.js` `2400×1350`, modal `<sakuga-button>`).
-- **`04 Gacha` Hub & Analytics Completo:**
-  - Catálogo dinâmico `3★/4★/5★` + Bangboos (`scrapers/gacha_catalog_scraper.py`), SQLite v4 (`gacha_pulls_history` paginado), sync anti-SSRF, import/export multi-formato (UIGF v4/v3/v2, SRGF v1, CSV etc.), `calculators/gacha_math.py` + `gacha_analytics_service.py` (5 SVGs offline, Hall da Fama, Scatter Plot ROI `Gacha × RV × Endgame`, Roadmap 10k em fila 2–4 alvos) e `Gacha Card HD (2400×1350)`.
-- **Correções & QA:** troca global de jogo anti-race (`AbortController`/seq), import UIGF Genshin (`400 -> 301`) e ZZZ (`rank_type`), badges de 4 cantos sem colisão nos retratos do Endgame e Playwright aprovado em `1920×1080`, `1366×768` e `390×844` (`0px` overflow, `broken_imgs: []`, `data-motion="reduced"` ok).
+- **Tooltips & Popovers sem corte (`position: fixed`):**
+  - `<sakuga-tooltip>` (`tooltip.js`, `style.css`) em portal `.sk-tip-portal` no `document.body` (`z-index: 200000`, flip/clamp, hover/foco/clique/touch, `Escape`, `reduced-motion`, `22×22px` nativo).
+  - `.endgame-tactical-tooltip` (`endgame.js`, `endgame_strategy.css`) via portal delegado `#endgame-tactical-floating-tooltip`, `.sync-scope-popover` (`navigation.js`, `rpg_revamp.css`) fixo em `z-index: 150000` e `.ga-floating-tooltip`/`.eg-floating-tooltip` em `z-index: 200000`.
+- **Ajuda `?` em `04 Gacha → Analytics & Cruzamentos`:** 6 seções com `<sakuga-tooltip class="sk-inline-tip">` + `data-i18n-tip`/`data-i18n-label` em PT-BR/EN-US (`i18n.js`, `index.html`, `gacha_analytics.js`).
+- **Documentação:** READMEs PT-BR/EN-US atualizados para SQLite 16 tabelas / schema v5 e galeria de 6 screenshots WebP (`docs/screenshots/01_home.webp`–`06_gacha_hub.webp`).
+
+## Base de v2.2.0
+
+- **`03 Endgame` Completa:** SQLite v5 (`endgame_cycle_history`), analytics/`Cost`/RV, simulador de Action Value HSR (`calculators/action_value.py`), Team Matcher anti-conflito, 4 sub-abas sem sidebar e `Endgame Clear Card HD (2400×1350)`.
+- **`04 Gacha` Hub Completo:** catálogo dinâmico `3★/4★/5★` + Bangboos, SQLite v4, import/export multi-formato, 5 SVGs offline, Scatter Plot ROI `Gacha × RV × Endgame`, Roadmap 10k e `Gacha Card HD (2400×1350)`.
 
 ## Próximas 3 prioridades
 

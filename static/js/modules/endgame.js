@@ -1878,6 +1878,91 @@ if (typeof renderTeamMatcher !== 'undefined') window.renderTeamMatcher = renderT
 if (typeof teamMatcherFilterState !== 'undefined') window.teamMatcherFilterState = teamMatcherFilterState;
 
 
+(function setupEndgameTacticalTooltipPortal() {
+    if (document.body?.dataset?.egTacTipBound) return;
+    const ensureEl = () => {
+        let el = document.getElementById("endgame-tactical-floating-tooltip");
+        if (!el) {
+            el = document.createElement("div");
+            el.id = "endgame-tactical-floating-tooltip";
+            el.className = "endgame-tactical-tooltip";
+            el.setAttribute("role", "tooltip");
+            document.body.appendChild(el);
+        }
+        return el;
+    };
+    const hideTip = () => {
+        const el = document.getElementById("endgame-tactical-floating-tooltip");
+        if (el) el.classList.remove("visible");
+    };
+    const showTipFor = (trigger) => {
+        const tpl = trigger?.querySelector(".endgame-tactical-tooltip");
+        if (!tpl) return;
+        const el = ensureEl();
+        el.innerHTML = tpl.innerHTML;
+        el.classList.add("visible");
+        const rect = trigger.getBoundingClientRect();
+        const tipW = el.offsetWidth || 240;
+        const tipH = el.offsetHeight || 72;
+        const margin = 10;
+        const gap = 8;
+        let top = rect.top - tipH - gap;
+        if (top < margin) {
+            top = rect.bottom + gap;
+        }
+        top = Math.min(Math.max(margin, top), Math.max(margin, window.innerHeight - tipH - margin));
+        let left = rect.left;
+        if (left + tipW + margin > window.innerWidth) {
+            left = window.innerWidth - tipW - margin;
+        }
+        left = Math.max(margin, left);
+        el.style.left = `${Math.round(left)}px`;
+        el.style.top = `${Math.round(top)}px`;
+    };
+
+    const bind = () => {
+        if (!document.body || document.body.dataset.egTacTipBound) return;
+        document.body.dataset.egTacTipBound = "true";
+        let activeTrigger = null;
+        document.addEventListener("pointerover", (e) => {
+            if (e.pointerType && e.pointerType !== "mouse") return;
+            const trigger = e.target.closest?.(".endgame-boss-pill, .endgame-buff-chip");
+            if (!trigger || trigger === activeTrigger) return;
+            activeTrigger = trigger;
+            showTipFor(trigger);
+        });
+        document.addEventListener("pointerout", (e) => {
+            if (!activeTrigger) return;
+            const rel = e.relatedTarget;
+            if (rel && activeTrigger.contains(rel)) return;
+            if (e.target.closest?.(".endgame-boss-pill, .endgame-buff-chip") === activeTrigger) {
+                activeTrigger = null;
+                hideTip();
+            }
+        });
+        document.addEventListener("focusin", (e) => {
+            const trigger = e.target.closest?.(".endgame-boss-pill, .endgame-buff-chip");
+            if (!trigger) return;
+            activeTrigger = trigger;
+            showTipFor(trigger);
+        });
+        document.addEventListener("focusout", (e) => {
+            if (e.target.closest?.(".endgame-boss-pill, .endgame-buff-chip")) {
+                activeTrigger = null;
+                hideTip();
+            }
+        });
+        window.addEventListener("scroll", () => {
+            if (activeTrigger) {
+                activeTrigger = null;
+                hideTip();
+            }
+        }, { capture: true, passive: true });
+    };
+    if (document.body) bind();
+    else document.addEventListener("DOMContentLoaded", bind, { once: true });
+})();
+
 window.addEventListener("app:languageChanged", () => {
     ["hsr", "genshin", "zzz"].forEach(gId => {
         if (typeof cachedEndgameData !== "undefined" && cachedEndgameData[gId]) {

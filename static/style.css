@@ -6821,10 +6821,28 @@ sakuga-progress.sk-sync-progress {
 
 sakuga-tooltip.sk-inline-tip {
     display: inline-flex;
+    align-items: center;
     vertical-align: middle;
     margin-top: 0 !important;
-    transform: scale(0.68);
-    transform-origin: center center;
+    flex-shrink: 0;
+}
+
+sakuga-tooltip.sk-inline-tip::part(button) {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+    font-weight: 800;
+    border-width: 1.5px;
+    box-shadow: none;
+    background: #1B1E24;
+    color: #9BA1AE;
+    border-color: #3C4352;
+}
+
+sakuga-tooltip.sk-inline-tip:hover::part(button),
+sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
+    color: #F2F4F8;
+    border-color: var(--game-accent, #F5B82E);
 }
 
 #sakuga-global-toast {

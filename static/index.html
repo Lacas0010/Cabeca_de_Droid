@@ -14,11 +14,11 @@
 <script defer="" src="/static/vendor/html2canvas/html2canvas.min.js"></script>
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
 <link href="css/help_security.css?v=3.2" rel="stylesheet"/>
-<link href="css/gacha.css?v=4.3" rel="stylesheet"/>
-<link href="css/endgame_strategy.css?v=4.1" rel="stylesheet"/>
+<link href="css/gacha.css?v=4.4" rel="stylesheet"/>
+<link href="css/endgame_strategy.css?v=4.2" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.2" rel="stylesheet"/>
-<link href="style.css?v=43.0" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=5.1" rel="stylesheet"/>
+<link href="style.css?v=43.1" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=5.2" rel="stylesheet"/>
 <link href="css/rpg_motion.css?v=2.4" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
@@ -159,7 +159,7 @@
 <i class="fa-solid fa-circle-question"></i>
 </sakuga-button>
 <sakuga-button class="hud-version-btn sk-xs" id="btn-check-updates" title="Verificar atualizações no GitHub" variant="secondary">
-<span class="version-badge" id="app-version-badge">v2.2.0</span>
+<span class="version-badge" id="app-version-badge">v2.2.1</span>
 </sakuga-button>
 </div>
 </div>
@@ -1394,7 +1394,7 @@
 <span class="subnav-badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">UIGF v4</span>
 <span class="subnav-badge" data-i18n="gacha_subnav_forecast_badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">10k sim.</span>
 <span class="subnav-badge" id="gacha-goals-count-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">0</span>
-<sakuga-tooltip class="sk-inline-tip" label="Sobre a Central de Gacha" text="Histórico local com pity real, percentis de sorte, scripts somente leitura e simulador 10k.">?</sakuga-tooltip>
+<sakuga-tooltip class="sk-inline-tip" data-i18n-tip="gacha_hub_tip" label="Sobre a Central de Gacha" text="Histórico local com pity real, percentis de sorte, scripts somente leitura e simulador 10k.">?</sakuga-tooltip>
 </div>
 </div>
 <!-- SUBVIEW 1: HISTÓRICO REAL & ANALYTICS (PAIMON.MOE / STARDB) -->
@@ -1595,7 +1595,7 @@
 <!-- 2. Evolução de Pity 5★ + Média Móvel -->
 <div class="tracker-chart-box ga-section-box">
 <div class="tracker-chart-head">
-<span data-i18n="ga_pity_timeline_title">Evolução do Pity 5★ &amp; Média Móvel (5)</span>
+<span class="ga-head-title-wrap"><span data-i18n="ga_pity_timeline_title">Evolução do Pity 5★ &amp; Média Móvel (5)</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_pity" label="Sobre Evolução do Pity 5★" text="Pity exato de cada 5★ (cor por resultado: win, loss, garantido, etc.) e média móvel dos últimos 5 drops comparada à linha de soft pity.">?</sakuga-tooltip></span>
 <span class="tracker-chart-hint">Win · Loss · Garant. · MA5</span>
 </div>
 <div id="ga-pity-timeline-svg"></div>
@@ -1604,7 +1604,7 @@
 <div class="ga-grid-2">
 <div class="tracker-chart-box">
 <div class="tracker-chart-head">
-<span data-i18n="ga_radar_title">Radar de Sorte (5 Eixos)</span>
+<span class="ga-head-title-wrap"><span data-i18n="ga_radar_title">Radar de Sorte (5 Eixos)</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_radar" label="Sobre Radar de Sorte" text="Percentil da conta em 5 métricas de gacha comparado à matemática esperada do jogo.">?</sakuga-tooltip></span>
 <span class="rpg-stamp is-cyan" id="ga-bench-verdict">—</span>
 </div>
 <div class="ga-radar-wrap" id="ga-luck-radar-svg"></div>
@@ -1628,7 +1628,7 @@
 <div class="ga-grid-heat">
 <div class="tracker-chart-box">
 <div class="tracker-chart-head">
-<span data-i18n="ga_heatmap_title">Heatmap Anual de Invocações</span>
+<span class="ga-head-title-wrap"><span data-i18n="ga_heatmap_title">Heatmap Anual de Invocações</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_heatmap" label="Sobre Heatmap Anual" text="Volume diário de tiros no ano (53×7) para visualizar picos de banner e períodos de economia.">?</sakuga-tooltip></span>
 <select class="tracker-select" id="ga-heatmap-year" onchange="window.changeHeatmapYear && window.changeHeatmapYear(this.value)"></select>
 </div>
 <div id="ga-heatmap-svg"></div>
@@ -1644,7 +1644,7 @@
 <div class="ga-grid-2">
 <div class="tracker-chart-box">
 <div class="tracker-chart-head">
-<span data-i18n="ga_economy_title">Economia &amp; Cashback por Mês</span>
+<span class="ga-head-title-wrap"><span data-i18n="ga_economy_title">Economia &amp; Cashback por Mês</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_economy" label="Sobre Economia &amp; Cashback" text="Tiros gastos por mês, cashback estimado e retorno líquido em tiros extras.">?</sakuga-tooltip></span>
 <span class="tracker-chart-hint" id="ga-cashback-total-lbl"></span>
 </div>
 <div id="ga-economy-svg"></div>
@@ -1659,7 +1659,7 @@
 <!-- 7. Bloco Exclusivo: Cruzamento Gacha × RV × Endgame -->
 <div class="tracker-chart-box ga-section-box">
 <div class="tracker-chart-head">
-<span data-i18n="ga_cross_title">Cruzamento: Gacha × Builds (RV) × Endgame</span>
+<span class="ga-head-title-wrap"><span data-i18n="ga_cross_title">Cruzamento: Gacha × Builds (RV) × Endgame</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_cross" label="Sobre Cruzamento Gacha × RV × Endgame" text="Relação entre tiros investidos, qualidade da build (Roll Value) e uso real no endgame (ROI de cada personagem).">?</sakuga-tooltip></span>
 <div class="tracker-view-toggle">
 <sakuga-button class="sk-xs ga-scatter-mode-btn active" data-mode="true" onclick="window.setRoiScatterMode && window.setRoiScatterMode('true')" variant="secondary">
 <span data-i18n="ga_cost_true">Custo Real</span>
@@ -4308,7 +4308,7 @@
 <script src="/static/vendor/sakuga-vfx/progress.js?v=2.0"></script>
 <script src="/static/vendor/sakuga-vfx/rating.js"></script>
 <script src="/static/vendor/sakuga-vfx/toast.js"></script>
-<script src="/static/vendor/sakuga-vfx/tooltip.js"></script>
+<script src="/static/vendor/sakuga-vfx/tooltip.js?v=2.0"></script>
 <!-- JavaScript Lógica do Frontend Modularizado (ES6 Native Modules) -->
 <!-- MODAL EXPORTADOR GACHA CARD HD (2400 × 1350) -->
 <div class="modal-overlay" id="modal-gacha-card-export" onclick="if(event.target===this) window.closeGachaCardExportModal && window.closeGachaCardExportModal();" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(9, 10, 13, 0.88); z-index: 9999; justify-content: center; align-items: center;">
@@ -4362,6 +4362,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=71.1" type="module"></script>
+<script src="js/app.js?v=71.2" type="module"></script>
 </body>
 </html>

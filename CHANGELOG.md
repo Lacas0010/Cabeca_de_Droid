@@ -6,6 +6,24 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [6.2.1] / Release Standalone [v2.2.1] - 2026-12-22
+
+### Adicionado
+- **Ajuda contextual `?` em `04 Gacha → Analytics & Cruzamentos` (`static/index.html`, `static/js/modules/gacha_analytics.js`, `static/js/modules/i18n.js`, `static/css/gacha.css`):**
+  - Ícones `?` (`<sakuga-tooltip class="sk-inline-tip">`) nas 6 seções (Evolução do Pity 5★ & Média Móvel, Radar de Sorte 5 Eixos, Heatmap Anual, Economia & Cashback por Mês, Cruzamento Gacha × Builds RV × Endgame, e Top 3 Melhores Negócios / Mais Caros), com suporte a `data-i18n-tip` e `data-i18n-label` em PT-BR e EN-US.
+- **Capturas de tela nos READMEs (`docs/screenshots/*.webp`, `README.md`, `README.en.md`):**
+  - Adição da galeria em WebP (`01_home.webp` a `06_gacha_hub.webp`) cobrindo Home, Build Inspector, Endgame Ciclo Atual, Analytics, Simulador AV e Hub de Gacha.
+
+### Corrigido
+- **Tooltips e popovers cortados por `overflow`/`clip-path` (`static/vendor/sakuga-vfx/tooltip.js`, `static/style.css`, `static/js/modules/endgame.js`, `static/css/endgame_strategy.css`, `static/js/modules/navigation.js`, `static/css/rpg_revamp.css`, `static/css/gacha.css`):**
+  - `<sakuga-tooltip>` migrado para portal `.sk-tip-portal` em `document.body` (`position: fixed`, `z-index: 200000`, flip vertical, clamp na viewport, seta dinâmica, hover/foco/clique/touch, `Escape`, `reduced-motion` e checagem `SakugaFX.isOccluded()`), substituindo `transform: scale(0.68)` por `22×22px` nativo via `::part(button)`.
+  - `.endgame-tactical-tooltip` migrado para portal delegado `#endgame-tactical-floating-tooltip` (`position: fixed`, `z-index: 200000`) e `.sync-scope-popover` alterado para `position: fixed; z-index: 150000` com reposicionamento por `getBoundingClientRect()` e fechamento em scroll/resize.
+  - `.ga-floating-tooltip` e `.eg-floating-tooltip` elevados para `z-index: 200000` (mantendo todos abaixo de `canvas.sakuga-fx`).
+- **Documentação de arquitetura (`README.md`, `README.en.md`):**
+  - Seção 3 atualizada para SQLite (16 tabelas, schema v5).
+
+---
+
 ## [6.2.0] / Release Standalone [v2.2.0] - 2026-12-21
 
 ### Adicionado

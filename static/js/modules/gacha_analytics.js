@@ -774,13 +774,17 @@ function _renderCrossAnalysisSection(cross, gid) {
     if (dealsHost) {
         const best = cross.best_deals || [];
         const worst = cross.costliest_pulls || [];
+        const dealsTip = en
+            ? "The 3 five-star drops with the best return per pull spent and the 3 that cost the most pulls on the account."
+            : "Os 3 drops 5★ de maior retorno por tiro gasto e os 3 que mais consumiram tiros na conta.";
+        const dealsTipLbl = en ? "About Top 3 Best Deals & Costliest" : "Sobre Top 3 Melhores Negócios e Mais Caros";
         dealsHost.innerHTML = `
             <div class="ga-deal-col">
-                <h4 class="ga-deal-head is-good">${en ? "Top 3 Best Deals" : "Top 3 Melhores Negócios"}</h4>
+                <h4 class="ga-deal-head is-good"><span>${en ? "Top 3 Best Deals" : "Top 3 Melhores Negócios"}</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_deals" label="${_gaEsc(dealsTipLbl)}" text="${_gaEsc(dealsTip)}">?</sakuga-tooltip></h4>
                 ${best.length ? best.map(i => `<div class="ga-deal-row" onclick="window.openGachaCharacterInInspector?.('${gid}', '${_gaEsc(i.name).replace(/'/g, "\\'")}')"><img src="${_gaEsc(i.icon_url || _gaFallbackSvg(5))}" width="28" height="28" onerror="this.src='${_gaFallbackSvg(5)}'"/><strong>${_gaEsc(i.name)}</strong><span>${i.true_cost_pulls}p · ${i.build_grade}</span></div>`).join("") : `<span class="ga-muted">—</span>`}
             </div>
             <div class="ga-deal-col">
-                <h4 class="ga-deal-head is-bad">${en ? "Top 3 Costliest" : "Top 3 Mais Caros"}</h4>
+                <h4 class="ga-deal-head is-bad"><span>${en ? "Top 3 Costliest" : "Top 3 Mais Caros"}</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_deals" label="${_gaEsc(dealsTipLbl)}" text="${_gaEsc(dealsTip)}">?</sakuga-tooltip></h4>
                 ${worst.length ? worst.map(i => `<div class="ga-deal-row" onclick="window.openGachaCharacterInInspector?.('${gid}', '${_gaEsc(i.name).replace(/'/g, "\\'")}')"><img src="${_gaEsc(i.icon_url || _gaFallbackSvg(5))}" width="28" height="28" onerror="this.src='${_gaFallbackSvg(5)}'"/><strong>${_gaEsc(i.name)}</strong><span>${i.true_cost_pulls}p · ${i.build_grade}</span></div>`).join("") : `<span class="ga-muted">—</span>`}
             </div>
         `;

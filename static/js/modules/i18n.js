@@ -493,6 +493,7 @@ const TRANSLATIONS = {
         gacha_subnav_import: "Importar & Scripts",
         gacha_subnav_collection: "Coleção",
         gacha_subnav_analytics: "Analytics & Cruzamentos",
+        gacha_hub_tip: "Histórico local com pity real, percentis de sorte, scripts somente leitura e simulador 10k.",
         gacha_btn_use_pity: "Usar meu Pity Atual",
         ga_title: "Analytics & Cruzamentos",
         ga_desc: "Telemetria de pity, sabotadores 50/50, heatmap anual e cruzamento Gacha × RV × Endgame.",
@@ -506,6 +507,12 @@ const TRANSLATIONS = {
         ga_economy_title: "Economia & Cashback por Mês",
         ga_four_star_title: "Analytics 4★ & Mais Pullados",
         ga_cross_title: "Cruzamento: Gacha × Builds (RV) × Endgame",
+        ga_tip_pity: "Pity exato de cada 5★ (cor por resultado: win, loss, garantido, etc.) e média móvel dos últimos 5 drops comparada à linha de soft pity.",
+        ga_tip_radar: "Percentil da conta em 5 métricas de gacha comparado à matemática esperada do jogo.",
+        ga_tip_heatmap: "Volume diário de tiros no ano (53×7) para visualizar picos de banner e períodos de economia.",
+        ga_tip_economy: "Tiros gastos por mês, cashback estimado e retorno líquido em tiros extras.",
+        ga_tip_cross: "Relação entre tiros investidos, qualidade da build (Roll Value) e uso real no endgame (ROI de cada personagem).",
+        ga_tip_deals: "Os 3 drops 5★ de maior retorno por tiro gasto e os 3 que mais consumiram tiros na conta.",
         ga_cost_true: "Custo Real",
         ga_cost_direct: "Custo Direto",
         ga_card_modal_title: "Gacha Card HD (2400×1350)",
@@ -1729,6 +1736,7 @@ const TRANSLATIONS = {
         gacha_subnav_import: "Import & Scripts",
         gacha_subnav_collection: "Collection",
         gacha_subnav_analytics: "Analytics & Insights",
+        gacha_hub_tip: "Local history with exact pity, luck percentiles, read-only scripts, and 10k simulator.",
         gacha_btn_use_pity: "Use My Current Pity",
         ga_title: "Analytics & Insights",
         ga_desc: "Pity telemetry, 50/50 saboteurs, annual heatmap, and Gacha × RV × Endgame cross-analysis.",
@@ -1742,6 +1750,12 @@ const TRANSLATIONS = {
         ga_economy_title: "Monthly Economy & Cashback",
         ga_four_star_title: "4★ Analytics & Top Drops",
         ga_cross_title: "Cross-Analysis: Gacha × Builds (RV) × Endgame",
+        ga_tip_pity: "Exact pity of each 5★ (colored by outcome: win, loss, guaranteed, etc.) and 5-drop moving average compared to the soft pity line.",
+        ga_tip_radar: "Account percentile across 5 gacha metrics compared against expected game math.",
+        ga_tip_heatmap: "Daily pull volume across the year (53×7) to spot banner spikes and saving periods.",
+        ga_tip_economy: "Pulls spent per month, estimated cashback, and net return in extra pulls.",
+        ga_tip_cross: "Relationship between pulls invested, build quality (Roll Value), and actual endgame usage (per-character ROI).",
+        ga_tip_deals: "The 3 five-star drops with the best return per pull spent and the 3 that cost the most pulls on the account.",
         ga_cost_true: "True Cost",
         ga_cost_direct: "Direct Cost",
         ga_card_modal_title: "HD Gacha Card (2400×1350)",
@@ -2634,6 +2648,22 @@ export function applyTranslations(container = document) {
             if (translation) {
                 el.title = translation;
             }
+        }
+    });
+
+    // Atributos de <sakuga-tooltip> (text / label)
+    container.querySelectorAll("[data-i18n-tip]").forEach(el => {
+        const key = el.getAttribute("data-i18n-tip");
+        if (key) {
+            const translation = t(key);
+            if (translation) el.setAttribute("text", translation);
+        }
+    });
+    container.querySelectorAll("[data-i18n-label]").forEach(el => {
+        const key = el.getAttribute("data-i18n-label");
+        if (key) {
+            const translation = t(key);
+            if (translation) el.setAttribute("label", translation);
         }
     });
 }

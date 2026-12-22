@@ -131,6 +131,30 @@ function setupSidebarToggle() {
 }
 
 function setupSyncScopePopovers() {
+    const positionPopover = (btn, pop) => {
+        const rect = btn.getBoundingClientRect();
+        const popW = pop.offsetWidth || 200;
+        const popH = pop.offsetHeight || 120;
+        const margin = 10;
+        const gap = 6;
+        let top = rect.bottom + gap;
+        if (top + popH + margin > window.innerHeight) {
+            top = rect.top - popH - gap;
+        }
+        top = Math.min(Math.max(margin, top), Math.max(margin, window.innerHeight - popH - margin));
+        let left = rect.left;
+        if (left + popW + margin > window.innerWidth) {
+            left = window.innerWidth - popW - margin;
+        }
+        left = Math.max(margin, left);
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+    };
+
+    const closeAllPopovers = () => {
+        document.querySelectorAll(".sync-scope-popover.open").forEach(p => p.classList.remove("open"));
+    };
+
     document.querySelectorAll(".sync-scope-toggle-btn").forEach(btn => {
         if (btn.dataset.bound === "true") return;
         btn.dataset.bound = "true";
@@ -140,8 +164,11 @@ function setupSyncScopePopovers() {
             const pop = document.getElementById(`sync-scope-popover-${gameId}`);
             if (!pop) return;
             const willOpen = !pop.classList.contains("open");
-            document.querySelectorAll(".sync-scope-popover.open").forEach(p => p.classList.remove("open"));
-            if (willOpen) pop.classList.add("open");
+            closeAllPopovers();
+            if (willOpen) {
+                pop.classList.add("open");
+                positionPopover(btn, pop);
+            }
         });
     });
 
@@ -149,15 +176,17 @@ function setupSyncScopePopovers() {
         document.body.dataset.syncScopeDismissBound = "true";
         document.addEventListener("click", (e) => {
             if (!e.target.closest(".sync-scope-wrap")) {
-                document.querySelectorAll(".sync-scope-popover.open").forEach(p => p.classList.remove("open"));
+                closeAllPopovers();
             }
         });
         document.addEventListener("keydown", (e) => {
             if (e.key === "Escape") {
-                document.querySelectorAll(".sync-scope-popover.open").forEach(p => p.classList.remove("open"));
+                closeAllPopovers();
                 closeMobileHudDrawer();
             }
         });
+        window.addEventListener("resize", closeAllPopovers, { passive: true });
+        window.addEventListener("scroll", closeAllPopovers, { capture: true, passive: true });
     }
 }
 
