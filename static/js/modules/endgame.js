@@ -877,6 +877,8 @@ function _bindEndgameSubtabBar(container, gameId) {
         window.UiMotion.updateInkBar(bar, activeBtn);
         requestAnimationFrame(() => window.UiMotion.updateInkBar(bar, activeBtn));
     }
+    const modeBar = container.querySelector(".endgame-mode-selector-bar");
+    requestAnimationFrame(() => window.UiMotion?.revealActiveTab?.(modeBar, modeBar?.querySelector(".endgame-mode-tab-btn.active")));
     container.querySelectorAll(".eg-subtab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             _switchEndgameSubtab(gameId, btn.getAttribute("data-eg-subtab"));

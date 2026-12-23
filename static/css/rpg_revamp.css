@@ -3716,3 +3716,56 @@ html[data-motion="reduced"] *::after {
     max-width: 960px;
     padding: 24px;
 }
+
+/* ==========================================================================
+   MOBILE: SUB-ABAS EM UMA LINHA E ÁREA DE TOQUE DE 40px
+   ========================================================================== */
+@media (max-width: 768px) {
+    .hud-subbar-tabs {
+        flex-wrap: nowrap;
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .hud-subbar-tabs > sakuga-button {
+        flex-shrink: 0;
+    }
+
+    .game-subnav-bar > sakuga-tabs {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .top-hud sakuga-button::part(button),
+    .hud-mobile-drawer sakuga-button::part(button),
+    sakuga-button.hud-subtab-btn::part(button),
+    sakuga-button.filter-btn::part(button),
+    .control-panel sakuga-button::part(button),
+    .gacha-filter-bar sakuga-button::part(button),
+    .tracker-history-pagination sakuga-button::part(button),
+    .help-category-pills sakuga-button::part(button),
+    sakuga-tabs::part(tab) {
+        min-width: 40px;
+        min-height: 40px;
+    }
+
+    .eg-subtab-btn,
+    .endgame-mode-tab-btn,
+    .tracker-select,
+    .tracker-history-pagination button,
+    .control-panel select {
+        min-height: 40px;
+    }
+
+    .top-hud .hud-mobile-controls sakuga-button {
+        width: auto;
+        min-width: 40px;
+        height: 40px;
+    }
+
+    .top-hud .hud-mobile-controls sakuga-button::part(button) {
+        height: 40px;
+        justify-content: center;
+    }
+}

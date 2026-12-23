@@ -207,6 +207,7 @@ function closeInspector() {
     try {
         const inspector = document.getElementById("build-inspector");
         const overlay = document.getElementById("inspector-overlay");
+        const wasOpen = Boolean(inspector?.classList.contains("open"));
         if (inspector) {
             inspector.classList.remove("open", "is-cut-in-next", "is-cut-in-prev");
             inspector.style.display = "";
@@ -215,8 +216,21 @@ function closeInspector() {
             overlay.classList.remove("active");
             overlay.style.display = "";
         }
+        if (wasOpen) {
+            const origin = window._inspectorReturnFocus;
+            window._inspectorReturnFocus = null;
+            if (origin?.isConnected && origin.offsetParent) origin.focus({ preventScroll: true });
+        }
     } catch (e) {}
 }
+
+// Cards clicáveis que não são <button>: Enter e Espaço equivalem ao clique.
+const KEY_ACTIVATED_CARDS = ".char-card, .team-picker-item, .diff-card-clickable";
+document.addEventListener("keydown", (e) => {
+    if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches?.(KEY_ACTIVATED_CARDS)) return;
+    e.preventDefault();
+    e.target.click();
+});
 
 // ==========================================================================
 // SINCRONIZADOR DE SELECTORS INTERNOS DE JOGO (COMPATIBILIDADE)
@@ -284,6 +298,8 @@ function _setHudNavActive(hudTab) {
     const thSubbar = document.getElementById("tier-history-subbar");
     if (fgSubbar) fgSubbar.classList.toggle("active", hudTab === "farm-gear");
     if (thSubbar) thSubbar.classList.toggle("active", hudTab === "tier-history");
+    const nav = document.getElementById("hud-main-nav");
+    window.UiMotion?.revealActiveTab?.(nav, nav?.querySelector(".hud-nav-btn.active"));
 }
 
 function _syncLegacyNavBtn(tabName) {

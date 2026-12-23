@@ -2241,7 +2241,8 @@
     }
 
     .tracker-global-kpi-cells {
-        grid-template-columns: 1fr;
+        flex-basis: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .tracker-gauge-stats-mini {
@@ -2858,7 +2859,11 @@
 
 @media (max-width: 768px) {
     .tracker-kpi-grid-5 {
-        grid-template-columns: 1fr;
+        flex-basis: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tracker-kpi-grid-5 > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
     }
     .tracker-pull-grid,
     .gacha-collection-grid {
@@ -3354,3 +3359,6 @@
     .ga-hm-svg { min-width: 620px; }
 }
 
+.tracker-kpi-grid-5 .rpg-telemetry-lbl {
+    white-space: normal;
+}

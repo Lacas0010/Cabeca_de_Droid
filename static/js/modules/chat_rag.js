@@ -716,7 +716,7 @@ window.renderTeamRosterSelector = function(gameId) {
         const affRankTag = affEid ? ` <span class="team-picker-aff-star" title="Affinitive Eidolon: ${escapeHtml(affEid.name || "")}">✦</span>` : '';
 
         return `
-            <div class="team-picker-item ${inTeam ? 'in-team' : ''}" data-name="${safeDataName}" onclick="window.toggleCharacterInTeam('${gameId}', this.dataset.name)">
+            <div class="team-picker-item ${inTeam ? 'in-team' : ''}" role="button" tabindex="0" aria-pressed="${inTeam}" data-name="${safeDataName}" onclick="window.toggleCharacterInTeam('${gameId}', this.dataset.name)">
                 <div class="team-picker-avatar-box ${rarityClass}">
                     <img class="team-picker-avatar-img" src="${escapeHtml(avatarSrc)}" width="50" height="50" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultFallback}';" alt="${safeDataName}">
                     <img class="team-picker-elem-icon" src="${escapeHtml(elemIconUrl)}" width="14" height="14" loading="lazy" decoding="async" onerror="this.style.display='none';" alt="">

@@ -150,9 +150,51 @@ function updateInkBar(containerEl, activeEl) {
 
     const left = activeEl.offsetLeft;
     const width = activeEl.offsetWidth;
-    bar.style.transform = `translate3d(${left}px, 0, 0) scaleX(${width})`;
+    // bar fica em bottom: 0; se a lista quebrar linha, sobe até a base do item ativo
+    const dy = Math.min(0, activeEl.offsetTop + activeEl.offsetHeight - containerEl.clientHeight);
+    bar.style.transform = `translate3d(${left}px, ${dy}px, 0) scaleX(${width})`;
     bar.style.opacity = "1";
+    revealActiveTab(containerEl, activeEl);
 }
+
+/**
+ * Centraliza o item ativo em barras roláveis e marca as bordas com conteúdo escondido
+ * (.is-overflow-start / .is-overflow-end, em css/rpg_motion.css). hostEl recebe as classes quando a
+ * barra rolável está em shadow DOM.
+ */
+function revealActiveTab(scrollerEl, activeEl, hostEl = scrollerEl) {
+    if (!scrollerEl) return;
+    const syncHints = () => {
+        const max = scrollerEl.scrollWidth - scrollerEl.clientWidth;
+        hostEl.classList.toggle("is-overflow-start", max > 4 && scrollerEl.scrollLeft > 4);
+        hostEl.classList.toggle("is-overflow-end", max > 4 && scrollerEl.scrollLeft < max - 4);
+    };
+    if (!scrollerEl._overflowHintsBound) {
+        scrollerEl._overflowHintsBound = true;
+        scrollerEl.addEventListener("scroll", syncHints, { passive: true });
+        new ResizeObserver(syncHints).observe(scrollerEl);
+    }
+    if (activeEl && scrollerEl.scrollWidth > scrollerEl.clientWidth + 4) {
+        activeEl.scrollIntoView({ inline: "center", block: "nearest" });
+    }
+    syncHints();
+}
+
+function bindSakugaTabsOverflow() {
+    document.querySelectorAll("sakuga-tabs").forEach(host => {
+        const scroller = host.shadowRoot?.querySelector(".tabs");
+        if (!scroller) return;
+        const reveal = () => {
+            if (host.offsetParent) revealActiveTab(scroller, scroller.querySelector('[aria-selected="true"]'), host);
+        };
+        // aria-selected cobre clique e troca por código (el.selected = n), que não dispara change
+        new MutationObserver(reveal).observe(scroller, { subtree: true, attributeFilter: ["aria-selected"] });
+        new ResizeObserver(reveal).observe(host);
+        reveal();
+    });
+}
+if (document.readyState === "complete") bindSakugaTabsOverflow();
+else window.addEventListener("load", bindSakugaTabsOverflow, { once: true });
 
 /**
  * Cross-slide direcional para painéis de sub-abas.
@@ -292,6 +334,7 @@ window.UiMotion = {
     runGameWipe,
     animateTabTransition,
     updateInkBar,
+    revealActiveTab,
     animateSubview,
     applyStagger,
     animateCountUp,
@@ -307,6 +350,7 @@ export {
     runGameWipe,
     animateTabTransition,
     updateInkBar,
+    revealActiveTab,
     animateSubview,
     applyStagger,
     animateCountUp,

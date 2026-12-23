@@ -731,3 +731,38 @@ html[data-motion="reduced"] .rpg-bg-stage::after {
         transform: none !important;
     }
 }
+
+/* ==========================================================================
+   BARRAS DE ABAS ROLÁVEIS: ESMAECE A BORDA QUE ESCONDE MAIS ITENS
+   ========================================================================== */
+.is-overflow-start,
+sakuga-tabs.is-overflow-start::part(tabs) {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px);
+    mask-image: linear-gradient(90deg, transparent, #000 36px);
+}
+
+.is-overflow-end,
+sakuga-tabs.is-overflow-end::part(tabs) {
+    -webkit-mask-image: linear-gradient(270deg, transparent, #000 36px);
+    mask-image: linear-gradient(270deg, transparent, #000 36px);
+}
+
+.is-overflow-start.is-overflow-end,
+sakuga-tabs.is-overflow-start.is-overflow-end::part(tabs) {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+
+/* O contorno fica por dentro: clip-path cortaria um outline externo */
+.char-card:focus-visible,
+.team-picker-item:focus-visible,
+.diff-card-clickable:focus-visible {
+    outline: 2px solid var(--game-accent);
+    outline-offset: -3px;
+}
+
+sakuga-tabs.is-overflow-start,
+sakuga-tabs.is-overflow-end {
+    -webkit-mask-image: none;
+    mask-image: none;
+}

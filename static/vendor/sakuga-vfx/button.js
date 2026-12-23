@@ -108,7 +108,8 @@ function ensureFront() {
 }
 function size() { dpr = Math.min(2.5, devicePixelRatio || 1); if (front.c) { front.c.width = innerWidth * dpr; front.c.height = innerHeight * dpr; } }
 addEventListener('resize', size);
-function backLayer(canvas) { const L = { c: canvas, g: canvas.getContext('2d'), live: [], dirty: false }; layers.push(L); return L; }
+// Fora do layout quando parada: mede 320px a mais que o controle e esticava a largura rolável da página.
+function backLayer(canvas) { canvas.style.display = 'none'; const L = { c: canvas, g: canvas.getContext('2d'), live: [], dirty: false }; layers.push(L); return L; }
 const add = (life, draw, L) => { const p = { t: 0, life, draw }; if (!isCalmMode()) { L = L || front; if (L === front) ensureFront(); L.live.push(p); start(); } return p; };
 // an effect with no end: it draws every frame until its handle is marked dead. layer puts it on a component's back layer.
 const persist = (draw, layer) => add(Infinity, draw, layer);
@@ -118,6 +119,7 @@ function tick(dt) {
     let ox = scrollX, oy = scrollY;
     if (L !== front) {   // a back layer: keep its pixels matched to where it sits
       if (!L.c.isConnected) { L.live = []; L.dirty = false; continue; }
+      L.c.style.display = 'block';
       const r = L.c.getBoundingClientRect(), w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
       if (L.c.width !== w) L.c.width = w; if (L.c.height !== h) L.c.height = h; ox += r.left; oy += r.top;
     }
@@ -126,6 +128,7 @@ function tick(dt) {
     L.live = L.live.filter((p) => !p.dead && (p.t += dt) < p.life);
     for (const p of L.live) { g.save(); p.draw(p.t / p.life, p.t, dt); g.restore(); }
     L.dirty = L.live.length > 0;
+    if (L !== front && !L.dirty) L.c.style.display = 'none';
   }
 }
 

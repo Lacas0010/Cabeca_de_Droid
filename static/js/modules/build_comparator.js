@@ -1779,7 +1779,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                             ${diffs.map((d, dIdx) => {
                                                 const dJson = escapeHtml(JSON.stringify(d));
                                                 return `
-                                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: #14161A; border: 1px solid ${d.is_new ? '#F5B82E' : '#2B303B'}; border-radius: 0; padding: 12px; display: flex; gap: 12px; align-items: center;">
+                                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" role="button" tabindex="0" style="background: #14161A; border: 1px solid ${d.is_new ? '#F5B82E' : '#2B303B'}; border-radius: 0; padding: 12px; display: flex; gap: 12px; align-items: center;">
                                                         <div style="position: relative; flex-shrink: 0;">
                                                             <img src="${escapeHtml(d.icon || '/assets/logo.png')}" width="46" height="46" loading="lazy" decoding="async" style="width: 46px; height: 46px; border-radius: 0; object-fit: cover; border: 2px solid ${d.is_new ? '#F5B82E' : 'var(--game-accent, #38D6FF)'}; background: #0D0E11;" onerror="this.src='/assets/logo.png'">
                                                             ${d.is_new ? `<span style="position: absolute; bottom: -4px; right: -4px; background: #F5B82E; color: #0D0E11; font-size: 11px; font-weight: 900; padding: 1px 5px; border-radius: 0;">NEW</span>` : ''}
@@ -1904,7 +1904,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                 const lvlD = d.diffs ? d.diffs.level_diff : 0;
                                 const rankChg = d.diffs ? d.diffs.rank_changed : false;
                                 return `
-                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: #1B1E24; border: 1px solid ${d.is_new ? '#F5B82E' : (d.is_modified ? 'var(--game-accent, #38D6FF)' : '#2B303B')}; border-radius: 0; padding: 12px; display: flex; gap: 12px; align-items: center;">
+                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" role="button" tabindex="0" style="background: #1B1E24; border: 1px solid ${d.is_new ? '#F5B82E' : (d.is_modified ? 'var(--game-accent, #38D6FF)' : '#2B303B')}; border-radius: 0; padding: 12px; display: flex; gap: 12px; align-items: center;">
                                         <img src="${escapeHtml(d.icon || '/assets/logo.png')}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 0; object-fit: cover; border: 2px solid ${d.is_new ? '#F5B82E' : 'var(--game-accent, #38D6FF)'}; background: #0D0E11;" onerror="this.src='/assets/logo.png'">
                                         <div style="flex: 1; min-width: 0;">
                                             <strong style="display: block; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(d.name)}</strong>

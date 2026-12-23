@@ -1343,6 +1343,9 @@ async function _loadRosterImpl(gameId) {
                     `;
                 }
                 
+                card.setAttribute("role", "button");
+                card.tabIndex = 0;
+                card.setAttribute("aria-label", char.name);
                 card.addEventListener("click", () => {
                     inspectCharacter(gameId, char);
                 });
@@ -1924,6 +1927,14 @@ async function inspectCharacter(gameId, char, opts = {}) {
     const inspector = document.getElementById("build-inspector");
     const inspectorOverlay = document.getElementById("inspector-overlay");
     const wasOpen = Boolean(inspector && inspector.classList.contains("open"));
+    if (!wasOpen) {
+        window._inspectorReturnFocus = document.activeElement;
+        setTimeout(() => {
+            if (inspector?.classList.contains("open") && !inspector.contains(document.activeElement)) {
+                document.getElementById("btn-close-inspector")?.focus({ preventScroll: true });
+            }
+        }, 260);
+    }
     const revealInspector = () => {
         if (inspector) {
             inspector.classList.remove("is-cut-in-next", "is-cut-in-prev", "is-ins-opening");

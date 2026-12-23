@@ -195,8 +195,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
 
-        self.assertIn("css/rpg_motion.css?v=2.6", html)
-        self.assertIn("css/rpg_revamp.css?v=5.6", html)
+        self.assertIn("css/rpg_motion.css?v=2.7", html)
+        self.assertIn("css/rpg_revamp.css?v=5.7", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -232,7 +232,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             self.assertIn(fn, ui_motion)
 
         app_js = (STATIC_DIR / "js" / "app.js").read_text(encoding="utf-8")
-        self.assertIn('import "./modules/ui_motion.js?v=2.1";', app_js)
+        self.assertIn('import "./modules/ui_motion.js?v=2.2";', app_js)
 
         comp_js = (MODULES_DIR / "build_comparator.js").read_text(encoding="utf-8")
         self.assertIn("meta-radar-player-poly", comp_js)
