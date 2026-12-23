@@ -307,8 +307,9 @@ def build_guides_zip_bytes(target_folders: List[str], data_path_fn: Callable = g
 
 
 def reset_all_local_data(data_path_fn: Callable = get_data_path, db_mod=database) -> None:
+    # O banco vem primeiro: se o backup obrigatório falhar, nada é apagado
+    db_mod.reset_database()
     for folder in ("zzz", "hsr", "genshin"):
         folder_path = data_path_fn(folder)
         if os.path.exists(folder_path):
             shutil.rmtree(folder_path, ignore_errors=True)
-    db_mod.reset_database()

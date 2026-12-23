@@ -34,6 +34,7 @@ from services.sync_service import (
     _bg_sync_thread,
     start_auto_sync_scheduler,
 )
+from services.backup_service import start_backup_scheduler
 from services.checkin_service import (
     perform_auto_checkin,
     fetch_realtime_notes,
@@ -127,6 +128,7 @@ def startup_event():
 # Agendadores em segundo plano
 @app.on_event("startup")
 def startup_schedulers():
+    start_backup_scheduler()
     start_checkin_scheduler()
     start_auto_sync_scheduler()
     start_energy_watchdog_scheduler()

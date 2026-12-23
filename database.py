@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 import math
 from typing import Dict, List, Optional, Any, Tuple, Set
 from extractor import clean_relic_name
+from core import db_backup
 from core.paths import get_data_dir, get_resource_path
 
 logger = logging.getLogger(__name__)
@@ -353,6 +354,16 @@ def _ensure_table_columns(cursor: sqlite3.Cursor, table_name: str, columns: List
             cursor.execute(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_type}")
 
 
+def _backup_before_migration() -> None:
+    """Copia um banco existente em versão antiga antes de migrar; falha na cópia interrompe a migração."""
+    if not db_backup.has_user_tables(DATABASE_NAME):
+        return
+    with contextlib.closing(_open_raw_connection()) as conn:
+        version = int(conn.execute("PRAGMA user_version").fetchone()[0])
+    if version < CURRENT_DB_VERSION:
+        db_backup.create_backup(DATABASE_NAME, db_backup.KIND_PRE_MIGRATION)
+
+
 def init_db() -> None:
     """Inicializa as tabelas e índices do banco de dados SQLite de forma idempotente via PRAGMA user_version."""
     db_key = os.path.abspath(DATABASE_NAME)
@@ -360,6 +371,7 @@ def init_db() -> None:
         prev_in_init = getattr(_INIT_STATE, "in_init", False)
         _INIT_STATE.in_init = True
         try:
+            _backup_before_migration()
             migrated = False
             with get_connection(ensure_init=False) as conn:
                 cursor = conn.cursor()
@@ -1998,9 +2010,10 @@ def get_all_saved_accounts() -> List[Dict[str, Any]]:
 
 
 def reset_database() -> None:
-    """Remove todas as 15 tabelas e recria a estrutura limpa do banco de dados SQLite."""
+    """Remove todas as tabelas e recria a estrutura limpa. Exige backup prévio: sem cópia, não há reset."""
     db_key = os.path.abspath(DATABASE_NAME)
     with _INIT_LOCK:
+        db_backup.create_backup(DATABASE_NAME, db_backup.KIND_PRE_RESET)
         with get_connection(ensure_init=False) as conn:
             cursor = conn.cursor()
             for table_name in (
