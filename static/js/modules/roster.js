@@ -1360,7 +1360,7 @@ async function _loadRosterImpl(gameId) {
                 card.tabIndex = 0;
                 card.setAttribute("aria-label", char.name);
                 card.addEventListener("click", () => {
-                    inspectCharacter(gameId, char);
+                    inspectCharacter(gameId, char, { from: card.querySelector(".char-avatar, .char-list-avatar") });
                 });
                 
                 frag.appendChild(card);
@@ -1912,6 +1912,8 @@ async function loadInspectorSplashArt(char, gameId, reqId) {
     preloadNeighborSplashes(char, gameId, reqId);
 }
 
+window.resolveInspectorSplash = resolveInspectorSplash;
+
 const setText = (id, text) => {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
@@ -1944,7 +1946,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                 void inspector.offsetWidth;
                 if (wasOpen && opts.direction) {
                     inspector.classList.add(opts.direction === "prev" ? "is-cut-in-prev" : "is-cut-in-next");
-                } else if (!wasOpen) {
+                } else if (!wasOpen && !document.documentElement.classList.contains("is-morphing")) {
                     inspector.classList.add("is-ins-opening");
                 }
             }
@@ -1952,18 +1954,17 @@ async function inspectCharacter(gameId, char, opts = {}) {
         if (inspectorOverlay) inspectorOverlay.classList.add("active");
     };
 
-    if (!wasOpen && window.UiMotion?.isFullMotion() && typeof document.startViewTransition === "function") {
-        try {
-            document.startViewTransition(revealInspector);
-        } catch (_) {
-            revealInspector();
-        }
-    } else {
-        revealInspector();
-    }
+    // Retrato clicado na Galeria vira o palco; por outros caminhos (busca, setas) o inspetor abre direto
+    const isMorphing = Boolean(!wasOpen && opts.from && window.UiMotion?.morphElement(
+        opts.from,
+        () => inspector?.querySelector(".inspector-splash-clip"),
+        window.UiMotion.getElementAccentColor(char.element),
+        revealInspector,
+    ));
+    if (wasOpen || !opts.from) revealInspector();
 
     window.UiMotion?.setInspectorElementColor?.(char.element || "");
-    if (!wasOpen) {
+    if (!wasOpen && !isMorphing) {
         window.UiMotion?.triggerElementSlash(char.element || "");
     }
     if (window.SakugaFX?.clearTransient) {
@@ -2815,7 +2816,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
     }
 }
 
-const _closeIns = () => window.closeInspector?.();
+const _closeIns = () => window.returnInspectorToCard?.();
 const btnCloseInspector = document.getElementById("btn-close-inspector");
 if (btnCloseInspector) btnCloseInspector.addEventListener("click", _closeIns);
 const inspectorOverlay = document.getElementById("inspector-overlay");

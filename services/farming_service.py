@@ -1,6 +1,5 @@
 """Serviço de planejamento diário de farm, materiais de ascensão e despacho de notificações."""
 
-import datetime
 import re
 import sys
 from typing import Any, Dict, List, Optional
@@ -69,10 +68,12 @@ def _recommended_set(game_id: str, char_name: str, lang: str) -> str:
 
 def build_domain_plan(game_id: str, targets: List[Dict[str, Any]], lang: str = "pt") -> FarmDomainPlan:
     """Agrupa as metas por domínio e distribui a energia de agora entre os que atendem mais gente."""
+    from services.endgame_service import server_game_date
     from services.translation_service import material_en
     from static_data_manager import static_data_manager
 
     is_en = lang == "en"
+    done = set(database.get_completed_farm_tasks(server_game_date().isoformat(), game_id))
     cfg = build_calculator.farm_energy_config(game_id, lang)
     relic_place = {
         "genshin": ("Domínio de Artefatos", "Artifact Domain"),
@@ -81,10 +82,21 @@ def build_domain_plan(game_id: str, targets: List[Dict[str, Any]], lang: str = "
     }[game_id][is_en]
     domains: Dict[tuple, FarmDomain] = {}
 
-    def add(kind: str, title: str, material: str, cost: int, target: Dict[str, Any], open_today: bool = True) -> None:
+    def add(
+        kind: str, title: str, material: str, key: str, cost: int, target: Dict[str, Any], open_today: bool = True
+    ) -> None:
+        task_id = f"domain:{kind}:{key or title}"
         domain = domains.setdefault(
             (kind, title, material),
-            FarmDomain(kind=kind, title=title, material=material, cost_per_run=cost, open_today=open_today),
+            FarmDomain(
+                task_id=task_id,
+                completed=task_id in done,
+                kind=kind,
+                title=title,
+                material=material,
+                cost_per_run=cost,
+                open_today=open_today,
+            ),
         )
         grade = str(target.get("grade") or "")
         domain.beneficiaries.append(
@@ -96,32 +108,34 @@ def build_domain_plan(game_id: str, targets: List[Dict[str, Any]], lang: str = "
     for target in targets:
         profile = static_data_manager.get_character_profile(game_id, target["name"]) or {}
         if (target.get("items_needed") or {}).get("talent_upgrade_details"):
-            material = re.sub(r"\s*\(\d★\)$", "", profile.get("talent_tier4_name") or "")
+            material = key = re.sub(r"\s*\(\d★\)$", "", profile.get("talent_tier4_name") or "")
             if is_en and material:
                 material = material_en(game_id, material, profile.get("talent_tier4_icon", ""), "")
             place = build_calculator.talent_farm_location(game_id, profile, lang)
             # O chip do ZZZ depende do elemento, não da especialidade: um local só para todos
             title = place.split(" (")[0] if game_id == "zzz" else place
-            add("talent", title, material, cfg["talent_run_cost"], target, bool(target.get("farmable_today", True)))
+            open_today = bool(target.get("farmable_today", True))
+            add("talent", title, material, key, cfg["talent_run_cost"], target, open_today)
         if target.get("level", 1) < target.get("max_level", cfg["max_level"]):
-            boss = profile.get("boss_mat") or profile.get("stagnant_shadow_mat") or profile.get("core_skill_mat") or ""
+            boss = key = profile.get("boss_mat") or profile.get("stagnant_shadow_mat") or profile.get("core_skill_mat") or ""
             if is_en and boss:
                 boss = material_en(game_id, boss, profile.get("boss_mat_icon") or profile.get("boss_icon", ""), "")
-            add("boss", "Ascension Boss" if is_en else "Chefe de Ascensão", boss, cfg["boss_run_cost"], target)
+            add("boss", "Ascension Boss" if is_en else "Chefe de Ascensão", boss, key, cfg["boss_run_cost"], target)
         elif str(target.get("grade") or "").upper() in ("A", "B", "C", "D"):
             add(
                 "relic",
                 relic_place,
                 _recommended_set(game_id, target["name"], lang),
+                _recommended_set(game_id, target["name"], "pt"),
                 cfg["relic_run_cost"],
                 target,
             )
 
-    ordered = sorted(domains.values(), key=lambda d: (not d.open_today, -len(d.beneficiaries), d.cost_per_run))
+    ordered = sorted(domains.values(), key=lambda d: (d.completed, not d.open_today, -len(d.beneficiaries), d.cost_per_run))
     energy = _current_energy(game_id, cfg["energy_name"])
     left = energy.current if energy else 0
     # Uma corrida por domínio a cada volta: ninguém consome tudo antes dos demais (até 2 por personagem)
-    open_domains = [d for d in ordered if d.open_today]
+    open_domains = [d for d in ordered if d.open_today and not d.completed]
     progressed = True
     while progressed:
         progressed = False
@@ -180,9 +194,10 @@ def generate_daily_farm_order_for_game(
 
 
 def toggle_farm_order_task(game_id: str, task_id: str, completed: bool) -> Dict[str, Any]:
-    today_str = datetime.datetime.now().strftime("%Y-%m-%d")
+    from services.endgame_service import server_game_date
+
     new_state = database.set_farm_task_completed(
-        date_str=today_str,
+        date_str=server_game_date().isoformat(),
         game_id=game_id,
         task_id=task_id,
         completed=completed,

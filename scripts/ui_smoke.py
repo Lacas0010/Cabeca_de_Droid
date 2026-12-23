@@ -21,11 +21,12 @@ TABS = ("home", "characters", "endgame", "gacha", "farm-gear", "tier-history")
 HEADER_JS = """(tab) => {
     const header = document.getElementById("stage-header");
     const groups = [...header.querySelectorAll("[data-stage-tabs]:not([hidden])")].map(g => g.dataset.stageTabs);
-    const label = getComputedStyle(document.documentElement).getPropertyValue("--fs-label").trim();
+    const root = getComputedStyle(document.documentElement);
+    const scale = ["label", "body", "title", "stage", "hero"].map(n => root.getPropertyValue(`--fs-${n}`).trim());
     const problems = [];
     if (header.offsetHeight !== 56) problems.push(`cabeçalho com ${header.offsetHeight}px`);
     if (groups.join() !== tab) problems.push(`sub-abas de ${groups.join() || "nenhuma aba"}`);
-    if (label !== "11px") problems.push("sem token --fs-label");
+    if (scale.join() !== "11px,13px,16px,22px,40px") problems.push(`tipografia: ${scale}`);
     return problems;
 }"""
 OVERFLOW_JS = """() => {
@@ -48,6 +49,29 @@ def _serve(route):
     if file.is_file():
         return route.fulfill(path=file)
     return route.fulfill(status=404, body="")
+
+
+def _check_shortcuts(page):
+    """Teclas 1-6 trocam de aba e param com foco em campo de texto ou com a busca aberta."""
+    problems = []
+    page.evaluate("document.activeElement.blur()")
+    for key, tab in enumerate(TABS, start=1):
+        page.keyboard.press(str(key))
+        try:
+            page.wait_for_function("t => window.activeHudTab === t", arg=tab, timeout=2000)
+        except PlaywrightTimeout:
+            problems.append(f"tecla {key} não abriu {tab}")
+    page.keyboard.press("Control+k")
+    page.wait_for_selector("#quick-search-overlay.open")
+    page.wait_for_timeout(100)
+    page.keyboard.press("1")
+    page.evaluate("document.activeElement.blur()")
+    page.keyboard.press("2")
+    page.wait_for_timeout(200)
+    if page.evaluate("window.activeHudTab") != TABS[-1]:
+        problems.append("atalho disparou com a busca aberta")
+    page.evaluate("closeQuickSearch(false)")
+    return problems
 
 
 def main() -> int:
@@ -74,6 +98,7 @@ def main() -> int:
                     overflow = page.evaluate(OVERFLOW_JS)
                     if overflow > 0:
                         failures.append(f"{label} {game} {tab}: {overflow}px de excesso horizontal")
+            failures += [f"{label}: {p}" for p in _check_shortcuts(page)]
             context.close()
         browser.close()
     print("\n".join(failures) or "OK")

@@ -3365,7 +3365,9 @@ def get_daily_farm_recommendations(
     terms = GAME_SPECIFIC_TERMS.get(game_id, GAME_SPECIFIC_TERMS["genshin"])
 
     if day_of_week is None:
-        day_of_week = datetime.now().weekday()  # 0=Segunda, 6=Domingo
+        from services.endgame_service import server_game_date
+
+        day_of_week = server_game_date().weekday()  # 0=Segunda, 6=Domingo
 
     raw_cal = FARM_CALENDAR.get(game_id, {}).get(day_of_week, {"days": "Hoje", "note": "Farm Livre"})
     game_calendar = dict(raw_cal)
@@ -4288,12 +4290,14 @@ def generate_daily_farm_order(
     if g not in ["genshin", "hsr", "zzz"]:
         g = "genshin"
 
+    from services.endgame_service import server_game_date
     from services.translation_service import material_en
 
     now_dt = datetime.now()
+    game_date = server_game_date()
     if weekday is None:
-        weekday = now_dt.weekday()
-    today_str = now_dt.strftime("%Y-%m-%d")
+        weekday = game_date.weekday()
+    today_str = game_date.isoformat()
 
     if lang == "en":
         weekday_names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]

@@ -1,14 +1,15 @@
-"""Farm por domínio, foco do endgame recente, alvos de Síntese e comparação de snapshots (bloco X8)."""
+"""Farm por domínio, foco do endgame recente, alvos de Síntese, comparação de snapshots e virada do dia de farm."""
 
 import json
 import os
 import tempfile
 import unittest
+from datetime import date, datetime, timedelta, timezone
 from unittest.mock import patch
 
 import database
 from calculators.account_strategy import craft_main_options, recommend_relic_crafting
-from services import farming_service
+from services import endgame_service, farming_service
 
 
 def _target(name, **extra):
@@ -23,8 +24,10 @@ class TestFarmDomainPlanSuite(unittest.TestCase):
         "Caio": {"boss_mat": "Chifre"},
     }
 
-    def _plan(self, targets, notes, game="hsr"):
+    def _plan(self, targets, notes, game="hsr", done=()):
         with (
+            patch("services.endgame_service.server_game_date", return_value=date(2026, 12, 23)),
+            patch.object(farming_service.database, "get_completed_farm_tasks", return_value=list(done)),
             patch("static_data_manager.static_data_manager.get_character_profile", side_effect=lambda g, n: self.PROFILES.get(n)),
             patch.object(farming_service, "_recommended_set", return_value="Set X"),
             patch.object(farming_service.database, "get_cached_daily_notes", return_value=notes),
@@ -47,6 +50,26 @@ class TestFarmDomainPlanSuite(unittest.TestCase):
         plan = self._plan([_target("Caio", level=60)], {})
         self.assertIsNone(plan.energy)
         self.assertEqual([d.runs for d in plan.domains], [0])
+
+    def test_done_domain_goes_last_and_frees_the_energy(self):
+        """UX-23: marcar como feito persiste por task_id e devolve a energia para os demais domínios."""
+        talents = {"talent_upgrade_details": [{"skill_name": "Básico"}]}
+        targets = [_target("Ana", items_needed=talents), _target("Bia", items_needed=talents), _target("Caio", level=60)]
+        notes = {"hsr": {"current_energy": 60, "max_energy": 300}}
+        task_id = self._plan(targets, notes).domains[0].task_id
+        self.assertEqual(task_id, "domain:talent:Flecha")
+        plan = self._plan(targets, notes, done=[task_id])
+        self.assertEqual([d.completed for d in plan.domains], [False, True])
+        self.assertEqual(plan.domains[-1].runs, 0)
+        self.assertGreater(plan.domains[0].runs, 0)
+
+    def test_game_date_turns_at_the_server_reset(self):
+        """O dia de farm vira às 04:00 do servidor (UTC-5), junto do reset diário."""
+        srv = (timezone(timedelta(hours=-5)), "UTC-5")
+        with patch.object(endgame_service, "_detect_primary_server_timezone", return_value=srv):
+            before = endgame_service.server_game_date(datetime(2026, 12, 24, 8, 59, tzinfo=timezone.utc))
+            after = endgame_service.server_game_date(datetime(2026, 12, 24, 9, 0, tzinfo=timezone.utc))
+        self.assertEqual((before, after), (date(2026, 12, 23), date(2026, 12, 24)))
 
     def test_closed_domain_gets_no_run(self):
         talents = {"talent_upgrade_details": [{"skill_name": "Normal"}]}

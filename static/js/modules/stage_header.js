@@ -64,6 +64,7 @@ function syncStageHeader() {
             || Boolean(stageGame && stageGame !== window.activeGlobalGame)
             || Boolean(stageSubs && !stageSubs.split(" ").includes(sub));
     });
+    window.StageCast?.sync();
 }
 
 /** Sub-aba anterior (-1) ou seguinte (+1) da aba aberta. */

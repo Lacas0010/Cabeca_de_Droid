@@ -248,7 +248,65 @@
             });
         });
 
+        // 4. Ações: executam sem sair da busca
+        ["hsr", "genshin", "zzz"].forEach(gid => {
+            const { label, icon } = GAME_META[gid];
+            items.push({
+                category: "action",
+                categoryLabel: isEn ? "Actions" : "Ações",
+                gameId: gid,
+                gameLabel: label,
+                title: isEn ? `Sync ${label}` : `Sincronizar ${label}`,
+                subtitle: isEn ? "Characters, guides and meta, using the current scope" : "Personagens, guias e meta, no escopo atual",
+                iconType: "img",
+                icon,
+                fallbackFa: "fa-rotate",
+                keywords: `sincronizar sync atualizar update ${gid} ${GAME_META[gid].full}`,
+                defaultPriority: 0,
+                action: () => {
+                    window.setGlobalGame(gid, { animate: false });
+                    window.navigateToHudTab("characters", { gameId: gid, subview: "gallery" });
+                    document.querySelector(`.sync-game-btn[data-game="${gid}"]`)?.click();
+                },
+            });
+        });
+        const activeGame = window.activeGlobalGame || "hsr";
+        items.push({
+            category: "action",
+            categoryLabel: isEn ? "Actions" : "Ações",
+            gameId: activeGame,
+            gameLabel: GAME_META[activeGame].label,
+            title: isEn ? "Create snapshot" : "Criar snapshot",
+            subtitle: isEn ? `Saves the current state of ${GAME_META[activeGame].full}` : `Guarda o estado atual de ${GAME_META[activeGame].full}`,
+            iconType: "fa",
+            fallbackFa: "fa-camera-retro",
+            faColor: "var(--game-accent)",
+            keywords: "criar snapshot create historico history linha do tempo",
+            defaultPriority: 0,
+            action: () => {
+                window.navigateToHudTab("tier-history", { subview: "history" });
+                document.getElementById("btn-create-snapshot-now")?.click();
+            },
+        });
+
         return items;
+    }
+
+    /** "exportar card <nome>": uma ação por personagem, só quando a busca pede exportação. */
+    function _exportActions(characters, normQuery, isEn) {
+        if (!/^(export|card)/.test(normQuery)) return [];
+        return characters.map(item => ({
+            ...item,
+            category: "action",
+            categoryLabel: isEn ? "Actions" : "Ações",
+            title: isEn ? `Export card ${item.title}` : `Exportar card ${item.title}`,
+            subtitle: isEn ? "Opens the build and generates the image" : "Abre a build e gera a imagem",
+            keywords: `exportar card export imagem image ${item.keywords}`,
+            action: () => {
+                item.action();
+                document.getElementById("btn-export-card")?.click();
+            },
+        }));
     }
 
     function _renderIcon(item) {
@@ -288,6 +346,7 @@
         if (clearBtn) clearBtn.style.display = rawQuery.trim() ? "inline-flex" : "none";
 
         const catalog = _buildCatalog(isEn);
+        catalog.push(..._exportActions(catalog.filter(i => i.category === "character"), normQuery, isEn));
         let ranked = [];
 
         if (!normQuery) {
@@ -326,7 +385,8 @@
         }
 
         // Agrupa mantendo ordem por categoria para leitura instantânea
-        const groupOrder = ["character", "endgame", "tab"];
+        const topIsAction = ranked[0].category === "action";
+        const groupOrder = topIsAction ? ["action", "character", "endgame", "tab"] : ["character", "action", "endgame", "tab"];
         const grouped = new Map();
         groupOrder.forEach(cat => grouped.set(cat, []));
         ranked.forEach((item) => {

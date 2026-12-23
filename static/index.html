@@ -18,8 +18,8 @@
 <link href="css/endgame_strategy.css?v=4.9" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.9" rel="stylesheet"/>
 <link href="style.css?v=44.7" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=6.7" rel="stylesheet"/>
-<link href="css/rpg_motion.css?v=2.12" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=6.8" rel="stylesheet"/>
+<link href="css/rpg_motion.css?v=2.13" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
 (function(){
@@ -219,7 +219,7 @@
 </nav>
 <!-- CABEÇALHO ÚNICO: número da aba, sub-abas e ações da tela, sempre nesta ordem -->
 <section aria-label="Cabeçalho da aba" class="stage-header" id="stage-header">
-<div aria-hidden="true" class="stage-art" id="stage-art"></div>
+<div aria-hidden="true" class="stage-art" id="stage-art"><img alt="" class="stage-cast-img" decoding="async" id="stage-cast-img"/></div>
 <span aria-hidden="true" class="stage-num" id="stage-num">01</span>
 <div class="stage-tabs">
 <strong class="stage-title" data-i18n="hud_nav_home" data-stage-tabs="home" hidden="">Início</strong>
@@ -252,6 +252,7 @@
 <strong class="stage-title" data-i18n="nav_codes" data-stage-tabs="codes" hidden="">Códigos Promocionais</strong>
 <strong class="stage-title" data-i18n="nav_config" data-stage-tabs="config" hidden="">Configurações</strong>
 <strong class="stage-title" data-i18n="nav_help" data-stage-tabs="help" hidden="">Como Usar</strong>
+<sakuga-button class="stage-cast" hidden="" id="stage-cast" variant="secondary"><span class="stage-cast-tag"></span> <strong class="stage-cast-name"></strong> <span class="stage-cast-note"></span></sakuga-button>
 </div>
 <div class="stage-actions">
 <div class="stage-actions-group" data-stage-actions="home">
@@ -2346,7 +2347,7 @@
 <span class="help-tag">Teclado ↑↓ Enter</span>
 <span class="help-tag">Multi-Jogo</span>
 </div>
-<div class="help-card-details" data-i18n="help_card_details_3">Pressione <strong>Ctrl+K</strong> (ou clique no botão <strong>Busca Rápida</strong> no menu lateral) e digite o nome de um personagem, recurso ou endgame. Use as setas e Enter para abrir direto o Inspetor de Builds do personagem escolhido.</div>
+<div class="help-card-details" data-i18n="help_card_details_3">Ctrl+K busca personagens, abas e modos, e executa ações: "sincronizar HSR", "criar snapshot", "exportar card Acheron". Teclas soltas: 1 a 6 trocam de aba, Q e E de sub-aba, Z, G e H de jogo, / foca a busca da tela. No inspetor, ← e → trocam de personagem e Tab alterna Build e Meta com o foco nas abas. Segure Alt para ver as teclas na tela.</div>
 </div>
 <div class="help-card-footer">
 <sakuga-button class="help-toggle-details-btn sk-xs" variant="secondary"><i class="fa-solid fa-chevron-down"></i> <span data-i18n="help_btn_details">Detalhes</span></sakuga-button>
@@ -3455,6 +3456,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=72.7" type="module"></script>
+<script src="js/app.js?v=72.8" type="module"></script>
 </body>
 </html>

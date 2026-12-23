@@ -4,7 +4,7 @@ import os
 import json
 import time
 import urllib.parse
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from itertools import combinations
 from typing import Dict, Any, List, Optional, Set, Tuple
 
@@ -1077,6 +1077,13 @@ def _detect_primary_server_timezone(lang: str = "pt") -> Tuple[timezone, str]:
     else:
         region = "Asia" if lang == "en" else "Ásia"
     return srv_tz, f"UTC{hours:+d} ({region})"
+
+
+def server_game_date(now_utc: Optional[datetime] = None) -> date:
+    """Dia de jogo corrente: vira às 04:00 do servidor, junto do reset diário."""
+    srv_tz, _ = _detect_primary_server_timezone()
+    now_srv = (now_utc or datetime.now(timezone.utc)).astimezone(srv_tz)
+    return (now_srv - timedelta(hours=4)).date()
 
 
 def compute_server_cycle_resets(

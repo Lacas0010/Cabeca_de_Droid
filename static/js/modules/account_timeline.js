@@ -290,7 +290,6 @@ window.loadAccountHistory = async (gameId = "hsr") => {
     if (!container) return;
     _syncToggle();
     _bind(container);
-    _bindSnapshotButton();
     container.innerHTML = `<div class="gear-queue">${`<div class="skeleton-box gear-row-skeleton"></div>`.repeat(6)}</div>`;
     try {
         const res = await fetch(`/api/history/${gameId}`);
@@ -324,3 +323,5 @@ window.loadAccountHistory = async (gameId = "hsr") => {
             </div>`;
     }
 };
+
+_bindSnapshotButton();

@@ -796,6 +796,7 @@ function renderEndgame(gameId, data) {
 
     if (data && Array.isArray(data.reset_schedules)) {
         cachedEndgameData[gameId] = data;
+        if (window.activeHudTab === "endgame" && gameId === window.activeGlobalGame) window.StageCast?.sync();
     }
 
     // Sub-abas que funcionam mesmo sem clear salvo no ciclo atual

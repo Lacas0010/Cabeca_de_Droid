@@ -304,6 +304,48 @@ function triggerElementSlash(elementName) {
     }, 290);
 }
 
+let _morphSeq = 0;
+
+function _isOnScreen(el) {
+    const rect = el?.getBoundingClientRect();
+    if (!rect?.width) return false;
+    const view = el.closest(".main-content")?.getBoundingClientRect() || { top: 0, bottom: window.innerHeight };
+    return rect.top >= view.top - 1 && rect.bottom <= Math.min(view.bottom, window.innerHeight) + 1;
+}
+
+/**
+ * Transforma fromEl em getToEl() enquanto update() troca a tela. O nome da transição só existe nesses dois
+ * elementos e só durante a troca. Sem suporte, com movimento reduzido ou com a origem fora da vista,
+ * chama update() direto e devolve false.
+ */
+function morphElement(fromEl, getToEl, color, update) {
+    if (isReducedMotion() || typeof document.startViewTransition !== "function" || !_isOnScreen(fromEl)) {
+        update();
+        return false;
+    }
+    const root = document.documentElement;
+    const seq = ++_morphSeq;
+    let toEl = null;
+    root.style.setProperty("--morph-color", color);
+    root.classList.add("is-morphing");
+    fromEl.style.viewTransitionName = "char-portrait";
+    const transition = document.startViewTransition(() => {
+        fromEl.style.viewTransitionName = "";
+        update();
+        toEl = getToEl();
+        const rect = toEl?.getBoundingClientRect();
+        const centerY = rect ? rect.top + rect.height / 2 : -1;
+        if (!rect?.width || centerY < 0 || centerY > window.innerHeight) toEl = null;
+        if (toEl) toEl.style.viewTransitionName = "char-portrait";
+    });
+    transition.ready.catch(() => {});
+    transition.finished.catch(() => {}).then(() => {
+        if (toEl) toEl.style.viewTransitionName = "";
+        if (seq === _morphSeq) root.classList.remove("is-morphing");
+    });
+    return true;
+}
+
 /**
  * Atualiza a tarja de destaque animada no Ctrl+K acompanhando o item ativo.
  */
@@ -341,6 +383,7 @@ window.UiMotion = {
     getElementAccentColor,
     setInspectorElementColor,
     triggerElementSlash,
+    morphElement,
     syncQuickSearchHighlight,
 };
 
@@ -357,5 +400,6 @@ export {
     getElementAccentColor,
     setInspectorElementColor,
     triggerElementSlash,
+    morphElement,
     syncQuickSearchHighlight,
 };

@@ -110,9 +110,9 @@ function _finishedExpeditions(list) {
 function _expeditionTasks(info, slots) {
     if (!Array.isArray(info.expeditions) || !slots) return [];
     const ready = _finishedExpeditions(info.expeditions);
-    if (ready) return [{ urgent: true, text: _say(ready === 1 ? "1 expedição pronta" : `${ready} expedições prontas`, `${ready} expedition${ready > 1 ? "s" : ""} ready`) }];
+    if (ready) return [{ key: "expeditions", urgent: true, text: _say(ready === 1 ? "1 expedição pronta" : `${ready} expedições prontas`, `${ready} expedition${ready > 1 ? "s" : ""} ready`) }];
     const free = slots - info.expeditions.length;
-    return free > 0 ? [{ text: _say("Enviar expedições", "Dispatch expeditions"), meta: `${info.expeditions.length}/${slots}` }] : [];
+    return free > 0 ? [{ key: "expeditions", text: _say("Enviar expedições", "Dispatch expeditions"), meta: `${info.expeditions.length}/${slots}` }] : [];
 }
 
 /** Linha "feito/total" que some quando completa. */
@@ -121,21 +121,21 @@ function _progressTask(pt, en, done, total, weekly = false) {
     const max = Number(total) || 0;
     if (!max || cur >= max) return [];
     const fmt = (n) => n.toLocaleString(window.isEn ? "en-US" : "pt-BR");
-    return [{ text: _say(pt, en), meta: `${fmt(cur)}/${fmt(max)}`, weekly }];
+    return [{ key: pt, text: _say(pt, en), meta: `${fmt(cur)}/${fmt(max)}`, weekly }];
 }
 
 const NOTE_TASKS = {
     genshin(info) {
         const tasks = _progressTask("Comissões", "Commissions", info.completed_commissions, info.max_commissions);
         if (!tasks.length && info.max_commissions && info.claimed_commission_reward === false) {
-            tasks.push({ text: _say("Resgatar bônus da Katheryne", "Claim Katheryne's bonus") });
+            tasks.push({ key: "katheryne", text: _say("Resgatar bônus da Katheryne", "Claim Katheryne's bonus") });
         }
         tasks.push(..._expeditionTasks(info, info.max_expeditions));
         if (info.transformer_available && Number(info.transformer_seconds) <= 0) {
-            tasks.push({ text: _say("Transformador Paramétrico pronto", "Parametric Transformer ready"), weekly: true });
+            tasks.push({ key: "transformer", text: _say("Transformador Paramétrico pronto", "Parametric Transformer ready"), weekly: true });
         }
         if (info.max_realm_currency && info.current_realm_currency / info.max_realm_currency >= 0.9) {
-            tasks.push({ urgent: true, text: _say("Moedas do Bule quase cheias", "Teapot currency nearly full"), meta: `${info.current_realm_currency}/${info.max_realm_currency}` });
+            tasks.push({ key: "teapot", urgent: true, text: _say("Moedas do Bule quase cheias", "Teapot currency nearly full"), meta: `${info.current_realm_currency}/${info.max_realm_currency}` });
         }
         const bosses = Number(info.max_resin_discounts) || 0;
         tasks.push(..._progressTask("Chefes semanais", "Weekly bosses", bosses - (Number(info.remaining_resin_discounts) || 0), bosses, true));
@@ -146,7 +146,7 @@ const NOTE_TASKS = {
         return [
             ..._progressTask("Treino diário", "Daily training", info.current_train_score, info.max_train_score),
             ..._expeditionTasks(info, info.total_expedition_num),
-            ...(info.is_reserve_stamina_full ? [{ urgent: true, text: _say("Reserva de Poder cheia", "Power reserve full") }] : []),
+            ...(info.is_reserve_stamina_full ? [{ key: "reserve", urgent: true, text: _say("Reserva de Poder cheia", "Power reserve full") }] : []),
             ..._progressTask("Eco da Guerra", "Echo of War", echoes - (Number(info.remaining_weekly_discounts) || 0), echoes, true),
             ..._progressTask("Universo Simulado / Divergente", "Simulated / Divergent Universe", info.current_rogue_score, info.max_rogue_score, true),
         ];
@@ -154,10 +154,10 @@ const NOTE_TASKS = {
     zzz(info) {
         const store = String(info.video_store_state || "").toUpperCase();
         const tasks = _progressTask("Engajamento", "Engagement", info.engagement, info.max_engagement);
-        if (info.scratch_card_completed === false) tasks.push({ text: _say("Raspadinha", "Scratch card") });
-        if (info.coffee_state === "available") tasks.push({ text: _say("Café diário", "Daily coffee"), meta: "+60" });
-        if (store.includes("DONE") || store.includes("REVENUE_AVAILABLE")) tasks.push({ text: _say("Receita da Locadora", "Video store revenue") });
-        else if (/SALESTATENO|WAITING_TO_OPEN|CLOSED/.test(store)) tasks.push({ text: _say("Abrir a Locadora", "Open the video store") });
+        if (info.scratch_card_completed === false) tasks.push({ key: "scratch", text: _say("Raspadinha", "Scratch card") });
+        if (info.coffee_state === "available") tasks.push({ key: "coffee", text: _say("Café diário", "Daily coffee"), meta: "+60" });
+        if (store.includes("DONE") || store.includes("REVENUE_AVAILABLE")) tasks.push({ key: "store", text: _say("Receita da Locadora", "Video store revenue") });
+        else if (/SALESTATENO|WAITING_TO_OPEN|CLOSED/.test(store)) tasks.push({ key: "store", text: _say("Abrir a Locadora", "Open the video store") });
         tasks.push(..._progressTask("Cavidade Zero", "Hollow Zero", info.hollow_zero_bounty_current, info.hollow_zero_bounty_max, true));
         return tasks;
     },
@@ -167,14 +167,15 @@ function _modeName(name) {
     return window.formatEndgameModeName?.(name) || name;
 }
 
-/** Pendências abertas de um jogo, da mais urgente para a semanal. A coluna do Início e o contador do HUD usam esta lista. */
-function collectPending(game) {
+/** Pendências do dia de um jogo, da mais urgente para a semanal, com as já marcadas em `done`. */
+function _dayTasks(game) {
     const info = _notes?.[game]?.extra_info;
     const tasks = info ? NOTE_TASKS[game](info) : [];
     (_radar?.items || []).forEach((mode) => {
         const left = Date.parse(mode.reset_at) - Date.now();
         if (mode.game_id !== game || mode.status === "completed" || !(left > 0 && left < PENDING_MODE_MS)) return;
         tasks.push({
+            key: `mode-${mode.id}`,
             text: _modeName(mode.name),
             meta: _shortTime(left),
             urgent: left < URGENT_MS,
@@ -182,7 +183,55 @@ function collectPending(game) {
         });
     });
     const rank = (task) => (task.urgent ? 0 : task.weekly ? 2 : 1);
-    return tasks.sort((a, b) => rank(a) - rank(b));
+    const { done } = window.DayStamp.readDay(game);
+    return tasks.sort((a, b) => rank(a) - rank(b)).map((task) => ({ ...task, done: done.includes(task.key) }));
+}
+
+/** Pendências abertas. A coluna do Início e o contador do HUD usam esta lista. */
+function collectPending(game) {
+    return _dayTasks(game).filter((task) => !task.done);
+}
+
+function _taskRow(game, task) {
+    const li = document.createElement("li");
+    li.className = `day-task${task.urgent ? " is-urgent" : ""}${task.modeId ? " is-link" : ""}${task.done ? " is-done" : ""}`;
+    li.innerHTML = `<span class="day-task-box" role="checkbox" tabindex="0" aria-checked="${Boolean(task.done)}" aria-label="${escapeHtml(task.text)}"></span>`
+        + `<span class="day-task-text">${escapeHtml(task.text)}</span>`
+        + (task.weekly ? `<span class="day-task-scope">${_say("semanal", "weekly")}</span>` : "")
+        + (task.meta ? `<span class="day-task-meta">${escapeHtml(task.meta)}</span>` : "");
+    const box = li.querySelector(".day-task-box");
+    const toggle = (e) => {
+        e.stopPropagation();
+        _setTaskDone(game, task, !task.done, li);
+    };
+    box.addEventListener("click", toggle);
+    box.addEventListener("keydown", (e) => {
+        if (e.key !== " " && e.key !== "Enter") return;
+        e.preventDefault();
+        toggle(e);
+    });
+    if (task.modeId) {
+        const link = li.querySelector(".day-task-text");
+        const open = () => window.navigateToEndgameMode?.(game, task.modeId);
+        link.tabIndex = 0;
+        link.setAttribute("role", "button");
+        li.addEventListener("click", open);
+        link.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
+    }
+    return li;
+}
+
+/** Marca à mão uma pendência que a HoYoLAB ainda não atualizou. Vale até o reset diário. */
+async function _setTaskDone(game, task, done, row) {
+    const day = window.DayStamp.readDay(game);
+    const keys = day.done.filter((key) => key !== task.key);
+    window.DayStamp.writeDay(game, done ? { done: [...keys, task.key] } : { done: keys, closed: false });
+    if (done) {
+        window.DayStamp.offerUndo(task.text, () => _setTaskDone(game, task, false));
+        await window.DayStamp.stampRow(row);
+    }
+    _renderFarm(game);
+    renderDayBoard();
 }
 
 function _renderTasks(game, tasks) {
@@ -192,21 +241,7 @@ function _renderTasks(game, tasks) {
         list.innerHTML = `<li class="day-task is-empty">${_notes ? _say("Nada pendente", "Nothing pending") : _say("Sem notas diárias", "No daily notes")}</li>`;
         return;
     }
-    list.replaceChildren(...tasks.map((task) => {
-        const li = document.createElement("li");
-        li.className = `day-task${task.urgent ? " is-urgent" : ""}${task.modeId ? " is-link" : ""}`;
-        li.innerHTML = `<span class="day-task-box" aria-hidden="true"></span><span class="day-task-text">${escapeHtml(task.text)}</span>`
-            + (task.weekly ? `<span class="day-task-scope">${_say("semanal", "weekly")}</span>` : "")
-            + (task.meta ? `<span class="day-task-meta">${escapeHtml(task.meta)}</span>` : "");
-        if (task.modeId) {
-            li.tabIndex = 0;
-            li.setAttribute("role", "button");
-            const open = () => window.navigateToEndgameMode?.(game, task.modeId);
-            li.addEventListener("click", open);
-            li.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
-        }
-        return li;
-    }));
+    list.replaceChildren(...tasks.map((task) => _taskRow(game, task)));
 }
 
 // ==========================================================================
@@ -240,21 +275,37 @@ function _renderFarm(game) {
     const open = steps.filter((step) => !step.completed);
     const done = steps.filter((step) => step.completed);
     const rest = [...open.slice(FARM_FIRST_LEVEL), ...done];
+    const doneTasks = _dayTasks(game).filter((task) => task.done);
+    const doneCount = done.length + doneTasks.length;
     const empty = steps.length ? _say("Roteiro de hoje concluído", "Today's plan is done") : _say("Nenhum farm para hoje", "Nothing to farm today");
     first.innerHTML = open.slice(0, FARM_FIRST_LEVEL).map((step) => _farmStepHtml(game, step)).join("")
         || `<li class="day-task is-empty">${empty}</li>`;
-    _byId(`day-farm-rest-${game}`).innerHTML = rest.map((step) => _farmStepHtml(game, step)).join("");
+    const restList = _byId(`day-farm-rest-${game}`);
+    restList.innerHTML = rest.map((step) => _farmStepHtml(game, step)).join("");
+    restList.append(...doneTasks.map((task) => _taskRow(game, task)));
     const parts = [];
     if (open.length > FARM_FIRST_LEVEL) parts.push(_say(`+${open.length - FARM_FIRST_LEVEL} de farm`, `+${open.length - FARM_FIRST_LEVEL} farm`));
-    if (done.length) parts.push(_say(`${done.length} feito${done.length > 1 ? "s" : ""}`, `${done.length} done`));
+    if (doneCount) parts.push(_say(`${doneCount} feito${doneCount > 1 ? "s" : ""}`, `${doneCount} done`));
     _setText(`day-more-label-${game}`, parts.join(" · ") || _say("Contadores do dia", "Daily counters"));
+}
+
+function _paintFarm(game) {
+    _renderFarm(game);
+    renderDayBoard();
 }
 
 async function _toggleFarmStep(game, taskId, completed) {
     const step = _orders[game]?.tasks?.find((item) => item.id === taskId);
     if (!step) return;
     step.completed = completed;
-    _renderFarm(game);
+    if (completed) {
+        const row = document.querySelector(`#day-col-${game} .day-step[data-task-id="${CSS.escape(taskId)}"]`);
+        window.DayStamp.offerUndo(window.formatCharacterName?.(step.target_character) || step.target_character, () => _toggleFarmStep(game, taskId, false));
+        window.DayStamp.stampRow(row).then(() => _paintFarm(game));
+    } else {
+        window.DayStamp.writeDay(game, { closed: false });
+        _paintFarm(game);
+    }
     try {
         const res = await fetch("/api/farm/order-of-day/toggle-step", {
             method: "POST",
@@ -262,10 +313,12 @@ async function _toggleFarmStep(game, taskId, completed) {
             body: JSON.stringify({ game_id: game, task_id: taskId, completed }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        window.StageCast?.refresh();
     } catch (err) {
         console.error("Erro ao salvar etapa de farm:", err);
         step.completed = !completed;
-        _renderFarm(game);
+        if (completed) window.DayStamp.writeDay(game, { closed: false });
+        _paintFarm(game);
         showToast(_say("A etapa não foi salva.", "The step was not saved."), "error", {
             label: window.t("btn_try_again"),
             onClick: () => _toggleFarmStep(game, taskId, completed),
@@ -282,7 +335,7 @@ async function _loadFarmOrder(game) {
         console.error(`Erro ao carregar o farm do dia (${game}):`, err);
         _orders[game] = { failed: true };
     }
-    _renderFarm(game);
+    _paintFarm(game);
 }
 
 /** Sem jogo, recarrega o farm das três colunas. */
@@ -316,6 +369,36 @@ function _renderCount(id, count) {
     el.textContent = count;
 }
 
+/** Dia fechado: nada pendente e nenhum passo aberto cabe na energia de agora. Vale até o reset diário. */
+function _isDayClosed(game, energy, tasks) {
+    if (window.DayStamp.readDay(game).closed) return true;
+    const steps = _orders[game]?.tasks;
+    if (!_radar || !_notes?.[game]?.extra_info || !energy || energy.isFull || !steps || tasks.length) return false;
+    const fits = steps.some((step) => !step.completed && step.available_now
+        && step.cost_energy / Math.max(1, step.runs) <= energy.current);
+    if (!fits) window.DayStamp.writeDay(game, { closed: true });
+    return !fits;
+}
+
+function _renderDaySeal(game, closed) {
+    const col = _byId(`day-col-${game}`);
+    if (!col) return;
+    const wasClosed = col.classList.contains("is-closed");
+    col.classList.toggle("is-closed", closed);
+    let seal = col.querySelector(".day-seal");
+    if (!closed) {
+        seal?.remove();
+        return;
+    }
+    if (!seal) {
+        seal = document.createElement("strong");
+        seal.className = "day-seal";
+        col.append(seal);
+    }
+    seal.textContent = _say("Dia fechado", "Day cleared");
+    seal.classList.toggle("is-hit", !wasClosed);
+}
+
 function _renderColumn(game) {
     const energy = energyState(game, _notes?.[game]);
     const tasks = collectPending(game);
@@ -330,7 +413,9 @@ function _renderColumn(game) {
         _setText(`day-reset-time-${game}`, reset ? _shortTime(reset.at - Date.now()) : "—");
     }
     _renderHud(game, energy, tasks);
-    return _urgency(energy, tasks);
+    const closed = _isDayClosed(game, energy, tasks);
+    _renderDaySeal(game, closed);
+    return closed ? -1 : _urgency(energy, tasks);
 }
 
 function renderDayBoard() {

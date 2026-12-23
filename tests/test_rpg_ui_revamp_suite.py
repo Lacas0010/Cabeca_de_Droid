@@ -17,7 +17,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
     TYPE_SCALE_FILES = ("style.css", "css/rpg_revamp.css", "css/rpg_motion.css", "css/endgame_strategy.css", "css/gacha.css",
                         "js/modules/stage_header.js", "js/modules/farming.js", "js/modules/gear_queue.js",
                         "js/modules/account_timeline.js", "js/modules/build_comparator.js", "js/modules/gacha_sim.js",
-                        "js/modules/gacha_plan.js")
+                        "js/modules/gacha_plan.js", "js/modules/home_now.js", "js/modules/stage_cast.js",
+                        "js/modules/shortcuts.js", "js/modules/completion_stamp.js", "js/modules/quick_search.js")
 
     @staticmethod
     def _own_sources():
@@ -244,8 +245,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
 
-        self.assertIn("css/rpg_motion.css?v=2.12", html)
-        self.assertIn("css/rpg_revamp.css?v=6.7", html)
+        self.assertIn("css/rpg_motion.css?v=2.13", html)
+        self.assertIn("css/rpg_revamp.css?v=6.8", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -279,7 +280,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             self.assertIn(fn, ui_motion)
 
         app_js = (STATIC_DIR / "js" / "app.js").read_text(encoding="utf-8")
-        self.assertIn('import "./modules/ui_motion.js?v=2.4";', app_js)
+        self.assertIn('import "./modules/ui_motion.js?v=2.5";', app_js)
 
         comp_js = (MODULES_DIR / "build_comparator.js").read_text(encoding="utf-8")
         self.assertIn("meta-radar-player-poly", comp_js)
@@ -606,6 +607,61 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         history = next(line for line in read["quick_search"].splitlines() if 'tab: "history"' in line)
         self.assertIn("estatisticas", gaps)
         self.assertIn("linha do tempo", history)
+
+    def test_portrait_morphs_into_the_stage(self):
+        """UX-20: elemento compartilhado só no card clicado, 240ms, com saída limpa sem movimento."""
+        motion_js = (MODULES_DIR / "ui_motion.js").read_text(encoding="utf-8")
+        body = motion_js[motion_js.index("function morphElement"):motion_js.index("function syncQuickSearchHighlight")]
+        self.assertLess(body.index("isReducedMotion()"), body.index("startViewTransition(() =>"))
+        self.assertIn("!_isOnScreen(fromEl)", body)
+        self.assertEqual(body.count('viewTransitionName = "char-portrait"'), 2)
+        self.assertEqual(body.count('viewTransitionName = ""'), 2)
+        for path in self._own_sources():
+            if path.name != "ui_motion.js":
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"viewTransitionName|view-transition-name", path.name)
+        css = (CSS_DIR / "rpg_motion.css").read_text(encoding="utf-8")
+        group = re.search(r"::view-transition-group\(char-portrait\) \{([^}]*)\}", css).group(1)
+        self.assertIn("animation-duration: 240ms", group)
+        self.assertIn("returnInspectorToCard", (MODULES_DIR / "roster.js").read_text(encoding="utf-8"))
+
+    def test_single_key_shortcuts_are_locked_while_typing_or_under_layers(self):
+        """UX-21."""
+        js = (MODULES_DIR / "shortcuts.js").read_text(encoding="utf-8")
+        for selector in ("input", "textarea", "select", "[contenteditable]", "sakuga-input"):
+            self.assertIn(selector, re.search(r'EDITABLE = "([^"]+)"', js).group(1))
+        for layer in (".build-inspector.open", ".quick-search-overlay.open", ".hud-mobile-drawer.open", ".modal-overlay",
+                      ".pin-lock-overlay", ".wish-modal-overlay"):
+            self.assertIn(layer, js)
+        self.assertLess(js.index("_isTyping(e) || _hasOpenLayer()"), js.index("_runShortcut(e.key.toLowerCase())"))
+        search = (MODULES_DIR / "quick_search.js").read_text(encoding="utf-8")
+        for title in ("Sincronizar ${label}", "Criar snapshot", "Exportar card ${item.title}"):
+            self.assertIn(title, search)
+
+    def test_stage_cast_is_faint_clickable_and_desktop_only(self):
+        """UX-22."""
+        soup = BeautifulSoup((STATIC_DIR / "index.html").read_text(encoding="utf-8"), "html.parser")
+        self.assertIsNotNone(soup.select_one("#stage-header .stage-art > #stage-cast-img"))
+        self.assertTrue(soup.select_one("#stage-header .stage-tabs > #stage-cast").has_attr("hidden"))
+        css = (CSS_DIR / "rpg_revamp.css").read_text(encoding="utf-8")
+        art = re.search(r"\n\.stage-cast-img \{([^}]*)\}", css).group(1)
+        self.assertLessEqual(float(re.search(r"opacity: ([\d.]+)", art).group(1)), 0.25)
+        self.assertIn("width: 33%", art)
+        self.assertIn("mask-image", art)
+        self.assertRegex(css, r"\.stage-art\.has-cast \.stage-cast-img,\s*\.stage-cast \{\s*display: none;")
+
+    def test_completion_stamp_and_closed_day(self):
+        """UX-23: carimbo de 160ms, recolhimento dentro do teto, Desfazer de 5s e selo até o reset."""
+        js = (MODULES_DIR / "completion_stamp.js").read_text(encoding="utf-8")
+        stamp, collapse = (int(re.search(rf"{name} = (\d+)", js).group(1)) for name in ("STAMP_MS", "COLLAPSE_MS"))
+        self.assertEqual(stamp, 160)
+        self.assertLessEqual(stamp + collapse, 260)
+        self.assertIn("isReducedMotion", js)
+        self.assertIn("seconds: 5", js)
+        self.assertIn("daily_reset_at", js)
+        self.assertNotRegex(js, r"new Audio|\.play\(")
+        home = (MODULES_DIR / "home_now.js").read_text(encoding="utf-8")
+        self.assertIn('"Dia fechado"', home)
+        self.assertIn("DayStamp.stampRow", (MODULES_DIR / "farming.js").read_text(encoding="utf-8"))
 
     def test_gallery_filters_in_one_row_and_piece_bars(self):
         soup = BeautifulSoup((STATIC_DIR / "index.html").read_text(encoding="utf-8"), "html.parser")

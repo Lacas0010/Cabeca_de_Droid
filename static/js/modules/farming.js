@@ -28,7 +28,8 @@ function _renderDomainRow(domain) {
         ? `<b>${domain.runs}×</b> ${domain.runs * domain.cost_per_run}`
         : (domain.open_today ? `${domain.cost_per_run} ${_say("cada", "each")}` : _say("fechado hoje", "closed today"));
     return `
-        <li class="farm-domain-row ${domain.runs ? "is-fit" : ""} ${domain.open_today ? "" : "is-closed"}">
+        <li class="farm-domain-row ${domain.completed ? "is-done" : (domain.runs ? "is-fit" : "")} ${domain.open_today ? "" : "is-closed"}" data-domain-task="${escapeHtml(domain.task_id)}">
+            <sakuga-checkbox class="farm-domain-cb" ${domain.completed ? "checked" : ""} aria-label="${escapeHtml(_say(`Marcar ${domain.title} como feito`, `Mark ${domain.title} as done`))}"></sakuga-checkbox>
             <div class="farm-domain-id">
                 <strong>${escapeHtml(domain.title)}</strong>
                 ${domain.material ? `<span>${escapeHtml(gameName(domain.material))}</span>` : ""}
@@ -40,6 +41,7 @@ function _renderDomainRow(domain) {
 
 function _renderDomainPlan(gameId, plan) {
     const domains = plan?.domains || [];
+    const done = domains.filter((d) => d.completed);
     const runs = domains.reduce((sum, d) => sum + d.runs, 0);
     const energy = plan?.energy;
     const icon = typeof window.renderResourceIcon === "function" ? window.renderResourceIcon(gameId, "energy", { size: 16 }) : "";
@@ -53,7 +55,40 @@ function _renderDomainPlan(gameId, plan) {
             ${energy ? `<strong>${icon} ${energy.current}/${energy.max}</strong><span class="farm-energy-track" aria-hidden="true"><span style="--fill:${Math.min(1, energy.current / energy.max).toFixed(3)}"></span></span>` : ""}
             <span>${fits}</span>
         </div>
-        <ul class="farm-domain-list">${domains.map(_renderDomainRow).join("")}</ul>`;
+        <ul class="farm-domain-list">${domains.filter((d) => !d.completed).map(_renderDomainRow).join("")
+            || `<li class="farm-domain-empty">${_say("Todos os domínios marcados como feitos hoje.", "Every domain is marked as done today.")}</li>`}</ul>
+        ${done.length ? `<details class="farm-domain-done"><summary>${_say(`${done.length} feito${done.length > 1 ? "s" : ""} hoje`, `${done.length} done today`)}</summary><ul class="farm-domain-list">${done.map(_renderDomainRow).join("")}</ul></details>` : ""}`;
+}
+
+/** Marca o domínio como feito no banco (mesma tabela da Ordem de Farm) e redesenha a lista. */
+async function _toggleDomain(gameId, plan, taskId, completed, domainsEl) {
+    const domain = plan.domains.find((d) => d.task_id === taskId);
+    if (!domain) return;
+    const paint = () => { domainsEl.innerHTML = _renderDomainPlan(gameId, plan); };
+    domain.completed = completed;
+    if (completed) {
+        window.DayStamp.offerUndo(domain.title, () => _toggleDomain(gameId, plan, taskId, false, domainsEl));
+        const row = [...domainsEl.querySelectorAll("[data-domain-task]")].find((el) => el.dataset.domainTask === taskId);
+        window.DayStamp.stampRow(row).then(paint);
+    } else {
+        paint();
+    }
+    try {
+        const res = await fetch("/api/farm/order-of-day/toggle-step", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ game_id: gameId, task_id: taskId, completed }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+        console.error("Erro ao salvar domínio de farm:", err);
+        domain.completed = !completed;
+        paint();
+        showToast(_say("O domínio não foi salvo.", "The domain was not saved."), "error", {
+            label: window.t("btn_try_again"),
+            onClick: () => _toggleDomain(gameId, plan, taskId, completed, domainsEl),
+        });
+    }
 }
 
 function _renderFocusNotice(gameId, focus, total) {
@@ -96,7 +131,7 @@ function _renderFarmListToolbar(gameId, plan) {
     `;
 }
 
-function _setupFarmList(list, isEn) {
+function _setupFarmList(list, isEn, gameId, plan) {
     if (!list) return;
     const domainsEl = list.querySelector(".farm-list-domains");
     const rowsEl = list.querySelector(".farm-list-rows");
@@ -186,6 +221,10 @@ function _setupFarmList(list, isEn) {
     domainsEl.addEventListener("click", (e) => {
         const who = e.target.closest("[data-farm-open]");
         if (who) openCharacter(who.dataset.farmOpen);
+    });
+    domainsEl.addEventListener("change", (e) => {
+        const cb = e.target.closest(".farm-domain-cb");
+        if (cb) _toggleDomain(gameId, plan, cb.closest("[data-domain-task]").dataset.domainTask, cb.checked, domainsEl);
     });
     domainsEl.addEventListener("keydown", (e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
@@ -699,7 +738,7 @@ function formatFarmingNote(noteStr) {
             }
 
             body.innerHTML = html;
-            _setupFarmList(body.querySelector(".farm-list"), isEn);
+            _setupFarmList(body.querySelector(".farm-list"), isEn, gameId, data.domain_plan);
             body.querySelectorAll("[data-farm-focus]").forEach(btn => btn.addEventListener("click", () => {
                 const action = btn.dataset.farmFocus;
                 if (action === "pick") {

@@ -27,6 +27,8 @@ class FarmBeneficiary(BaseModel):
 
 
 class FarmDomain(BaseModel):
+    task_id: str = Field(default="", description="Chave da linha em daily_farm_tasks_completed, igual em PT e EN")
+    completed: bool = Field(default=False, description="Marcado como feito hoje; volta a falso no reset diário")
     kind: str = Field(description="'talent', 'boss' ou 'relic'")
     title: str = Field(description="Local onde a energia é gasta")
     material: str = Field(default="", description="Material ou conjunto que cai no domínio")

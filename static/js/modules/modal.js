@@ -120,7 +120,7 @@ function showToast(message, type = "info", action = null) {
     const toastRoot = sakugaToast?.shadowRoot;
     toastRoot?.querySelector(".ic path")?.setAttribute("d", TOAST_ICONS[type === "warning" ? "error" : type] || TOAST_ICONS.info);
     toastRoot?.querySelector("[part=action]")?.remove();
-    sakugaToast?.setAttribute("duration", action ? "8" : "3");
+    sakugaToast?.setAttribute("duration", action ? String(action.seconds || 8) : "3");
     if (toastRoot && action) {
         const btn = document.createElement("button");
         btn.type = "button";

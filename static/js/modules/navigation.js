@@ -187,6 +187,34 @@ function setupSyncScopePopovers() {
     }
 }
 
+/** Card do personagem na Galeria do jogo, ou null. */
+function findRosterCard(gameId, name) {
+    return [...document.querySelectorAll(`#gallery-${gameId} .char-card`)].find(card => card.getAttribute("aria-label") === name) || null;
+}
+
+/** Fecha pelo gesto do jogador: o palco volta para o retrato do personagem na Galeria. */
+function returnInspectorToCard() {
+    const inspector = document.getElementById("build-inspector");
+    if (!inspector?.classList.contains("open") || inspector.dataset.closing) return;
+    const card = findRosterCard(window.currentInspectorGameId, window.currentInspectorChar?.name);
+    const portrait = card?.offsetParent && card.querySelector(".char-avatar, .char-list-avatar");
+    if (!portrait || !window.UiMotion) {
+        closeInspector();
+        return;
+    }
+    window._inspectorReturnFocus = card;
+    inspector.dataset.closing = "true";
+    window.UiMotion.morphElement(
+        inspector.querySelector(".inspector-splash-clip"),
+        () => portrait,
+        window.UiMotion.getElementAccentColor(window.currentInspectorChar?.element),
+        () => {
+            delete inspector.dataset.closing;
+            closeInspector();
+        },
+    );
+}
+
 function closeInspector() {
     try {
         const inspector = document.getElementById("build-inspector");
@@ -649,6 +677,7 @@ function activateGameSubview(gameId, targetView) {
 // Exposição explícita para compatibilidade com handlers inline HTML e outros módulos
 window.activateGameSubview = activateGameSubview;
 window.closeInspector = closeInspector;
+window.returnInspectorToCard = returnInspectorToCard;
 window.setupSidebarToggle = setupSidebarToggle;
 window.setupTabSwitching = setupTabSwitching;
 window.setGlobalGame = setGlobalGame;

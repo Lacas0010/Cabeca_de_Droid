@@ -401,6 +401,64 @@
 }
 
 /* ==========================================================================
+   4.1 RETRATO DA GALERIA → PALCO DO INSPETOR (elemento compartilhado)
+   ========================================================================== */
+/* O inspetor precisa estar opaco na captura final; o fade próprio dele fica fora desta troca */
+html.is-morphing .build-inspector {
+    transition: none;
+}
+
+::view-transition-group(char-portrait) {
+    overflow: hidden;
+    background: var(--morph-color, var(--game-accent));
+    clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+    animation-duration: 240ms;
+    animation-timing-function: var(--motion-ease-snap);
+}
+
+::view-transition-old(char-portrait),
+::view-transition-new(char-portrait) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+    animation-duration: 240ms;
+}
+
+/* ==========================================================================
+   4.2 CARIMBO DE CONCLUSÃO
+   ========================================================================== */
+.done-stamp {
+    animation: rpgStampHit 160ms var(--motion-ease-snap) both;
+}
+
+.day-seal.is-hit {
+    animation: rpgSealHit 160ms var(--motion-ease-snap) both;
+}
+
+@keyframes rpgStampHit {
+    from {
+        opacity: 0;
+        transform: translate3d(-50%, -50%, 0) rotate(-9deg) scale(1.9);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(-50%, -50%, 0) rotate(-9deg) scale(1);
+    }
+}
+
+@keyframes rpgSealHit {
+    from {
+        opacity: 0;
+        transform: translate3d(-50%, -50%, 0) rotate(-8deg) scale(1.7);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(-50%, -50%, 0) rotate(-8deg) scale(1);
+    }
+}
+
+/* ==========================================================================
    5. SMART CAPPED STAGGER (delay + animation <= 260ms)
    ========================================================================== */
 .rpg-stagger-item {
