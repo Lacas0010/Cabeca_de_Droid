@@ -4,26 +4,26 @@
 
 // Importação ordenada dos módulos desacoplados
 import "./modules/html_safe.js?v=1.0";
-import "./modules/i18n.js?v=45.1";
+import "./modules/i18n.js?v=45.2";
 import "./modules/ui_motion.js?v=2.4";
 import "./modules/i18n_texts.js?v=1.0";
 import "./modules/canvas_kit.js?v=1.0";
 import "./modules/api_client.js?v=32.3";
 import "./modules/modal.js?v=25.3";
-import "./modules/navigation.js?v=31.0";
+import "./modules/navigation.js?v=31.1";
 import "./modules/stage_header.js?v=1.0";
-import "./modules/home_now.js?v=1.0";
-import "./modules/config_manager.js?v=29.4";
-import "./modules/sync_manager.js?v=31.4";
-import "./modules/endgame.js?v=37.0";
+import "./modules/home_now.js?v=1.1";
+import "./modules/config_manager.js?v=29.5";
+import "./modules/sync_manager.js?v=31.5";
+import "./modules/endgame.js?v=37.1";
 import "./modules/roster.js?v=39.6";
 import "./modules/roster_charts.js?v=1.1";
 import "./modules/card_exporter.js?v=5.4";
 import "./modules/build_comparator.js?v=40.9";
 import "./modules/team_builder.js?v=1.2";
-import "./modules/farming.js?v=34.8";
+import "./modules/farming.js?v=34.9";
 import "./modules/updater_ui.js?v=3.0";
-import "./modules/quick_search.js?v=3.1";
+import "./modules/quick_search.js?v=3.2";
 
 // Módulos pesados carregados sob demanda via import() dinâmico:
 // endgame_analytics.js, endgame_tools.js e endgame_card_exporter.js carregados sob demanda na aba 03 Endgame

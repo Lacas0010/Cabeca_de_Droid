@@ -124,7 +124,6 @@ function setupSidebarToggle() {
     if (sidebarOverlay) sidebarOverlay.addEventListener("click", closeMobileHudDrawer);
 
     setupSyncScopePopovers();
-    setupHomeQuickJumpCards();
     setupUiMotionPreference();
 }
 
@@ -186,19 +185,6 @@ function setupSyncScopePopovers() {
         window.addEventListener("resize", closeAllPopovers, { passive: true });
         window.addEventListener("scroll", closeAllPopovers, { capture: true, passive: true });
     }
-}
-
-function setupHomeQuickJumpCards() {
-    document.querySelectorAll(".energy-box.is-clickable[data-game], .overview-card.game-card.is-clickable[data-game]").forEach(card => {
-        if (card.dataset.jumpBound === "true") return;
-        card.dataset.jumpBound = "true";
-        card.addEventListener("click", () => {
-            const gameId = card.getAttribute("data-game");
-            if (!VALID_GAMES.includes(gameId)) return;
-            setGlobalGame(gameId, { animate: true });
-            navigateToHudTab("characters", { gameId, subview: "gallery" });
-        });
-    });
 }
 
 function closeInspector() {
@@ -466,16 +452,8 @@ function navigateToHudTab(hudTab, opts = {}) {
             activePane = _setActiveTabPane("tab-home");
             _syncLegacyNavBtn("home");
             _setHudNavActive("home");
-            if (window.loadDailyFarmOrder) window.loadDailyFarmOrder(window.currentFarmOrderGame || gameId || "genshin");
+            if (window.loadDailyFarmOrder) window.loadDailyFarmOrder();
             if (window.loadAccountsManagement) window.loadAccountsManagement();
-            if (window._dirtyLangTabs?.homeBriefing && typeof window.loadMorningBriefing === "function") {
-                window._dirtyLangTabs.homeBriefing = false;
-                window.loadMorningBriefing();
-            }
-            if (window._dirtyLangTabs?.homeRadar && typeof window.loadHomeResetRadar === "function") {
-                window._dirtyLangTabs.homeRadar = false;
-                window.loadHomeResetRadar(true);
-            }
         } else if (hudTab === "characters") {
             activePane = _activateCharactersTab(gameId, opts.subview || window.activeCharactersSub);
         } else if (hudTab === "endgame") {

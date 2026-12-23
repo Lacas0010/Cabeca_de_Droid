@@ -166,12 +166,10 @@ class TestDailyNotesSuite(unittest.TestCase):
         self.assertIn("function renderDailyNotesPills", sync_js)
         self.assertIn("function formatEnergyFullAt", sync_js)
         self.assertIn("daily-notes-slot-", sync_js)
-        self.assertIn("energy-full-at", sync_js)
         self.assertIn("REVENUE_AVAILABLE", sync_js)
         self.assertIn("WAITING_TO_OPEN", sync_js)
 
         style_css = (ROOT_DIR / "static" / "style.css").read_text(encoding="utf-8")
-        self.assertIn(".energy-full-at", style_css)
         self.assertIn(".dn-pill", style_css)
         self.assertIn(".dn-pill.dn-alert", style_css)
         self.assertIn(".dn-pill.dn-done", style_css)

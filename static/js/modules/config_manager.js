@@ -401,7 +401,6 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
 
         // 1. Atualiza a Barra Rápida de Seleção de Perfis (Home)
         const quickSelect = document.getElementById("quick-profile-select");
-        const quickInfo = document.getElementById("quick-profile-info");
         
         if (quickSelect) {
             quickSelect.innerHTML = "";
@@ -435,15 +434,6 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
                     }
                 });
             }
-        }
-
-        if (quickInfo) {
-            const count = accounts.length;
-            const profilesStr = isEn ? `${count} profile${count > 1 ? 's' : ''} registered` : `${count} perfil${count > 1 ? 's' : ''} registrado${count > 1 ? 's' : ''}`;
-            const syncPrompt = isEn ? "Sync your cookies in the vault to import accounts" : "Sincronize seus cookies no cofre para importar contas";
-            quickInfo.innerHTML = count > 0 
-                ? `<span style="display: inline-flex; align-items: center; gap: 6px;"><i class="fa-solid fa-check-circle" style="color: #34d399;"></i> ${profilesStr}</span>`
-                : `<span style="color: #94a3b8;"><i class="fa-solid fa-circle-info"></i> ${syncPrompt}</span>`;
         }
 
         // 2. Atualiza a Lista de Perfis no Painel de Configurações

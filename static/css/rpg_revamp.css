@@ -257,6 +257,8 @@ body {
 }
 
 sakuga-button.hud-game-btn::part(button) {
+    position: relative;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -284,7 +286,71 @@ sakuga-button.hud-game-btn:hover::part(button) {
 sakuga-button.hud-game-btn.active::part(button) {
     background: var(--rpg-surface-2);
     color: #F2F4F8;
-    box-shadow: inset 0 -2px 0 var(--game-accent);
+    border-color: var(--game-accent-border);
+}
+
+/* HUD vivo: 3px de energia na base do botão e contador de pendências */
+.hud-energy {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    overflow: hidden;
+    background: var(--rpg-border);
+}
+
+.hud-energy-fill,
+.day-energy-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #C5CAD4;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.24s ease;
+}
+
+.hud-energy-fill.is-high,
+.day-energy-fill.is-high {
+    background: #F5B82E;
+}
+
+.hud-energy-fill.is-full,
+.day-energy-fill.is-full {
+    background: #EF4444;
+}
+
+.hud-energy.is-cutting::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: #FFFFFF;
+    transform: translateX(-100%) skewX(-30deg);
+    animation: hud-energy-cut 0.24s ease-out both;
+}
+
+@keyframes hud-energy-cut {
+    to { transform: translateX(260%) skewX(-30deg); }
+}
+
+.hud-count,
+.day-count {
+    min-width: 16px;
+    padding: 1px 4px;
+    font-size: var(--fs-label);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    text-align: center;
+    color: #C5CAD4;
+    background: var(--rpg-surface-3);
+}
+
+.hud-count[hidden],
+.day-count[hidden] {
+    display: none;
 }
 
 .hud-skew-inner {
@@ -896,232 +962,15 @@ sakuga-button.action-btn::part(button) {
     font-style: normal;
 }
 
-/* ==========================================================================
-   01 INÍCIO — ASYMMETRIC 2-COLUMN TACTICAL LAYOUT
-   ========================================================================== */
-.home-rpg-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-    gap: 18px;
-    align-items: start;
-}
-
-.home-col-primary,
-.home-col-tactical {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-}
-
-#tab-home .energy-monitor-card,
-#tab-home #home-morning-briefing-widget,
-#tab-home #home-reset-radar-card,
-#tab-home .farm-order-card {
-    margin: 0;
-}
-
-#tab-home .overview-grid {
-    margin: 0;
-    gap: 12px;
-}
-
-.energy-box.is-clickable,
-.overview-card.game-card.is-clickable {
-    cursor: pointer;
-    transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
-}
-
-.energy-box.is-clickable:hover,
-.overview-card.game-card.is-clickable:hover {
-    transform: translateY(-2px);
-    background: var(--rpg-surface-2) !important;
-    border-color: var(--game-accent-border) !important;
-}
-
-.energy-grid.energy-strips-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 14px;
-}
-
-.energy-box.energy-strip-row {
-    background: var(--rpg-surface-2) !important;
-    border: 1px solid var(--rpg-border) !important;
-    border-top: 1px solid var(--rpg-border) !important;
-    border-radius: 0;
-    clip-path: var(--chamfer-sm);
-    padding: 12px 14px;
-    display: flex !important;
-    flex-direction: column;
-    align-items: stretch;
-    text-align: left;
-    gap: 8px;
-    /* reserva a altura final: as notas diárias chegam depois do primeiro paint */
-    min-height: 140px;
-}
-
 @media (max-width: 768px) {
-    .energy-box.energy-strip-row {
-        min-height: 232px;
-    }
-
-    .energy-strip-row .energy-daily-notes-slot {
-        min-height: 88px;
-        align-content: flex-start;
-    }
 
     /* linha própria desde o início: o texto final é maior que "Aguardando..." */
-    .energy-strip-row .energy-strip-readout {
-        flex-basis: 100%;
-        justify-content: flex-start;
-    }
 
     #hud-game-switcher {
         min-height: 46px;
     }
 }
 
-.energy-box.energy-strip-row.genshin-theme {
-    border-left-color: var(--color-genshin, #38D6FF) !important;
-}
-
-.energy-box.energy-strip-row.hsr-theme {
-    border-left-color: var(--color-hsr, #F5B82E) !important;
-}
-
-.energy-box.energy-strip-row.zzz-theme {
-    border-left-color: var(--color-zzz, #FF7A1A) !important;
-}
-
-.energy-strip-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.energy-strip-row .energy-box-header {
-    width: auto !important;
-    justify-content: flex-start;
-    padding-bottom: 0;
-}
-
-.energy-strip-readout {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    min-height: 51px;
-    align-content: center;
-}
-
-.energy-strip-row .energy-value {
-    position: static;
-    transform: none !important;
-    font-size: var(--fs-stage);
-    font-weight: 900;
-    color: #F2F4F8;
-    line-height: 1;
-    letter-spacing: -0.02em;
-}
-
-.energy-strip-row .energy-time {
-    font-size: var(--fs-label);
-    color: #9BA1AE;
-    display: inline-flex !important;
-    align-items: center;
-    gap: 6px;
-    text-align: right;
-}
-
-.energy-strip-row .energy-daily-notes-slot {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    justify-content: flex-start;
-    margin-top: 2px;
-}
-
-.energy-strip-row .dn-pill {
-    border-radius: 0;
-    clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
-    background: var(--rpg-bg) !important;
-    border-color: var(--rpg-border) !important;
-}
-
-.rpg-energy-meter {
-    width: 100%;
-    margin: 0;
-}
-
-.rpg-energy-bar-track {
-    position: relative;
-    width: 100%;
-    height: 12px;
-    background: var(--rpg-bg);
-    border: 1px solid var(--rpg-border);
-    overflow: hidden;
-    transform: skewX(-12deg);
-}
-
-.rpg-energy-bar-fill {
-    width: 100%;
-    height: 100%;
-    transform: scaleX(0);
-    transform-origin: left center;
-    background: var(--game-accent);
-}
-
-.energy-box.genshin-theme .rpg-energy-bar-fill {
-    background: var(--color-genshin, #38D6FF);
-}
-
-.energy-box.hsr-theme .rpg-energy-bar-fill {
-    background: var(--color-hsr, #F5B82E);
-}
-
-.energy-box.zzz-theme .rpg-energy-bar-fill {
-    background: var(--color-zzz, #FF7A1A);
-}
-
-.rpg-energy-bar-fill.is-full {
-    background: #22C55E !important;
-}
-
-.rpg-energy-bar-ticks {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: repeating-linear-gradient(
-        90deg,
-        transparent 0,
-        transparent calc(10% - 2px),
-        var(--rpg-bg) calc(10% - 2px),
-        var(--rpg-bg) 10%
-    );
-}
-
-.energy-box.hsr-theme .energy-resource-icon-wrap {
-    border-color: rgba(245, 184, 46, 0.45);
-    background: rgba(245, 184, 46, 0.14);
-}
-
-.energy-box.genshin-theme .energy-resource-icon-wrap {
-    border-color: rgba(56, 214, 255, 0.45);
-    background: rgba(56, 214, 255, 0.14);
-}
-
-.energy-box.zzz-theme .energy-resource-icon-wrap {
-    border-color: rgba(255, 122, 26, 0.45);
-    background: rgba(255, 122, 26, 0.14);
-}
-
-.energy-value,
 .endgame-countdown-value,
 .gacha-gauge-val,
 .ins-roster-counter,
@@ -1614,46 +1463,12 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 /* ==========================================================================
    PHASE 2 — DEEP COMPONENT REDESIGN (HOME, PERSONAGENS, INSPECTOR & RADAR)
    ========================================================================== */
-#tab-home .overview-card.game-card {
-    border-radius: 0 !important;
-    clip-path: var(--rpg-cut-md);
-    background: var(--rpg-surface) !important;
-    border: 1px solid var(--rpg-border) !important;
-    border-left-width: 4px !important;
-    padding: 14px 16px;
-    gap: 12px;
-    position: relative;
-}
 
-#tab-home .overview-card.game-card.zzz-theme { border-left-color: var(--color-zzz) !important; }
-#tab-home .overview-card.game-card.genshin-theme { border-left-color: var(--color-genshin) !important; }
-#tab-home .overview-card.game-card.hsr-theme { border-left-color: var(--color-hsr) !important; }
-
-#tab-home .overview-card.game-card .stat-box {
-    background: var(--rpg-surface-2);
-    border: 1px solid var(--rpg-border);
-    border-radius: 0;
-    padding: 8px 10px;
-}
-
-#tab-home .overview-card.game-card .stat-number {
-    font-variant-numeric: tabular-nums;
-}
-
-#tab-home #home-reset-radar-card,
-#tab-home .reset-radar-cycle-pills,
-#tab-home .reset-radar-item,
 #tab-home .reset-radar-item-timer,
 #tab-home .reset-radar-status,
 #tab-home .reset-radar-meta-pill,
 #tab-home .reset-radar-emblem {
     border-radius: 0 !important;
-}
-
-#tab-home .reset-radar-item {
-    background: var(--rpg-surface-2) !important;
-    border: 1px solid var(--rpg-border) !important;
-    clip-path: var(--chamfer-sm);
 }
 
 /* Gallery List Rows & Chamfered Filter Pills */
@@ -1982,7 +1797,6 @@ html[data-motion="reduced"] *::after {
         border-top: 1px solid var(--rpg-border);
     }
 
-    .home-rpg-grid,
     .endgame-mission-board {
         grid-template-columns: 1fr;
     }
@@ -2085,7 +1899,7 @@ html[data-motion="reduced"] *::after {
 
 /* Celular: seletor de jogo só com ícones e idioma no drawer */
 @media (max-width: 430px) {
-    .hud-game-btn .hud-skew-inner > span,
+    .hud-game-btn .hud-skew-inner > span:not(.hud-count),
     #mobile-lang-toggle {
         display: none;
     }
@@ -3545,43 +3359,6 @@ html[data-motion="reduced"] *::after {
     list-style: disc;
 }
 
-/* Farm do Dia (Início) sobre .farm-op-row */
-.farm-order-step-item {
-    margin-bottom: 0;
-}
-
-.farm-order-step-item.is-done {
-    opacity: 0.72;
-}
-
-.farm-order-step-item.is-done .farm-op-title-group strong {
-    text-decoration: line-through;
-}
-
-.farm-order-step-item .farm-op-title-group strong {
-    font-size: var(--fs-body);
-}
-
-.farm-order-step-item .farm-op-details {
-    color: #9BA1AE;
-}
-
-.farm-op-avatar--icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--fs-title);
-    color: var(--game-accent);
-}
-
-.farm-order-material {
-    color: #F2F4F8;
-}
-
-.farm-order-cost > i {
-    color: var(--game-accent);
-}
-
 /* Códigos promocionais */
 .promo-code-title {
     display: flex;
@@ -3710,142 +3487,6 @@ html[data-motion="reduced"] *::after {
     .top-hud .hud-mobile-controls sakuga-button::part(button) {
         height: 40px;
         justify-content: center;
-    }
-}
-
-/* ==========================================================================
-   INÍCIO: O QUE FAZER AGORA E CONTAS EM LINHA
-   ========================================================================== */
-.home-now {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    min-height: 58px;
-    margin-bottom: 16px;
-    padding: 8px 14px;
-    background: var(--rpg-surface);
-    border: 1px solid var(--rpg-border);
-}
-
-.home-now-title {
-    flex-shrink: 0;
-    margin: 0;
-    font-size: var(--fs-body);
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--text-primary);
-}
-
-.home-now-list {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: thin;
-}
-
-.home-now-item,
-.home-now-item::part(button) {
-    white-space: nowrap;
-}
-
-.home-now-item {
-    flex-shrink: 0;
-    font-size: var(--fs-body);
-    color: var(--text-primary);
-}
-
-span.home-now-item {
-    padding: 7px 12px;
-    background: var(--rpg-surface-2);
-    border: 1px solid var(--rpg-border);
-}
-
-.home-now-item > i {
-    margin-right: 4px;
-}
-
-.home-now-item.is-red > i { color: #F87171; }
-.home-now-item.is-amber > i { color: #F5B82E; }
-.home-now-item.is-green > i { color: #34D399; }
-
-.home-now-empty {
-    font-size: var(--fs-body);
-    color: var(--text-secondary);
-}
-
-#tab-home .overview-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-}
-
-#tab-home .overview-card.game-card {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px 18px;
-    padding: 10px 14px;
-}
-
-#tab-home .game-card .overview-header {
-    flex: 1;
-    gap: 10px;
-    min-width: 0;
-    margin: 0;
-}
-
-#tab-home .game-card .game-logo {
-    width: 28px;
-    height: 28px;
-}
-
-#tab-home .game-card .overview-header h3 {
-    font-size: var(--fs-body);
-}
-
-#tab-home .game-card .overview-stats {
-    display: flex;
-    gap: 16px;
-    margin: 0;
-}
-
-#tab-home .overview-card.game-card .stat-box {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    padding: 0;
-    background: none;
-    border: 0;
-}
-
-#tab-home .overview-card.game-card .stat-number {
-    font-size: var(--fs-title);
-}
-
-#tab-home .game-card .card-action-btn {
-    width: auto;
-    margin: 0;
-}
-
-@media (max-width: 768px) {
-    .home-now {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
-        min-height: 90px;
-    }
-
-    #tab-home .overview-card.game-card {
-        flex-wrap: wrap;
-    }
-
-    #tab-home .game-card .overview-stats {
-        order: 3;
-        width: 100%;
-        padding-left: 38px;
     }
 }
 
@@ -3983,4 +3624,434 @@ span.home-now-item {
 
 .tracker-banner-card.is-loading {
     min-height: 296px;
+}
+
+/* ==========================================================================
+   01 INÍCIO: QUADRO DO DIA E LINHA DO TEMPO
+   ========================================================================== */
+.day-board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.day-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px 14px;
+    background: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
+    clip-path: var(--rpg-cut-md);
+}
+
+.day-col ul,
+.home-timeline-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.day-col-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.day-col-head h3 {
+    flex: 1;
+    margin: 0;
+    font-size: var(--fs-body);
+    font-weight: 800;
+    color: #F2F4F8;
+}
+
+.day-count {
+    padding: 2px 7px;
+}
+
+.day-energy {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.day-energy-value {
+    font-size: var(--fs-stage);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: #F2F4F8;
+}
+
+.day-energy-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 0;
+    font-size: var(--fs-label);
+    line-height: 1.3;
+    text-align: right;
+    color: #9BA1AE;
+}
+
+.day-energy-time {
+    font-weight: 700;
+    color: #C5CAD4;
+}
+
+.day-energy-time.is-high { color: #F5B82E; }
+.day-energy-time.is-full { color: #F87171; }
+
+.day-energy-track {
+    grid-column: 1 / -1;
+    height: 8px;
+    overflow: hidden;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
+    transform: skewX(-12deg);
+}
+
+.day-tasks {
+    min-height: 58px;
+}
+
+.day-tasks > .skeleton-line {
+    width: 80%;
+    margin: 9px 0;
+}
+
+.day-task {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 29px;
+    font-size: var(--fs-body);
+    color: #C5CAD4;
+}
+
+.day-task-box {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--rpg-border-strong);
+}
+
+.day-task.is-urgent { color: #F2F4F8; }
+.day-task.is-urgent .day-task-box { border-color: #F5B82E; }
+.day-task.is-urgent .day-task-meta { color: #F5B82E; }
+.day-task.is-empty { color: #9BA1AE; }
+
+.day-task-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.day-task-scope {
+    font-size: var(--fs-label);
+    color: #9BA1AE;
+}
+
+.day-task-meta {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.day-task.is-link,
+.tl-node.is-link {
+    cursor: pointer;
+}
+
+.day-task.is-link:hover .day-task-text,
+.day-col-head:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.day-sub {
+    margin: 0;
+    font-size: var(--fs-label);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #9BA1AE;
+}
+
+.day-farm {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.day-farm > .skeleton-box {
+    height: 40px;
+}
+
+.day-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+}
+
+.day-step-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    overflow: hidden;
+    color: #9BA1AE;
+    background: var(--rpg-surface-2);
+}
+
+.day-step-icon > img {
+    object-fit: cover;
+}
+
+.day-step-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    font-size: var(--fs-label);
+    line-height: 1.35;
+    color: #9BA1AE;
+}
+
+.day-step-main > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.day-step-main > strong {
+    font-size: var(--fs-body);
+    color: #F2F4F8;
+}
+
+.day-step-cost {
+    flex-shrink: 0;
+    font-size: var(--fs-body);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #C5CAD4;
+}
+
+.day-step.is-waiting .day-step-cost { color: #9BA1AE; }
+.day-step.is-done { opacity: 0.6; }
+.day-step.is-done strong { text-decoration: line-through; }
+
+.day-more > summary {
+    font-size: var(--fs-label);
+    font-weight: 700;
+    color: #9BA1AE;
+    cursor: pointer;
+}
+
+.day-more[open] > summary {
+    margin-bottom: 8px;
+}
+
+.day-more .energy-daily-notes-slot {
+    margin-top: 10px;
+}
+
+.day-reset {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 10px;
+    font-size: var(--fs-label);
+    color: #9BA1AE;
+    border-top: 1px solid var(--rpg-border);
+}
+
+.day-reset > strong {
+    font-size: var(--fs-body);
+    color: #C5CAD4;
+}
+
+.day-reset-time {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.home-timeline {
+    margin-top: 16px;
+}
+
+.home-timeline-list {
+    display: flex;
+    margin-top: 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    border-top: 1px solid var(--rpg-border-strong);
+}
+
+.home-timeline-list > .skeleton-box {
+    flex: 1;
+    height: 92px;
+    margin: 8px 8px 0 0;
+}
+
+.tl-node {
+    position: relative;
+    display: flex;
+    flex: 1 0 112px;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 10px 8px 0;
+}
+
+.tl-node::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 3px;
+    background: var(--day-accent, #9BA1AE);
+}
+
+.tl-node[data-game="zzz"] { --day-accent: var(--color-zzz); }
+.tl-node[data-game="genshin"] { --day-accent: var(--color-genshin); }
+.tl-node[data-game="hsr"] { --day-accent: var(--color-hsr); }
+
+.tl-time {
+    font-size: var(--fs-title);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: #F2F4F8;
+}
+
+.tl-node.is-done .tl-time { color: #9BA1AE; }
+.tl-node.is-urgent .tl-time { color: #F5B82E; }
+
+.tl-icon {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    color: #9BA1AE;
+}
+
+.tl-icon > img {
+    object-fit: contain;
+}
+
+.tl-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: var(--fs-label);
+    line-height: 1.35;
+    color: #9BA1AE;
+}
+
+.tl-text > strong {
+    font-size: var(--fs-body);
+    font-weight: 700;
+    color: #C5CAD4;
+}
+
+.tl-node.is-link:hover {
+    background: var(--rpg-surface);
+}
+
+.home-timeline-note {
+    margin: 10px 0 0;
+    font-size: var(--fs-label);
+    color: #9BA1AE;
+}
+
+.home-menu {
+    width: min(320px, calc(100vw - 20px));
+}
+
+.home-menu-account {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fs-label);
+    font-variant-numeric: tabular-nums;
+    color: #9BA1AE;
+}
+
+.home-menu-account > span:nth-of-type(1) {
+    flex: 1;
+    min-width: 0;
+}
+
+.home-menu-account strong {
+    color: #F2F4F8;
+}
+
+/* No celular as ações do cabeçalho viram ícone; dentro do menu o texto fica */
+.stage-actions .home-menu sakuga-button:has(> i) > span {
+    display: inline;
+}
+
+.home-menu sakuga-button,
+.stage-actions .home-menu sakuga-button::part(button) {
+    width: 100%;
+    justify-content: flex-start;
+}
+
+.home-menu .day-sub:not(:first-child) {
+    margin-top: 6px;
+}
+
+@media (max-width: 768px) {
+    .day-board {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .day-col {
+        gap: 8px;
+    }
+
+    .day-tasks {
+        min-height: 29px;
+    }
+
+    .day-more > summary {
+        padding: 8px 0;
+    }
+
+    .day-more[open] > summary {
+        margin-bottom: 4px;
+    }
+
+    .home-timeline-list {
+        flex-direction: column;
+        overflow: visible;
+    }
+
+    .tl-node {
+        flex: none;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 6px 0 6px 10px;
+        border-bottom: 1px solid var(--rpg-border);
+    }
+
+    .tl-node::before {
+        width: 3px;
+        height: 100%;
+    }
+
+    .tl-time {
+        flex: 0 0 64px;
+        font-size: var(--fs-body);
+    }
 }

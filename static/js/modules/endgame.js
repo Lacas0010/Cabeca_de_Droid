@@ -13,7 +13,6 @@ const cachedEndgameData = { hsr: null, genshin: null, zzz: null };
 const _pendingEndgameModeId = { hsr: null, genshin: null, zzz: null };
 const _endgameAbortCtrls = { hsr: null, genshin: null, zzz: null };
 const _endgameReqSeq = { hsr: 0, genshin: 0, zzz: 0 };
-let _cachedResetRadar = null;
 let _resetRadarInflight = null;
 
 function _egRvGradeClass(grade) {
@@ -285,7 +284,7 @@ function tickEndgameCountdowns() {
         } else {
             el.textContent = cd.text;
         }
-        const host = el.closest(".endgame-reset-card, .endgame-metric-chip.reset-countdown, .reset-radar-item, .reset-cycle-pill, .banner-reset-item");
+        const host = el.closest(".endgame-reset-card, .endgame-metric-chip.reset-countdown");
         if (host) {
             host.classList.remove("countdown-normal", "countdown-soon", "countdown-urgent", "countdown-expired", "countdown-unknown");
             host.classList.add(`countdown-${cd.state}`);
@@ -1460,287 +1459,20 @@ function setupTeamMatcherEvents(gameId, container) {
 // ==========================================================================
 function loadHomeResetRadar(forceRefresh = false) {
     if (_resetRadarInflight && !forceRefresh) return _resetRadarInflight;
-    const strip = document.getElementById("home-reset-radar-strip");
-    if (!strip) return Promise.resolve();
-
-    const isEn = Boolean(window.isEn);
-    if (!strip.querySelector(".reset-radar-item") || forceRefresh) {
-        strip.innerHTML = `
-            <div class="reset-radar-loading">
-                <i class="fa-solid fa-spinner fa-spin"></i>
-                <span>${isEn ? "Syncing schedule for all 7 endgame modes..." : "Sincronizando cronograma dos 7 modos de endgame..."}</span>
-            </div>
-        `;
-    }
-
-    _resetRadarInflight = fetch(`/api/endgame/reset-radar?lang=${isEn ? "en" : "pt"}`)
+    _resetRadarInflight = fetch(`/api/endgame/reset-radar?lang=${window.isEn ? "en" : "pt"}`)
         .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.json();
         })
-        .then(data => {
-            _cachedResetRadar = data;
-            renderHomeResetRadar(data);
-            window.dispatchEvent(new CustomEvent("app:resetRadarLoaded", { detail: data }));
-        })
         .catch(err => {
-            console.error("[RADAR] Erro ao carregar Radar Unificado de Resets:", err);
-            const currEn = Boolean(window.isEn);
-            strip.innerHTML = `
-                <div class="reset-radar-error">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    <span>${currEn ? "Could not load the unified reset schedule." : "Não foi possível carregar o cronograma unificado de resets."}</span>
-                    <sakuga-button class="sk-xs" variant="secondary" onclick="window.loadHomeResetRadar && window.loadHomeResetRadar(true)">
-                        <i class="fa-solid fa-rotate"></i> ${currEn ? "Retry" : "Tentar Novamente"}
-                    </sakuga-button>
-                </div>
-            `;
+            console.error("[RADAR] Erro ao carregar o cronograma de resets:", err);
+            return null;
         })
-        .finally(() => {
+        .then(data => {
             _resetRadarInflight = null;
+            window.dispatchEvent(new CustomEvent("app:resetRadarLoaded", { detail: data }));
         });
-
     return _resetRadarInflight;
-}
-
-function _renderRadarStatusBadge(item, isEn) {
-    const hasStars = item.stars !== null && item.stars !== undefined && item.max_stars;
-    const progressText = hasStars
-        ? `${item.stars}/${item.max_stars}★`
-        : (item.metric_value && item.metric_value !== "?" && item.metric_value !== "None" ? escapeHtml(item.metric_value) : "");
-
-    if (item.status === "completed") {
-        const lbl = isEn ? "Completed" : "Concluído";
-        return `
-            <span class="reset-radar-status status-completed">
-                <i class="fa-solid fa-circle-check"></i>
-                <span>${lbl}${progressText ? ` · ${progressText}` : ""}</span>
-            </span>
-        `;
-    }
-    if (item.status === "in_progress") {
-        const lbl = isEn ? "In Progress" : "Em Progresso";
-        return `
-            <span class="reset-radar-status status-in-progress ${item.is_urgent_pending ? "is-amber-alert" : ""}">
-                <i class="fa-solid ${item.is_urgent_pending ? "fa-triangle-exclamation" : "fa-hourglass-half"}"></i>
-                <span>${lbl}${progressText ? ` · ${progressText}` : ""}</span>
-            </span>
-        `;
-    }
-    const pendingLbl = item.is_urgent_pending
-        ? (isEn ? "Pending · Soon!" : "Pendente · Urgente")
-        : (isEn ? "Pending" : "Pendente");
-    return `
-        <span class="reset-radar-status status-pending ${item.is_urgent_pending ? "is-amber-alert" : ""}">
-            <i class="fa-solid ${item.is_urgent_pending ? "fa-triangle-exclamation" : "fa-circle-dot"}"></i>
-            <span>${pendingLbl}</span>
-        </span>
-    `;
-}
-
-function renderHomeResetRadar(data) {
-    const strip = document.getElementById("home-reset-radar-strip");
-    const summaryEl = document.getElementById("home-reset-radar-summary");
-    if (!strip || !data) return;
-
-    const isEn = Boolean(window.isEn);
-
-    // 1. Atualiza timers de ciclos do servidor (Diário 04:00 e Semanal Seg 04:00)
-    const srv = data.server_resets || {};
-    const tzInfo = srv.server_tz_label ? ` (${srv.server_tz_label})` : "";
-    const dailyEl = document.getElementById("radar-daily-countdown");
-    const dailyPill = document.getElementById("radar-daily-cycle-pill");
-    if (dailyEl && srv.daily_reset_at) {
-        const cdDaily = formatEndgameCountdown(srv.daily_reset_at, isEn);
-        dailyEl.setAttribute("data-reset-at", srv.daily_reset_at);
-        dailyEl.textContent = cdDaily.text;
-        if (dailyPill) {
-            dailyPill.title = `${formatResetDateTooltip(srv.daily_reset_at, isEn)}${tzInfo}`;
-        }
-    }
-    const weeklyEl = document.getElementById("radar-weekly-countdown");
-    const weeklyPill = document.getElementById("radar-weekly-cycle-pill");
-    if (weeklyEl && srv.weekly_reset_at) {
-        const cdWeekly = formatEndgameCountdown(srv.weekly_reset_at, isEn);
-        weeklyEl.setAttribute("data-reset-at", srv.weekly_reset_at);
-        weeklyEl.textContent = cdWeekly.text;
-        if (weeklyPill) {
-            weeklyPill.title = `${formatResetDateTooltip(srv.weekly_reset_at, isEn)}${tzInfo}`;
-        }
-    }
-
-    // 2. Pills de resumo no cabeçalho
-    const items = Array.isArray(data.items) ? data.items : [];
-    const summary = data.summary || {};
-    const total = summary.total_modes ?? items.length;
-    const completed = summary.completed_count ?? items.filter(i => i.status === "completed").length;
-    const pending = summary.pending_count ?? Math.max(0, total - completed);
-    const urgentPending = summary.urgent_pending_count ?? items.filter(i => i.is_urgent_pending).length;
-
-    if (summaryEl) {
-        summaryEl.innerHTML = `
-            <span class="reset-radar-meta-pill is-done">
-                <i class="fa-solid fa-check"></i> ${completed}/${total} ${isEn ? "Cleared" : "Concluídos"}
-            </span>
-            ${pending > 0 ? `
-                <span class="reset-radar-meta-pill ${urgentPending > 0 ? "is-amber" : "is-pending"}">
-                    <i class="fa-solid ${urgentPending > 0 ? "fa-bell" : "fa-clock"}"></i>
-                    ${urgentPending > 0
-                        ? (isEn ? `${urgentPending} Urgent` : `${urgentPending} Próximo(s)`)
-                        : `${pending} ${isEn ? "Pending" : "Pendente(s)"}`
-                    }
-                </span>
-            ` : ""}
-        `;
-    }
-
-    if (items.length === 0) {
-        strip.innerHTML = `
-            <div class="reset-radar-empty">
-                <i class="fa-regular fa-calendar-xmark"></i>
-                <span>${isEn ? "No endgame modes available yet." : "Nenhum modo endgame disponível no momento."}</span>
-            </div>
-        `;
-        return;
-    }
-
-    // 3. Renderiza os 7 modos ordenados por urgência
-    strip.innerHTML = items.map(item => {
-        const displayName = formatEndgameModeName(item.name);
-        const iconHtml = renderEndgameModeIcon(item.id, item.icon, "strip", displayName);
-        const cd = formatEndgameCountdown(item.reset_at, isEn);
-        const dateTip = formatResetDateTooltip(item.reset_at, isEn);
-        const estTag = item.source === "estimated"
-            ? `<span class="endgame-reset-source-tag" title="${isEn ? "Estimated from server cycle" : "Estimado pelo ciclo do servidor"}">~</span>`
-            : "";
-        const statusCls = item.status === "completed"
-            ? "is-completed"
-            : (item.is_urgent_pending ? "is-urgent-pending" : "is-pending");
-        const navHint = isEn
-            ? `Click to open ${displayName} (${item.game_label})`
-            : `Clique para abrir ${displayName} (${item.game_label})`;
-        const fullTitle = dateTip ? `${displayName} • ${dateTip} • ${navHint}` : `${displayName} • ${navHint}`;
-
-        return `
-            <button type="button"
-                class="reset-radar-item game-${escapeHtml(item.game_id)} ${statusCls} countdown-${cd.state}"
-                data-game="${escapeHtml(item.game_id)}"
-                data-mode-id="${escapeHtml(item.id)}"
-                title="${escapeHtml(fullTitle)}">
-                <div class="reset-radar-item-top">
-                    <div class="reset-radar-item-id">
-                        ${iconHtml}
-                        <div class="reset-radar-item-titles">
-                            <span class="reset-radar-mode-name">${escapeHtml(displayName)}</span>
-                            <span class="reset-radar-game-tag game-${escapeHtml(item.game_id)}">${escapeHtml(item.game_label)} · ${escapeHtml(item.badge || "")}</span>
-                        </div>
-                    </div>
-                    <span class="reset-radar-jump-icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
-                </div>
-                <div class="reset-radar-item-timer">
-                    <span class="reset-radar-timer-label">${isEn ? "Resets in" : "Reseta em"}</span>
-                    <strong class="endgame-countdown-value" ${item.reset_at ? `data-reset-at="${escapeHtml(item.reset_at)}"` : ""}>${estTag}${escapeHtml(cd.text)}</strong>
-                </div>
-                <div class="reset-radar-item-foot">
-                    ${_renderRadarStatusBadge(item, isEn)}
-                </div>
-            </button>
-        `;
-    }).join("");
-
-    strip.querySelectorAll(".reset-radar-item").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const gid = btn.getAttribute("data-game");
-            const mid = btn.getAttribute("data-mode-id");
-            if (gid) navigateToEndgameMode(gid, mid);
-        });
-    });
-
-    // 4. Renderiza a subseção de Virada de Banners Ativos na Home
-    renderHomeBannerResets(Array.isArray(data.banners) ? data.banners : [], isEn);
-
-    ensureEndgameCountdownTicker();
-}
-
-function _formatRadarBannerPhaseLabel(banner, isEn) {
-    const dt = String(banner?.duration_type || "").toLowerCase();
-    const bTime = banner?.banner_time || "";
-    if (dt === "full_patch") {
-        const lbl = isEn ? "Full Patch" : "Patch Inteiro";
-        return bTime ? `${lbl} · ${isEn ? "Att" : "Att"} ${bTime}` : lbl;
-    }
-    if (dt === "phase_2" || Number(banner?.phase) === 2) {
-        const lbl = isEn ? "Phase 2" : "2ª Fase";
-        return bTime ? `${lbl} · ${isEn ? "Att" : "Att"} ${bTime}` : lbl;
-    }
-    const lbl = isEn ? "Phase 1" : "1ª Fase";
-    return bTime ? `${lbl} · ${bTime}` : lbl;
-}
-
-function renderHomeBannerResets(banners, isEn) {
-    const section = document.getElementById("home-banner-reset-section");
-    const strip = document.getElementById("home-banner-reset-strip");
-    if (!section || !strip) return;
-
-    if (!Array.isArray(banners) || banners.length === 0) {
-        section.style.display = "none";
-        strip.innerHTML = "";
-        return;
-    }
-
-    section.style.display = "";
-    strip.innerHTML = banners.map(b => {
-        const gid = String(b.game_id || "genshin").toLowerCase();
-        const fallbackGameIcon = `/assets/${gid}_icon.png`;
-        const chars = Array.isArray(b.characters) ? b.characters.slice(0, 3) : [];
-        const avatarsHtml = chars.map(c => {
-            const cName = escapeHtml(c.name || b.primary_character || "");
-            const cIcon = _formatTacticalIconUrl(c.icon, 64) || fallbackGameIcon;
-            return `<img class="banner-reset-avatar" src="${escapeHtml(cIcon)}" alt="${cName}" width="28" height="28" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fallbackGameIcon}';" />`;
-        }).join("");
-
-        const cd = formatEndgameCountdown(b.end_at, isEn);
-        const dateTip = formatResetDateTooltip(b.end_at, isEn);
-        const phaseMeta = _formatRadarBannerPhaseLabel(b, isEn);
-        const endingSoonCls = b.is_ending_soon ? "is-ending-soon" : "";
-        const endingSoonBadge = b.is_ending_soon
-            ? `<span class="banner-reset-urgent-pill"><i class="fa-solid fa-fire"></i> ${isEn ? "< 48h" : "< 48h"}</span>`
-            : "";
-        const simHint = isEn ? "Simulate in Gacha" : "Simular no Gacha";
-        const fullTitle = `${b.title} (${b.game_label} · ${phaseMeta})${dateTip ? ` • ${dateTip}` : ""} • ${simHint}`;
-
-        return `
-            <button type="button"
-                class="banner-reset-item game-${escapeHtml(gid)} ${endingSoonCls} countdown-${cd.state}"
-                data-game="${escapeHtml(gid)}"
-                data-char="${escapeHtml(b.primary_character || "")}"
-                title="${escapeHtml(fullTitle)}">
-                <div class="banner-reset-top">
-                    <div class="banner-reset-avatars">${avatarsHtml}</div>
-                    <div class="banner-reset-titles">
-                        <span class="banner-reset-names">${escapeHtml(b.title || b.primary_character || "")}</span>
-                        <span class="banner-reset-sub game-${escapeHtml(gid)}">${escapeHtml(b.game_label)} · ${escapeHtml(phaseMeta)}</span>
-                    </div>
-                    <span class="banner-reset-jump" aria-hidden="true"><i class="fa-solid fa-wand-sparkles"></i></span>
-                </div>
-                <div class="banner-reset-bottom">
-                    <div class="banner-reset-cd-wrap">
-                        <span class="banner-reset-cd-label">${isEn ? "Ends in" : "Vira em"}</span>
-                        <strong class="endgame-countdown-value" ${b.end_at ? `data-reset-at="${escapeHtml(b.end_at)}"` : ""}>${escapeHtml(cd.text)}</strong>
-                    </div>
-                    ${endingSoonBadge}
-                </div>
-            </button>
-        `;
-    }).join("");
-
-    strip.querySelectorAll(".banner-reset-item").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const gid = btn.getAttribute("data-game");
-            const charName = btn.getAttribute("data-char");
-            if (gid) navigateToBannerSimulator(gid, charName);
-        });
-    });
 }
 
 function navigateToBannerSimulator(gameId, characterName) {
@@ -1927,11 +1659,5 @@ window.addEventListener("app:languageChanged", () => {
             renderEndgame(gId, cachedEndgameData[gId]);
         }
     });
-    const homePane = document.getElementById("tab-home");
-    if (homePane && homePane.classList.contains("active")) {
-        loadHomeResetRadar(true);
-    } else if (_cachedResetRadar) {
-        window._dirtyLangTabs = window._dirtyLangTabs || {};
-        window._dirtyLangTabs.homeRadar = true;
-    }
+    loadHomeResetRadar(true);
 });

@@ -441,11 +441,6 @@
 /* ==========================================================================
    6. TELEMETRY BARS, TACTILE BUTTONS, TOOLTIPS & METALLIC SHEEN (ZERO BLUR)
    ========================================================================== */
-.rpg-energy-bar-fill {
-    transform-origin: left center;
-    transition: transform 260ms var(--motion-ease-out);
-    will-change: transform;
-}
 
 .gacha-dist-bar-fill.is-bar-anim {
     transform-origin: left center;

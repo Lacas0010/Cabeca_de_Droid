@@ -168,12 +168,12 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         self.assertIn("overflow-y: auto", modal_content_m.group(1))
         self.assertIn("css/help_security.css?v=3.8", html)
         self.assertIn("css/gacha.css?v=4.12", html)
-        self.assertIn("css/endgame_strategy.css?v=4.6", html)
+        self.assertIn("css/endgame_strategy.css?v=4.7", html)
         self.assertIn("css/team_card.css?v=2.9", html)
-        self.assertIn("style.css?v=44.1", html)
-        self.assertIn("css/rpg_revamp.css?v=6.1", html)
-        self.assertIn("css/rpg_motion.css?v=2.9", html)
-        self.assertIn("js/app.js?v=72.1", html)
+        self.assertIn("style.css?v=44.2", html)
+        self.assertIn("css/rpg_revamp.css?v=6.2", html)
+        self.assertIn("css/rpg_motion.css?v=2.10", html)
+        self.assertIn("js/app.js?v=72.2", html)
 
         gacha_css = _read(CSS_DIR / "gacha.css")
         self.assertEqual(gacha_css.count("@keyframes wishCardPop"), 1)
@@ -188,13 +188,13 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
 
         app_js = _read(JS_DIR / "app.js")
         for mod_ver in [
-            "i18n.js?v=45.1",
+            "i18n.js?v=45.2",
             "ui_motion.js?v=2.4",
             "api_client.js?v=32.3",
-            "navigation.js?v=31.0",
-            "config_manager.js?v=29.4",
-            "sync_manager.js?v=31.4",
-            "endgame.js?v=37.0",
+            "navigation.js?v=31.1",
+            "config_manager.js?v=29.5",
+            "sync_manager.js?v=31.5",
+            "endgame.js?v=37.1",
             "endgame_analytics.js?v=1.0",
             "endgame_tools.js?v=1.0",
             "endgame_card_exporter.js?v=1.3",
@@ -202,8 +202,8 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
             "card_exporter.js?v=5.4",
             "build_comparator.js?v=40.9",
             "team_builder.js?v=1.2",
-            "farming.js?v=34.8",
-            "quick_search.js?v=3.1",
+            "farming.js?v=34.9",
+            "quick_search.js?v=3.2",
             "gacha_sim.js?v=39.1",
             "gacha_tracker.js?v=31.5",
         ]:

@@ -15,11 +15,11 @@
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
 <link href="css/help_security.css?v=3.8" rel="stylesheet"/>
 <link href="css/gacha.css?v=4.12" rel="stylesheet"/>
-<link href="css/endgame_strategy.css?v=4.6" rel="stylesheet"/>
+<link href="css/endgame_strategy.css?v=4.7" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.9" rel="stylesheet"/>
-<link href="style.css?v=44.1" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=6.1" rel="stylesheet"/>
-<link href="css/rpg_motion.css?v=2.9" rel="stylesheet"/>
+<link href="style.css?v=44.2" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=6.2" rel="stylesheet"/>
+<link href="css/rpg_motion.css?v=2.10" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
 (function(){
@@ -62,19 +62,25 @@
 <span class="hud-skew-inner">
 <img alt="ZZZ" class="hud-game-icon" decoding="async" height="15" src="/assets/zzz_icon.png" width="15"/>
 <span>ZZZ</span>
+<span class="hud-count" hidden="" id="hud-count-zzz"></span>
 </span>
+<span aria-hidden="true" class="hud-energy"><span class="hud-energy-fill"></span></span>
 </sakuga-button>
 <sakuga-button class="hud-game-btn sk-xs" data-global-game="genshin" title="Genshin Impact" variant="secondary">
 <span class="hud-skew-inner">
 <img alt="Genshin" class="hud-game-icon" decoding="async" height="15" src="/assets/genshin_icon.png" width="15"/>
 <span>Genshin</span>
+<span class="hud-count" hidden="" id="hud-count-genshin"></span>
 </span>
+<span aria-hidden="true" class="hud-energy"><span class="hud-energy-fill"></span></span>
 </sakuga-button>
 <sakuga-button class="hud-game-btn active sk-xs" data-global-game="hsr" title="Honkai: Star Rail" variant="secondary">
 <span class="hud-skew-inner">
 <img alt="HSR" class="hud-game-icon" decoding="async" height="15" src="/assets/hsr_icon.png" width="15"/>
 <span>HSR</span>
+<span class="hud-count" hidden="" id="hud-count-hsr"></span>
 </span>
+<span aria-hidden="true" class="hud-energy"><span class="hud-energy-fill"></span></span>
 </sakuga-button>
 </div>
 <div class="hud-mobile-controls">
@@ -252,6 +258,24 @@
 <strong class="stage-title" data-i18n="nav_help" data-stage-tabs="help" hidden="">Como Usar</strong>
 </div>
 <div class="stage-actions">
+<div class="stage-actions-group" data-stage-actions="home">
+<div class="sync-scope-wrap">
+<sakuga-button aria-label="Perfil, contas e envios" class="sync-scope-toggle-btn sk-xs" data-game="home" data-i18n-title="home_menu_title" title="Perfil, contas e envios" type="button" variant="secondary"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></sakuga-button>
+<div class="sync-scope-popover home-menu" id="sync-scope-popover-home">
+<label class="day-sub" data-i18n="active_profile_label" for="quick-profile-select">Perfil Ativo:</label>
+<select class="snap-select" id="quick-profile-select" onchange="window.handleQuickProfileSwitch(this.value)"><option data-i18n="loading_profiles" value="">Carregando perfis salvos...</option></select>
+<div class="home-menu-account" data-game="zzz"><img alt="ZZZ" decoding="async" height="20" src="/assets/zzz_icon.png" width="20"/><span id="ov-zzz-uid" data-i18n="ov_not_synced">Não sincronizado</span><span><span data-i18n="lvl_short">Nv.</span> <strong id="ov-zzz-lvl">—</strong></span><span><strong id="ov-zzz-chars">—</strong> <span data-i18n="home_menu_chars">personagens</span></span></div>
+<div class="home-menu-account" data-game="genshin"><img alt="Genshin" decoding="async" height="20" src="/assets/genshin_icon.png" width="20"/><span id="ov-genshin-uid" data-i18n="ov_not_synced">Não sincronizado</span><span><span data-i18n="lvl_short">Nv.</span> <strong id="ov-genshin-lvl">—</strong></span><span><strong id="ov-genshin-chars">—</strong> <span data-i18n="home_menu_chars">personagens</span></span></div>
+<div class="home-menu-account" data-game="hsr"><img alt="HSR" decoding="async" height="20" src="/assets/hsr_icon.png" width="20"/><span id="ov-hsr-uid" data-i18n="ov_not_synced">Não sincronizado</span><span><span data-i18n="lvl_short">Nv.</span> <strong id="ov-hsr-lvl">—</strong></span><span><strong id="ov-hsr-chars">—</strong> <span data-i18n="home_menu_chars">personagens</span></span></div>
+<span class="day-sub" data-i18n="home_menu_farm">Farm do jogo ativo</span>
+<sakuga-button class="sk-xs" data-home-action="copy-farm" variant="secondary"><i class="fa-solid fa-copy"></i> <span data-i18n="farm_order_copy_btn">Copiar Roteiro</span></sakuga-button>
+<sakuga-button class="sk-xs" data-home-action="send-farm" variant="secondary"><i class="fa-solid fa-paper-plane"></i> <span data-i18n="farm_order_send_btn">Enviar p/ Discord/Telegram</span></sakuga-button>
+<span class="day-sub" data-i18n="home_menu_summary">Resumo dos 3 jogos</span>
+<sakuga-button class="sk-xs" data-home-action="send-briefing" variant="secondary"><i class="fa-solid fa-paper-plane"></i> <span data-i18n="briefing_btn_send">Enviar p/ Discord &amp; Telegram</span></sakuga-button>
+<sakuga-button class="sk-xs" data-home-action="reload" variant="secondary"><i class="fa-solid fa-rotate"></i> <span data-i18n="briefing_btn_reload">Recarregar</span></sakuga-button>
+</div>
+</div>
+</div>
 <div class="stage-actions-group" data-stage-actions="characters" data-stage-game="zzz" hidden="">
 <div class="sync-scope-wrap">
 <sakuga-button class="sync-scope-toggle-btn sk-xs" data-game="zzz" type="button" variant="secondary"><i class="fa-solid fa-sliders"></i> <span data-i18n="sync_scope_btn">Escopo</span></sakuga-button>
@@ -330,295 +354,81 @@
 <main class="main-content">
 <!-- ABA INÍCIO (DASHBOARD GLOBAL) -->
 <section class="tab-pane active" id="tab-home">
-<!-- O que fazer agora: energia cheia, expedições prontas e resets em menos de 48h -->
-<section class="home-now" id="home-now-strip" aria-live="polite">
-<h3 class="home-now-title" data-i18n="home_now_title">O que fazer agora</h3>
-<div class="home-now-list" id="home-now-list"><span class="home-now-empty" data-i18n="home_now_loading">Verificando...</span></div>
-</section>
-<div class="home-rpg-grid">
-<!-- COLUNA PRINCIPAL (ESQUERDA): ENERGIA + CONTAS + FARM DO DIA -->
-<div class="home-col-primary">
-<!-- Monitor de Energia em Tempo Real -->
-<div class="overview-card energy-monitor-card" id="home-energy-section">
-<h3><i class="fa-solid fa-battery-three-quarters"></i> <span data-i18n="energy_monitor_title">Monitor de Energia em Tempo Real</span></h3>
-<p class="section-desc" data-i18n="energy_monitor_desc">Poder, Resina e Bateria sincronizados da sua conta HoYoLAB</p>
-<div class="energy-grid energy-strips-stack">
-<div class="energy-box energy-strip-row genshin-theme is-clickable" data-game="genshin" title="Abrir Genshin Impact">
-<div class="energy-strip-head">
-<div class="energy-box-header">
-<span class="energy-resource-icon-wrap" title="Resina Original / Original Resin">
-<img alt="Resina Original" class="energy-resource-icon" decoding="async" height="22" loading="lazy" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" src="/assets/resources/genshin_energy.png?v=2" width="22"/>
-<i class="fa-solid fa-droplet energy-resource-fallback" style="display:none;"></i>
-</span>
-<span class="energy-label" data-i18n="energy_resin_genshin">Resina (Genshin)</span>
-</div>
-<div class="energy-strip-readout">
-<div class="energy-value" id="lbl-genshin-val">0/200</div>
-<span class="energy-time" data-i18n="energy_waiting" id="lbl-genshin-time">Aguardando...</span>
-</div>
-</div>
-<div class="rpg-energy-meter" aria-hidden="true">
-<div class="rpg-energy-bar-track">
-<div class="rpg-energy-bar-fill" id="energy-bar-fill-genshin"></div>
-<div class="rpg-energy-bar-ticks"></div>
-</div>
-</div>
-<div class="energy-daily-notes-slot" data-game="genshin" id="daily-notes-slot-genshin"></div>
-</div>
-<div class="energy-box energy-strip-row hsr-theme is-clickable" data-game="hsr" title="Abrir Honkai: Star Rail">
-<div class="energy-strip-head">
-<div class="energy-box-header">
-<span class="energy-resource-icon-wrap" title="Poder de Desbravamento / Trailblaze Power">
-<img alt="Poder de Desbravamento" class="energy-resource-icon" decoding="async" height="22" loading="lazy" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" src="/assets/resources/hsr_energy.png?v=1" width="22"/>
-<i class="fa-solid fa-bolt energy-resource-fallback" style="display:none;"></i>
-</span>
-<span class="energy-label" data-i18n="energy_power_hsr">Poder de Desbravamento</span>
-</div>
-<div class="energy-strip-readout">
-<div class="energy-value" id="lbl-hsr-val">0/240</div>
-<span class="energy-time" data-i18n="energy_waiting" id="lbl-hsr-time">Aguardando...</span>
-</div>
-</div>
-<div class="rpg-energy-meter" aria-hidden="true">
-<div class="rpg-energy-bar-track">
-<div class="rpg-energy-bar-fill" id="energy-bar-fill-hsr"></div>
-<div class="rpg-energy-bar-ticks"></div>
-</div>
-</div>
-<div class="energy-daily-notes-slot" data-game="hsr" id="daily-notes-slot-hsr"></div>
-</div>
-<div class="energy-box energy-strip-row zzz-theme is-clickable" data-game="zzz" title="Abrir Zenless Zone Zero">
-<div class="energy-strip-head">
-<div class="energy-box-header">
-<span class="energy-resource-icon-wrap" title="Bateria / Battery Charge">
-<img alt="Bateria ZZZ" class="energy-resource-icon" decoding="async" height="22" loading="lazy" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" src="/assets/resources/zzz_energy.png?v=1" width="22"/>
-<i class="fa-solid fa-battery-full energy-resource-fallback" style="display:none;"></i>
-</span>
-<span class="energy-label" data-i18n="energy_battery_zzz">Bateria (ZZZ)</span>
-</div>
-<div class="energy-strip-readout">
-<div class="energy-value" id="lbl-zzz-val">0/240</div>
-<span class="energy-time" data-i18n="energy_waiting" id="lbl-zzz-time">Aguardando...</span>
-</div>
-</div>
-<div class="rpg-energy-meter" aria-hidden="true">
-<div class="rpg-energy-bar-track">
-<div class="rpg-energy-bar-fill" id="energy-bar-fill-zzz"></div>
-<div class="rpg-energy-bar-ticks"></div>
-</div>
-</div>
-<div class="energy-daily-notes-slot" data-game="zzz" id="daily-notes-slot-zzz"></div>
-</div>
-</div>
-</div>
-<div class="overview-grid">
-<!-- Card ZZZ -->
-<div class="overview-card game-card zzz-theme is-clickable" data-game="zzz">
-<div class="overview-header">
-<img alt="ZZZ" class="game-logo" decoding="async" height="42" loading="lazy" src="/assets/zzz_icon.png" width="42"/>
-<div>
+<!-- Quadro do dia: uma coluna por jogo, a mais urgente primeiro -->
+<div class="day-board" id="home-energy-section">
+<article class="day-col energy-strip-row zzz-theme" data-game="zzz" id="day-col-zzz">
+<header class="day-col-head day-col-open">
+<img alt="" decoding="async" height="22" src="/assets/zzz_icon.png" width="22"/>
 <h3>Zenless Zone Zero</h3>
-<span class="uid-label" data-i18n="ov_not_synced" id="ov-zzz-uid">Não sincronizado</span>
+<span class="day-count" id="day-count-zzz" hidden=""></span>
+</header>
+<div class="day-energy">
+<span class="energy-resource-icon-wrap"><img alt="Bateria ZZZ" class="energy-resource-icon" decoding="async" height="22" src="/assets/resources/zzz_energy.png?v=1" width="22"/></span>
+<strong class="day-energy-value skeleton-value" id="lbl-zzz-val">000/000</strong>
+<span class="day-energy-side"><span data-i18n="energy_battery_zzz">Bateria</span><span class="day-energy-time" data-i18n="energy_waiting" id="lbl-zzz-time">Aguardando...</span></span>
+<div aria-hidden="true" class="day-energy-track"><div class="day-energy-fill" id="energy-bar-fill-zzz"></div></div>
 </div>
-</div>
-<div class="overview-stats">
-<div class="stat-box">
-<span class="stat-title" data-i18n="ov_account_lvl">Nível Conta</span>
-<strong class="stat-number zzz-text" id="ov-zzz-lvl">N/A</strong>
-</div>
-<div class="stat-box">
-<span class="stat-title" data-i18n="ov_agents">Agentes</span>
-<strong class="stat-number zzz-text" id="ov-zzz-chars">0</strong>
-</div>
-</div>
-<sakuga-button class="card-action-btn sk-block sk-sm" data-i18n="ov_btn_zzz" onclick="event.stopPropagation(); document.querySelector('[data-tab=zzz]').click()" variant="secondary">Abrir galeria</sakuga-button>
-</div>
-<!-- Card Genshin -->
-<div class="overview-card game-card genshin-theme is-clickable" data-game="genshin">
-<div class="overview-header">
-<img alt="Genshin" class="game-logo" decoding="async" height="42" loading="lazy" src="/assets/genshin_icon.png" width="42"/>
-<div>
+<ul class="day-tasks" id="day-tasks-zzz"><li class="skeleton-line"></li><li class="skeleton-line"></li></ul>
+<h4 class="day-sub" data-i18n="farm_order_main_title">Farm do Dia</h4>
+<ul class="day-farm" id="day-farm-zzz"><li class="skeleton-box"></li><li class="skeleton-box"></li></ul>
+<details class="day-more">
+<summary><span id="day-more-label-zzz">…</span></summary>
+<ul class="day-farm" id="day-farm-rest-zzz"></ul>
+<div class="energy-daily-notes-slot" data-game="zzz" id="daily-notes-slot-zzz"></div>
+</details>
+<footer class="day-reset"><span data-i18n="day_next_reset">Próximo reset</span><strong id="day-reset-name-zzz">…</strong><strong class="day-reset-time" id="day-reset-time-zzz"></strong></footer>
+</article>
+<article class="day-col energy-strip-row genshin-theme" data-game="genshin" id="day-col-genshin">
+<header class="day-col-head day-col-open">
+<img alt="" decoding="async" height="22" src="/assets/genshin_icon.png" width="22"/>
 <h3>Genshin Impact</h3>
-<span class="uid-label" data-i18n="ov_not_synced" id="ov-genshin-uid">Não sincronizado</span>
+<span class="day-count" id="day-count-genshin" hidden=""></span>
+</header>
+<div class="day-energy">
+<span class="energy-resource-icon-wrap"><img alt="Resina Original" class="energy-resource-icon" decoding="async" height="22" src="/assets/resources/genshin_energy.png?v=2" width="22"/></span>
+<strong class="day-energy-value skeleton-value" id="lbl-genshin-val">000/000</strong>
+<span class="day-energy-side"><span data-i18n="energy_resin_genshin">Resina</span><span class="day-energy-time" data-i18n="energy_waiting" id="lbl-genshin-time">Aguardando...</span></span>
+<div aria-hidden="true" class="day-energy-track"><div class="day-energy-fill" id="energy-bar-fill-genshin"></div></div>
 </div>
-</div>
-<div class="overview-stats">
-<div class="stat-box">
-<span class="stat-title" data-i18n="ov_account_lvl">Nível Conta</span>
-<strong class="stat-number genshin-text" id="ov-genshin-lvl">N/A</strong>
-</div>
-<div class="stat-box">
-<span class="stat-title" data-i18n="ov_characters">Personagens</span>
-<strong class="stat-number genshin-text" id="ov-genshin-chars">0</strong>
-</div>
-</div>
-<sakuga-button class="card-action-btn sk-block sk-sm" data-i18n="ov_btn_genshin" onclick="event.stopPropagation(); document.querySelector('[data-tab=genshin]').click()" variant="secondary">Abrir galeria</sakuga-button>
-</div>
-<!-- Card HSR -->
-<div class="overview-card game-card hsr-theme is-clickable" data-game="hsr">
-<div class="overview-header">
-<img alt="HSR" class="game-logo" decoding="async" height="42" loading="lazy" src="/assets/hsr_icon.png" width="42"/>
-<div>
+<ul class="day-tasks" id="day-tasks-genshin"><li class="skeleton-line"></li><li class="skeleton-line"></li></ul>
+<h4 class="day-sub" data-i18n="farm_order_main_title">Farm do Dia</h4>
+<ul class="day-farm" id="day-farm-genshin"><li class="skeleton-box"></li><li class="skeleton-box"></li></ul>
+<details class="day-more">
+<summary><span id="day-more-label-genshin">…</span></summary>
+<ul class="day-farm" id="day-farm-rest-genshin"></ul>
+<div class="energy-daily-notes-slot" data-game="genshin" id="daily-notes-slot-genshin"></div>
+</details>
+<footer class="day-reset"><span data-i18n="day_next_reset">Próximo reset</span><strong id="day-reset-name-genshin">…</strong><strong class="day-reset-time" id="day-reset-time-genshin"></strong></footer>
+</article>
+<article class="day-col energy-strip-row hsr-theme" data-game="hsr" id="day-col-hsr">
+<header class="day-col-head day-col-open">
+<img alt="" decoding="async" height="22" src="/assets/hsr_icon.png" width="22"/>
 <h3>Honkai: Star Rail</h3>
-<span class="uid-label" data-i18n="ov_not_synced" id="ov-hsr-uid">Não sincronizado</span>
+<span class="day-count" id="day-count-hsr" hidden=""></span>
+</header>
+<div class="day-energy">
+<span class="energy-resource-icon-wrap"><img alt="Poder de Desbravamento" class="energy-resource-icon" decoding="async" height="22" src="/assets/resources/hsr_energy.png?v=1" width="22"/></span>
+<strong class="day-energy-value skeleton-value" id="lbl-hsr-val">000/000</strong>
+<span class="day-energy-side"><span data-i18n="energy_power_hsr">Poder de Desbravamento</span><span class="day-energy-time" data-i18n="energy_waiting" id="lbl-hsr-time">Aguardando...</span></span>
+<div aria-hidden="true" class="day-energy-track"><div class="day-energy-fill" id="energy-bar-fill-hsr"></div></div>
 </div>
+<ul class="day-tasks" id="day-tasks-hsr"><li class="skeleton-line"></li><li class="skeleton-line"></li></ul>
+<h4 class="day-sub" data-i18n="farm_order_main_title">Farm do Dia</h4>
+<ul class="day-farm" id="day-farm-hsr"><li class="skeleton-box"></li><li class="skeleton-box"></li></ul>
+<details class="day-more">
+<summary><span id="day-more-label-hsr">…</span></summary>
+<ul class="day-farm" id="day-farm-rest-hsr"></ul>
+<div class="energy-daily-notes-slot" data-game="hsr" id="daily-notes-slot-hsr"></div>
+</details>
+<footer class="day-reset"><span data-i18n="day_next_reset">Próximo reset</span><strong id="day-reset-name-hsr">…</strong><strong class="day-reset-time" id="day-reset-time-hsr"></strong></footer>
+</article>
 </div>
-<div class="overview-stats">
-<div class="stat-box">
-<span class="stat-title" data-i18n="ov_account_lvl">Nível Conta</span>
-<strong class="stat-number hsr-text" id="ov-hsr-lvl">N/A</strong>
-</div>
-<div class="stat-box">
-<span class="stat-title" data-i18n="ov_characters">Personagens</span>
-<strong class="stat-number hsr-text" id="ov-hsr-chars">0</strong>
-</div>
-</div>
-<sakuga-button class="card-action-btn sk-block sk-sm" data-i18n="ov_btn_hsr" onclick="event.stopPropagation(); document.querySelector('[data-tab=hsr]').click()" variant="secondary">Abrir galeria</sakuga-button>
-</div>
-</div>
-<!-- ORDEM DE SERVIÇO DO DIA (ROTEIRO OTIMIZADO DE ENERGIA) -->
-<div class="overview-card farm-order-card" style="background: var(--rpg-surface); border: 1px solid var(--rpg-border); border-radius: 0; padding: 18px;">
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
-<div>
-<h3 style="margin: 0; color: #10b981; font-size: 17px; display: flex; align-items: center; gap: 10px;">
-<i class="fa-solid fa-clipboard-list" style="color: #10b981;"></i> <span data-i18n="farm_order_main_title">Farm do Dia</span>
-<span data-i18n="briefing_tag_today" id="farm-order-weekday-tag" style="font-size: 11px; background: rgba(16,185,129,0.2); color: #34d399; padding: 2px 8px; border-radius: 0; font-weight: 800; text-transform: uppercase;">Hoje</span>
-</h3>
-<span data-i18n="farm_order_main_desc" style="font-size: 12px; color: var(--text-muted);">Prioridade de Resina, Poder de Desbravamento e Bateria nos domínios abertos hoje.</span>
-</div>
-<!-- Seletor de Jogo -->
-<div style="display: flex; gap: 6px; background: var(--rpg-bg); padding: 4px; border-radius: 0; border: 1px solid var(--rpg-border);">
-<sakuga-button class="filter-btn active farm-order-game-btn sk-xs" data-game="genshin" variant="secondary">Genshin</sakuga-button>
-<sakuga-button class="filter-btn farm-order-game-btn sk-xs" data-game="hsr" variant="secondary">HSR</sakuga-button>
-<sakuga-button class="filter-btn farm-order-game-btn sk-xs" data-game="zzz" variant="secondary">ZZZ</sakuga-button>
-</div>
-</div>
-<!-- Progresso da Ordem -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px;">
-<div style="background: var(--rpg-surface-2); border: 1px solid var(--rpg-border); border-radius: 0; padding: 10px 14px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<span data-i18n="farm_order_progress_lbl" style="font-size: 11px; color: var(--text-muted);">Progresso da Ordem:</span>
-<strong id="farm-order-progress-text" style="font-size: 13px; color: #10b981; font-variant-numeric: tabular-nums;">0/0 (0%)</strong>
-</div>
-<div class="progress-bar-bg" style="height: 6px; background: var(--rpg-bg); border: 1px solid var(--rpg-border); border-radius: 0; margin-top: 6px; overflow: hidden;">
-<div id="farm-order-progress-bar" style="height: 100%; background: #10b981; transform: scaleX(0); transform-origin: left center; transition: transform 0.26s ease;"></div>
-</div>
-</div>
-</div>
-<!-- Lista de Tarefas / Checklist Interativo -->
-<div id="farm-order-tasks-list" style="display: flex; flex-direction: column; gap: 8px;">
-<div style="color: #9BA1AE; text-align: center; padding: 20px;"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="farm_order_optimizing">Otimizando roteiro diário de energia...</span></div>
-</div>
-<!-- Ações Rápidas -->
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
-<div style="display: flex; gap: 8px; flex-wrap: wrap;">
-<sakuga-button class="secondary-btn sk-sm sk-accent-cyan" id="btn-copy-farm-order" variant="secondary">
-<i class="fa-solid fa-copy"></i> <span data-i18n="farm_order_copy_btn">Copiar Roteiro</span>
-</sakuga-button>
-<sakuga-button class="secondary-btn sk-sm sk-accent-emerald" id="btn-send-farm-order-notif" variant="secondary">
-<i class="fa-solid fa-paper-plane"></i> <span data-i18n="farm_order_send_btn">Enviar p/ Discord/Telegram</span>
-</sakuga-button>
-</div>
-<sakuga-button aria-label="Recarregar Ordem do Dia" class="secondary-btn sk-sm" data-i18n-title="farm_order_recalc_btn" id="btn-refresh-farm-order" title="Recarregar Ordem do Dia" variant="secondary">
-<i class="fa-solid fa-rotate"></i> <span data-i18n="farm_order_recalc_btn">Recalcular</span>
-</sakuga-button>
-</div>
-</div>
-</div>
-<!-- COLUNA TÁTICA (DIREITA): PERFIL MULTI-UID + RESUMO DIÁRIO + RADAR DE RESETS & BANNERS -->
-<div class="home-col-tactical">
-<!-- BARRA DE SELEÇÃO E TROCA RÁPIDA DE PERFIL / MULTI-UID -->
-<div id="account-profile-switcher-bar" style="padding: 12px 16px; background: var(--rpg-surface); border: 1px solid var(--rpg-border); border-left: 3px solid var(--game-accent); border-radius: 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-<span style="font-size: 13px; font-weight: 700; color: #F2F4F8; display: flex; align-items: center; gap: 8px;">
-<i class="fa-solid fa-users" style="color: var(--game-accent);"></i> <span data-i18n="active_profile_label">Perfil Ativo:</span>
-</span>
-<select class="snap-select" id="quick-profile-select" onchange="window.handleQuickProfileSwitch(this.value)" style="padding: 6px 12px; font-size: 12px; border-radius: 0; background: var(--rpg-bg); border: 1px solid var(--rpg-border); color: #fff; cursor: pointer; min-width: 200px;">
-<option data-i18n="loading_profiles" value="">Carregando perfis salvos...</option>
-</select>
-</div>
-<div id="quick-profile-info" style="font-size: 12px; color: #9BA1AE; display: flex; align-items: center; gap: 10px;">
-<!-- Preenchido dinamicamente via JS -->
-</div>
-</div>
-<!-- WIDGET MORNING BRIEFING DIÁRIO -->
-<div id="home-morning-briefing-widget" style="background: var(--rpg-surface); border: 1px solid var(--rpg-border); border-radius: 0; padding: 18px; box-shadow: none;">
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding-bottom: 12px;">
-<div style="display: flex; align-items: center; gap: 12px;">
-<div style="width: 38px; height: 38px; border-radius: 0; clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px)); background: var(--game-accent-soft); border: 1px solid var(--game-accent-border); display: flex; align-items: center; justify-content: center; color: var(--game-accent); font-size: 18px;">
-<i class="fa-solid fa-sun"></i>
-</div>
-<div>
-<h3 style="margin: 0; font-size: 16px; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
-<span data-i18n="briefing_title">Resumo Diário da Conta</span> <span data-i18n="briefing_tag_today" id="briefing-weekday-tag" style="background: var(--game-accent-soft); color: var(--game-accent); font-size: 11px; padding: 2px 8px; border-radius: 0; font-weight: 800; text-transform: uppercase;">Hoje</span>
-</h3>
-<span data-i18n="briefing_date_syncing" id="briefing-date-lbl" style="font-size: 12px; color: var(--text-muted);">Sincronizando tarefas prioritárias e metas...</span>
-</div>
-</div>
-<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-<sakuga-button class="sk-sm sk-accent-cyan" id="btn-send-briefing-webhook" onclick="window.sendMorningBriefingNow()">
-<i class="fa-solid fa-paper-plane"></i> <span data-i18n="briefing_btn_send">Enviar p/ Discord &amp; Telegram</span>
-</sakuga-button>
-<sakuga-button class="sk-xs" data-i18n-title="briefing_btn_reload" onclick="window.loadMorningBriefing()" title="Recarregar" variant="secondary">
-<i class="fa-solid fa-rotate"></i>
-</sakuga-button>
-</div>
-</div>
-<div id="briefing-content-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px;">
-<!-- Preenchido via JS -->
-<div style="text-align: center; color: var(--text-muted); padding: 20px; grid-column: 1 / -1;">
-<i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="briefing_loading">Carregando Morning Briefing...</span>
-</div>
-</div>
-</div>
-<!-- RADAR UNIFICADO DE RESETS (7 MODOS ENDGAME + DIÁRIO/SEMANAL) -->
-<div class="overview-card home-reset-radar-card" id="home-reset-radar-card">
-<div class="reset-radar-header">
-<div class="reset-radar-title-group">
-<div class="reset-radar-title-row">
-<span class="reset-radar-emblem" aria-hidden="true"><i class="fa-solid fa-stopwatch"></i></span>
-<h3 data-i18n="reset_radar_title">Radar Unificado de Resets</h3>
-<div class="reset-radar-summary-pills" id="home-reset-radar-summary"></div>
-</div>
-<p class="section-desc reset-radar-desc" data-i18n="reset_radar_desc">Os 7 modos de endgame ordenados por urgência — clique para ir direto ao desafio.</p>
-</div>
-<div class="reset-radar-controls">
-<div class="reset-radar-cycle-pills" id="home-reset-radar-cycles">
-<span class="reset-cycle-pill is-daily" id="radar-daily-cycle-pill">
-<i class="fa-regular fa-sun"></i>
-<span class="reset-cycle-label" data-i18n="reset_radar_daily">Diário (04:00)</span>
-<strong class="endgame-countdown-value" id="radar-daily-countdown">--:--</strong>
-</span>
-<span class="reset-cycle-pill is-weekly" id="radar-weekly-cycle-pill">
-<i class="fa-regular fa-calendar-check"></i>
-<span class="reset-cycle-label" data-i18n="reset_radar_weekly">Semanal (Seg 04:00)</span>
-<strong class="endgame-countdown-value" id="radar-weekly-countdown">--:--</strong>
-</span>
-</div>
-<sakuga-button aria-label="Atualizar Radar de Resets" class="sk-xs" data-i18n-title="briefing_btn_reload" id="btn-reload-reset-radar" onclick="window.loadHomeResetRadar && window.loadHomeResetRadar(true)" title="Recarregar" variant="secondary">
-<i class="fa-solid fa-rotate"></i>
-</sakuga-button>
-</div>
-</div>
-<div class="reset-radar-strip" id="home-reset-radar-strip">
-<div class="reset-radar-loading">
-<i class="fa-solid fa-spinner fa-spin"></i>
-<span data-i18n="reset_radar_loading">Sincronizando cronograma dos 7 modos de endgame...</span>
-</div>
-</div>
-<div class="banner-reset-section" id="home-banner-reset-section" style="display: none;">
-<div class="banner-reset-section-head">
-<span class="banner-reset-section-title">
-<i class="fa-solid fa-star"></i>
-<span data-i18n="reset_radar_banners_title">Virada de Banners Ativos</span>
-</span>
-<span class="banner-reset-section-hint" data-i18n="reset_radar_banners_hint">Clique em um banner para abrir no Simulador de Gacha</span>
-</div>
-<div class="banner-reset-strip" id="home-banner-reset-strip"></div>
-</div>
-</div>
-</div>
-</div>
+<!-- Linha do tempo única: resets diário, semanal e de endgame, e viradas de banner -->
+<section class="home-timeline" id="home-timeline">
+<h3 class="day-sub" data-i18n="home_timeline_title">Próximos resets e banners</h3>
+<ol class="home-timeline-list" id="home-timeline-list"><li class="skeleton-box"></li><li class="skeleton-box"></li><li class="skeleton-box"></li><li class="skeleton-box"></li></ol>
+<p class="home-timeline-note" hidden="" id="home-timeline-note"></p>
+</section>
 </section>
 <!-- ABA ZZZ -->
 <section class="tab-pane" id="tab-zzz">
@@ -4053,6 +3863,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=72.1" type="module"></script>
+<script src="js/app.js?v=72.2" type="module"></script>
 </body>
 </html>

@@ -1,88 +1,515 @@
 // ==========================================================================
-// Módulo: home_now.js — faixa "O que fazer agora" do Início
+// Módulo: home_now.js
+// Quadro do dia: energia, pendências, farm e próximo reset por jogo,
+// linha do tempo de resets e banners e HUD vivo (energia no seletor de jogo)
 // Cabeça de Droid - Vanilla ES6 Module
 // ==========================================================================
 
-const SOON_MS = 48 * 3600 * 1000;
+const HOUR_MS = 3600000;
+const DAY_MS = 24 * HOUR_MS;
+const URGENT_MS = 2 * DAY_MS;
+const PENDING_MODE_MS = 7 * DAY_MS;
+const FARM_FIRST_LEVEL = 2;
 const GAMES = ["zzz", "genshin", "hsr"];
 const GAME_LABEL = { zzz: "ZZZ", genshin: "Genshin", hsr: "HSR" };
-const ENERGY_LABEL = {
-    genshin: ["Resina cheia", "Resin full"],
-    hsr: ["Poder de Desbravamento cheio", "Trailblaze Power full"],
-    zzz: ["Bateria cheia", "Battery full"],
-};
 
+const _orders = {};
+const _wasFull = {};
 let _notes = null;
 let _radar = null;
+let _radarFailed = false;
 
-function _finishedExpeditions(notes) {
-    const list = notes?.extra_info?.expeditions;
-    if (!Array.isArray(list)) return 0;
-    return list.filter((exp) => {
-        if (String(exp.status || "").toLowerCase().includes("finish")) return true;
-        return Boolean(exp.finish_at) && Date.parse(exp.finish_at) <= Date.now();
-    }).length;
+const _say = (pt, en) => (window.isEn ? en : pt);
+const _byId = (id) => document.getElementById(id);
+
+function _setText(id, text) {
+    const el = _byId(id);
+    if (el) el.textContent = text;
 }
 
-function _timeLeft(ms) {
-    const hours = Math.floor(ms / 3600000);
-    if (hours >= 24) return `${Math.floor(hours / 24)}d ${hours % 24}h`;
+function _shortTime(ms) {
+    const days = Math.floor(ms / DAY_MS);
+    const hours = Math.floor((ms % DAY_MS) / HOUR_MS);
+    if (days >= 7) return `${days}d`;
+    if (days > 0) return hours ? `${days}d ${hours}h` : `${days}d`;
     return hours > 0 ? `${hours}h` : `${Math.max(1, Math.floor(ms / 60000))}min`;
 }
 
-function collectPending(notes, radar, en) {
-    const say = (pair) => pair[en ? 1 : 0];
-    const items = [];
-    GAMES.forEach((game) => {
-        const data = notes?.[game];
-        const max = Number(data?.max_energy) || 0;
-        if (max && Number(data.current_energy) >= max) {
-            items.push({ game, tone: "red", icon: "fa-bolt", text: say(ENERGY_LABEL[game]), tab: "farm-gear", subview: "farm" });
-        }
-        const ready = _finishedExpeditions(data);
-        if (ready) {
-            items.push({ game, tone: "green", icon: "fa-compass", text: say([ready === 1 ? "1 expedição pronta" : `${ready} expedições prontas`, `${ready} expedition${ready > 1 ? "s" : ""} ready`]) });
-        }
-    });
-    (radar?.items || []).forEach((mode) => {
-        const left = Date.parse(mode.reset_at) - Date.now();
-        if (mode.status === "completed" || !(left > 0 && left < SOON_MS)) return;
-        const name = window.formatEndgameModeName?.(mode.name) || mode.name;
-        items.push({ game: mode.game_id, tone: "amber", icon: "fa-hourglass-half", text: say([`${name} reseta em ${_timeLeft(left)}`, `${name} resets in ${_timeLeft(left)}`]), tab: "endgame" });
-    });
-    return items;
+function _clock(ms) {
+    const date = new Date(ms);
+    const locale = window.isEn ? "en-US" : "pt-BR";
+    const time = date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
+    if (date.toDateString() === new Date().toDateString()) return time;
+    if (date.toDateString() === new Date(Date.now() + DAY_MS).toDateString()) return _say(`amanhã ${time}`, `tomorrow ${time}`);
+    return `${date.toLocaleDateString(locale, { day: "2-digit", month: "2-digit" })} ${time}`;
 }
 
-function renderHomeNow() {
-    const list = document.getElementById("home-now-list");
-    if (!list || !(_notes || _radar)) return;
-    const en = Boolean(window.isEn);
-    const items = collectPending(_notes, _radar, en);
-    if (!items.length) {
-        list.innerHTML = `<span class="home-now-empty"><i class="fa-solid fa-check" aria-hidden="true"></i> ${en ? "Nothing pending right now." : "Nada pendente agora."}</span>`;
+// ==========================================================================
+// ENERGIA
+// ==========================================================================
+
+/** Energia projetada para agora. A HoYoLAB não diz desde quando está cheia; o último horário previsto fica salvo. */
+function energyState(game, notes) {
+    const max = Number(notes?.max_energy) || 0;
+    if (!max) return null;
+    const key = `hud_energy_full_at_${game}_${notes.uid || ""}`;
+    let current = Number(notes.current_energy) || 0;
+    let fullAt = Date.parse(notes.full_at || notes.extra_info?.full_at || "") || 0;
+    if (current < max && fullAt > Date.now()) {
+        const read = Date.parse(notes.updated_at || "") || Date.now();
+        const perUnit = (fullAt - read) / (max - current);
+        if (perUnit > 0) current = Math.max(current, Math.floor(max - (fullAt - Date.now()) / perUnit));
+        localStorage.setItem(key, String(fullAt));
+    } else if (current < max && fullAt) {
+        current = max;
+        localStorage.setItem(key, String(fullAt));
+    } else if (current >= max) {
+        fullAt = Number(localStorage.getItem(key)) || 0;
+    }
+    const isFull = current >= max;
+    if (isFull && fullAt > Date.now()) fullAt = 0;
+    const pct = Math.min(1, current / max);
+    let detail = "";
+    if (isFull) {
+        const since = fullAt ? _shortTime(Date.now() - fullAt) : "";
+        detail = since ? _say(`cheia há ${since}`, `full for ${since}`) : _say("cheia", "full");
+    } else if (fullAt) {
+        detail = _say(`lota ${_clock(fullAt)}`, `full ${_clock(fullAt)}`);
+    }
+    return { current, max, pct, isFull, isHigh: !isFull && pct >= 0.9, detail };
+}
+
+function _paintEnergy(el, state) {
+    if (!el) return;
+    el.style.transform = `scaleX(${(state?.pct || 0).toFixed(4)})`;
+    el.classList.toggle("is-full", Boolean(state?.isFull));
+    el.classList.toggle("is-high", Boolean(state?.isHigh));
+}
+
+function _renderEnergy(game, state) {
+    const value = _byId(`lbl-${game}-val`);
+    if (!value) return;
+    value.classList.remove("skeleton-value");
+    value.textContent = state ? `${state.current}/${state.max}` : "—";
+    const time = _byId(`lbl-${game}-time`);
+    time.textContent = state ? state.detail : _say("sem dados da HoYoLAB", "no HoYoLAB data");
+    time.classList.toggle("is-full", Boolean(state?.isFull));
+    time.classList.toggle("is-high", Boolean(state?.isHigh));
+    _paintEnergy(_byId(`energy-bar-fill-${game}`), state);
+}
+
+// ==========================================================================
+// PENDÊNCIAS
+// ==========================================================================
+function _finishedExpeditions(list) {
+    return list.filter((exp) => String(exp.status || "").toLowerCase().includes("finish")
+        || (Boolean(exp.finish_at) && Date.parse(exp.finish_at) <= Date.now())).length;
+}
+
+function _expeditionTasks(info, slots) {
+    if (!Array.isArray(info.expeditions) || !slots) return [];
+    const ready = _finishedExpeditions(info.expeditions);
+    if (ready) return [{ urgent: true, text: _say(ready === 1 ? "1 expedição pronta" : `${ready} expedições prontas`, `${ready} expedition${ready > 1 ? "s" : ""} ready`) }];
+    const free = slots - info.expeditions.length;
+    return free > 0 ? [{ text: _say("Enviar expedições", "Dispatch expeditions"), meta: `${info.expeditions.length}/${slots}` }] : [];
+}
+
+/** Linha "feito/total" que some quando completa. */
+function _progressTask(pt, en, done, total, weekly = false) {
+    const cur = Number(done) || 0;
+    const max = Number(total) || 0;
+    if (!max || cur >= max) return [];
+    const fmt = (n) => n.toLocaleString(window.isEn ? "en-US" : "pt-BR");
+    return [{ text: _say(pt, en), meta: `${fmt(cur)}/${fmt(max)}`, weekly }];
+}
+
+const NOTE_TASKS = {
+    genshin(info) {
+        const tasks = _progressTask("Comissões", "Commissions", info.completed_commissions, info.max_commissions);
+        if (!tasks.length && info.max_commissions && info.claimed_commission_reward === false) {
+            tasks.push({ text: _say("Resgatar bônus da Katheryne", "Claim Katheryne's bonus") });
+        }
+        tasks.push(..._expeditionTasks(info, info.max_expeditions));
+        if (info.transformer_available && Number(info.transformer_seconds) <= 0) {
+            tasks.push({ text: _say("Transformador Paramétrico pronto", "Parametric Transformer ready"), weekly: true });
+        }
+        if (info.max_realm_currency && info.current_realm_currency / info.max_realm_currency >= 0.9) {
+            tasks.push({ urgent: true, text: _say("Moedas do Bule quase cheias", "Teapot currency nearly full"), meta: `${info.current_realm_currency}/${info.max_realm_currency}` });
+        }
+        const bosses = Number(info.max_resin_discounts) || 0;
+        tasks.push(..._progressTask("Chefes semanais", "Weekly bosses", bosses - (Number(info.remaining_resin_discounts) || 0), bosses, true));
+        return tasks;
+    },
+    hsr(info) {
+        const echoes = Number(info.max_weekly_discounts) || 0;
+        return [
+            ..._progressTask("Treino diário", "Daily training", info.current_train_score, info.max_train_score),
+            ..._expeditionTasks(info, info.total_expedition_num),
+            ...(info.is_reserve_stamina_full ? [{ urgent: true, text: _say("Reserva de Poder cheia", "Power reserve full") }] : []),
+            ..._progressTask("Eco da Guerra", "Echo of War", echoes - (Number(info.remaining_weekly_discounts) || 0), echoes, true),
+            ..._progressTask("Universo Simulado / Divergente", "Simulated / Divergent Universe", info.current_rogue_score, info.max_rogue_score, true),
+        ];
+    },
+    zzz(info) {
+        const store = String(info.video_store_state || "").toUpperCase();
+        const tasks = _progressTask("Engajamento", "Engagement", info.engagement, info.max_engagement);
+        if (info.scratch_card_completed === false) tasks.push({ text: _say("Raspadinha", "Scratch card") });
+        if (info.coffee_state === "available") tasks.push({ text: _say("Café diário", "Daily coffee"), meta: "+60" });
+        if (store.includes("DONE") || store.includes("REVENUE_AVAILABLE")) tasks.push({ text: _say("Receita da Locadora", "Video store revenue") });
+        else if (/SALESTATENO|WAITING_TO_OPEN|CLOSED/.test(store)) tasks.push({ text: _say("Abrir a Locadora", "Open the video store") });
+        tasks.push(..._progressTask("Cavidade Zero", "Hollow Zero", info.hollow_zero_bounty_current, info.hollow_zero_bounty_max, true));
+        return tasks;
+    },
+};
+
+function _modeName(name) {
+    return window.formatEndgameModeName?.(name) || name;
+}
+
+/** Pendências abertas de um jogo, da mais urgente para a semanal. A coluna do Início e o contador do HUD usam esta lista. */
+function collectPending(game) {
+    const info = _notes?.[game]?.extra_info;
+    const tasks = info ? NOTE_TASKS[game](info) : [];
+    (_radar?.items || []).forEach((mode) => {
+        const left = Date.parse(mode.reset_at) - Date.now();
+        if (mode.game_id !== game || mode.status === "completed" || !(left > 0 && left < PENDING_MODE_MS)) return;
+        tasks.push({
+            text: _modeName(mode.name),
+            meta: _shortTime(left),
+            urgent: left < URGENT_MS,
+            modeId: mode.id,
+        });
+    });
+    const rank = (task) => (task.urgent ? 0 : task.weekly ? 2 : 1);
+    return tasks.sort((a, b) => rank(a) - rank(b));
+}
+
+function _renderTasks(game, tasks) {
+    const list = _byId(`day-tasks-${game}`);
+    if (!list) return;
+    if (!tasks.length) {
+        list.innerHTML = `<li class="day-task is-empty">${_notes ? _say("Nada pendente", "Nothing pending") : _say("Sem notas diárias", "No daily notes")}</li>`;
         return;
     }
-    list.replaceChildren(...items.map((item) => {
-        const el = document.createElement(item.tab ? "sakuga-button" : "span");
-        el.className = `home-now-item is-${item.tone}${item.tab ? " sk-sm" : ""}`;
-        el.innerHTML = `<i class="fa-solid ${item.icon}" aria-hidden="true"></i> <strong>${GAME_LABEL[item.game] || ""}</strong> ${escapeHtml(item.text)}`;
-        if (item.tab) {
-            el.setAttribute("variant", "secondary");
-            el.addEventListener("click", () => {
-                window.setGlobalGame(item.game, { refreshActiveTab: false, animate: false });
-                window.navigateToHudTab(item.tab, { gameId: item.game, subview: item.subview });
-            });
+    list.replaceChildren(...tasks.map((task) => {
+        const li = document.createElement("li");
+        li.className = `day-task${task.urgent ? " is-urgent" : ""}${task.modeId ? " is-link" : ""}`;
+        li.innerHTML = `<span class="day-task-box" aria-hidden="true"></span><span class="day-task-text">${escapeHtml(task.text)}</span>`
+            + (task.weekly ? `<span class="day-task-scope">${_say("semanal", "weekly")}</span>` : "")
+            + (task.meta ? `<span class="day-task-meta">${escapeHtml(task.meta)}</span>` : "");
+        if (task.modeId) {
+            li.tabIndex = 0;
+            li.setAttribute("role", "button");
+            const open = () => window.navigateToEndgameMode?.(game, task.modeId);
+            li.addEventListener("click", open);
+            li.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
         }
-        return el;
+        return li;
     }));
+}
+
+// ==========================================================================
+// FARM DO DIA
+// ==========================================================================
+function _farmStepHtml(game, step) {
+    const target = window.formatCharacterName?.(step.target_character) || step.target_character;
+    const tip = `${step.location} · ${step.time_estimate}`;
+    const icon = step.character_icon
+        ? `<img src="${escapeHtml(step.character_icon)}" width="28" height="28" loading="lazy" decoding="async" alt="">`
+        : `<i class="fa-solid ${escapeHtml(step.type_icon || "fa-seedling")}" aria-hidden="true"></i>`;
+    return `
+        <li class="day-step${step.completed ? " is-done" : ""}${step.available_now ? "" : " is-waiting"}" data-task-id="${escapeHtml(step.id)}" title="${escapeHtml(tip)}">
+            <sakuga-checkbox class="day-step-cb" ${step.completed ? "checked" : ""} aria-label="${escapeHtml(`${target}: ${step.material_name}`)}"></sakuga-checkbox>
+            <span class="day-step-icon">${icon}</span>
+            <span class="day-step-main"><strong>${escapeHtml(target)}</strong><span>${escapeHtml(step.material_name)}</span></span>
+            <span class="day-step-cost">${step.runs > 1 ? `${step.runs}× · ` : ""}${step.cost_energy}</span>
+        </li>`;
+}
+
+function _renderFarm(game) {
+    const first = _byId(`day-farm-${game}`);
+    if (!first) return;
+    const order = _orders[game];
+    if (order?.failed) {
+        first.innerHTML = `<li class="day-task is-empty">${_say("Farm não carregou.", "Farm plan failed to load.")} <sakuga-button class="sk-xs" variant="secondary" data-farm-retry>${window.t("btn_try_again")}</sakuga-button></li>`;
+        return;
+    }
+    if (!order) return;
+    const steps = order.tasks || [];
+    const open = steps.filter((step) => !step.completed);
+    const done = steps.filter((step) => step.completed);
+    const rest = [...open.slice(FARM_FIRST_LEVEL), ...done];
+    const empty = steps.length ? _say("Roteiro de hoje concluído", "Today's plan is done") : _say("Nenhum farm para hoje", "Nothing to farm today");
+    first.innerHTML = open.slice(0, FARM_FIRST_LEVEL).map((step) => _farmStepHtml(game, step)).join("")
+        || `<li class="day-task is-empty">${empty}</li>`;
+    _byId(`day-farm-rest-${game}`).innerHTML = rest.map((step) => _farmStepHtml(game, step)).join("");
+    const parts = [];
+    if (open.length > FARM_FIRST_LEVEL) parts.push(_say(`+${open.length - FARM_FIRST_LEVEL} de farm`, `+${open.length - FARM_FIRST_LEVEL} farm`));
+    if (done.length) parts.push(_say(`${done.length} feito${done.length > 1 ? "s" : ""}`, `${done.length} done`));
+    _setText(`day-more-label-${game}`, parts.join(" · ") || _say("Contadores do dia", "Daily counters"));
+}
+
+async function _toggleFarmStep(game, taskId, completed) {
+    const step = _orders[game]?.tasks?.find((item) => item.id === taskId);
+    if (!step) return;
+    step.completed = completed;
+    _renderFarm(game);
+    try {
+        const res = await fetch("/api/farm/order-of-day/toggle-step", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ game_id: game, task_id: taskId, completed }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+        console.error("Erro ao salvar etapa de farm:", err);
+        step.completed = !completed;
+        _renderFarm(game);
+        showToast(_say("A etapa não foi salva.", "The step was not saved."), "error", {
+            label: window.t("btn_try_again"),
+            onClick: () => _toggleFarmStep(game, taskId, completed),
+        });
+    }
+}
+
+async function _loadFarmOrder(game) {
+    try {
+        const res = await fetch(`/api/farm/order-of-day/${game}?lang=${window.isEn ? "en" : "pt"}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        _orders[game] = await res.json();
+    } catch (err) {
+        console.error(`Erro ao carregar o farm do dia (${game}):`, err);
+        _orders[game] = { failed: true };
+    }
+    _renderFarm(game);
+}
+
+/** Sem jogo, recarrega o farm das três colunas. */
+function loadDailyFarmOrder(game) {
+    const games = GAMES.includes(game) ? [game] : GAMES;
+    return Promise.all(games.map(_loadFarmOrder));
+}
+
+// ==========================================================================
+// COLUNAS
+// ==========================================================================
+function _nextReset(game) {
+    const mode = (_radar?.items || [])
+        .filter((item) => item.game_id === game && Date.parse(item.reset_at) > Date.now())
+        .sort((a, b) => Date.parse(a.reset_at) - Date.parse(b.reset_at))[0];
+    if (mode) return { name: _modeName(mode.name), at: Date.parse(mode.reset_at) };
+    const daily = Date.parse(_radar?.server_resets?.daily_reset_at);
+    return daily > Date.now() ? { name: _say("Diário", "Daily"), at: daily } : null;
+}
+
+function _urgency(energy, tasks) {
+    return (energy?.isFull ? 100 : energy?.isHigh ? 40 : 0)
+        + tasks.reduce((sum, task) => sum + (task.urgent ? 20 : task.weekly ? 1 : 4), 0);
+}
+
+function _renderCount(id, count) {
+    const el = _byId(id);
+    if (!el) return;
+    el.hidden = !count;
+    el.textContent = count;
+}
+
+function _renderColumn(game) {
+    const energy = energyState(game, _notes?.[game]);
+    const tasks = collectPending(game);
+    if (_notes) {
+        _renderEnergy(game, energy);
+        _renderTasks(game, tasks);
+    }
+    _renderCount(`day-count-${game}`, tasks.length);
+    const reset = _nextReset(game);
+    if (_radar || _radarFailed) {
+        _setText(`day-reset-name-${game}`, reset ? reset.name : _say("sem data", "no date"));
+        _setText(`day-reset-time-${game}`, reset ? _shortTime(reset.at - Date.now()) : "—");
+    }
+    _renderHud(game, energy, tasks);
+    return _urgency(energy, tasks);
+}
+
+function renderDayBoard() {
+    const board = _byId("home-energy-section");
+    if (!board) return;
+    const scores = Object.fromEntries(GAMES.map((game) => [game, _renderColumn(game)]));
+    // Só reordena com as duas fontes prontas, para as colunas não pularem durante a carga
+    if (!_notes || !(_radar || _radarFailed)) return;
+    const order = [...GAMES].sort((a, b) => scores[b] - scores[a]);
+    const now = [...board.children].map((col) => col.dataset.game);
+    if (order.join() !== now.join() && !board.contains(document.activeElement)) {
+        board.append(...order.map((game) => _byId(`day-col-${game}`)));
+    }
+}
+
+// ==========================================================================
+// HUD VIVO: ENERGIA E PENDÊNCIAS NO SELETOR DE JOGO
+// ==========================================================================
+function _renderHud(game, energy, tasks) {
+    const btn = document.querySelector(`#hud-game-switcher [data-global-game="${game}"]`);
+    if (!btn || !_notes) return;
+    const bar = btn.querySelector(".hud-energy");
+    _paintEnergy(bar?.firstElementChild, energy);
+    _renderCount(`hud-count-${game}`, tasks.length);
+    const full = Boolean(energy?.isFull);
+    if (full && _wasFull[game] === false && !window.UiMotion?.isReducedMotion?.()) {
+        bar.classList.add("is-cutting");
+        setTimeout(() => bar.classList.remove("is-cutting"), 260);
+    }
+    _wasFull[game] = full;
+    const parts = [GAME_LABEL[game]];
+    if (energy) parts.push(`${energy.current}/${energy.max}`, energy.detail);
+    if (tasks.length) parts.push(_say(`${tasks.length} pendência${tasks.length > 1 ? "s" : ""}`, `${tasks.length} pending`));
+    const label = parts.filter(Boolean).join(" · ");
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+}
+
+// ==========================================================================
+// LINHA DO TEMPO: RESETS E VIRADAS DE BANNER
+// ==========================================================================
+function _timelineNodes() {
+    const nodes = [];
+    const push = (iso, node) => {
+        const at = Date.parse(iso);
+        if (at > Date.now()) nodes.push({ at, ...node });
+    };
+    const srv = _radar?.server_resets || {};
+    push(srv.daily_reset_at, { icon: "fa-sun", name: _say("Diário", "Daily"), sub: _say("os três jogos", "all three games") });
+    push(srv.weekly_reset_at, { icon: "fa-calendar-check", name: _say("Semanal", "Weekly"), sub: _say("os três jogos", "all three games") });
+    (_radar?.items || []).forEach((mode) => {
+        const done = mode.status === "completed";
+        const stars = mode.max_stars ? ` ${mode.stars}/${mode.max_stars}` : "";
+        push(mode.reset_at, {
+            img: mode.icon, icon: "fa-trophy", game: mode.game_id, done, name: _modeName(mode.name),
+            sub: `${GAME_LABEL[mode.game_id]} · ${done ? _say("feito", "done") : _say("aberto", "open")}${stars}`,
+            open: () => window.navigateToEndgameMode?.(mode.game_id, mode.id),
+        });
+    });
+    (_radar?.banners || []).forEach((banner) => push(banner.end_at, {
+        img: banner.characters?.[0]?.icon, icon: "fa-star", game: banner.game_id, name: banner.title || banner.primary_character,
+        sub: `${GAME_LABEL[banner.game_id]} · ${_say("banner vira", "banner ends")}`,
+        open: () => window.navigateToBannerSimulator?.(banner.game_id, banner.primary_character),
+    }));
+    return nodes.sort((a, b) => a.at - b.at);
+}
+
+function renderHomeTimeline() {
+    const list = _byId("home-timeline-list");
+    if (!list) return;
+    if (_radarFailed && !_radar) {
+        list.innerHTML = `<li class="day-task is-empty">${_say("O cronograma não carregou.", "The schedule failed to load.")} <sakuga-button class="sk-xs" variant="secondary" data-radar-retry>${window.t("btn_try_again")}</sakuga-button></li>`;
+        return;
+    }
+    if (!_radar) return;
+    const nodes = _timelineNodes();
+    list.replaceChildren(...nodes.map((node) => {
+        const left = node.at - Date.now();
+        const li = document.createElement("li");
+        li.className = `tl-node${node.done ? " is-done" : ""}${left < URGENT_MS && !node.done && node.open ? " is-urgent" : ""}${node.open ? " is-link" : ""}`;
+        if (node.game) li.dataset.game = node.game;
+        li.title = `${node.name} · ${_clock(node.at)}`;
+        const icon = `<i class="fa-solid ${node.icon}" aria-hidden="true"></i>`;
+        li.innerHTML = `
+            <strong class="tl-time">${_shortTime(left)}</strong>
+            <span class="tl-icon">${node.img ? `<img src="${escapeHtml(node.img)}" width="26" height="26" loading="lazy" decoding="async" alt="">` : icon}</span>
+            <span class="tl-text"><strong>${escapeHtml(node.name)}</strong><span>${escapeHtml(node.sub)}</span></span>`;
+        li.querySelector("img")?.addEventListener("error", (e) => { e.target.outerHTML = icon; });
+        if (node.open) {
+            li.tabIndex = 0;
+            li.setAttribute("role", "button");
+            li.addEventListener("click", node.open);
+            li.addEventListener("keydown", (e) => { if (e.key === "Enter") node.open(); });
+        }
+        return li;
+    }));
+    const undated = (_radar.items || []).filter((mode) => !mode.reset_at);
+    const note = _byId("home-timeline-note");
+    note.hidden = !undated.length;
+    note.textContent = _say("Sem data na última sincronização: ", "No date in the last sync: ")
+        + undated.map((mode) => `${_modeName(mode.name)} (${GAME_LABEL[mode.game_id]})`).join(", ");
+}
+
+// ==========================================================================
+// MENU "⋯" DO INÍCIO
+// ==========================================================================
+async function _copyFarmOrder() {
+    const text = _orders[window.activeGlobalGame]?.quick_summary_text;
+    if (!text) return;
+    try {
+        await navigator.clipboard.writeText(text);
+        showToast(_say("Roteiro copiado.", "Plan copied."), "success");
+    } catch (err) {
+        console.error("Erro ao copiar roteiro:", err);
+        showToast(_say("O navegador bloqueou a cópia.", "The browser blocked the copy."), "error");
+    }
+}
+
+async function _sendTo(url, body) {
+    try {
+        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.status !== "success") throw new Error(`HTTP ${res.status}`);
+        showToast(_say("Enviado.", "Sent."), "success");
+    } catch (err) {
+        console.error("Erro ao enviar notificação:", err);
+        showToast(_say("Não enviado. Confira os webhooks em Configurações.", "Not sent. Check the webhooks in Settings."), "error", {
+            label: window.t("btn_try_again"),
+            onClick: () => _sendTo(url, body),
+        });
+    }
+}
+
+const HOME_ACTIONS = {
+    "copy-farm": _copyFarmOrder,
+    "send-farm": () => _sendTo("/api/farm/order-of-day/send-notification", { game_id: window.activeGlobalGame }),
+    "send-briefing": () => _sendTo("/api/briefing/send-now", {}),
+    reload: () => {
+        loadDailyFarmOrder();
+        window.loadHomeResetRadar?.(true);
+    },
+};
+
+document.querySelectorAll("[data-home-action]").forEach((btn) => {
+    btn.addEventListener("click", () => HOME_ACTIONS[btn.dataset.homeAction]());
+});
+
+_byId("home-energy-section")?.addEventListener("change", (e) => {
+    const cb = e.target.closest(".day-step-cb");
+    if (cb) _toggleFarmStep(cb.closest(".day-col").dataset.game, cb.closest(".day-step").dataset.taskId, cb.checked);
+});
+_byId("tab-home")?.addEventListener("click", (e) => {
+    if (e.target.closest("[data-farm-retry]")) _loadFarmOrder(e.target.closest(".day-col").dataset.game);
+    else if (e.target.closest("[data-radar-retry]")) window.loadHomeResetRadar?.(true);
+    else if (e.target.closest(".day-col-open")) {
+        const game = e.target.closest(".day-col").dataset.game;
+        window.setGlobalGame(game, { refreshActiveTab: false, animate: false });
+        window.navigateToHudTab("characters", { gameId: game, subview: "gallery" });
+    }
+});
+
+function _renderAll() {
+    renderDayBoard();
+    renderHomeTimeline();
 }
 
 window.addEventListener("app:notesLoaded", (ev) => {
     _notes = ev.detail;
-    renderHomeNow();
+    _renderAll();
 });
 window.addEventListener("app:resetRadarLoaded", (ev) => {
-    _radar = ev.detail;
-    renderHomeNow();
+    _radarFailed = !ev.detail;
+    _radar = ev.detail || _radar;
+    _renderAll();
 });
-window.addEventListener("app:languageChanged", renderHomeNow);
+window.addEventListener("app:languageChanged", () => {
+    _renderAll();
+    loadDailyFarmOrder();
+});
+
+loadDailyFarmOrder();
+setInterval(_renderAll, 60000);
+
+window.loadDailyFarmOrder = loadDailyFarmOrder;

@@ -84,7 +84,7 @@
     ];
 
     const APP_TABS_INDEX = [
-        { tab: "home", titlePt: "01 Início (Dashboard)", titleEn: "01 Home (Dashboard)", subPt: "Monitor de Energia, Daily Notes e Radar de Resets", subEn: "Energy Monitor, Daily Notes & Reset Radar", fa: "fa-house", color: "#38bdf8", keywords: "home inicio dashboard energia resina radar resets daily notes" },
+        { tab: "home", titlePt: "01 Início (Dashboard)", titleEn: "01 Home (Dashboard)", subPt: "Energia, pendências, farm e resets dos 3 jogos", subEn: "Energy, pending tasks, farm and resets for the 3 games", fa: "fa-house", color: "#38bdf8", keywords: "home inicio dashboard energia resina radar resets daily notes" },
         { tab: "genshin", titlePt: "02 Personagens · Genshin Impact", titleEn: "02 Characters · Genshin Impact", subPt: "Galeria, Builds, Artefatos e Estatísticas", subEn: "Gallery, Builds, Artifacts & Stats", img: "/assets/genshin_icon.png", keywords: "genshin impact roster galeria personagens artefatos" },
         { tab: "hsr", titlePt: "02 Personagens · Honkai: Star Rail", titleEn: "02 Characters · Honkai: Star Rail", subPt: "Galeria, Relíquias, Cones de Luz e Estatísticas", subEn: "Gallery, Relics, Light Cones & Stats", img: "/assets/hsr_icon.png", keywords: "hsr honkai star rail roster galeria reliquias cones" },
         { tab: "zzz", titlePt: "02 Personagens · Zenless Zone Zero", titleEn: "02 Characters · Zenless Zone Zero", subPt: "Agentes, Discos, Motores-W e Estatísticas", subEn: "Agents, Discs, W-Engines & Stats", img: "/assets/zzz_icon.png", keywords: "zzz zenless zone zero agentes discos motores" },

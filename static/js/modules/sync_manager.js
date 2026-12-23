@@ -157,30 +157,6 @@ function startPollingStatus(gameId) {
 // ==========================================================================
 let _lastDailyNotesPayload = null;
 
-function _parseNotesSeconds(notes) {
-    if (!notes) return 0;
-    const direct = Number(notes.recovery_seconds ?? notes.extra_info?.recovery_seconds);
-    if (!Number.isNaN(direct) && direct >= 0 && (notes.recovery_seconds !== undefined || notes.extra_info?.recovery_seconds !== undefined)) {
-        return Math.floor(direct);
-    }
-    const fullAt = notes.full_at || notes.extra_info?.full_at;
-    if (fullAt) {
-        const ms = Date.parse(fullAt);
-        if (!Number.isNaN(ms)) return Math.max(0, Math.floor((ms - Date.now()) / 1000));
-    }
-    const raw = String(notes.recovery_time || "").trim();
-    if (!raw || raw === "0" || raw === "0:00:00") return 0;
-    if (/^\d+$/.test(raw)) return parseInt(raw, 10);
-    const tdMatch = raw.match(/^(?:(\d+)\s+days?,\s*)?(\d+):(\d+):(\d+)/i);
-    if (tdMatch) {
-        return (parseInt(tdMatch[1] || "0", 10) * 86400)
-            + (parseInt(tdMatch[2] || "0", 10) * 3600)
-            + (parseInt(tdMatch[3] || "0", 10) * 60)
-            + parseInt(tdMatch[4] || "0", 10);
-    }
-    return 0;
-}
-
 function _formatCompactDuration(totalSeconds) {
     const sec = Math.max(0, Math.floor(Number(totalSeconds) || 0));
     if (sec <= 0) return "0m";
@@ -564,36 +540,8 @@ function renderDailyNotesPills(gameId, notes) {
     slot.innerHTML = pills.join("");
 }
 
-function renderAllEnergyMonitorData(data) {
-    if (!data || typeof data !== "object") return;
-    const isEn = Boolean(window.isEn);
-    const txtFull = window.t ? window.t("energy_fully_charged", "Totalmente carregada") : "Totalmente carregada";
-    const txtRecov = window.t ? window.t("energy_recovery", "Recuperação: ") : "Recuperação: ";
-    const txtNoData = window.t ? window.t("energy_no_data", "Sem dados sincronizados") : "Sem dados sincronizados";
-
-    const defaultsMax = { genshin: 200, hsr: 300, zzz: 240 };
-
-    ["genshin", "hsr", "zzz"].forEach(gid => {
-        const notes = data[gid];
-        if (!notes) {
-            updateEnergyCircle(gid, 0, defaultsMax[gid], txtNoData, "");
-            renderDailyNotesPills(gid, null);
-            return;
-        }
-        const cur = Number(notes.current_energy ?? 0);
-        const max = Number(notes.max_energy ?? defaultsMax[gid]) || defaultsMax[gid];
-        const recSec = _parseNotesSeconds(notes);
-        const fullAtIso = notes.full_at || notes.extra_info?.full_at || null;
-
-        let mainText = txtFull;
-        let capClockText = "";
-        if (recSec > 0 && cur < max) {
-            mainText = `${txtRecov}${_formatCompactDuration(recSec)}`;
-            capClockText = formatEnergyFullAt(fullAtIso, recSec, isEn);
-        }
-        updateEnergyCircle(gid, cur, max, mainText, capClockText);
-        renderDailyNotesPills(gid, notes);
-    });
+function renderAllDailyNotes(data) {
+    ["genshin", "hsr", "zzz"].forEach((gid) => renderDailyNotesPills(gid, data?.[gid]));
 }
 
 async function setupEnergyMonitor() {
@@ -603,7 +551,7 @@ async function setupEnergyMonitor() {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             _lastDailyNotesPayload = data;
-            renderAllEnergyMonitorData(data);
+            renderAllDailyNotes(data);
             window.dispatchEvent(new CustomEvent("app:notesLoaded", { detail: data }));
         } catch (err) {
             console.error("Erro ao carregar notas diárias:", err);
@@ -614,7 +562,7 @@ async function setupEnergyMonitor() {
     setInterval(fetchNotes, 60000); // Atualiza a cada 1 minuto
     window.addEventListener("app:languageChanged", () => {
         if (_lastDailyNotesPayload) {
-            renderAllEnergyMonitorData(_lastDailyNotesPayload);
+            renderAllDailyNotes(_lastDailyNotesPayload);
         } else {
             fetchNotes();
         }
@@ -622,32 +570,6 @@ async function setupEnergyMonitor() {
             window.refreshCheckinLogs();
         }
     });
-}
-
-function updateEnergyCircle(gameId, current, max, remainText, fullAtText = "") {
-    const ring = document.getElementById(`ring-${gameId}`);
-    const valEl = document.getElementById(`lbl-${gameId}-val`);
-    const timeEl = document.getElementById(`lbl-${gameId}-time`);
-    if (!valEl || !timeEl) return;
-    
-    valEl.innerText = `${current}/${max}`;
-    if (fullAtText) {
-        timeEl.innerHTML = `<span class="energy-time-main">${escapeHtml(remainText)}</span><span class="energy-full-at"><i class="fa-regular fa-clock" aria-hidden="true"></i> ${escapeHtml(fullAtText)}</span>`;
-    } else {
-        timeEl.textContent = remainText;
-    }
-    
-    const pct = Math.min(Math.max(current / max, 0), 1);
-    if (ring) {
-        const offset = 213.6 - (pct * 213.6);
-        ring.style.strokeDashoffset = offset;
-    }
-
-    const barFill = document.getElementById(`energy-bar-fill-${gameId}`);
-    if (barFill) {
-        barFill.style.transform = `scaleX(${pct.toFixed(4)})`;
-        barFill.classList.toggle("is-full", pct >= 0.99);
-    }
 }
 
 // ==========================================================================
@@ -970,11 +892,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Inicializa o status dos dados estáticos e Ordem de Farm na inicialização
+    // Inicializa o status dos dados estáticos na inicialização
     window.loadStaticDataStatus();
-    if (window.loadDailyFarmOrder) {
-        window.loadDailyFarmOrder("genshin");
-    }
 });
 
 /* ==========================================================================
@@ -1077,4 +996,3 @@ if (typeof setupEnergyMonitor !== 'undefined') window.setupEnergyMonitor = setup
 if (typeof setupSyncControls !== 'undefined') window.setupSyncControls = setupSyncControls;
 if (typeof startPollingStatus !== 'undefined') window.startPollingStatus = startPollingStatus;
 if (typeof triggerSync !== 'undefined') window.triggerSync = triggerSync;
-if (typeof updateEnergyCircle !== 'undefined') window.updateEnergyCircle = updateEnergyCircle;

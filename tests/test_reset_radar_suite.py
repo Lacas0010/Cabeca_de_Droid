@@ -352,32 +352,27 @@ class TestResetRadarSuite(unittest.TestCase):
                 migrated = json.load(f)
             self.assertEqual(migrated["genshin"]["banners"][0]["duration_type"], "phase_1")
 
-    def test_frontend_home_reset_radar_markup_js_and_css(self):
+    def test_frontend_home_timeline_contracts(self):
+        """Resets e viradas de banner em uma linha do tempo; a carga avisa sucesso e falha pelo mesmo evento."""
         html = (ROOT_DIR / "static" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('id="home-reset-radar-card"', html)
-        self.assertIn('id="home-reset-radar-strip"', html)
-        self.assertIn('id="home-banner-reset-section"', html)
-        self.assertIn('id="home-banner-reset-strip"', html)
-        self.assertIn('id="radar-daily-countdown"', html)
-        self.assertIn('id="radar-weekly-countdown"', html)
+        self.assertIn('id="home-timeline-list"', html)
+        self.assertNotIn("reset-radar", html)
 
-        endgame_js = (ROOT_DIR / "static" / "js" / "modules" / "endgame.js").read_text(encoding="utf-8")
-        self.assertIn("function loadHomeResetRadar", endgame_js)
-        self.assertIn("function renderHomeResetRadar", endgame_js)
-        self.assertIn("function renderHomeBannerResets", endgame_js)
-        self.assertIn("function navigateToBannerSimulator", endgame_js)
-        self.assertIn("function navigateToEndgameMode", endgame_js)
-        self.assertIn("/api/endgame/reset-radar", endgame_js)
+        modules = ROOT_DIR / "static" / "js" / "modules"
+        endgame_js = (modules / "endgame.js").read_text(encoding="utf-8")
+        for token in (
+            "function loadHomeResetRadar",
+            "function navigateToBannerSimulator",
+            "function navigateToEndgameMode",
+            "/api/endgame/reset-radar",
+            "app:resetRadarLoaded",
+        ):
+            self.assertIn(token, endgame_js)
 
-        gacha_js = (ROOT_DIR / "static" / "js" / "modules" / "gacha_sim.js").read_text(encoding="utf-8")
-        self.assertIn("window.prefillGachaBannerTarget", gacha_js)
-
-        endgame_css = (ROOT_DIR / "static" / "css" / "endgame_strategy.css").read_text(encoding="utf-8")
-        self.assertIn(".home-reset-radar-card", endgame_css)
-        self.assertIn(".reset-radar-item.is-urgent-pending", endgame_css)
-        self.assertIn(".reset-radar-strip", endgame_css)
-        self.assertIn(".banner-reset-strip", endgame_css)
-        self.assertIn(".banner-reset-item.is-ending-soon", endgame_css)
+        home_js = (modules / "home_now.js").read_text(encoding="utf-8")
+        for token in ("daily_reset_at", "weekly_reset_at", "_radar?.items", "_radar?.banners", "data-radar-retry"):
+            self.assertIn(token, home_js)
+        self.assertIn("window.prefillGachaBannerTarget", (modules / "gacha_sim.js").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

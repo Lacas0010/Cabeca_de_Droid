@@ -187,7 +187,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             "::view-transition-old(root)",
             ".endgame-mission-board",
             ".inspector-roster-strip",
-            ".rpg-energy-bar-fill",
+            ".day-energy-fill",
+            ".hud-energy-fill",
         ):
             self.assertIn(token, rpg_css)
 
@@ -244,8 +245,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
 
-        self.assertIn("css/rpg_motion.css?v=2.9", html)
-        self.assertIn("css/rpg_revamp.css?v=6.1", html)
+        self.assertIn("css/rpg_motion.css?v=2.10", html)
+        self.assertIn("css/rpg_revamp.css?v=6.2", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -339,7 +340,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         self.assertEqual(farm_tab_lbl.get_text(strip=True), "Farm")
         self.assertEqual(tier_tab_lbl.get_text(strip=True), "Tier List")
 
-        # 01 Início: barras HP/SP horizontais no lugar dos anéis SVG circulares
+        # 01 Início: uma coluna por jogo
         energy_section = soup.find(id="home-energy-section")
         self.assertIsNotNone(energy_section)
         self.assertEqual(len(energy_section.select("svg.progress-ring")), 0)
@@ -490,18 +491,18 @@ class TestRpgUiRevampSuite(unittest.TestCase):
     def test_inline_styles_never_grow(self):
         """Ao remover estilos inline, baixe o teto do arquivo; ele nunca sobe."""
         ceilings = {
-            "index.html": 596,
+            "index.html": 558,
             "api_client.js": 8,
-            "build_comparator.js": 240,
+            "build_comparator.js": 225,
             "card_exporter.js": 2,
-            "config_manager.js": 5,
-            "endgame.js": 25,
+            "config_manager.js": 2,
+            "endgame.js": 24,
             "endgame_analytics.js": 3,
             "endgame_tools.js": 2,
-            "farming.js": 348,
+            "farming.js": 287,
             "gacha_analytics.js": 30,
             "gacha_sim.js": 130,
-            "gacha_tracker.js": 38,
+            "gacha_tracker.js": 37,
             "quick_search.js": 2,
             "roster.js": 59,
             "roster_charts.js": 2,
@@ -511,6 +512,23 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         for path in [STATIC_DIR / "index.html", *sorted(MODULES_DIR.glob("*.js"))]:
             count = path.read_text(encoding="utf-8").count('style="')
             self.assertLessEqual(count, ceilings.get(path.name, 0), path.name)
+
+
+    def test_home_day_board_and_live_hud(self):
+        soup = BeautifulSoup((STATIC_DIR / "index.html").read_text(encoding="utf-8"), "html.parser")
+        columns = soup.select("#tab-home .day-board > .day-col")
+        self.assertEqual({c["data-game"] for c in columns}, {"hsr", "genshin", "zzz"})
+        for game in ("hsr", "genshin", "zzz"):
+            for prefix in ("day-tasks", "day-farm", "day-farm-rest", "day-reset-time", "lbl", "hud-count"):
+                self.assertIsNotNone(soup.find(id=f"{prefix}-{game}" + ("-val" if prefix == "lbl" else "")))
+            self.assertIsNotNone(soup.select_one(f'#hud-game-switcher [data-global-game="{game}"] .hud-energy-fill'))
+        # Perfil, envios e nível da conta ficam no menu do cabeçalho
+        for selector in ("#quick-profile-select", '[data-home-action="send-briefing"]', "#ov-hsr-lvl"):
+            self.assertIsNotNone(soup.select_one(f"#stage-header .home-menu {selector}"))
+
+        home_js = (MODULES_DIR / "home_now.js").read_text(encoding="utf-8")
+        self.assertIn("pct >= 0.9", home_js)
+        self.assertIn("isReducedMotion", home_js)
 
 
 if __name__ == "__main__":
