@@ -215,7 +215,7 @@
     color: var(--text-primary);
     font-size: 13px;
     outline: none;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
 .help-search-input:focus {
@@ -250,7 +250,7 @@
     border: 1px solid var(--rpg-border);
     color: var(--text-secondary);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -278,7 +278,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     overflow: visible;
 }
@@ -390,7 +390,7 @@
     background: rgba(255, 255, 255, 0.06);
     color: var(--text-primary);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -519,15 +519,6 @@
     box-shadow: none;
 }
 
-.security-card-box {
-    background: linear-gradient(145deg, var(--rpg-surface), var(--rpg-surface-2));
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 2px;
-    padding: 16px 20px;
-    margin-bottom: 18px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-}
-
 .security-masked-preview {
     background: rgba(0, 0, 0, 0.4);
     border: 1px dashed rgba(16, 185, 129, 0.4);
@@ -603,31 +594,6 @@ z-index: var(--z-lock);
     animation: wishCardPop 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-.pin-keypad {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.pin-key-btn {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 2px;
-    color: #fff;
-    font-size: 20px;
-    font-weight: 700;
-    padding: 14px 0;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.pin-key-btn:hover {
-    background: var(--game-accent-soft);
-    border-color: var(--game-accent-border);
-    transform: scale(1.05);
-}
-
 .pin-dots-display {
     display: flex;
     justify-content: center;
@@ -640,7 +606,7 @@ z-index: var(--z-lock);
     height: 16px;
     border-radius: 50%;
     border: 2px solid rgba(255, 255, 255, 0.3);
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
 .pin-dot.filled {
@@ -652,108 +618,108 @@ z-index: var(--z-lock);
 
 @media (max-width: 768px) {
     .help-hub-container {
-        gap: 16px !important;
+        gap: 16px;
     }
 
     .help-quickstart-panel {
-        padding: 16px 14px !important;
-        border-radius: 2px !important;
-        gap: 14px !important;
+        padding: 16px 14px;
+        border-radius: 2px;
+        gap: 14px;
     }
 
     .help-steps-grid {
-        grid-template-columns: 1fr !important;
-        gap: 10px !important;
+        grid-template-columns: 1fr;
+        gap: 10px;
     }
 
     .help-step-card {
-        padding: 14px !important;
+        padding: 14px;
     }
 
     .help-quickstart-tip {
-        font-size: 11.5px !important;
-        padding: 10px 12px !important;
+        font-size: 11.5px;
+        padding: 10px 12px;
     }
 
     .help-hero-banner {
-        padding: 16px 14px !important;
-        border-radius: 2px !important;
+        padding: 16px 14px;
+        border-radius: 2px;
     }
 
     .help-hero-header {
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 14px !important;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
     }
 
     .help-title-group h2 {
-        font-size: 17px !important;
+        font-size: 17px;
     }
 
     .help-title-group p {
-        font-size: 12px !important;
-        line-height: 1.4 !important;
+        font-size: 12px;
+        line-height: 1.4;
     }
 
     .help-search-box {
         width: 100% !important;
-        max-width: 100% !important;
+        max-width: 100%;
     }
 
     .help-search-input {
         width: 100% !important;
-        font-size: 13px !important;
-        padding: 10px 14px 10px 38px !important;
+        font-size: 13px;
+        padding: 10px 14px 10px 38px;
     }
 
     .help-category-pills {
-        gap: 6px !important;
-        margin-top: 14px !important;
+        gap: 6px;
+        margin-top: 14px;
     }
 
     .help-pill {
-        padding: 7px 11px !important;
-        font-size: 11.5px !important;
-        flex: 1 1 auto !important;
-        justify-content: center !important;
-        text-align: center !important;
+        padding: 7px 11px;
+        font-size: 11.5px;
+        flex: 1 1 auto;
+        justify-content: center;
+        text-align: center;
     }
 
     .help-cards-grid {
-        grid-template-columns: 1fr !important;
-        gap: 14px !important;
+        grid-template-columns: 1fr;
+        gap: 14px;
     }
 
     .help-card {
-        padding: 16px 14px !important;
-        border-radius: 2px !important;
+        padding: 16px 14px;
+        border-radius: 2px;
     }
 
     .help-card-title {
-        font-size: 14.5px !important;
+        font-size: 14.5px;
     }
 
     .help-card-desc {
-        font-size: 12px !important;
+        font-size: 12px;
     }
 
     .help-card-details {
-        font-size: 12px !important;
-        padding: 10px !important;
+        font-size: 12px;
+        padding: 10px;
     }
 
     .help-card-footer {
-        flex-wrap: wrap !important;
-        gap: 8px !important;
-        padding-top: 12px !important;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 12px;
     }
 
     .help-toggle-details-btn,
     .help-action-btn {
-        flex: 1 1 auto !important;
-        padding: 8px 12px !important;
-        font-size: 11.5px !important;
-        justify-content: center !important;
+        flex: 1 1 auto;
+        padding: 8px 12px;
+        font-size: 11.5px;
+        justify-content: center;
     }
 }
 

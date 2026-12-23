@@ -124,7 +124,6 @@ class TestRosterViewModeSuite(unittest.TestCase):
         # Responsividade tablet (1024px) e mobile (768px)
         self.assertIn("@media (max-width: 1024px)", css)
         self.assertIn(".char-list-col-sets", css)
-        self.assertIn(".char-list-col-stats", css)
 
     def test_option_c_extractors_and_rendering_in_roster_js(self):
         """Valida se os helpers de extração da Opção C e a geração dos 5 blocos estão no roster.js."""

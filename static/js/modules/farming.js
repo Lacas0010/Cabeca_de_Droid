@@ -972,7 +972,7 @@ function formatFarmingNote(noteStr) {
             const compPct = data.completion_percentage || 0;
 
             if (progressText) progressText.innerText = `${compCount}/${totTasks} (${compPct}%)`;
-            if (progressBar) progressBar.style.width = `${compPct}%`;
+            if (progressBar) progressBar.style.transform = `scaleX(${compPct / 100})`;
 
             const tasks = data.tasks || [];
             if (tasks.length === 0) {

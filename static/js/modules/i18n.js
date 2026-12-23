@@ -2135,7 +2135,7 @@ const TRANSLATIONS = {
         help_qs_subtitle: "Follow these 4 simple steps to connect your HoYoLAB account and unlock every dashboard — everything runs locally on your PC with encrypted cookies and zero password storage.",
         help_qs_cta_config: "Start in Settings",
         help_step_1_title: "Open Settings",
-        help_step_1_desc: "Click Settings in the sidebar. This is where you connect your HoYoLAB account, pick your language, and optionally enable alerts or a PIN lock.",
+        help_step_1_desc: "Open Settings (gear icon) in the top bar to connect your HoYoLAB account, pick your language, and optionally enable alerts or a PIN lock.",
         help_step_1_btn: "Open Settings",
         help_step_2_title: "Sign in to HoYoLAB",
         help_step_2_desc: "Under HoYoLAB Session Cookies, click Auto Login via Playwright and sign in normally on the official site (or paste cookies manually and save). Your password is never seen or stored.",

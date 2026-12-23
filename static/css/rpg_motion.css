@@ -48,11 +48,11 @@
 }
 
 .rpg-game-wipe.is-wiping .wipe-blade-accent {
-    animation: rpgActionBladeAccent 280ms var(--motion-ease-snap) forwards;
+    animation: rpgActionBladeAccent 260ms var(--motion-ease-snap) forwards;
 }
 
 .rpg-game-wipe.is-wiping .wipe-blade-dark {
-    animation: rpgActionBladeDark 250ms var(--motion-ease-out) 35ms both;
+    animation: rpgActionBladeDark 230ms var(--motion-ease-out) 30ms both;
 }
 
 @keyframes rpgActionBladeAccent {
@@ -84,7 +84,7 @@
    ========================================================================== */
 .rpg-bg-stage::before,
 .rpg-bg-stage::after {
-    transition: transform 280ms var(--motion-ease-out), color 220ms ease, opacity 220ms ease;
+    transition: transform 260ms var(--motion-ease-out), color 220ms ease, opacity 220ms ease;
     will-change: transform;
 }
 
@@ -398,7 +398,7 @@
 #panel-compare.is-radar-reveal .meta-radar-player-poly {
     transform-box: fill-box;
     transform-origin: center;
-    animation: rpgRadarPolyExpand 300ms var(--motion-ease-out) both;
+    animation: rpgRadarPolyExpand 260ms var(--motion-ease-out) both;
 }
 
 @keyframes rpgRadarPolyExpand {
@@ -420,11 +420,11 @@
 }
 
 /* ==========================================================================
-   5. SMART CAPPED STAGGER (22ms STEP, MAX 12 ITEMS)
+   5. SMART CAPPED STAGGER (delay + animation <= 260ms)
    ========================================================================== */
 .rpg-stagger-item {
-    animation: rpgStaggerIn 200ms var(--motion-ease-out) both;
-    animation-delay: calc(min(var(--stagger-i, 0), 11) * 22ms);
+    animation: rpgStaggerIn 150ms var(--motion-ease-out) both;
+    animation-delay: calc(min(var(--stagger-i, 0), 11) * 10ms);
 }
 
 @keyframes rpgStaggerIn {
@@ -443,14 +443,14 @@
    ========================================================================== */
 .rpg-energy-bar-fill {
     transform-origin: left center;
-    transition: transform 280ms var(--motion-ease-out);
+    transition: transform 260ms var(--motion-ease-out);
     will-change: transform;
 }
 
 .gacha-dist-bar-fill.is-bar-anim {
     transform-origin: left center;
-    animation: rpgBarScaleX 260ms var(--motion-ease-out) both;
-    animation-delay: calc(min(var(--bar-i, 0), 8) * 28ms);
+    animation: rpgBarScaleX 180ms var(--motion-ease-out) both;
+    animation-delay: calc(min(var(--bar-i, 0), 8) * 10ms);
 }
 
 .skill-progress-bar,
@@ -458,7 +458,7 @@
 .matcher-compat-fill,
 .rpg-anim-bar {
     will-change: transform, clip-path;
-    animation: rpgClipRevealRight 280ms var(--motion-ease-out) both;
+    animation: rpgClipRevealRight 260ms var(--motion-ease-out) both;
 }
 
 @keyframes rpgClipRevealRight {
@@ -487,22 +487,18 @@ sakuga-button:active {
     transform: scale(0.97);
 }
 
-.rpg-sweep-btn,
 sakuga-button.primary-btn,
 sakuga-button.action-btn,
 sakuga-button.hud-sync-btn,
-sakuga-button.sync-game-btn,
-#btn-run-gacha-sim {
+sakuga-button.sync-game-btn {
     position: relative;
     overflow: hidden;
 }
 
-.rpg-sweep-btn::before,
 sakuga-button.primary-btn::before,
 sakuga-button.action-btn::before,
 sakuga-button.hud-sync-btn::before,
-sakuga-button.sync-game-btn::before,
-#btn-run-gacha-sim::before {
+sakuga-button.sync-game-btn::before {
     content: "";
     position: absolute;
     inset: -2px auto -2px -40%;
@@ -514,17 +510,13 @@ sakuga-button.sync-game-btn::before,
     z-index: 2;
 }
 
-.rpg-sweep-btn:hover::before,
 sakuga-button.primary-btn:hover::before,
 sakuga-button.action-btn:hover::before,
 sakuga-button.hud-sync-btn:hover::before,
-sakuga-button.sync-game-btn:hover::before,
-#btn-run-gacha-sim:hover::before {
+sakuga-button.sync-game-btn:hover::before {
     transform: translate3d(420%, 0, 0) skewX(-20deg);
 }
 
-.relic-slot-tooltip,
-.equip-hover-tooltip,
 .hoyo-custom-tooltip {
     transition: opacity 110ms var(--motion-ease-out), transform 110ms var(--motion-ease-out);
 }
@@ -541,16 +533,14 @@ sakuga-button.sync-game-btn:hover::before,
 /* Metallic Diagonal Sheen on God Roll & SSS Badges (Pure Transform, No Blur) */
 .luck-overview-card.god-roll-card,
 .char-grade-badge.badge-sss,
-.overall-badge.badge-sss,
-.rpg-sheen-badge {
+.overall-badge.badge-sss {
     position: relative;
     overflow: hidden;
 }
 
 .luck-overview-card.god-roll-card::after,
 .char-grade-badge.badge-sss::after,
-.overall-badge.badge-sss::after,
-.rpg-sheen-badge::after {
+.overall-badge.badge-sss::after {
     content: "";
     position: absolute;
     top: -20%;
@@ -668,8 +658,7 @@ html[data-motion="reduced"] .rpg-game-wipe,
 html[data-motion="reduced"] .ins-element-slash,
 html[data-motion="reduced"] .luck-overview-card.god-roll-card::after,
 html[data-motion="reduced"] .char-grade-badge.badge-sss::after,
-html[data-motion="reduced"] .overall-badge.badge-sss::after,
-html[data-motion="reduced"] .rpg-sheen-badge::after {
+html[data-motion="reduced"] .overall-badge.badge-sss::after {
     display: none !important;
     animation: none !important;
 }
@@ -702,8 +691,7 @@ html[data-motion="reduced"] .rpg-bg-stage::after {
     .ins-element-slash,
     .luck-overview-card.god-roll-card::after,
     .char-grade-badge.badge-sss::after,
-    .overall-badge.badge-sss::after,
-    .rpg-sheen-badge::after {
+    .overall-badge.badge-sss::after {
         display: none !important;
         animation: none !important;
     }

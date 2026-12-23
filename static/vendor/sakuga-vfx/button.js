@@ -320,7 +320,7 @@ const define = (tag, cls) => { if (!customElements.get(tag)) customElements.defi
 
 const isOccluded = (hostEl) => {
   if (!hostEl || !hostEl.isConnected) return true;
-  const overlays = document.querySelectorAll('.build-inspector.open, .modal-overlay, .pin-lock-overlay, .wish-modal-overlay');
+  const overlays = document.querySelectorAll('.build-inspector.open, .modal-overlay, .pin-lock-overlay, .wish-modal-overlay, .quick-search-overlay, .hud-mobile-drawer');
   let topOverlay = null;
   let topZ = -1;
   for (const ov of overlays) {

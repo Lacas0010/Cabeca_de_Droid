@@ -144,7 +144,7 @@
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
 .gacha-game-pill:hover {
@@ -177,7 +177,6 @@
     height: 100%;
     border-radius: 0;
     background: var(--game-accent, #F5B82E);
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s ease;
     transform-origin: left center;
 }
 
@@ -448,7 +447,7 @@
 .luck-bar-fill {
     height: 100%;
     border-radius: 0;
-    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), width 0.65s ease;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .luck-bar-fill.high {
@@ -500,16 +499,6 @@
     user-select: none;
 }
 
-#wish-canvas {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-    pointer-events: none;
-}
-
 @keyframes wishCardPop {
     0% {
         opacity: 0;
@@ -520,18 +509,6 @@
         opacity: 1;
         transform: scale(1) translateY(0);
     }
-}
-
-/* EFEITOS VISUAIS PUROS EM CSS (METEORO, ESPAÇO E ONDA DE CHOQUE) */
-.wish-fx-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 1;
 }
 
 .wish-fx-stars {
@@ -911,12 +888,6 @@
     white-space: nowrap;
 }
 
-.tracker-pity-tag.pity-gold {
-    background: rgba(251, 191, 36, 0.2);
-    border: 1px solid rgba(251, 191, 36, 0.5);
-    color: #fbbf24;
-}
-
 .tracker-pity-tag.pity-purple {
     background: rgba(192, 132, 252, 0.2);
     border: 1px solid rgba(192, 132, 252, 0.4);
@@ -1021,7 +992,7 @@
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1456,8 +1427,8 @@
     #wish-skip-btn {
         top: 14px !important;
         right: 14px !important;
-        padding: 6px 14px !important;
-        font-size: 11px !important;
+        padding: 6px 14px;
+        font-size: 11px;
     }
 
     #wish-card-art {
@@ -1480,21 +1451,21 @@
 
     #wish-card-pity-text {
         font-size: 11px !important;
-        margin-bottom: 70px !important;
+        margin-bottom: 70px;
     }
 
     #wish-next-item-btn {
         position: fixed !important;
         bottom: max(16px, env(safe-area-inset-bottom)) !important;
-        left: 50% !important;
+        left: 50%;
         right: auto !important;
         transform: translateX(-50%) !important;
         width: 88vw !important;
-        max-width: 340px !important;
-        justify-content: center !important;
-        padding: 14px 20px !important;
-        font-size: 15px !important;
-        box-shadow: none !important;
+        max-width: 340px;
+        justify-content: center;
+        padding: 14px 20px;
+        font-size: 15px;
+        box-shadow: none;
         z-index: 999 !important;
     }
 
@@ -1784,7 +1755,7 @@
 /* Saved Goals — Horizontal Mission Strips */
 #gacha-saved-goals-grid {
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: column;
     gap: 12px !important;
 }
 
@@ -1796,7 +1767,7 @@
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
     border-left: 4px solid var(--game-accent, #F5B82E);
-    border-radius: 0 !important;
+    border-radius: 0;
     clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
     padding: 12px 14px;
     box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
@@ -2154,24 +2125,6 @@
 
 .tracker-history-body {
     padding: 14px;
-}
-
-.tracker-history-filters {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-}
-
-.tracker-filter-field {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    color: #9BA1AE;
-    font-weight: 800;
-    text-transform: uppercase;
 }
 
 .tracker-select {

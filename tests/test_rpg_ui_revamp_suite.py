@@ -195,8 +195,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
 
-        self.assertIn("css/rpg_motion.css?v=2.7", html)
-        self.assertIn("css/rpg_revamp.css?v=5.8", html)
+        self.assertIn("css/rpg_motion.css?v=2.8", html)
+        self.assertIn("css/rpg_revamp.css?v=5.9", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -232,7 +232,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             self.assertIn(fn, ui_motion)
 
         app_js = (STATIC_DIR / "js" / "app.js").read_text(encoding="utf-8")
-        self.assertIn('import "./modules/ui_motion.js?v=2.2";', app_js)
+        self.assertIn('import "./modules/ui_motion.js?v=2.3";', app_js)
 
         comp_js = (MODULES_DIR / "build_comparator.js").read_text(encoding="utf-8")
         self.assertIn("meta-radar-player-poly", comp_js)
@@ -367,6 +367,38 @@ class TestRpgUiRevampSuite(unittest.TestCase):
                         without_minmax = re.sub(r"minmax\([^()]*\)", "", value)
                         self.assertNotIn("1fr", without_minmax, f"{grid} usa 1fr puro em {path.name}: {value}")
         self.assertEqual(seen, {".config-sections-grid", ".gacha-import-grid"})
+
+    def test_sakuga_occlusion_covers_every_overlay(self):
+        """button.js carrega primeiro e define o core que todos os componentes usam."""
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        scripts = re.findall(r"sakuga-vfx/([\w-]+)\.js", html)
+        self.assertEqual(scripts[0], "button")
+        core = (STATIC_DIR / "vendor" / "sakuga-vfx" / "button.js").read_text(encoding="utf-8")
+        overlays = re.search(r"const isOccluded = .*?querySelectorAll\('([^']+)'\)", core, re.DOTALL).group(1)
+        for selector in (
+            ".build-inspector.open", ".modal-overlay", ".pin-lock-overlay",
+            ".wish-modal-overlay", ".quick-search-overlay", ".hud-mobile-drawer",
+        ):
+            self.assertIn(selector, overlays)
+        for path in sorted((STATIC_DIR / "vendor" / "sakuga-vfx").glob("*.js")):
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"isOccluded\?\.\(\)", f"{path.name}: falta o host")
+
+    def test_motion_total_duration_stays_within_260ms(self):
+        css = (CSS_DIR / "rpg_motion.css").read_text(encoding="utf-8")
+        for name, duration, delay in re.findall(
+            r"animation:\s*(rpg\w+)\s+(\d+)ms\s+var\([\w-]+\)(?:\s+(\d+)ms)?(?!\s*infinite)", css
+        ):
+            self.assertLessEqual(int(duration) + int(delay or 0), 260, name)
+        for selector, index in ((".rpg-stagger-item", "stagger"), (".gacha-dist-bar-fill.is-bar-anim", "bar")):
+            body = re.search(re.escape(selector) + r" \{([^}]*)\}", css).group(1)
+            duration = int(re.search(r"(\d+)ms", body).group(1))
+            cap, step = map(int, re.search(index + r"-i, 0\), (\d+)\) \* (\d+)ms", body).groups())
+            self.assertLessEqual(duration + cap * step, 260, selector)
+
+    def test_transitions_are_explicit_and_never_animate_width(self):
+        for path in [STATIC_DIR / "style.css", *sorted(CSS_DIR.glob("*.css")), STATIC_DIR / "index.html"]:
+            for value in re.findall(r"transition:\s*([^;}]+)", path.read_text(encoding="utf-8")):
+                self.assertNotRegex(value, r"\b(all|width)\b", path.name)
 
 
 if __name__ == "__main__":

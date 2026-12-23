@@ -94,7 +94,7 @@ function startPollingStatus(gameId) {
             
             const rawProgress = Math.max(0, Math.min(1, Number(status.progress) || 0));
             const progressPct = Math.round(rawProgress * 100);
-            if (bar) bar.style.width = `${progressPct}%`;
+            if (bar) bar.style.transform = `scaleX(${rawProgress})`;
             if (skProg && typeof skProg.set === "function") skProg.set(rawProgress);
             perc.innerText = `${progressPct}%`;
             msg.innerText = status.message;

@@ -13,13 +13,13 @@
 <!-- FontAwesome 6 Premium Icons -->
 <link href="/static/vendor/fontawesome/css/all.min.css" rel="stylesheet"/>
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
-<link href="css/help_security.css?v=3.6" rel="stylesheet"/>
-<link href="css/gacha.css?v=4.9" rel="stylesheet"/>
-<link href="css/endgame_strategy.css?v=4.4" rel="stylesheet"/>
-<link href="css/team_card.css?v=2.7" rel="stylesheet"/>
-<link href="style.css?v=43.7" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=5.8" rel="stylesheet"/>
-<link href="css/rpg_motion.css?v=2.7" rel="stylesheet"/>
+<link href="css/help_security.css?v=3.7" rel="stylesheet"/>
+<link href="css/gacha.css?v=4.10" rel="stylesheet"/>
+<link href="css/endgame_strategy.css?v=4.5" rel="stylesheet"/>
+<link href="css/team_card.css?v=2.8" rel="stylesheet"/>
+<link href="style.css?v=43.8" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=5.9" rel="stylesheet"/>
+<link href="css/rpg_motion.css?v=2.8" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
 (function(){
@@ -409,7 +409,7 @@
 <strong id="farm-order-progress-text" style="font-size: 13px; color: #10b981; font-variant-numeric: tabular-nums;">0/0 (0%)</strong>
 </div>
 <div class="progress-bar-bg" style="height: 6px; background: var(--rpg-bg); border: 1px solid var(--rpg-border); border-radius: 0; margin-top: 6px; overflow: hidden;">
-<div id="farm-order-progress-bar" style="height: 100%; width: 0%; background: #10b981; transition: width 0.3s ease;"></div>
+<div id="farm-order-progress-bar" style="height: 100%; background: #10b981; transform: scaleX(0); transform-origin: left center; transition: transform 0.26s ease;"></div>
 </div>
 </div>
 </div>
@@ -3559,7 +3559,7 @@
 <span id="ins-meta-score-pct" style="font-size: 14px; font-weight: 800; color: var(--color-success);">0%</span>
 </div>
 <div class="meta-score-bar-bg" style="width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin-bottom: 10px;">
-<div class="meta-score-bar-fill" id="ins-meta-score-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8); transition: width 0.5s ease;"></div>
+<div class="meta-score-bar-fill" id="ins-meta-score-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8);"></div>
 </div>
 <div id="ins-meta-feedback" style="font-size: 11px; color: var(--text-secondary); line-height: 1.5; display: flex; flex-direction: column; gap: 4px;">
 <!-- Dicas e destaques rápidos via JS -->
@@ -4117,7 +4117,7 @@
 </div>
 </div>
 <sakuga-toast duration="3.0" id="sakuga-global-toast" message="Pronto!"></sakuga-toast>
-<script src="/static/vendor/sakuga-vfx/button.js?v=2.3"></script>
+<script src="/static/vendor/sakuga-vfx/button.js?v=2.4"></script>
 <script src="/static/vendor/sakuga-vfx/toggle.js?v=1.1"></script>
 <script src="/static/vendor/sakuga-vfx/slider.js?v=1.1"></script>
 <script src="/static/vendor/sakuga-vfx/checkbox.js"></script>
@@ -4127,7 +4127,7 @@
 <script src="/static/vendor/sakuga-vfx/progress.js?v=2.0"></script>
 <script src="/static/vendor/sakuga-vfx/rating.js"></script>
 <script src="/static/vendor/sakuga-vfx/toast.js"></script>
-<script src="/static/vendor/sakuga-vfx/tooltip.js?v=2.0"></script>
+<script src="/static/vendor/sakuga-vfx/tooltip.js?v=2.1"></script>
 <!-- JavaScript Lógica do Frontend Modularizado (ES6 Native Modules) -->
 <!-- MODAL EXPORTADOR GACHA CARD HD (2400 × 1350) -->
 <div class="modal-overlay" id="modal-gacha-card-export" onclick="if(event.target===this) window.closeGachaCardExportModal && window.closeGachaCardExportModal();" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(9, 10, 13, 0.88); z-index: var(--z-modal); justify-content: center; align-items: center;">
@@ -4181,6 +4181,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=71.9" type="module"></script>
+<script src="js/app.js?v=71.10" type="module"></script>
 </body>
 </html>

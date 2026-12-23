@@ -248,7 +248,7 @@ class SakugaTooltip extends fx.Base {
     }
     this.bs.s.v += 2;
     later(120, () => {
-      if (!this.isOpen || !this.portal || window.SakugaFX?.isOccluded?.()) return;
+      if (!this.isOpen || !this.portal || window.SakugaFX?.isOccluded?.(this)) return;
       if (isReducedMotionActive()) return;
       const c = at(this.portal), q = at(this.b);
       puff(c.x - c.w / 2 - 6, c.y - 6, { size: 5, n: 3, vx: -10, vy: -8, life: 0.55 });

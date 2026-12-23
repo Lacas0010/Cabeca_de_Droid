@@ -86,7 +86,7 @@ function runGameWipe(nextGame, onMidpoint) {
         _wipeEndTimer = null;
         if (seq !== _wipeSeq) return;
         wipe.classList.remove("is-wiping");
-    }, 310);
+    }, 270);
 }
 
 /**
