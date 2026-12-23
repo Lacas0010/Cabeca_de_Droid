@@ -3760,6 +3760,211 @@ html[data-motion="reduced"] *::after {
     list-style: none;
 }
 
+.day-col[data-game="zzz"] { --day-accent: var(--color-zzz); }
+.day-col[data-game="genshin"] { --day-accent: var(--color-genshin); }
+.day-col[data-game="hsr"] { --day-accent: var(--color-hsr); }
+
+/* Arte com corte diagonal e fio na cor do jogo; escurece no topo e na base, onde há texto */
+.day-art {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 262px;
+    overflow: hidden;
+    background: var(--day-accent);
+    clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%);
+    pointer-events: none;
+}
+
+.day-art > img,
+.day-art::before,
+.day-art::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    clip-path: polygon(0 0, 100% 0, 100% calc(84% - 3px), 0 calc(100% - 3px));
+}
+
+.day-art::before {
+    content: "";
+    background: var(--rpg-surface-2);
+}
+
+.day-art > img {
+    object-fit: cover;
+    object-position: 50% 22%;
+    opacity: 0;
+    transition: opacity 200ms ease;
+}
+
+.day-art.is-ready > img {
+    opacity: 1;
+}
+
+.day-art::after {
+    content: "";
+    background: linear-gradient(180deg, rgba(13, 14, 17, 0.85) 0, rgba(13, 14, 17, 0.1) 32%, rgba(13, 14, 17, 0.05) 50%, rgba(13, 14, 17, 0.85) 92%);
+}
+
+.day-col > :not(.day-art, .day-seal) {
+    position: relative;
+}
+
+.day-profile {
+    margin: -6px 0 0;
+    font-size: var(--fs-label);
+    text-shadow: 0 1px 3px var(--rpg-bg);
+    font-weight: 600;
+    color: #C5CAD4;
+}
+
+.day-lead {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 184px;
+    margin-bottom: 16px;
+    font-size: var(--fs-label);
+    font-weight: 700;
+    color: #C5CAD4;
+    cursor: pointer;
+}
+
+.day-lead > span:first-child {
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--day-accent);
+}
+
+.day-lead > strong {
+    overflow: hidden;
+    font-size: var(--fs-stage);
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #F2F4F8;
+}
+
+.day-lead:hover > strong {
+    color: var(--day-accent);
+}
+
+.day-modes {
+    display: grid;
+    gap: 2px;
+}
+
+.day-mode {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto 52px;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    font-size: var(--fs-body);
+    color: #C5CAD4;
+    cursor: pointer;
+}
+
+.day-mode > img {
+    object-fit: contain;
+}
+
+.day-mode-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.day-mode-stars {
+    font-variant-numeric: tabular-nums;
+    color: #9BA1AE;
+}
+
+.day-mode.is-done .day-mode-stars { color: var(--day-accent); }
+.day-mode.is-urgent .day-mode-time { color: #F5B82E; }
+
+.day-mode-time {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.day-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 6px 10px 6px 6px;
+    font-size: var(--fs-body);
+    color: #C5CAD4;
+    background: var(--rpg-surface-2);
+    border-left: 3px solid var(--day-accent);
+}
+
+.day-banner.is-link {
+    cursor: pointer;
+}
+
+.day-mode:hover .day-mode-name,
+.day-banner.is-link:hover .day-banner-main > strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.day-banner-faces {
+    display: flex;
+    flex-shrink: 0;
+}
+
+.day-banner-faces > img {
+    object-fit: cover;
+    background: var(--rpg-bg);
+}
+
+.day-banner-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.day-banner-main > strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #F2F4F8;
+}
+
+.day-pity {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: var(--fs-label);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.day-pity-track {
+    flex: 1;
+    min-width: 30px;
+    max-width: 120px;
+    height: 6px;
+    overflow: hidden;
+    background: var(--rpg-bg);
+}
+
+.day-pity-track > span {
+    display: block;
+    height: 100%;
+    background: var(--day-accent);
+    transform: scaleX(var(--p));
+    transform-origin: 0 50%;
+}
+
 .day-col-head {
     display: flex;
     align-items: center;
@@ -3890,6 +4095,8 @@ html[data-motion="reduced"] *::after {
 }
 
 .day-seal {
+    color: var(--day-accent);
+    border-color: var(--day-accent);
     padding: 6px 18px;
     font-size: var(--fs-stage);
     transform: translate3d(-50%, -50%, 0) rotate(-8deg);
@@ -4026,27 +4233,6 @@ html[data-motion="reduced"] *::after {
     margin-top: 10px;
 }
 
-.day-reset {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-top: auto;
-    padding-top: 10px;
-    font-size: var(--fs-label);
-    color: #9BA1AE;
-    border-top: 1px solid var(--rpg-border);
-}
-
-.day-reset > strong {
-    font-size: var(--fs-body);
-    color: #C5CAD4;
-}
-
-.day-reset-time {
-    margin-left: auto;
-    font-variant-numeric: tabular-nums;
-}
-
 .home-timeline {
     margin-top: 16px;
 }
@@ -4181,6 +4367,10 @@ html[data-motion="reduced"] *::after {
 
     .day-col {
         gap: 8px;
+    }
+
+    .day-art {
+        height: 258px;
     }
 
     .day-tasks {

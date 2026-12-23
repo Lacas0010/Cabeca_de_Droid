@@ -18,7 +18,7 @@
 <link href="css/endgame_strategy.css?v=4.9" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.9" rel="stylesheet"/>
 <link href="style.css?v=44.7" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=6.8" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=6.9" rel="stylesheet"/>
 <link href="css/rpg_motion.css?v=2.13" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
@@ -356,14 +356,17 @@
 <main class="main-content">
 <!-- ABA INÍCIO (DASHBOARD GLOBAL) -->
 <section class="tab-pane active" id="tab-home">
-<!-- Quadro do dia: uma coluna por jogo, a mais urgente primeiro -->
+<!-- Um pôster por jogo, o mais urgente primeiro -->
 <div class="day-board" id="home-energy-section">
 <article class="day-col energy-strip-row zzz-theme" data-game="zzz" id="day-col-zzz">
+<div aria-hidden="true" class="day-art" id="day-art-zzz"><img alt="" decoding="async"/></div>
 <header class="day-col-head day-col-open">
 <img alt="" decoding="async" height="22" src="/assets/zzz_icon.png" width="22"/>
 <h3>Zenless Zone Zero</h3>
 <span class="day-count" id="day-count-zzz" hidden=""></span>
 </header>
+<p class="day-profile" id="day-profile-zzz"></p>
+<div class="day-lead" hidden="" id="day-lead-zzz" role="button" tabindex="0"></div>
 <div class="day-energy">
 <span class="energy-resource-icon-wrap"><img alt="Bateria ZZZ" class="energy-resource-icon" decoding="async" height="22" src="/assets/resources/zzz_energy.png?v=1" width="22"/></span>
 <strong class="day-energy-value skeleton-value" id="lbl-zzz-val">000/000</strong>
@@ -378,14 +381,20 @@
 <ul class="day-farm" id="day-farm-rest-zzz"></ul>
 <div class="energy-daily-notes-slot" data-game="zzz" id="daily-notes-slot-zzz"></div>
 </details>
-<footer class="day-reset"><span data-i18n="day_next_reset">Próximo reset</span><strong id="day-reset-name-zzz">…</strong><strong class="day-reset-time" id="day-reset-time-zzz"></strong></footer>
+<h4 class="day-sub">Endgame</h4>
+<ul class="day-modes" id="day-modes-zzz"><li class="skeleton-line"></li><li class="skeleton-line"></li></ul>
+<h4 class="day-sub">Banner</h4>
+<div class="day-banner" id="day-banner-zzz"><span class="skeleton-line"></span></div>
 </article>
 <article class="day-col energy-strip-row genshin-theme" data-game="genshin" id="day-col-genshin">
+<div aria-hidden="true" class="day-art" id="day-art-genshin"><img alt="" decoding="async"/></div>
 <header class="day-col-head day-col-open">
 <img alt="" decoding="async" height="22" src="/assets/genshin_icon.png" width="22"/>
 <h3>Genshin Impact</h3>
 <span class="day-count" id="day-count-genshin" hidden=""></span>
 </header>
+<p class="day-profile" id="day-profile-genshin"></p>
+<div class="day-lead" hidden="" id="day-lead-genshin" role="button" tabindex="0"></div>
 <div class="day-energy">
 <span class="energy-resource-icon-wrap"><img alt="Resina Original" class="energy-resource-icon" decoding="async" height="22" src="/assets/resources/genshin_energy.png?v=2" width="22"/></span>
 <strong class="day-energy-value skeleton-value" id="lbl-genshin-val">000/000</strong>
@@ -400,14 +409,20 @@
 <ul class="day-farm" id="day-farm-rest-genshin"></ul>
 <div class="energy-daily-notes-slot" data-game="genshin" id="daily-notes-slot-genshin"></div>
 </details>
-<footer class="day-reset"><span data-i18n="day_next_reset">Próximo reset</span><strong id="day-reset-name-genshin">…</strong><strong class="day-reset-time" id="day-reset-time-genshin"></strong></footer>
+<h4 class="day-sub">Endgame</h4>
+<ul class="day-modes" id="day-modes-genshin"><li class="skeleton-line"></li><li class="skeleton-line"></li></ul>
+<h4 class="day-sub">Banner</h4>
+<div class="day-banner" id="day-banner-genshin"><span class="skeleton-line"></span></div>
 </article>
 <article class="day-col energy-strip-row hsr-theme" data-game="hsr" id="day-col-hsr">
+<div aria-hidden="true" class="day-art" id="day-art-hsr"><img alt="" decoding="async"/></div>
 <header class="day-col-head day-col-open">
 <img alt="" decoding="async" height="22" src="/assets/hsr_icon.png" width="22"/>
 <h3>Honkai: Star Rail</h3>
 <span class="day-count" id="day-count-hsr" hidden=""></span>
 </header>
+<p class="day-profile" id="day-profile-hsr"></p>
+<div class="day-lead" hidden="" id="day-lead-hsr" role="button" tabindex="0"></div>
 <div class="day-energy">
 <span class="energy-resource-icon-wrap"><img alt="Poder de Desbravamento" class="energy-resource-icon" decoding="async" height="22" src="/assets/resources/hsr_energy.png?v=1" width="22"/></span>
 <strong class="day-energy-value skeleton-value" id="lbl-hsr-val">000/000</strong>
@@ -422,7 +437,10 @@
 <ul class="day-farm" id="day-farm-rest-hsr"></ul>
 <div class="energy-daily-notes-slot" data-game="hsr" id="daily-notes-slot-hsr"></div>
 </details>
-<footer class="day-reset"><span data-i18n="day_next_reset">Próximo reset</span><strong id="day-reset-name-hsr">…</strong><strong class="day-reset-time" id="day-reset-time-hsr"></strong></footer>
+<h4 class="day-sub">Endgame</h4>
+<ul class="day-modes" id="day-modes-hsr"><li class="skeleton-line"></li><li class="skeleton-line"></li></ul>
+<h4 class="day-sub">Banner</h4>
+<div class="day-banner" id="day-banner-hsr"><span class="skeleton-line"></span></div>
 </article>
 </div>
 <!-- Linha do tempo única: resets diário, semanal e de endgame, e viradas de banner -->
@@ -3456,6 +3474,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=72.8" type="module"></script>
+<script src="js/app.js?v=72.9" type="module"></script>
 </body>
 </html>

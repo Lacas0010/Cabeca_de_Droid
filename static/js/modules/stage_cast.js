@@ -13,9 +13,11 @@ let _scene = "";
 
 const _say = (pt, en) => (window.isEn ? en : pt);
 
+const _roster = (game) => (Array.isArray(window.globalRoster?.[game]) ? window.globalRoster[game] : []);
+
 function _owned(game, name) {
     const key = String(name || "").toLowerCase().trim();
-    return key ? (window.globalRoster?.[game] || []).find((c) => String(c.name || "").toLowerCase().trim() === key) : null;
+    return key ? _roster(game).find((c) => String(c.name || "").toLowerCase().trim() === key) : null;
 }
 
 async function _getJson(url) {
@@ -56,7 +58,7 @@ const CAST_BY_TAB = {
         return next ? { name: next.target_character, tag: _say("Prioridade", "Priority"), note: next.material_name } : null;
     },
     "tier-history"(game) {
-        const top = [...(window.globalRoster?.[game] || [])].sort((a, b) => (b.overall_score ?? 0) - (a.overall_score ?? 0))[0];
+        const top = [..._roster(game)].sort((a, b) => (b.overall_score ?? 0) - (a.overall_score ?? 0))[0];
         return top?.overall_score ? { name: top.name, tag: _say("Maior nota", "Top score"), note: top.overall_score.toFixed(1) } : null;
     },
 };

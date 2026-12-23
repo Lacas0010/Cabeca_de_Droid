@@ -4,7 +4,7 @@
 
 // Importação ordenada dos módulos desacoplados
 import "./modules/html_safe.js?v=1.0";
-import "./modules/i18n.js?v=45.8";
+import "./modules/i18n.js?v=45.9";
 import "./modules/ui_motion.js?v=2.5";
 import "./modules/i18n_texts.js?v=1.1";
 import "./modules/chart_frame.js?v=1.0";
@@ -12,10 +12,10 @@ import "./modules/canvas_kit.js?v=1.0";
 import "./modules/api_client.js?v=32.3";
 import "./modules/modal.js?v=25.4";
 import "./modules/navigation.js?v=31.4";
-import "./modules/stage_cast.js?v=1.0";
+import "./modules/stage_cast.js?v=1.1";
 import "./modules/stage_header.js?v=1.2";
 import "./modules/completion_stamp.js?v=1.0";
-import "./modules/home_now.js?v=1.3";
+import "./modules/home_now.js?v=1.4";
 import "./modules/config_manager.js?v=29.5";
 import "./modules/sync_manager.js?v=31.6";
 import "./modules/endgame.js?v=37.3";
@@ -231,6 +231,7 @@ async function loadOverview() {
         });
 
         window.globalOverview = overview;
+        window.dispatchEvent(new CustomEvent("app:overviewLoaded"));
         window.globalAccounts = accountByGame;
         
         const notSyncedText = window.t ? window.t("ov_not_synced", "Não sincronizado") : "Não sincronizado";

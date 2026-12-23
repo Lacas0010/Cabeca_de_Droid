@@ -170,9 +170,9 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         self.assertIn("css/endgame_strategy.css?v=4.9", html)
         self.assertIn("css/team_card.css?v=2.9", html)
         self.assertIn("style.css?v=44.7", html)
-        self.assertIn("css/rpg_revamp.css?v=6.8", html)
+        self.assertIn("css/rpg_revamp.css?v=6.9", html)
         self.assertIn("css/rpg_motion.css?v=2.13", html)
-        self.assertIn("js/app.js?v=72.8", html)
+        self.assertIn("js/app.js?v=72.9", html)
 
         gacha_css = _read(CSS_DIR / "gacha.css")
         self.assertEqual(gacha_css.count("@keyframes wishCardPop"), 1)
@@ -187,7 +187,7 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
 
         app_js = _read(JS_DIR / "app.js")
         for mod_ver in [
-            "i18n.js?v=45.8",
+            "i18n.js?v=45.9",
             "ui_motion.js?v=2.5",
             "api_client.js?v=32.3",
             "navigation.js?v=31.4",

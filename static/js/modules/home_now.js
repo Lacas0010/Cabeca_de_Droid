@@ -346,17 +346,124 @@ function loadDailyFarmOrder(game) {
 }
 
 // ==========================================================================
-// COLUNAS
+// PÔSTER: PERFIL, PERSONAGEM EM CENA, ENDGAME E BANNER
 // ==========================================================================
-function _nextReset(game) {
-    const mode = (_radar?.items || [])
-        .filter((item) => item.game_id === game && Date.parse(item.reset_at) > Date.now())
-        .sort((a, b) => Date.parse(a.reset_at) - Date.parse(b.reset_at))[0];
-    if (mode) return { name: _modeName(mode.name), at: Date.parse(mode.reset_at) };
-    const daily = Date.parse(_radar?.server_resets?.daily_reset_at);
-    return daily > Date.now() ? { name: _say("Diário", "Daily"), at: daily } : null;
+const PITY_MAX = 90;
+const _pity = {};
+const _leadShown = {};
+
+/** Clique, Enter e Espaço chamam open(). */
+function _asButton(el, open) {
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.onclick = open;
+    el.onkeydown = (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        open();
+    };
 }
 
+function _renderProfile(game) {
+    const account = window.globalOverview?.[game];
+    const count = Number(account?.char_count) || 0;
+    _setText(`day-profile-${game}`, count
+        ? [account.nickname, `${_say("Nv.", "Lv.")} ${account.level}`, `${count} ${_say("personagens", "characters")}`].filter(Boolean).join(" · ")
+        : _say("Conta não sincronizada", "Account not synced"));
+}
+
+/** Quem estrela o pôster: a prioridade do farm de hoje; sem farm, a maior nota da conta. */
+function _pickLead(game) {
+    const roster = Array.isArray(window.globalRoster?.[game]) ? window.globalRoster[game] : [];
+    const steps = (_orders[game]?.tasks || []).filter((step) => !step.completed);
+    const names = [...steps.filter((step) => step.available_now), ...steps].map((step) => step.target_character);
+    for (const name of names) {
+        const char = roster.find((c) => c.name === name);
+        if (char) return { char, tag: _say("Prioridade do dia", "Today's priority") };
+    }
+    const top = [...roster].sort((a, b) => (b.overall_score ?? 0) - (a.overall_score ?? 0))[0];
+    return top ? { char: top, tag: _say("Maior nota", "Top score") } : null;
+}
+
+async function _renderLead(game) {
+    if (!_orders[game]) return;
+    const lead = _pickLead(game);
+    const key = lead && `${lead.char.name}|${lead.tag}`;
+    if (!lead || _leadShown[game] === key) return;
+    _leadShown[game] = key;
+    const { char, tag } = lead;
+    const el = _byId(`day-lead-${game}`);
+    const grade = char.overall_grade && char.overall_grade !== "N/A" ? `${char.overall_grade} ${Number(char.overall_score || 0).toFixed(1)}` : "";
+    el.innerHTML = `<span>${escapeHtml(tag)}</span><strong>${escapeHtml(window.formatCharacterName?.(char.name) || char.name)}</strong>`
+        + `<span>${escapeHtml([char.rank_str, grade].filter(Boolean).join(" · "))}</span>`;
+    el.hidden = false;
+    _asButton(el, () => window.inspectCharacter?.(game, char));
+    const url = await window.resolveInspectorSplash?.(char, game);
+    if (_leadShown[game] !== key) return;
+    const art = _byId(`day-art-${game}`);
+    const img = art.firstElementChild;
+    if (url) img.src = url;
+    art.classList.toggle("is-ready", Boolean(url));
+}
+
+function _renderModes(game) {
+    const list = _byId(`day-modes-${game}`);
+    const modes = (_radar?.items || []).filter((mode) => mode.game_id === game);
+    if (!modes.length) {
+        list.innerHTML = `<li class="day-task is-empty">${_say("Sem dados de endgame", "No endgame data")}</li>`;
+        return;
+    }
+    list.replaceChildren(...modes.map((mode) => {
+        const left = Date.parse(mode.reset_at) - Date.now();
+        const done = mode.status === "completed";
+        const li = document.createElement("li");
+        li.className = `day-mode${done ? " is-done" : ""}${!done && left < URGENT_MS ? " is-urgent" : ""}`;
+        li.innerHTML = `
+            <img src="${escapeHtml(mode.icon)}" width="24" height="24" loading="lazy" decoding="async" alt="">
+            <span class="day-mode-name">${escapeHtml(_modeName(mode.name))}</span>
+            <strong class="day-mode-stars">${mode.max_stars ? `${mode.stars}/${mode.max_stars} ★` : _say("sem registro", "no record")}</strong>
+            <span class="day-mode-time">${left > 0 ? _shortTime(left) : "—"}</span>`;
+        _asButton(li, () => window.navigateToEndgameMode?.(game, mode.id));
+        return li;
+    }));
+}
+
+function _renderBanner(game) {
+    const el = _byId(`day-banner-${game}`);
+    const banner = (_radar?.banners || []).find((item) => item.game_id === game && Date.parse(item.end_at) > Date.now());
+    if (!banner) {
+        el.innerHTML = `<span class="day-task is-empty">${_say("Sem banner ativo", "No active banner")}</span>`;
+        el.classList.remove("is-link");
+        return;
+    }
+    const pity = _pity[game];
+    el.innerHTML = `
+        <span class="day-banner-faces">${(banner.characters || []).slice(0, 2).map((c) => `<img src="${escapeHtml(c.icon)}" width="44" height="44" loading="lazy" decoding="async" alt="">`).join("")}</span>
+        <span class="day-banner-main">
+            <strong>${escapeHtml(banner.title || banner.primary_character)}</strong>
+            ${pity ? `<span class="day-pity"><span class="day-pity-track" aria-hidden="true"><span style="--p:${Math.min(1, pity.current / PITY_MAX).toFixed(3)}"></span></span><b>${pity.current}/${PITY_MAX}</b> ${pity.guaranteed ? _say("garantido", "guaranteed") : "50/50"}</span>` : ""}
+        </span>
+        <strong class="day-mode-time">${_shortTime(Date.parse(banner.end_at) - Date.now())}</strong>`;
+    el.classList.add("is-link");
+    _asButton(el, () => window.navigateToBannerSimulator?.(game, banner.primary_character));
+}
+
+async function _loadPity(game) {
+    try {
+        const res = await fetch(`/api/gacha/tracker/${game}/summary`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const limited = data.total_pulls && data.banners?.find((b) => b.banner_category === "character");
+        if (limited) _pity[game] = { current: Number(limited.current_pity) || 0, guaranteed: Boolean(limited.is_guaranteed) };
+    } catch (err) {
+        console.warn(`Pity não carregou (${game}):`, err);
+    }
+    if (_radar) _renderBanner(game);
+}
+
+// ==========================================================================
+// COLUNAS
+// ==========================================================================
 function _urgency(energy, tasks) {
     return (energy?.isFull ? 100 : energy?.isHigh ? 40 : 0)
         + tasks.reduce((sum, task) => sum + (task.urgent ? 20 : task.weekly ? 1 : 4), 0);
@@ -407,10 +514,10 @@ function _renderColumn(game) {
         _renderTasks(game, tasks);
     }
     _renderCount(`day-count-${game}`, tasks.length);
-    const reset = _nextReset(game);
+    _renderLead(game);
     if (_radar || _radarFailed) {
-        _setText(`day-reset-name-${game}`, reset ? reset.name : _say("sem data", "no date"));
-        _setText(`day-reset-time-${game}`, reset ? _shortTime(reset.at - Date.now()) : "—");
+        _renderModes(game);
+        _renderBanner(game);
     }
     _renderHud(game, energy, tasks);
     const closed = _isDayClosed(game, energy, tasks);
@@ -591,12 +698,19 @@ window.addEventListener("app:resetRadarLoaded", (ev) => {
     _radar = ev.detail || _radar;
     _renderAll();
 });
+window.addEventListener("app:overviewLoaded", () => GAMES.forEach(_renderProfile));
+window.addEventListener("app:rosterLoaded", (ev) => _renderLead(ev.detail?.gameId));
 window.addEventListener("app:languageChanged", () => {
+    GAMES.forEach(_renderProfile);
     _renderAll();
     if (_ordersLang !== Boolean(window.isEn)) loadDailyFarmOrder();
 });
 
 loadDailyFarmOrder();
+// O pity só entra depois do cronograma, que define os pôsteres e não deve esperar por ele
+window.addEventListener("app:resetRadarLoaded", async () => {
+    for (const game of GAMES) await _loadPity(game);
+}, { once: true });
 setInterval(_renderAll, 60000);
 
 window.loadDailyFarmOrder = loadDailyFarmOrder;

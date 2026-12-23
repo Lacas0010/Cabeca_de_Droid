@@ -82,36 +82,36 @@
         "is_full_patch": false
       }
     ],
-    "last_updated": "2026-12-21T09:31:32.208945"
+    "last_updated": "2026-12-23T09:05:39.149650"
   },
   "hsr": {
     "game_id": "hsr",
-    "patch_info": "Patch 4.7 Nov 11, 2026 – Dec 22, 2026",
+    "patch_info": "Patch 4.8 Phase 1 Dec 23, 2026 – Jan 13, 2027",
     "banners": [
       {
-        "character_name": "Aha",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1789455378477-2a5936213dba9bb7b3b5db03e231a317.webp",
+        "character_name": "Robin Summeretto",
+        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/generic/1782793842329-8807accd5e89144cb28b5c29b54a0b0e.webp",
         "featured_4stars": [
-          "Asta",
-          "Lynx",
-          "Yukong"
+          "Natasha",
+          "Pela",
+          "Hanya"
         ],
         "is_primary": true,
-        "patch_label": "Patch 4.7",
-        "date_range": "Nov 11, 2026 – Dec 22, 2026",
-        "start_date": "2026-11-11",
-        "end_date": "2026-12-22",
-        "phase": null,
-        "duration_type": "full_patch",
-        "is_full_patch": true
+        "patch_label": "Patch 4.8 Phase 1",
+        "date_range": "Dec 23, 2026 – Jan 13, 2027",
+        "start_date": "2026-12-23",
+        "end_date": "2027-01-13",
+        "phase": 1,
+        "duration_type": "phase_1",
+        "is_full_patch": false
       },
       {
         "character_name": "Gilgamesh",
         "banner_image": "/assets/banners/banner_gilgamesh_char.webp",
         "featured_4stars": [
-          "Asta",
-          "Lynx",
-          "Yukong"
+          "Natasha",
+          "Pela",
+          "Hanya"
         ],
         "is_primary": false,
         "patch_label": "Patch 4.4",
@@ -127,9 +127,9 @@
         "character_name": "Rin Tohsaka",
         "banner_image": "/assets/banners/banner_rin_char.webp",
         "featured_4stars": [
-          "Asta",
-          "Lynx",
-          "Yukong"
+          "Natasha",
+          "Pela",
+          "Hanya"
         ],
         "is_primary": false,
         "patch_label": "Patch 4.4",
@@ -142,63 +142,12 @@
         "banner_title": "The Gem Coursing in Red"
       },
       {
-        "character_name": "Acheron",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/acheron_full.webp",
-        "featured_4stars": [
-          "Asta",
-          "Lynx",
-          "Yukong"
-        ],
-        "is_primary": false,
-        "patch_label": "Patch 4.7 Phase 2",
-        "date_range": "Dec 2, 2026 – Dec 22, 2026",
-        "start_date": "2026-12-02",
-        "end_date": "2026-12-22",
-        "phase": 2,
-        "duration_type": "phase_2",
-        "is_full_patch": false
-      },
-      {
-        "character_name": "Dan Heng • Imbibitor Lunae",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/imbibitor-lunae_full.webp",
-        "featured_4stars": [
-          "Asta",
-          "Lynx",
-          "Yukong"
-        ],
-        "is_primary": false,
-        "patch_label": "Patch 4.7 Phase 2",
-        "date_range": "Dec 2, 2026 – Dec 22, 2026",
-        "start_date": "2026-12-02",
-        "end_date": "2026-12-22",
-        "phase": 2,
-        "duration_type": "phase_2",
-        "is_full_patch": false
-      },
-      {
-        "character_name": "Jing Yuan",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/jing-yuan_full.webp",
-        "featured_4stars": [
-          "Asta",
-          "Lynx",
-          "Yukong"
-        ],
-        "is_primary": false,
-        "patch_label": "Patch 4.7 Phase 2",
-        "date_range": "Dec 2, 2026 – Dec 22, 2026",
-        "start_date": "2026-12-02",
-        "end_date": "2026-12-22",
-        "phase": 2,
-        "duration_type": "phase_2",
-        "is_full_patch": false
-      },
-      {
         "character_name": "Archer",
         "banner_image": "/assets/banners/banner_archer_char.webp",
         "featured_4stars": [
-          "Asta",
-          "Lynx",
-          "Yukong"
+          "Natasha",
+          "Pela",
+          "Hanya"
         ],
         "is_primary": false,
         "patch_label": "collab",
@@ -211,12 +160,46 @@
         "banner_title": "I Am the Bone of My Sword"
       },
       {
+        "character_name": "Astra Yao",
+        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1793161299350-02161582dd34dc0a9968ead811c51419.webp",
+        "featured_4stars": [
+          "Natasha",
+          "Pela",
+          "Hanya"
+        ],
+        "is_primary": false,
+        "patch_label": "Patch 4.8",
+        "date_range": "Dec 23, 2026 – Jan 31, 2027",
+        "start_date": "2026-12-23",
+        "end_date": "2027-01-31",
+        "phase": null,
+        "duration_type": "collab",
+        "is_full_patch": false
+      },
+      {
+        "character_name": "Ellen",
+        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1793079338460-edfa0d24bf7e34cc94b8aa0df910b117.webp",
+        "featured_4stars": [
+          "Natasha",
+          "Pela",
+          "Hanya"
+        ],
+        "is_primary": false,
+        "patch_label": "Patch 4.8",
+        "date_range": "Dec 23, 2026 – Jan 31, 2027",
+        "start_date": "2026-12-23",
+        "end_date": "2027-01-31",
+        "phase": null,
+        "duration_type": "collab",
+        "is_full_patch": false
+      },
+      {
         "character_name": "Saber",
         "banner_image": "/assets/banners/banner_saber_char.webp",
         "featured_4stars": [
-          "Asta",
-          "Lynx",
-          "Yukong"
+          "Natasha",
+          "Pela",
+          "Hanya"
         ],
         "is_primary": false,
         "patch_label": "collab",
@@ -231,33 +214,52 @@
     ],
     "weapon_banners": [
       {
-        "character_name": "Upon the First Echo of \"Aha\"",
-        "banner_title": "Upon the First Echo of \"Aha\"",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/generic/1793469866919-78c263a42c2477b41bca2ae7cb40bf43.webp",
+        "character_name": "Rise and Sing",
+        "banner_title": "Rise and Sing",
+        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/rise-and-sing_full.webp",
         "featured_4stars": [
-          "Trend of the Universal Market",
-          "Geniuses' Repose",
-          "Shadowed By Night"
+          "Make the World Clamor",
+          "Resolution Shines As Pearls of Sweat",
+          "Concert for Two"
         ],
         "is_primary": true,
         "banner_type": "weapon",
-        "patch_label": "Patch 4.7",
-        "date_range": "Nov 11, 2026 – Dec 22, 2026",
-        "start_date": "2026-11-11",
-        "end_date": "2026-12-22",
+        "patch_label": "Patch 4.8 Phase 1",
+        "date_range": "Dec 23, 2026 – Jan 13, 2027",
+        "start_date": "2026-12-23",
+        "end_date": "2027-01-13",
+        "phase": 1,
+        "duration_type": "phase_1",
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/rise-and-sing.webp?v=1794870176310"
+      },
+      {
+        "character_name": "No Shifts on Rainy Days",
+        "banner_title": "No Shifts on Rainy Days",
+        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1797068811521-fbf2c907c9806273cb3d08d05ae4ffe5.webp",
+        "featured_4stars": [
+          "Make the World Clamor",
+          "Resolution Shines As Pearls of Sweat",
+          "Concert for Two"
+        ],
+        "is_primary": false,
+        "banner_type": "weapon",
+        "patch_label": "Patch 4.8",
+        "date_range": "Dec 23, 2026 – Jan 31, 2027",
+        "start_date": "2026-12-23",
+        "end_date": "2027-01-31",
         "phase": null,
-        "duration_type": "full_patch",
-        "is_full_patch": true,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/upon-the-first-echo-of-aha.webp?v=1794870176337"
+        "duration_type": "collab",
+        "is_full_patch": false
       },
       {
         "character_name": "Flickering Stars",
         "banner_title": "Kaleidic Coruscation: Flickering Stars",
         "banner_image": "/assets/banners/banner_flickering_stars_lc.webp",
         "featured_4stars": [
-          "Trend of the Universal Market",
-          "Geniuses' Repose",
-          "Shadowed By Night"
+          "Make the World Clamor",
+          "Resolution Shines As Pearls of Sweat",
+          "Concert for Two"
         ],
         "is_primary": false,
         "banner_type": "weapon",
@@ -275,9 +277,9 @@
         "banner_title": "Age of Gods Golden Gate: I Am As You Behold",
         "banner_image": "/assets/banners/banner_iamasyoubehold_lc.webp",
         "featured_4stars": [
-          "Trend of the Universal Market",
-          "Geniuses' Repose",
-          "Shadowed By Night"
+          "Make the World Clamor",
+          "Resolution Shines As Pearls of Sweat",
+          "Concert for Two"
         ],
         "is_primary": false,
         "banner_type": "weapon",
@@ -291,73 +293,13 @@
         "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/i-am-as-you-behold.webp?v=1794870176293"
       },
       {
-        "character_name": "Along the Passing Shore",
-        "banner_title": "Along the Passing Shore",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/along-the-passing-shore_full.webp?v=1778524336072",
-        "featured_4stars": [
-          "Trend of the Universal Market",
-          "Geniuses' Repose",
-          "Shadowed By Night"
-        ],
-        "is_primary": false,
-        "banner_type": "weapon",
-        "patch_label": "Patch 4.7 Phase 2",
-        "date_range": "Dec 2, 2026 – Dec 22, 2026",
-        "start_date": "2026-12-02",
-        "end_date": "2026-12-22",
-        "phase": 2,
-        "duration_type": "phase_2",
-        "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/along-the-passing-shore.webp?v=1778524336072"
-      },
-      {
-        "character_name": "Before Dawn",
-        "banner_title": "Before Dawn",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/before-dawn_full.webp?v=1778524336072",
-        "featured_4stars": [
-          "Trend of the Universal Market",
-          "Geniuses' Repose",
-          "Shadowed By Night"
-        ],
-        "is_primary": false,
-        "banner_type": "weapon",
-        "patch_label": "Patch 4.7 Phase 2",
-        "date_range": "Dec 2, 2026 – Dec 22, 2026",
-        "start_date": "2026-12-02",
-        "end_date": "2026-12-22",
-        "phase": 2,
-        "duration_type": "phase_2",
-        "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/before-dawn.webp?v=1778524336072"
-      },
-      {
-        "character_name": "Brighter Than the Sun",
-        "banner_title": "Brighter Than the Sun",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/brighter-than-the-sun_full.webp?v=1778524336072",
-        "featured_4stars": [
-          "Trend of the Universal Market",
-          "Geniuses' Repose",
-          "Shadowed By Night"
-        ],
-        "is_primary": false,
-        "banner_type": "weapon",
-        "patch_label": "Patch 4.7 Phase 2",
-        "date_range": "Dec 2, 2026 – Dec 22, 2026",
-        "start_date": "2026-12-02",
-        "end_date": "2026-12-22",
-        "phase": 2,
-        "duration_type": "phase_2",
-        "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/brighter-than-the-sun.webp?v=1778524336072"
-      },
-      {
         "character_name": "A Thankless Coronation",
         "banner_title": "Birth of a King: A Thankless Coronation",
         "banner_image": "/assets/banners/banner_saber_lc.webp",
         "featured_4stars": [
-          "Trend of the Universal Market",
-          "Geniuses' Repose",
-          "Shadowed By Night"
+          "Make the World Clamor",
+          "Resolution Shines As Pearls of Sweat",
+          "Concert for Two"
         ],
         "is_primary": false,
         "banner_type": "weapon",
@@ -371,13 +313,32 @@
         "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/a-thankless-coronation.webp?v=1795704816977"
       },
       {
+        "character_name": "Shine Bright Like Her",
+        "banner_title": "Shine Bright Like Her",
+        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1797068811610-bbd11cb8b6bc37c05021a36139a541de.webp",
+        "featured_4stars": [
+          "Make the World Clamor",
+          "Resolution Shines As Pearls of Sweat",
+          "Concert for Two"
+        ],
+        "is_primary": false,
+        "banner_type": "weapon",
+        "patch_label": "Patch 4.8",
+        "date_range": "Dec 23, 2026 – Jan 31, 2027",
+        "start_date": "2026-12-23",
+        "end_date": "2027-01-31",
+        "phase": null,
+        "duration_type": "collab",
+        "is_full_patch": false
+      },
+      {
         "character_name": "The Hell Where Ideals Burn",
         "banner_title": "Red Radiance of Fuyuki: The Hell Where Ideals Burn",
         "banner_image": "/assets/banners/banner_archer_lc.webp",
         "featured_4stars": [
-          "Trend of the Universal Market",
-          "Geniuses' Repose",
-          "Shadowed By Night"
+          "Make the World Clamor",
+          "Resolution Shines As Pearls of Sweat",
+          "Concert for Two"
         ],
         "is_primary": false,
         "banner_type": "weapon",
@@ -391,7 +352,7 @@
         "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/the-hell-where-ideals-burn.webp?v=1794874290438"
       }
     ],
-    "last_updated": "2026-12-21T09:31:31.216306"
+    "last_updated": "2026-12-23T14:07:55.628585"
   },
   "zzz": {
     "game_id": "zzz",
@@ -458,6 +419,6 @@
         "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/w-engines/iridescent-starsong_image.webp?v=1796183811013"
       }
     ],
-    "last_updated": "2026-12-21T09:31:08.267883"
+    "last_updated": "2026-12-23T09:06:28.301876"
   }
 }

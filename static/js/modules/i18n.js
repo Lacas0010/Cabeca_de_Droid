@@ -40,7 +40,6 @@ const TRANSLATIONS = {
         status_offline: "Servidor Desconectado",
 
         // Início (Home)
-        day_next_reset: "Próximo reset",
         home_timeline_title: "Próximos resets e banners",
         home_menu_title: "Perfil, contas e envios",
         home_menu_chars: "personagens",
@@ -1134,7 +1133,6 @@ const TRANSLATIONS = {
         status_offline: "Server Disconnected",
 
         // Home Dashboard
-        day_next_reset: "Next reset",
         home_timeline_title: "Upcoming resets and banners",
         home_menu_title: "Profile, accounts and sending",
         home_menu_chars: "characters",
