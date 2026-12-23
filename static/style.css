@@ -1062,18 +1062,83 @@ border-radius: 2px;
 }
 
 .char-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
     font-size: var(--fs-body);
     font-weight: 600;
     color: var(--text-primary);
-    white-space: nowrap;
+}
+
+.char-name-text {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-bottom: 2px;
+    white-space: nowrap;
+}
+
+/* Elemento e Caminho/arma/especialidade no canto do retrato: o nome fica com a linha inteira */
+.char-type-icons {
+    position: absolute;
+    bottom: 4px;
+    left: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.char-type-icons .role-badge-chip,
+.char-type-icons .role-icon-frame {
+    padding: 0;
+    background: none;
+    border: 0;
+}
+
+.char-type-icons img {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    filter: drop-shadow(0 0 2px #0D0E11);
+}
+
+.char-lvl + .char-affinitive-badge {
+    bottom: 26px;
 }
 
 .char-lvl {
+    position: absolute;
+    right: 6px;
+    bottom: 4px;
+    padding: 1px 5px;
     font-size: var(--fs-label);
-    color: var(--text-secondary);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #F5B82E;
+    background: var(--rpg-bg);
+}
+
+.char-piece-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 8px;
+    margin-top: 5px;
+}
+
+.char-piece-bars > i {
+    flex: 1;
+    height: 8px;
+    background: currentColor;
+}
+
+.char-piece-bars > .is-worst {
+    height: 4px;
+}
+
+.char-piece-bars > .is-empty {
+    height: 1px;
+    color: #9BA1AE;
 }
 
 /* Estilos de Elementos - Indicador sólido limpo sem glow neon */
@@ -2558,13 +2623,8 @@ border: 1px solid rgba(255, 255, 255, 0.07);
    ========================================================================== */
 .element-filters {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 16px;
-    padding: 6px;
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 2px;
-    border: 1px solid var(--border-color);
+    flex-shrink: 0;
+    gap: 4px;
 }
 
 .filter-btn {
@@ -2675,31 +2735,6 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 /* Sublinha de metadados no Card de Grade do Roster */
-.char-meta-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    margin-top: 3px;
-    flex-wrap: nowrap;
-    min-width: 0;
-}
-
-.char-role-chip {
-    padding: 1px 6px;
-    gap: 4px;
-    font-size: var(--fs-label);
-    font-weight: 600;
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.1);
-    color: var(--text-secondary);
-    min-width: 0;
-}
-
-.char-card:hover .char-role-chip {
-    border-color: rgba(255, 255, 255, 0.22);
-    color: var(--text-primary);
-}
 
 .char-role-pill {
     padding: 2px 8px;
@@ -3994,12 +4029,6 @@ z-index: 99;
     .char-list-avatar-wrap {
         width: 40px !important;
         height: 40px !important;
-    }
-
-    .element-filters,
-    .rarity-filters {
-        flex-wrap: wrap;
-        gap: 6px;
     }
 
     .filter-btn {
@@ -5833,15 +5862,6 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     .updater-actions {
         flex-wrap: wrap;
         justify-content: stretch;
-    }
-
-    .char-meta-row {
-        gap: 4px;
-    }
-
-    .char-role-chip {
-        padding: 1px 5px;
-        font-size: var(--fs-label);
     }
 
     #ins-meta.ins-meta-chips {

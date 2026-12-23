@@ -390,13 +390,13 @@ class TestPrydwenEndgameAndNames(unittest.TestCase):
         spec_vals = [b.get("data-specialty") for b in spec_bar.find_all(class_="filter-btn")]
         self.assertEqual(
             spec_vals,
-            ["all", "attack", "stun", "anomaly", "support", "defense", "rupture", "armorer"],
+            ["attack", "stun", "anomaly", "support", "defense", "rupture", "armorer"],
         )
 
         audit_group = soup.select_one('#audit-panel-zzz .filter-pills[data-filter-type="specialty"]')
         self.assertIsNotNone(audit_group)
         audit_vals = [b.get("data-val") for b in audit_group.find_all(class_="audit-pill")]
-        self.assertEqual(audit_vals, spec_vals)
+        self.assertEqual(audit_vals, ["all", *spec_vals])
 
         with open(os.path.join("static", "js", "modules", "roster.js"), "r", encoding="utf-8") as rf:
             roster_js = rf.read()
@@ -420,8 +420,6 @@ class TestPrydwenEndgameAndNames(unittest.TestCase):
             self.assertIsNotNone(bar)
             for btn in bar.find_all(class_="filter-btn"):
                 val = btn.get(attr_name)
-                if val == "all":
-                    continue
                 self.assertIsNone(btn.find("i"), f"Generic icon remains in {game_id}/{val}")
                 img = btn.find("img")
                 self.assertIsNotNone(img, f"Official icon missing in {game_id}/{val}")

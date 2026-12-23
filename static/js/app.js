@@ -4,7 +4,7 @@
 
 // Importação ordenada dos módulos desacoplados
 import "./modules/html_safe.js?v=1.0";
-import "./modules/i18n.js?v=45.2";
+import "./modules/i18n.js?v=45.3";
 import "./modules/ui_motion.js?v=2.4";
 import "./modules/i18n_texts.js?v=1.0";
 import "./modules/canvas_kit.js?v=1.0";
@@ -12,11 +12,11 @@ import "./modules/api_client.js?v=32.3";
 import "./modules/modal.js?v=25.3";
 import "./modules/navigation.js?v=31.1";
 import "./modules/stage_header.js?v=1.0";
-import "./modules/home_now.js?v=1.1";
+import "./modules/home_now.js?v=1.2";
 import "./modules/config_manager.js?v=29.5";
 import "./modules/sync_manager.js?v=31.5";
 import "./modules/endgame.js?v=37.1";
-import "./modules/roster.js?v=39.6";
+import "./modules/roster.js?v=39.7";
 import "./modules/roster_charts.js?v=1.1";
 import "./modules/card_exporter.js?v=5.4";
 import "./modules/build_comparator.js?v=40.9";

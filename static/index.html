@@ -17,8 +17,8 @@
 <link href="css/gacha.css?v=4.12" rel="stylesheet"/>
 <link href="css/endgame_strategy.css?v=4.7" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.9" rel="stylesheet"/>
-<link href="style.css?v=44.2" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=6.2" rel="stylesheet"/>
+<link href="style.css?v=44.3" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=6.3" rel="stylesheet"/>
 <link href="css/rpg_motion.css?v=2.10" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
@@ -278,38 +278,41 @@
 </div>
 <div class="stage-actions-group" data-stage-actions="characters" data-stage-game="zzz" hidden="">
 <div class="sync-scope-wrap">
-<sakuga-button class="sync-scope-toggle-btn sk-xs" data-game="zzz" type="button" variant="secondary"><i class="fa-solid fa-sliders"></i> <span data-i18n="sync_scope_btn">Escopo</span></sakuga-button>
+<sakuga-button aria-label="Escopo e download" class="sync-scope-toggle-btn sk-xs" data-game="zzz" data-i18n-title="gallery_menu_title" title="Escopo e download" type="button" variant="secondary"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></sakuga-button>
 <div class="sync-scope-popover" id="sync-scope-popover-zzz">
+<span class="day-sub" data-i18n="sync_scope_title">Escopo da sincronização</span>
 <sakuga-checkbox checked="" id="sync-roster-zzz"><span data-i18n="sync_cb_roster">Roster</span></sakuga-checkbox>
 <sakuga-checkbox checked="" id="sync-guides-zzz"><span data-i18n="sync_cb_guides">Guias</span></sakuga-checkbox>
 <sakuga-checkbox checked="" id="sync-meta-zzz"><span data-i18n="sync_cb_meta">Metagame</span></sakuga-checkbox>
-</div>
-</div>
 <a class="stage-link-btn" data-i18n-title="dl_zip_title_zzz" download="" href="/api/download/guides-zip?game_id=zzz" title="Baixar todos os guias de ZZZ em .zip"><i class="fa-solid fa-file-zipper"></i> <span data-i18n="btn_dl_zip">Baixar ZIP</span></a>
+</div>
+</div>
 <sakuga-button class="sync-game-btn is-primary sk-xs" variant="secondary" data-game="zzz"><i class="fa-solid fa-rotate"></i> <span data-i18n="sync_btn_zzz">Sincronizar ZZZ</span></sakuga-button>
 </div>
 <div class="stage-actions-group" data-stage-actions="characters" data-stage-game="genshin" hidden="">
 <div class="sync-scope-wrap">
-<sakuga-button class="sync-scope-toggle-btn sk-xs" data-game="genshin" type="button" variant="secondary"><i class="fa-solid fa-sliders"></i> <span data-i18n="sync_scope_btn">Escopo</span></sakuga-button>
+<sakuga-button aria-label="Escopo e download" class="sync-scope-toggle-btn sk-xs" data-game="genshin" data-i18n-title="gallery_menu_title" title="Escopo e download" type="button" variant="secondary"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></sakuga-button>
 <div class="sync-scope-popover" id="sync-scope-popover-genshin">
+<span class="day-sub" data-i18n="sync_scope_title">Escopo da sincronização</span>
 <sakuga-checkbox checked="" id="sync-roster-genshin"><span data-i18n="sync_cb_roster">Roster</span></sakuga-checkbox>
 <sakuga-checkbox checked="" id="sync-guides-genshin"><span data-i18n="sync_cb_guides">Guias</span></sakuga-checkbox>
 <sakuga-checkbox checked="" id="sync-meta-genshin"><span data-i18n="sync_cb_meta">Metagame</span></sakuga-checkbox>
-</div>
-</div>
 <a class="stage-link-btn" data-i18n-title="dl_zip_title_genshin" download="" href="/api/download/guides-zip?game_id=genshin" title="Baixar todos os guias de Genshin em .zip"><i class="fa-solid fa-file-zipper"></i> <span data-i18n="btn_dl_zip">Baixar ZIP</span></a>
+</div>
+</div>
 <sakuga-button class="sync-game-btn is-primary sk-xs" variant="secondary" data-game="genshin"><i class="fa-solid fa-rotate"></i> <span data-i18n="sync_btn_genshin">Sincronizar Genshin</span></sakuga-button>
 </div>
 <div class="stage-actions-group" data-stage-actions="characters" data-stage-game="hsr" hidden="">
 <div class="sync-scope-wrap">
-<sakuga-button class="sync-scope-toggle-btn sk-xs" data-game="hsr" type="button" variant="secondary"><i class="fa-solid fa-sliders"></i> <span data-i18n="sync_scope_btn">Escopo</span></sakuga-button>
+<sakuga-button aria-label="Escopo e download" class="sync-scope-toggle-btn sk-xs" data-game="hsr" data-i18n-title="gallery_menu_title" title="Escopo e download" type="button" variant="secondary"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></sakuga-button>
 <div class="sync-scope-popover" id="sync-scope-popover-hsr">
+<span class="day-sub" data-i18n="sync_scope_title">Escopo da sincronização</span>
 <sakuga-checkbox checked="" id="sync-roster-hsr"><span data-i18n="sync_cb_roster">Roster</span></sakuga-checkbox>
 <sakuga-checkbox checked="" id="sync-guides-hsr"><span data-i18n="sync_cb_guides">Guias</span></sakuga-checkbox>
 <sakuga-checkbox checked="" id="sync-meta-hsr"><span data-i18n="sync_cb_meta">Metagame</span></sakuga-checkbox>
-</div>
-</div>
 <a class="stage-link-btn" data-i18n-title="dl_zip_title_hsr" download="" href="/api/download/guides-zip?game_id=hsr" title="Baixar todos os guias de HSR em .zip"><i class="fa-solid fa-file-zipper"></i> <span data-i18n="btn_dl_zip">Baixar ZIP</span></a>
+</div>
+</div>
 <sakuga-button class="sync-game-btn is-primary sk-xs" variant="secondary" data-game="hsr"><i class="fa-solid fa-rotate"></i> <span data-i18n="sync_btn_hsr">Sincronizar HSR</span></sakuga-button>
 </div>
 <div class="stage-actions-group" data-stage-actions="endgame" hidden="">
@@ -432,7 +435,41 @@
 </section>
 <!-- ABA ZZZ -->
 <section class="tab-pane" id="tab-zzz">
-<div class="control-panel">
+<div class="sync-logger" id="sync-logger-zzz" style="display: none;">
+<div class="logger-header">
+<span class="logger-title" data-i18n="logger_syncing">Sincronizando ZZZ...</span>
+<span class="logger-percentage">0%</span>
+</div>
+<sakuga-progress class="sk-sync-progress" done-label="Sincronizado ✓" id="sync-progress-zzz" label="Sincronização ZZZ" value="0"></sakuga-progress>
+<div class="logger-message" data-i18n="logger_waiting">Aguardando...</div>
+<details class="logger-details">
+<summary data-i18n="logger_view_logs">Ver logs de execução</summary>
+<pre class="logger-terminal"></pre>
+</details>
+</div>
+<!-- SUBVIEW 1: Galeria de Agentes (Padrão) -->
+<div class="game-subview active" id="view-gallery-zzz">
+<div class="gallery-container">
+<div class="control-panel gallery-toolbar">
+<div class="gallery-icon-filters">
+<div class="element-filters" data-game="zzz" role="group">
+<sakuga-button class="filter-btn sk-xs" data-filter="fire" aria-label="Fogo" data-i18n-title="elem_fire" title="Fogo" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/zzz_fire.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="electric" aria-label="Elétrico" data-i18n-title="elem_electric" title="Elétrico" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/zzz_electric.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="ice" aria-label="Gelo" data-i18n-title="elem_ice" title="Gelo" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/zzz_ice.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="physical" aria-label="Físico" data-i18n-title="elem_physical" title="Físico" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/zzz_physical.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="ether" aria-label="Éter" data-i18n-title="elem_ether" title="Éter" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/zzz_ether.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="lumiflux" aria-label="Lumiflux" title="Lumiflux" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/elements/zzz_lumiflux.png" width="18"/></sakuga-button>
+</div>
+<div class="element-filters specialty-filters" data-game="zzz" role="group">
+<sakuga-button class="filter-btn sk-xs" data-specialty="attack" aria-label="Ataque" data-i18n-title="spec_attack" title="Ataque" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_attack.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-specialty="stun" aria-label="Atordoamento" data-i18n-title="spec_stun" title="Atordoamento" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_stun.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-specialty="anomaly" aria-label="Anomalia" data-i18n-title="spec_anomaly" title="Anomalia" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_anomaly.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-specialty="support" aria-label="Suporte" data-i18n-title="spec_support" title="Suporte" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_support.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-specialty="defense" aria-label="Defesa" data-i18n-title="spec_defense" title="Defesa" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_defense.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-specialty="rupture" aria-label="Ruptura" data-i18n-title="spec_rupture" title="Ruptura" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_rupture.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-specialty="armorer" aria-label="Armeiro" data-i18n-title="spec_armorer" title="Armeiro" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_armorer.png?v=2" width="18"/></sakuga-button>
+</div>
+</div>
 <div class="control-panel-right">
 <div class="roster-results-counter" data-game="zzz" id="roster-counter-zzz">
 <span class="counter-label" data-i18n="counter_showing">Exibindo</span> <strong class="counter-num"><span class="skeleton-value"></span></strong>/<span class="counter-total">—</span>
@@ -467,48 +504,15 @@
 </div>
 </div>
 </div>
-<div class="sync-logger" id="sync-logger-zzz" style="display: none;">
-<div class="logger-header">
-<span class="logger-title" data-i18n="logger_syncing">Sincronizando ZZZ...</span>
-<span class="logger-percentage">0%</span>
-</div>
-<sakuga-progress class="sk-sync-progress" done-label="Sincronizado ✓" id="sync-progress-zzz" label="Sincronização ZZZ" value="0"></sakuga-progress>
-<div class="logger-message" data-i18n="logger_waiting">Aguardando...</div>
-<details class="logger-details">
-<summary data-i18n="logger_view_logs">Ver logs de execução</summary>
-<pre class="logger-terminal"></pre>
-</details>
-</div>
-<!-- SUBVIEW 1: Galeria de Agentes (Padrão) -->
-<div class="game-subview active" id="view-gallery-zzz">
-<div class="gallery-container">
-<!-- Filtro de Elemento -->
-<div class="element-filters" data-game="zzz" style="margin-bottom: 8px;">
-<sakuga-button class="filter-btn active sk-xs" data-filter="all" data-i18n="filter_elem_all" variant="secondary">Todos os Elementos</sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="fire" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/zzz_fire.png" width="16"/> <span data-i18n="elem_fire">Fogo</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="electric" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/zzz_electric.png" width="16"/> <span data-i18n="elem_electric">Elétrico</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="ice" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/zzz_ice.png" width="16"/> <span data-i18n="elem_ice">Gelo</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="physical" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/zzz_physical.png" width="16"/> <span data-i18n="elem_physical">Físico</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="ether" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/zzz_ether.png" width="16"/> <span data-i18n="elem_ether">Éter</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="lumiflux" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/elements/zzz_lumiflux.png" width="16"/> Lumiflux</sakuga-button>
-</div>
-<div class="element-filters specialty-filters" data-game="zzz" style="margin-bottom: 8px;">
-<sakuga-button class="filter-btn active sk-xs" data-i18n="filter_specialty_all" data-specialty="all" variant="secondary">Todas as Especialidades</sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-specialty="attack" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_attack.png?v=2" width="16"/> <span data-i18n="spec_attack">Ataque</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-specialty="stun" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_stun.png?v=2" width="16"/> <span data-i18n="spec_stun">Atordoamento</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-specialty="anomaly" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_anomaly.png?v=2" width="16"/> <span data-i18n="spec_anomaly">Anomalia</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-specialty="support" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_support.png?v=2" width="16"/> <span data-i18n="spec_support">Suporte</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-specialty="defense" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_defense.png?v=2" width="16"/> <span data-i18n="spec_defense">Defesa</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-specialty="rupture" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_rupture.png?v=2" width="16"/> <span data-i18n="spec_rupture">Ruptura</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-specialty="armorer" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/zzz_armorer.png?v=2" width="16"/> <span data-i18n="spec_armorer">Armeiro</span></sakuga-button>
-</div>
-<div class="element-filters rarity-filters" data-game="zzz" style="margin-bottom: 12px;">
-<sakuga-button class="filter-btn active sk-xs" data-i18n="filter_rarity_all" data-rarity="all" variant="secondary">Todas as Raridades</sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-rarity="5" variant="secondary"><i class="fa-solid fa-star" style="color: #f59e0b;"></i> <span data-i18n="rarity_s_rank">Rank S</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-rarity="4" variant="secondary"><i class="fa-solid fa-star" style="color: #a78bfa;"></i> <span data-i18n="rarity_a_rank">Rank A</span></sakuga-button>
-</div>
 <!-- Painel Expansível de Auditoria de Build (ZZZ) -->
 <div class="audit-filters-panel" id="audit-panel-zzz" style="display: none;">
+<div class="audit-row">
+<span class="audit-label"><i class="fa-solid fa-star"></i> <span data-i18n="filter_rarity">Raridade:</span></span>
+<div class="element-filters rarity-filters" data-game="zzz">
+<sakuga-button class="filter-btn sk-xs" data-rarity="5" variant="secondary"><i class="fa-solid fa-star"></i> <span data-i18n="rarity_s_rank">Rank S</span></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-rarity="4" variant="secondary"><i class="fa-solid fa-star"></i> <span data-i18n="rarity_a_rank">Rank A</span></sakuga-button>
+</div>
+</div>
 <div class="audit-group-title"><i class="fa-solid fa-microchip"></i> <span data-i18n="audit_title_universal">Auditoria Universal de Build &amp; Equipamentos</span></div>
 <div class="audit-row">
 <span class="audit-label"><i class="fa-solid fa-shapes"></i> <span data-i18n="audit_set_integrity">Conjunto (Set):</span></span>
@@ -685,7 +689,40 @@
 </section>
 <!-- ABA GENSHIN -->
 <section class="tab-pane" id="tab-genshin">
-<div class="control-panel">
+<div class="sync-logger" id="sync-logger-genshin" style="display: none;">
+<div class="logger-header">
+<span class="logger-title" data-i18n="logger_syncing">Sincronizando Genshin...</span>
+<span class="logger-percentage">0%</span>
+</div>
+<sakuga-progress class="sk-sync-progress" done-label="Sincronizado ✓" id="sync-progress-genshin" label="Sincronização Genshin" value="0"></sakuga-progress>
+<div class="logger-message" data-i18n="logger_waiting">Aguardando...</div>
+<details class="logger-details">
+<summary data-i18n="logger_view_logs">Ver logs de execução</summary>
+<pre class="logger-terminal"></pre>
+</details>
+</div>
+<!-- SUBVIEW 1: Galeria de Personagens (Padrão) -->
+<div class="game-subview active" id="view-gallery-genshin">
+<div class="gallery-container">
+<div class="control-panel gallery-toolbar">
+<div class="gallery-icon-filters">
+<div class="element-filters" data-game="genshin" role="group">
+<sakuga-button class="filter-btn sk-xs" data-filter="pyro" aria-label="Pyro" data-i18n-title="elem_pyro" title="Pyro" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/genshin_pyro.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="hydro" aria-label="Hydro" data-i18n-title="elem_hydro" title="Hydro" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/genshin_hydro.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="anemo" aria-label="Anemo" data-i18n-title="elem_anemo" title="Anemo" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/genshin_anemo.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="electro" aria-label="Electro" data-i18n-title="elem_electro" title="Electro" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/genshin_electro.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="dendro" aria-label="Dendro" data-i18n-title="elem_dendro" title="Dendro" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/genshin_dendro.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="cryo" aria-label="Cryo" data-i18n-title="elem_cryo" title="Cryo" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/genshin_cryo.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="geo" aria-label="Geo" data-i18n-title="elem_geo" title="Geo" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/genshin_geo.png" width="18"/></sakuga-button>
+</div>
+<div class="element-filters weapon-filters" data-game="genshin" role="group">
+<sakuga-button class="filter-btn sk-xs" data-weapon="sword" aria-label="Espada" data-i18n-title="weapon_sword" title="Espada" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/genshin_sword.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-weapon="claymore" aria-label="Espadão" data-i18n-title="weapon_claymore" title="Espadão" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/genshin_claymore.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-weapon="polearm" aria-label="Lança" data-i18n-title="weapon_polearm" title="Lança" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/genshin_polearm.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-weapon="bow" aria-label="Arco" data-i18n-title="weapon_bow" title="Arco" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/genshin_bow.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-weapon="catalyst" aria-label="Catalisador" data-i18n-title="weapon_catalyst" title="Catalisador" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/genshin_catalyst.png?v=2" width="18"/></sakuga-button>
+</div>
+</div>
 <div class="control-panel-right">
 <div class="roster-results-counter" data-game="genshin" id="roster-counter-genshin">
 <span class="counter-label" data-i18n="counter_showing">Exibindo</span> <strong class="counter-num"><span class="skeleton-value"></span></strong>/<span class="counter-total">—</span>
@@ -720,47 +757,15 @@
 </div>
 </div>
 </div>
-<div class="sync-logger" id="sync-logger-genshin" style="display: none;">
-<div class="logger-header">
-<span class="logger-title" data-i18n="logger_syncing">Sincronizando Genshin...</span>
-<span class="logger-percentage">0%</span>
-</div>
-<sakuga-progress class="sk-sync-progress" done-label="Sincronizado ✓" id="sync-progress-genshin" label="Sincronização Genshin" value="0"></sakuga-progress>
-<div class="logger-message" data-i18n="logger_waiting">Aguardando...</div>
-<details class="logger-details">
-<summary data-i18n="logger_view_logs">Ver logs de execução</summary>
-<pre class="logger-terminal"></pre>
-</details>
-</div>
-<!-- SUBVIEW 1: Galeria de Personagens (Padrão) -->
-<div class="game-subview active" id="view-gallery-genshin">
-<div class="gallery-container">
-<!-- Filtro de Elemento -->
-<div class="element-filters" data-game="genshin" style="margin-bottom: 8px;">
-<sakuga-button class="filter-btn active sk-xs" data-filter="all" data-i18n="filter_elem_all" variant="secondary">Todos os Elementos</sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="pyro" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/genshin_pyro.png" width="16"/> <span data-i18n="elem_pyro">Pyro</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="hydro" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/genshin_hydro.png" width="16"/> <span data-i18n="elem_hydro">Hydro</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="anemo" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/genshin_anemo.png" width="16"/> <span data-i18n="elem_anemo">Anemo</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="electro" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/genshin_electro.png" width="16"/> <span data-i18n="elem_electro">Electro</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="dendro" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/genshin_dendro.png" width="16"/> <span data-i18n="elem_dendro">Dendro</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="cryo" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/genshin_cryo.png" width="16"/> <span data-i18n="elem_cryo">Cryo</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="geo" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/genshin_geo.png" width="16"/> <span data-i18n="elem_geo">Geo</span></sakuga-button>
-</div>
-<div class="element-filters weapon-filters" data-game="genshin" style="margin-bottom: 8px;">
-<sakuga-button class="filter-btn active sk-xs" data-i18n="filter_weapon_all" data-weapon="all" variant="secondary">Todas as Armas</sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-weapon="sword" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/genshin_sword.png?v=2" width="16"/> <span data-i18n="weapon_sword">Espada</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-weapon="claymore" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/genshin_claymore.png?v=2" width="16"/> <span data-i18n="weapon_claymore">Espadão</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-weapon="polearm" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/genshin_polearm.png?v=2" width="16"/> <span data-i18n="weapon_polearm">Lança</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-weapon="bow" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/genshin_bow.png?v=2" width="16"/> <span data-i18n="weapon_bow">Arco</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-weapon="catalyst" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/genshin_catalyst.png?v=2" width="16"/> <span data-i18n="weapon_catalyst">Catalisador</span></sakuga-button>
-</div>
-<div class="element-filters rarity-filters" data-game="genshin" style="margin-bottom: 12px;">
-<sakuga-button class="filter-btn active sk-xs" data-i18n="filter_rarity_all" data-rarity="all" variant="secondary">Todas as Raridades</sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-rarity="5" variant="secondary"><i class="fa-solid fa-star" style="color: #f59e0b;"></i> <span data-i18n="rarity_5_star">5★ Lendário</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-rarity="4" variant="secondary"><i class="fa-solid fa-star" style="color: #8b5cf6;"></i> <span data-i18n="rarity_4_star">4★ Épico</span></sakuga-button>
-</div>
 <!-- Painel Expansível de Auditoria de Build (Genshin) -->
 <div class="audit-filters-panel" id="audit-panel-genshin" style="display: none;">
+<div class="audit-row">
+<span class="audit-label"><i class="fa-solid fa-star"></i> <span data-i18n="filter_rarity">Raridade:</span></span>
+<div class="element-filters rarity-filters" data-game="genshin">
+<sakuga-button class="filter-btn sk-xs" data-rarity="5" variant="secondary"><i class="fa-solid fa-star"></i> <span data-i18n="rarity_5_star">5★ Lendário</span></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-rarity="4" variant="secondary"><i class="fa-solid fa-star"></i> <span data-i18n="rarity_4_star">4★ Épico</span></sakuga-button>
+</div>
+</div>
 <div class="audit-group-title"><i class="fa-solid fa-microchip"></i> <span data-i18n="audit_title_universal">Auditoria Universal de Build &amp; Equipamentos</span></div>
 <div class="audit-row">
 <span class="audit-label"><i class="fa-solid fa-shapes"></i> <span data-i18n="audit_set_integrity">Conjunto (Set):</span></span>
@@ -935,7 +940,44 @@
 </section>
 <!-- ABA HSR -->
 <section class="tab-pane" id="tab-hsr">
-<div class="control-panel">
+<div class="sync-logger" id="sync-logger-hsr" style="display: none;">
+<div class="logger-header">
+<span class="logger-title" data-i18n="logger_syncing">Sincronizando HSR...</span>
+<span class="logger-percentage">0%</span>
+</div>
+<sakuga-progress class="sk-sync-progress" done-label="Sincronizado ✓" id="sync-progress-hsr" label="Sincronização HSR" value="0"></sakuga-progress>
+<div class="logger-message" data-i18n="logger_waiting">Aguardando...</div>
+<details class="logger-details">
+<summary data-i18n="logger_view_logs">Ver logs de execução</summary>
+<pre class="logger-terminal"></pre>
+</details>
+</div>
+<!-- SUBVIEW 1: Galeria de Personagens (Padrão) -->
+<div class="game-subview active" id="view-gallery-hsr">
+<div class="gallery-container">
+<div class="control-panel gallery-toolbar">
+<div class="gallery-icon-filters">
+<div class="element-filters" data-game="hsr" role="group">
+<sakuga-button class="filter-btn sk-xs" data-filter="fire" aria-label="Fogo" data-i18n-title="elem_fire" title="Fogo" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/hsr_fire.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="ice" aria-label="Gelo" data-i18n-title="elem_ice" title="Gelo" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/hsr_ice.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="physical" aria-label="Físico" data-i18n-title="elem_physical" title="Físico" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/hsr_physical.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="wind" aria-label="Vento" data-i18n-title="elem_wind" title="Vento" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/hsr_wind.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="lightning" aria-label="Raio" data-i18n-title="elem_lightning" title="Raio" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/hsr_lightning.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="quantum" aria-label="Quântico" data-i18n-title="elem_quantum" title="Quântico" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/hsr_quantum.png" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="imaginary" aria-label="Imaginário" data-i18n-title="elem_imaginary" title="Imaginário" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="18" loading="lazy" src="/assets/elements/hsr_imaginary.png" width="18"/></sakuga-button>
+</div>
+<div class="element-filters path-filters" data-game="hsr" role="group">
+<sakuga-button class="filter-btn sk-xs" data-path="destruction" aria-label="Destruição" data-i18n-title="path_destruction" title="Destruição" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_destruction.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-path="hunt" aria-label="A Caça" data-i18n-title="path_hunt" title="A Caça" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_hunt.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-path="erudition" aria-label="Erudição" data-i18n-title="path_erudition" title="Erudição" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_erudition.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-path="harmony" aria-label="Harmonia" data-i18n-title="path_harmony" title="Harmonia" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_harmony.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-path="nihility" aria-label="Inexistência" data-i18n-title="path_nihility" title="Inexistência" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_nihility.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-path="preservation" aria-label="Preservação" data-i18n-title="path_preservation" title="Preservação" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_preservation.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-path="abundance" aria-label="Abundância" data-i18n-title="path_abundance" title="Abundância" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_abundance.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-path="remembrance" aria-label="Recordação" data-i18n-title="path_remembrance" title="Recordação" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_remembrance.png?v=2" width="18"/></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-path="elation" aria-label="Euforia" data-i18n-title="path_elation" title="Euforia" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="18" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_elation.png?v=2" width="18"/></sakuga-button>
+</div>
+</div>
 <div class="control-panel-right">
 <div class="roster-results-counter" data-game="hsr" id="roster-counter-hsr">
 <span class="counter-label" data-i18n="counter_showing">Exibindo</span> <strong class="counter-num"><span class="skeleton-value"></span></strong>/<span class="counter-total">—</span>
@@ -970,51 +1012,15 @@
 </div>
 </div>
 </div>
-<div class="sync-logger" id="sync-logger-hsr" style="display: none;">
-<div class="logger-header">
-<span class="logger-title" data-i18n="logger_syncing">Sincronizando HSR...</span>
-<span class="logger-percentage">0%</span>
-</div>
-<sakuga-progress class="sk-sync-progress" done-label="Sincronizado ✓" id="sync-progress-hsr" label="Sincronização HSR" value="0"></sakuga-progress>
-<div class="logger-message" data-i18n="logger_waiting">Aguardando...</div>
-<details class="logger-details">
-<summary data-i18n="logger_view_logs">Ver logs de execução</summary>
-<pre class="logger-terminal"></pre>
-</details>
-</div>
-<!-- SUBVIEW 1: Galeria de Personagens (Padrão) -->
-<div class="game-subview active" id="view-gallery-hsr">
-<div class="gallery-container">
-<!-- Filtro de Elemento -->
-<div class="element-filters" data-game="hsr" style="margin-bottom: 8px;">
-<sakuga-button class="filter-btn active sk-xs" data-filter="all" data-i18n="filter_elem_all" variant="secondary">Todos os Elementos</sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="fire" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_fire.png" width="16"/> <span data-i18n="elem_fire">Fogo</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="ice" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_ice.png" width="16"/> <span data-i18n="elem_ice">Gelo</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="physical" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_physical.png" width="16"/> <span data-i18n="elem_physical">Físico</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="wind" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_wind.png" width="16"/> <span data-i18n="elem_wind">Vento</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="lightning" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_lightning.png" width="16"/> <span data-i18n="elem_lightning">Raio</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="quantum" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_quantum.png" width="16"/> <span data-i18n="elem_quantum">Quântico</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="imaginary" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_imaginary.png" width="16"/> <span data-i18n="elem_imaginary">Imaginário</span></sakuga-button>
-</div>
-<div class="element-filters path-filters" data-game="hsr" style="margin-bottom: 8px;">
-<sakuga-button class="filter-btn active sk-xs" data-i18n="filter_path_all" data-path="all" variant="secondary">Todos os Caminhos</sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-path="destruction" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_destruction.png?v=2" width="16"/> <span data-i18n="path_destruction">Destruição</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-path="hunt" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_hunt.png?v=2" width="16"/> <span data-i18n="path_hunt">A Caça</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-path="erudition" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_erudition.png?v=2" width="16"/> <span data-i18n="path_erudition">Erudição</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-path="harmony" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_harmony.png?v=2" width="16"/> <span data-i18n="path_harmony">Harmonia</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-path="nihility" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_nihility.png?v=2" width="16"/> <span data-i18n="path_nihility">Inexistência</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-path="preservation" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_preservation.png?v=2" width="16"/> <span data-i18n="path_preservation">Preservação</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-path="abundance" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_abundance.png?v=2" width="16"/> <span data-i18n="path_abundance">Abundância</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-path="remembrance" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_remembrance.png?v=2" width="16"/> <span data-i18n="path_remembrance">Recordação</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-path="elation" variant="secondary"><img alt="" class="filter-elem-icon role-filter-icon" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/icons/hsr_elation.png?v=2" width="16"/> <span data-i18n="path_elation">Euforia</span></sakuga-button>
-</div>
-<div class="element-filters rarity-filters" data-game="hsr" style="margin-bottom: 12px;">
-<sakuga-button class="filter-btn active sk-xs" data-i18n="filter_rarity_all" data-rarity="all" variant="secondary">Todas as Raridades</sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-rarity="5" variant="secondary"><i class="fa-solid fa-star" style="color: #f59e0b;"></i> <span data-i18n="rarity_5_star">5★ Lendário</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-rarity="4" variant="secondary"><i class="fa-solid fa-star" style="color: #8b5cf6;"></i> <span data-i18n="rarity_4_star">4★ Épico</span></sakuga-button>
-</div>
 <!-- Painel Expansível de Auditoria de Build (HSR) -->
 <div class="audit-filters-panel" id="audit-panel-hsr" style="display: none;">
+<div class="audit-row">
+<span class="audit-label"><i class="fa-solid fa-star"></i> <span data-i18n="filter_rarity">Raridade:</span></span>
+<div class="element-filters rarity-filters" data-game="hsr">
+<sakuga-button class="filter-btn sk-xs" data-rarity="5" variant="secondary"><i class="fa-solid fa-star"></i> <span data-i18n="rarity_5_star">5★ Lendário</span></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-rarity="4" variant="secondary"><i class="fa-solid fa-star"></i> <span data-i18n="rarity_4_star">4★ Épico</span></sakuga-button>
+</div>
+</div>
 <div class="audit-group-title"><i class="fa-solid fa-microchip"></i> <span data-i18n="audit_title_universal">Auditoria Universal de Build &amp; Equipamentos</span></div>
 <div class="audit-row">
 <span class="audit-label"><i class="fa-solid fa-shapes"></i> <span data-i18n="audit_set_integrity">Conjunto (Set):</span></span>
@@ -3863,6 +3869,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=72.2" type="module"></script>
+<script src="js/app.js?v=72.3" type="module"></script>
 </body>
 </html>

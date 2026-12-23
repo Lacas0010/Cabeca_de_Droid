@@ -246,7 +246,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         soup = BeautifulSoup(html, "html.parser")
 
         self.assertIn("css/rpg_motion.css?v=2.10", html)
-        self.assertIn("css/rpg_revamp.css?v=6.2", html)
+        self.assertIn("css/rpg_revamp.css?v=6.3", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -491,7 +491,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
     def test_inline_styles_never_grow(self):
         """Ao remover estilos inline, baixe o teto do arquivo; ele nunca sobe."""
         ceilings = {
-            "index.html": 558,
+            "index.html": 543,
             "api_client.js": 8,
             "build_comparator.js": 225,
             "card_exporter.js": 2,
@@ -529,6 +529,25 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         home_js = (MODULES_DIR / "home_now.js").read_text(encoding="utf-8")
         self.assertIn("pct >= 0.9", home_js)
         self.assertIn("isReducedMotion", home_js)
+
+
+    def test_gallery_filters_in_one_row_and_piece_bars(self):
+        soup = BeautifulSoup((STATIC_DIR / "index.html").read_text(encoding="utf-8"), "html.parser")
+        for game in ("hsr", "genshin", "zzz"):
+            toolbar = soup.select_one(f"#view-gallery-{game} .gallery-toolbar")
+            buttons = toolbar.select(".gallery-icon-filters .filter-btn")
+            self.assertGreaterEqual(len(buttons), 12)
+            for btn in buttons:
+                self.assertTrue(btn.get("aria-label") and btn.get("title"))
+                self.assertEqual(btn.get_text(strip=True), "")
+            # Raridade no painel de Filtros; sem botões "Todos"
+            self.assertEqual(len(soup.select(f"#audit-panel-{game} .rarity-filters .filter-btn")), 2)
+            self.assertIsNotNone(soup.select_one(f"#sync-scope-popover-{game} a.stage-link-btn[download]"))
+        self.assertEqual(soup.select('.filter-btn[data-filter="all"], .filter-btn[data-path="all"], .filter-btn[data-rarity="all"]'), [])
+
+        roster_js = (MODULES_DIR / "roster.js").read_text(encoding="utf-8")
+        for token in ("function renderPieceBars", "getWorstPieceScore(char)", "rosterLevelCap", "aria-pressed"):
+            self.assertIn(token, roster_js)
 
 
 if __name__ == "__main__":

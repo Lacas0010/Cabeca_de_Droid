@@ -226,6 +226,19 @@ function getWorstPieceScore(char) {
     return scores.length > 0 ? Math.min(...scores) : 9999;
 }
 
+/** Um traço por slot na cor da nota da peça; a pior fica mais baixa. */
+function renderPieceBars(char, gameId, isEn) {
+    const { pieces, totalEquipped, maxSlots } = extractRosterRelicPieces(char, gameId, isEn);
+    const relics = char.relics || char.artifacts || char.discs || [];
+    const worst = getWorstPieceScore(char);
+    const worstIdx = relics.length > 1 ? relics.findIndex(r => (parseFloat(r.score) || 0) === worst) : -1;
+    const weak = pieces[worstIdx];
+    const count = `${totalEquipped}/${maxSlots} ${isEn ? "pieces" : "peças"}`;
+    const label = weak ? `${count} · ${isEn ? "Weakest" : "Pior"}: ${weak.slot} ${weak.grade}` : count;
+    const bars = pieces.map((p, i) => `<i class="${p.isEquipped ? `piece-grade-${(p.grade || "na").toLowerCase()}` : "is-empty"}${i === worstIdx ? " is-worst" : ""}"></i>`).join("");
+    return `<div class="char-piece-bars" role="img" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${bars}</div>`;
+}
+
 function sortCharacters(list, sortMode) {
     if (!Array.isArray(list) || list.length <= 1) return list;
     const copy = list.slice();
@@ -1103,9 +1116,10 @@ async function _loadRosterImpl(gameId) {
                 clearBtn.style.display = hasAnyActiveFilter ? "inline-flex" : "none";
             }
 
-            // 5. Atualiza Badge no Botão "Auditoria"
+            // 5. Atualiza Badge no Botão "Filtros"
             const auditBadge = document.getElementById(`audit-badge-${gameId}`);
             let auditCount = 0;
+            if (activeRarityFilter !== "all") auditCount++;
             if (activeSetFilter !== "all") auditCount++;
             if (activeSlotFilter !== "all") auditCount++;
             if (activeGradeFilter !== "all") auditCount++;
@@ -1144,6 +1158,9 @@ async function _loadRosterImpl(gameId) {
                 return;
             }
             
+            // Nível só aparece abaixo do maior nível que a conta já alcançou no jogo
+            const rosterLevelCap = Math.max(...roster.map(c => Number(c.level) || 0));
+
             sorted.forEach((char, cardIdx) => {
                 const card = document.createElement("div");
                 if (cardIdx < 15 && (!window.isFullMotion || window.isFullMotion())) {
@@ -1313,11 +1330,10 @@ async function _loadRosterImpl(gameId) {
                         </div>
                     `;
                 } else {
-                    const gridRoleBadgeHtml = (rawPathOrWeapon || pathOrWeaponLabel)
-                        ? (typeof renderRoleIconBadge === "function"
-                            ? renderRoleIconBadge(gameId, rawPathOrWeapon, pathOrWeaponLabel, { size: 12, className: "char-role-chip", title: pathOrWeaponLabel })
-                            : `<span class="char-role-chip">${escapeHtml(pathOrWeaponLabel)}</span>`)
+                    const roleIconHtml = (rawPathOrWeapon || pathOrWeaponLabel)
+                        ? renderRoleIconBadge(gameId, rawPathOrWeapon, pathOrWeaponLabel, { size: 14, title: pathOrWeaponLabel, showLabel: false })
                         : "";
+                    const isBelowCap = Number(char.level) < rosterLevelCap;
                     card.className = `char-card ${elemClass}${inTeamClass}`;
                     card.innerHTML = `
                         <div class="char-avatar-container">
@@ -1325,18 +1341,19 @@ async function _loadRosterImpl(gameId) {
                             ${char.overall_grade ? `<div class="char-grade-badge badge-${char.overall_grade.toLowerCase()}">${escapeHtml(char.overall_grade)}</div>` : ''}
                             <img class="char-avatar" src="${escapeHtml(avatarSrc)}" width="68" height="68" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultFallback}';" alt="${escapeHtml(char.name)}">
                             <div class="char-rank-badge">${escapeHtml(char.rank_str || 'C0')}</div>
+                            <div class="char-type-icons">
+                                <img src="${getElementIconUrl(gameId, char.element || elemKey)}" width="16" height="16" loading="lazy" decoding="async" onerror="this.style.display='none';" alt="">
+                                ${roleIconHtml}
+                            </div>
+                            ${isBelowCap ? `<div class="char-lvl">${window.t("lvl_short")} ${char.level}</div>` : ''}
                             ${affEid ? `<div class="char-affinitive-badge" title="Affinitive Eidolon: ${affTitleAttr}">✦ AE</div>` : ''}
                         </div>
 
                         <div class="char-info">
                             <div class="char-name" title="${escapeHtml(formattedName)}">
-                                <img src="${getElementIconUrl(gameId, char.element || elemKey)}" class="element-icon-inline" width="16" height="16" loading="lazy" decoding="async" onerror="this.style.display='none';" alt="">
-                                ${escapeHtml(formattedName)}
+                                <span class="char-name-text">${escapeHtml(formattedName)}</span>
                             </div>
-                            <div class="char-meta-row">
-                                <span class="char-lvl">${escapeHtml(lvlLabel)} ${char.level}</span>
-                                ${gridRoleBadgeHtml}
-                            </div>
+                            ${renderPieceBars(char, gameId, isEn)}
                         </div>
                     `;
                 }
@@ -1357,13 +1374,16 @@ async function _loadRosterImpl(gameId) {
         
         _rosterRenderers[gameId] = renderCards;
 
+        const syncFilterGroup = (container, attrName, val) => {
+            container?.querySelectorAll(".filter-btn").forEach(b => {
+                const isOn = b.getAttribute(attrName) === val;
+                b.classList.toggle("active", isOn);
+                b.setAttribute("aria-pressed", String(isOn));
+            });
+        };
+
         const syncSpecialtyUI = (val) => {
-            const specContainer = document.querySelector(`.specialty-filters[data-game="${gameId}"]`);
-            if (specContainer) {
-                specContainer.querySelectorAll(".filter-btn").forEach(b => {
-                    b.classList.toggle("active", (b.getAttribute("data-specialty") || "all") === val);
-                });
-            }
+            syncFilterGroup(document.querySelector(`.specialty-filters[data-game="${gameId}"]`), "data-specialty", val);
             const specAuditGroup = document.querySelector(`#audit-panel-${gameId} .filter-pills[data-filter-type="specialty"]`);
             if (specAuditGroup) {
                 specAuditGroup.querySelectorAll(".audit-pill").forEach(p => {
@@ -1392,32 +1412,16 @@ async function _loadRosterImpl(gameId) {
             if (sortSelect) sortSelect.value = "default";
 
             activeElementFilter = "all";
-            if (filterContainer) {
-                filterContainer.querySelectorAll(".filter-btn").forEach(b => {
-                    b.classList.toggle("active", b.getAttribute("data-filter") === "all");
-                });
-            }
+            syncFilterGroup(filterContainer, "data-filter", "all");
 
             activeRarityFilter = "all";
-            if (rarityContainer) {
-                rarityContainer.querySelectorAll(".filter-btn").forEach(b => {
-                    b.classList.toggle("active", b.getAttribute("data-rarity") === "all");
-                });
-            }
+            syncFilterGroup(rarityContainer, "data-rarity", "all");
 
             activePathFilter = "all";
-            if (pathContainer) {
-                pathContainer.querySelectorAll(".filter-btn").forEach(b => {
-                    b.classList.toggle("active", b.getAttribute("data-path") === "all");
-                });
-            }
+            syncFilterGroup(pathContainer, "data-path", "all");
 
             activeWeaponFilter = "all";
-            if (weaponContainer) {
-                weaponContainer.querySelectorAll(".filter-btn").forEach(b => {
-                    b.classList.toggle("active", b.getAttribute("data-weapon") === "all");
-                });
-            }
+            syncFilterGroup(weaponContainer, "data-weapon", "all");
 
             activeSpecialtyFilter = "all";
             syncSpecialtyUI("all");
@@ -1521,9 +1525,10 @@ async function _loadRosterImpl(gameId) {
             container.addEventListener("click", (e) => {
                 const btn = e.target.closest(".filter-btn");
                 if (!btn || !container.contains(btn)) return;
-                container.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-                btn.classList.add("active");
-                _rosterFilterActions[gameId]?.[actionKey]?.(btn.getAttribute(attrName));
+                // Clicar no filtro ativo volta a mostrar todos
+                const val = btn.classList.contains("active") ? "all" : btn.getAttribute(attrName);
+                syncFilterGroup(container, attrName, val);
+                _rosterFilterActions[gameId]?.[actionKey]?.(val);
             });
         };
 

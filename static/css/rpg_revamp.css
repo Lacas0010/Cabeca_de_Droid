@@ -3994,7 +3994,8 @@ html[data-motion="reduced"] *::after {
 }
 
 /* No celular as ações do cabeçalho viram ícone; dentro do menu o texto fica */
-.stage-actions .home-menu sakuga-button:has(> i) > span {
+.stage-actions .sync-scope-popover sakuga-button:has(> i) > span,
+.stage-actions .sync-scope-popover .stage-link-btn > span {
     display: inline;
 }
 
@@ -4053,5 +4054,117 @@ html[data-motion="reduced"] *::after {
     .tl-time {
         flex: 0 0 64px;
         font-size: var(--fs-body);
+    }
+}
+
+/* ==========================================================================
+   GALERIA: FILTROS EM UMA LINHA
+   ========================================================================== */
+.gallery-toolbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 10px;
+}
+
+.gallery-icon-filters {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 10px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.gallery-icon-filters > .element-filters + .element-filters {
+    padding-left: 10px;
+    border-left: 1px solid var(--rpg-border);
+}
+
+.gallery-icon-filters sakuga-button.filter-btn::part(button) {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0 6px;
+    justify-content: center;
+    clip-path: none;
+    background: transparent;
+    border-color: transparent;
+}
+
+.gallery-icon-filters sakuga-button.filter-btn:hover::part(button) {
+    background: var(--rpg-surface-2);
+}
+
+.gallery-icon-filters sakuga-button.filter-btn.active::part(button) {
+    background: var(--rpg-surface-3);
+    border-color: var(--game-accent-border);
+}
+
+.gallery-toolbar .control-panel-right {
+    flex-shrink: 0;
+    gap: 6px;
+}
+
+.gallery-toolbar .search-box {
+    width: 170px;
+}
+
+.gallery-toolbar .roster-sort-select {
+    width: 140px;
+}
+
+.gallery-toolbar .roster-results-counter {
+    order: 9;
+    padding: 0 0 0 4px;
+    background: none;
+    border: 0;
+}
+
+.gallery-toolbar .counter-label {
+    display: none;
+}
+
+@media (max-width: 1320px) {
+    .gallery-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .gallery-icon-filters {
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .gallery-toolbar {
+        flex-flow: column nowrap;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .gallery-icon-filters {
+        flex-basis: auto;
+    }
+
+    .gallery-toolbar .control-panel-right {
+        flex-wrap: nowrap;
+    }
+
+    .gallery-toolbar .search-box,
+    .gallery-toolbar .roster-sort-wrapper {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+    }
+
+    .gallery-toolbar .roster-sort-select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* Só o ícone cabe ao lado da busca e da ordem */
+    .gallery-toolbar .btn-toggle-audit > span:not(.audit-badge),
+    .gallery-toolbar .btn-clear-filters > span,
+    .gallery-toolbar .roster-results-counter {
+        display: none;
     }
 }

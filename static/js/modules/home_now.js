@@ -18,6 +18,7 @@ const _wasFull = {};
 let _notes = null;
 let _radar = null;
 let _radarFailed = false;
+let _ordersLang = null;
 
 const _say = (pt, en) => (window.isEn ? en : pt);
 const _byId = (id) => document.getElementById(id);
@@ -287,6 +288,7 @@ async function _loadFarmOrder(game) {
 /** Sem jogo, recarrega o farm das três colunas. */
 function loadDailyFarmOrder(game) {
     const games = GAMES.includes(game) ? [game] : GAMES;
+    if (games === GAMES) _ordersLang = Boolean(window.isEn);
     return Promise.all(games.map(_loadFarmOrder));
 }
 
@@ -506,7 +508,7 @@ window.addEventListener("app:resetRadarLoaded", (ev) => {
 });
 window.addEventListener("app:languageChanged", () => {
     _renderAll();
-    loadDailyFarmOrder();
+    if (_ordersLang !== Boolean(window.isEn)) loadDailyFarmOrder();
 });
 
 loadDailyFarmOrder();

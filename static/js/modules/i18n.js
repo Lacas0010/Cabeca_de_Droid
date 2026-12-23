@@ -130,7 +130,6 @@ const TRANSLATIONS = {
         audit_discs_main: "Main Stat Discos 4, 5 e 6:",
         subnav_stats: "Estatísticas",
         subnav_teamcard: "Card de Time",
-                filter_path_all: "Todos os Caminhos",
         path_destruction: "Destruição",
         path_hunt: "A Caça",
         path_erudition: "Erudição",
@@ -141,13 +140,11 @@ const TRANSLATIONS = {
         path_remembrance: "Recordação",
         path_elation: "Euforia",
 
-        filter_weapon_all: "Todas as Armas",
         weapon_sword: "Espada",
         weapon_claymore: "Espadão",
         weapon_polearm: "Lança",
         weapon_bow: "Arco",
         weapon_catalyst: "Catalisador",
-        filter_specialty_all: "Todas as Especialidades",
         spec_attack: "Ataque",
         spec_stun: "Atordoamento",
         spec_anomaly: "Anomalia",
@@ -155,8 +152,9 @@ const TRANSLATIONS = {
         spec_defense: "Defesa",
         spec_rupture: "Ruptura",
         spec_armorer: "Armeiro",
-        filter_elem_all: "Todos os Elementos",
-        filter_rarity_all: "Todas as Raridades",
+        filter_rarity: "Raridade:",
+        gallery_menu_title: "Escopo e download",
+        sync_scope_title: "Escopo da sincronização",
         rarity_s_rank: "Rank S",
         rarity_a_rank: "Rank A",
         rarity_5_star: "5★ Lendário",
@@ -1161,7 +1159,6 @@ const TRANSLATIONS = {
         subnav_eg_matcher: "Team Matcher",
         stage_btn_clear_card: "Exportar Clear Card",
         hud_sync_stale: "Dados com mais de 24h. Sincronizar tudo.",
-        sync_scope_btn: "Escopo",
         ins_btn_back: "Voltar",
         ins_prev_char: "Personagem anterior (←)",
         ins_next_char: "Próximo personagem (→)",
@@ -1381,7 +1378,6 @@ const TRANSLATIONS = {
         audit_discs_main: "Main Stat Discs 4, 5 & 6:",
         subnav_stats: "Statistics",
         subnav_teamcard: "Team Card",
-                filter_path_all: "All Paths",
         path_destruction: "Destruction",
         path_hunt: "The Hunt",
         path_erudition: "Erudition",
@@ -1392,13 +1388,11 @@ const TRANSLATIONS = {
         path_remembrance: "Remembrance",
         path_elation: "Elation",
 
-        filter_weapon_all: "All Weapons",
         weapon_sword: "Sword",
         weapon_claymore: "Claymore",
         weapon_polearm: "Polearm",
         weapon_bow: "Bow",
         weapon_catalyst: "Catalyst",
-        filter_specialty_all: "All Specialties",
         spec_attack: "Attack",
         spec_stun: "Stun",
         spec_anomaly: "Anomaly",
@@ -1406,8 +1400,9 @@ const TRANSLATIONS = {
         spec_defense: "Defense",
         spec_rupture: "Rupture",
         spec_armorer: "Armorer",
-        filter_elem_all: "All Elements",
-        filter_rarity_all: "All Rarities",
+        filter_rarity: "Rarity:",
+        gallery_menu_title: "Scope and download",
+        sync_scope_title: "Sync scope",
         rarity_s_rank: "S-Rank",
         rarity_a_rank: "A-Rank",
         rarity_5_star: "5★ Legendary",
@@ -2412,7 +2407,6 @@ const TRANSLATIONS = {
         subnav_eg_matcher: "Team Matcher",
         stage_btn_clear_card: "Export Clear Card",
         hud_sync_stale: "Data is over 24h old. Sync everything.",
-        sync_scope_btn: "Scope",
         ins_btn_back: "Back",
         ins_prev_char: "Previous character (←)",
         ins_next_char: "Next character (→)",
@@ -2663,6 +2657,7 @@ export function applyTranslations(container = document) {
             const translation = t(key);
             if (translation) {
                 el.title = translation;
+                if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", translation);
             }
         }
     });

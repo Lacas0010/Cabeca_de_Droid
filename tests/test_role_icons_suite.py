@@ -134,7 +134,7 @@ class TestRoleIconsSuite(unittest.TestCase):
         self.assertIn("function renderRoleIconBadge", api_client_js)
         self.assertIn("/assets/icons/${g}_${canon}.png?v=2", api_client_js)
 
-        for token in ("char-meta-row", "char-role-chip", "char-role-pill", "ins-meta-chips", "ins-chip-role"):
+        for token in ("char-type-icons", "char-role-pill", "ins-meta-chips", "ins-chip-role"):
             self.assertIn(token, roster_js)
             self.assertIn(f".{token}", style_css)
 
