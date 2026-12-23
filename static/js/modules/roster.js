@@ -2115,14 +2115,15 @@ async function inspectCharacter(gameId, char, opts = {}) {
             
             if (mData && mData.xp_needed !== undefined) {
                 ascResults.innerHTML = `
-                    <div style="margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px; font-weight: 600; color: var(--text-primary);">
-                         Custos Estimados (${char.level} ➔ ${targetLvl})
-                    </div>
-                    <div style="display: flex; flex-direction: column; gap: 4px; padding-left: 4px;">
-                        <div>• <strong>XP necessária:</strong> ${mData.xp_needed.toLocaleString()} (~${mData.xp_books_purple} livros roxos)</div>
-                        <div>• <strong>${escapeHtml(mData.currency_name)}:</strong> ${mData.currency_needed.toLocaleString()}</div>
-                        ${mData.boss_items_needed > 0 ? `<div>• <strong>${escapeHtml(mData.boss_item_name)}:</strong> ${mData.boss_items_needed} unidades</div>` : ''}
-                    </div>
+                    <div class="asc-result-head">${isEn ? "Cost" : "Custo"} (${isEn ? "Lv." : "Nv."} ${char.level} ➔ ${targetLvl})</div>
+                    <ul class="asc-result-list">
+                        <li>${mData.xp_needed.toLocaleString()} EXP · ${mData.xp_books_purple}× ${escapeHtml(isEn ? mData.xp_book_name_en : mData.xp_book_name)}</li>
+                        <li>${mData.currency_needed.toLocaleString()} ${escapeHtml(isEn ? mData.currency_name_en : mData.currency_name)}</li>
+                        ${mData.materials.map(m => `<li>${m.count}× ${escapeHtml(isEn ? m.name_en : m.name)}</li>`).join("")}
+                        ${mData.materials_known ? "" : `<li>${isEn ? "Unidentified material" : "Material não identificado"}</li>`}
+                        ${mData.unsure_materials.length ? `<li>${isEn ? `Only if not yet ascended at Lv. ${mData.unsure_level}:` : `Só se ainda não ascendeu no Nv. ${mData.unsure_level}:`} ${mData.unsure_materials.map(m => `${m.count}× ${escapeHtml(isEn ? m.name_en : m.name)}`).join(", ")}</li>` : ""}
+                        ${mData.energy_needed > 0 ? `<li>~${mData.energy_needed} ${isEn ? "energy, by average drops" : "de energia, pelo drop médio"} (${mData.estimated_farming_days} ${isEn ? "days" : "dias"})</li>` : ""}
+                    </ul>
                 `;
             } else {
                 ascResults.innerHTML = `<span style="color: var(--color-danger);">Erro nos dados de retorno.</span>`;

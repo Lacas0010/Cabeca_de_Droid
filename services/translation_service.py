@@ -4,6 +4,7 @@ import json
 import unicodedata
 from difflib import SequenceMatcher
 from typing import Any, Dict
+from calculators.progression import UNKNOWN_MATERIAL, UNKNOWN_MATERIAL_EN, load_progression
 from core.config import get_resource_path
 
 TRANSLATIONS: Dict[str, str] = {}
@@ -505,7 +506,8 @@ def _load_official_index() -> Dict[str, Any]:
 
     names = load_official_names()
     catalogs = {game: load_gacha_catalog(game) or {} for game in ("genshin", "hsr", "zzz")}
-    stamp = (str(names.get("updated_at")), *(str(cat.get("updated_at")) for cat in catalogs.values()))
+    costs = {game: load_progression(game) for game in catalogs}
+    stamp = (str(names.get("updated_at")), *(str(c.get("updated_at")) for c in (*catalogs.values(), *costs.values())))
     if _official_index["stamp"] == stamp:
         return _official_index
 
@@ -525,6 +527,10 @@ def _load_official_index() -> Dict[str, Any]:
                     icons[f"{game}:{row.get('icon')}"] = row
                 else:
                     pairs.add((row["pt"], row["en"]))
+    for data in costs.values():
+        for row in (data.get("items") or {}).values():
+            if row.get("name") and row.get("name_en"):
+                candidates.setdefault(_plain(row["name"]), set()).add(row["name_en"])
     pt_en = {key: next(iter(found)) for key, found in candidates.items() if len(found) == 1}
     _official_index.update(
         stamp=stamp,
@@ -558,19 +564,14 @@ def material_en(game_id: str, nome: str, icon: str, fallback: str) -> str:
     return fallback + suffix
 
 
+# Rótulo EN de um campo cujo material não foi identificado
 _MATERIAL_FALLBACKS_EN = (
-    ("green_book", "Talent material"),
-    ("blue_book", "Talent material"),
-    ("purple_book", "Talent material"),
-    ("w_enemy", "Enemy drop"),
-    ("enemy", "Enemy drop"),
     ("weekly_boss", "Weekly boss material"),
     ("boss", "Ascension boss material"),
-    ("crown", "Max-level talent material"),
+    ("talent", "Talent material"),
+    ("local_specialty", "Local specialty"),
     ("ore", "Weapon EXP material"),
     ("xp_book", "Character EXP material"),
-    ("local_specialty", "Local specialty"),
-    ("w_mat", "Weapon ascension material"),
 )
 
 
@@ -588,10 +589,12 @@ def localize_farm_items(game_id: str, node: Any) -> Any:
         out[key] = value
         if not isinstance(value, str) or key.endswith("_icon"):
             continue
-        if key == "weapon_name":
+        if node.get(f"{key}_en"):  # o par oficial já vem no registro do material
+            out[key] = node[f"{key}_en"]
+        elif value == UNKNOWN_MATERIAL:
+            out[key] = UNKNOWN_MATERIAL_EN
+        elif key in ("weapon_name", "currency_name"):
             out[key] = nome_oficial_en(value) or value
-        elif key == "currency_name":
-            out[key] = "Credits" if value == "Créditos" else value
         else:
             base = re.sub(r"_(item_name|mat_name|name)$", "", key)
             label = next((text for prefix, text in _MATERIAL_FALLBACKS_EN if base.startswith(prefix)), "")

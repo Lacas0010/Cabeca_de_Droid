@@ -1,0 +1,6623 @@
+{
+ "schema": 1,
+ "game_id": "zzz",
+ "updated_at": "2026-12-23T18:39:57+00:00",
+ "max_level": 60,
+ "exp": {
+  "character": [
+   50,
+   150,
+   250,
+   400,
+   600,
+   800,
+   1000,
+   1250,
+   1500,
+   1800,
+   1935,
+   2065,
+   2200,
+   2335,
+   2465,
+   2600,
+   2735,
+   2865,
+   3000,
+   4680,
+   4975,
+   5265,
+   5560,
+   5855,
+   6145,
+   6440,
+   6735,
+   7025,
+   7320,
+   10800,
+   11400,
+   12000,
+   12600,
+   13200,
+   13800,
+   14400,
+   15000,
+   15600,
+   16200,
+   17100,
+   18300,
+   19500,
+   20700,
+   21900,
+   23100,
+   24300,
+   25500,
+   26700,
+   27900,
+   34200,
+   36600,
+   39000,
+   41400,
+   43800,
+   46200,
+   48600,
+   51000,
+   53400,
+   55800
+  ],
+  "weapon": {
+   "3": [
+    30,
+    60,
+    90,
+    120,
+    180,
+    240,
+    300,
+    360,
+    450,
+    570,
+    720,
+    770,
+    830,
+    880,
+    935,
+    985,
+    1040,
+    1095,
+    1145,
+    1200,
+    1870,
+    1990,
+    2105,
+    2225,
+    2340,
+    2460,
+    2575,
+    2695,
+    2810,
+    2930,
+    4320,
+    4560,
+    4800,
+    5040,
+    5280,
+    5520,
+    5760,
+    6000,
+    6240,
+    6480,
+    6840,
+    7320,
+    7800,
+    8280,
+    8760,
+    9240,
+    9720,
+    10200,
+    10680,
+    11160,
+    13680,
+    14640,
+    15600,
+    16560,
+    17520,
+    18480,
+    19440,
+    20400,
+    21360
+   ],
+   "4": [
+    40,
+    80,
+    120,
+    160,
+    240,
+    320,
+    400,
+    480,
+    600,
+    760,
+    960,
+    1030,
+    1105,
+    1170,
+    1245,
+    1310,
+    1390,
+    1460,
+    1530,
+    1600,
+    2495,
+    2650,
+    2810,
+    2965,
+    3120,
+    3280,
+    3435,
+    3590,
+    3750,
+    3905,
+    5760,
+    6080,
+    6400,
+    6720,
+    7040,
+    7360,
+    7680,
+    8000,
+    8320,
+    8640,
+    9120,
+    9760,
+    10400,
+    11040,
+    11680,
+    12320,
+    12960,
+    13600,
+    14240,
+    14880,
+    18240,
+    19520,
+    20800,
+    22080,
+    23360,
+    24640,
+    25920,
+    27200,
+    28480
+   ],
+   "5": [
+    50,
+    100,
+    150,
+    200,
+    300,
+    400,
+    500,
+    600,
+    750,
+    950,
+    1200,
+    1290,
+    1380,
+    1465,
+    1555,
+    1640,
+    1735,
+    1825,
+    1910,
+    2000,
+    3120,
+    3315,
+    3510,
+    3705,
+    3900,
+    4100,
+    4295,
+    4490,
+    4685,
+    4880,
+    7200,
+    7600,
+    8000,
+    8400,
+    8800,
+    9200,
+    9600,
+    10000,
+    10400,
+    10800,
+    11400,
+    12200,
+    13000,
+    13800,
+    14600,
+    15400,
+    16200,
+    17000,
+    17800,
+    18600,
+    22800,
+    24400,
+    26000,
+    27600,
+    29200,
+    30800,
+    32400,
+    34000,
+    35600
+   ]
+  }
+ },
+ "exp_items": {
+  "character": [
+   [
+    300001,
+    100
+   ],
+   [
+    300002,
+    600
+   ],
+   [
+    300003,
+    3000
+   ]
+  ],
+  "weapon": [
+   [
+    301001,
+    100
+   ],
+   [
+    301002,
+    600
+   ],
+   [
+    301003,
+    3000
+   ]
+  ]
+ },
+ "characters": {
+  "1011": {
+   "name": "Anby",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110501",
+    "weekly4": "110001",
+    "seal1": "100212",
+    "seal2": "100222",
+    "seal3": "100232"
+   }
+  },
+  "1021": {
+   "name": "Nekomata",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110502",
+    "weekly4": "110001",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1031": {
+   "name": "Nicole",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100115",
+    "talent2": "100125",
+    "talent3": "100135",
+    "crown4": "100941",
+    "boss3": "110501",
+    "weekly4": "110001",
+    "seal1": "100214",
+    "seal2": "100224",
+    "seal3": "100234"
+   }
+  },
+  "1041": {
+   "name": "Soldier 11",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110505",
+    "weekly4": "110003",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1051": {
+   "name": "Yidhari",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100112",
+    "talent2": "100122",
+    "talent3": "100132",
+    "crown4": "100941",
+    "boss3": "110512",
+    "weekly4": "110007",
+    "seal1": "100216",
+    "seal2": "100226",
+    "seal3": "100236"
+   }
+  },
+  "1061": {
+   "name": "Corin",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110502",
+    "weekly4": "110003",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1071": {
+   "name": "Caesar",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110507",
+    "weekly4": "110004",
+    "seal1": "100215",
+    "seal2": "100225",
+    "seal3": "100235"
+   }
+  },
+  "1081": {
+   "name": "Billy",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110503",
+    "weekly4": "110001",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1091": {
+   "name": "Miyabi",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100112",
+    "talent2": "100122",
+    "talent3": "100132",
+    "crown4": "100941",
+    "boss3": "110508",
+    "weekly4": "110005",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1101": {
+   "name": "Koleda",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110504",
+    "weekly4": "110002",
+    "seal1": "100212",
+    "seal2": "100222",
+    "seal3": "100232"
+   }
+  },
+  "1111": {
+   "name": "Anton",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110505",
+    "weekly4": "110002",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1121": {
+   "name": "Ben",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110504",
+    "weekly4": "110002",
+    "seal1": "100215",
+    "seal2": "100225",
+    "seal3": "100235"
+   }
+  },
+  "1131": {
+   "name": "Soukaku",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100112",
+    "talent2": "100122",
+    "talent3": "100132",
+    "crown4": "100941",
+    "boss3": "110501",
+    "weekly4": "110003",
+    "seal1": "100214",
+    "seal2": "100224",
+    "seal3": "100234"
+   }
+  },
+  "1141": {
+   "name": "Lycaon",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100112",
+    "talent2": "100122",
+    "talent3": "100132",
+    "crown4": "100941",
+    "boss3": "110503",
+    "weekly4": "110003",
+    "seal1": "100212",
+    "seal2": "100222",
+    "seal3": "100232"
+   }
+  },
+  "1151": {
+   "name": "Lucy",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110504",
+    "weekly4": "110001",
+    "seal1": "100214",
+    "seal2": "100224",
+    "seal3": "100234"
+   }
+  },
+  "1161": {
+   "name": "Lighter",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110502",
+    "weekly4": "110004",
+    "seal1": "100212",
+    "seal2": "100222",
+    "seal3": "100232"
+   }
+  },
+  "1171": {
+   "name": "Burnice",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110507",
+    "weekly4": "110004",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1181": {
+   "name": "Grace",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110505",
+    "weekly4": "110002",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1191": {
+   "name": "Ellen",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100112",
+    "talent2": "100122",
+    "talent3": "100132",
+    "crown4": "100941",
+    "boss3": "110501",
+    "weekly4": "110001",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1201": {
+   "name": "Harumasa",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110508",
+    "weekly4": "110005",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1211": {
+   "name": "Rina",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110505",
+    "weekly4": "110003",
+    "seal1": "100214",
+    "seal2": "100224",
+    "seal3": "100234"
+   }
+  },
+  "1221": {
+   "name": "Yanagi",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110505",
+    "weekly4": "110002",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1241": {
+   "name": "Zhu Yuan",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100115",
+    "talent2": "100125",
+    "talent3": "100135",
+    "crown4": "100941",
+    "boss3": "110503",
+    "weekly4": "110002",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1251": {
+   "name": "Qingyi",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110503",
+    "weekly4": "110002",
+    "seal1": "100212",
+    "seal2": "100222",
+    "seal3": "100232"
+   }
+  },
+  "1261": {
+   "name": "Jane",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110506",
+    "weekly4": "110001",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1271": {
+   "name": "Seth",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110506",
+    "weekly4": "110002",
+    "seal1": "100215",
+    "seal2": "100225",
+    "seal3": "100235"
+   }
+  },
+  "1281": {
+   "name": "Piper",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110502",
+    "weekly4": "110003",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1291": {
+   "name": "Hugo",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100112",
+    "talent2": "100122",
+    "talent3": "100132",
+    "crown4": "100941",
+    "boss3": "110501",
+    "weekly4": "110003",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1301": {
+   "name": "Orphie & Magus",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110510",
+    "weekly4": "110004",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1311": {
+   "name": "Astra Yao",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100115",
+    "talent2": "100125",
+    "talent3": "100135",
+    "crown4": "100941",
+    "boss3": "110508",
+    "weekly4": "110003",
+    "seal1": "100214",
+    "seal2": "100224",
+    "seal3": "100234"
+   }
+  },
+  "1321": {
+   "name": "Evelyn",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110504",
+    "weekly4": "110004",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1331": {
+   "name": "Vivian",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100115",
+    "talent2": "100125",
+    "talent3": "100135",
+    "crown4": "100941",
+    "boss3": "110508",
+    "weekly4": "110005",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1341": {
+   "name": "Zhao",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100112",
+    "talent2": "100122",
+    "talent3": "100132",
+    "crown4": "100941",
+    "boss3": "110513",
+    "weekly4": "110008",
+    "seal1": "100215",
+    "seal2": "100225",
+    "seal3": "100235"
+   }
+  },
+  "1351": {
+   "name": "Pulchra",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110507",
+    "weekly4": "110004",
+    "seal1": "100212",
+    "seal2": "100222",
+    "seal3": "100232"
+   }
+  },
+  "1361": {
+   "name": "Trigger",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110509",
+    "weekly4": "110001",
+    "seal1": "100212",
+    "seal2": "100222",
+    "seal3": "100232"
+   }
+  },
+  "1371": {
+   "name": "Yixuan",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100115",
+    "talent2": "100125",
+    "talent3": "100135",
+    "crown4": "100941",
+    "boss3": "110510",
+    "weekly4": "110006",
+    "seal1": "100216",
+    "seal2": "100226",
+    "seal3": "100236"
+   }
+  },
+  "1381": {
+   "name": "Soldier 0 - Anby",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110509",
+    "weekly4": "110002",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1391": {
+   "name": "Ju Fufu",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110510",
+    "weekly4": "110006",
+    "seal1": "100212",
+    "seal2": "100222",
+    "seal3": "100232"
+   }
+  },
+  "1401": {
+   "name": "Alice",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110511",
+    "weekly4": "110005",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1411": {
+   "name": "Yuzuha",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110511",
+    "weekly4": "110005",
+    "seal1": "100214",
+    "seal2": "100224",
+    "seal3": "100234"
+   }
+  },
+  "1421": {
+   "name": "Pan Yinhu",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110510",
+    "weekly4": "110006",
+    "seal1": "100215",
+    "seal2": "100225",
+    "seal3": "100235"
+   }
+  },
+  "1431": {
+   "name": "Ye Shunguang",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110513",
+    "weekly4": "110008",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1441": {
+   "name": "Manato",
+   "rarity": 4,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110512",
+    "weekly4": "110007",
+    "seal1": "100216",
+    "seal2": "100226",
+    "seal3": "100236"
+   }
+  },
+  "1451": {
+   "name": "Lucia",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100115",
+    "talent2": "100125",
+    "talent3": "100135",
+    "crown4": "100941",
+    "boss3": "110512",
+    "weekly4": "110007",
+    "seal1": "100214",
+    "seal2": "100224",
+    "seal3": "100234"
+   }
+  },
+  "1461": {
+   "name": "Seed",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110509",
+    "weekly4": "110006",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1471": {
+   "name": "Banyue",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110510",
+    "weekly4": "110007",
+    "seal1": "100216",
+    "seal2": "100226",
+    "seal3": "100236"
+   }
+  },
+  "1481": {
+   "name": "Dialyn",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110507",
+    "weekly4": "110006",
+    "seal1": "100212",
+    "seal2": "100222",
+    "seal3": "100232"
+   }
+  },
+  "1491": {
+   "name": "Sunna",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110514",
+    "weekly4": "110008",
+    "seal1": "100214",
+    "seal2": "100224",
+    "seal3": "100234"
+   }
+  },
+  "1501": {
+   "name": "Aria",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100115",
+    "talent2": "100125",
+    "talent3": "100135",
+    "crown4": "100941",
+    "boss3": "110506",
+    "weekly4": "110008",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1511": {
+   "name": "Nangong Yu",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100115",
+    "talent2": "100125",
+    "talent3": "100135",
+    "crown4": "100941",
+    "boss3": "110513",
+    "weekly4": "110009",
+    "seal1": "100212",
+    "seal2": "100222",
+    "seal3": "100232"
+   }
+  },
+  "1521": {
+   "name": "Cissia",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110514",
+    "weekly4": "110006",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1531": {
+   "name": "Starlight - Billy",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100110",
+    "talent2": "100120",
+    "talent3": "100130",
+    "crown4": "100941",
+    "boss3": "110514",
+    "weekly4": "110008",
+    "seal1": "100216",
+    "seal2": "100226",
+    "seal3": "100236"
+   }
+  },
+  "1541": {
+   "name": "Promeia",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100112",
+    "talent2": "100122",
+    "talent3": "100132",
+    "crown4": "100941",
+    "boss3": "110511",
+    "weekly4": "110009",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1551": {
+   "name": "Pyrois",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100115",
+    "talent2": "100125",
+    "talent3": "100135",
+    "crown4": "100941",
+    "boss3": "110515",
+    "weekly4": "110010",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1561": {
+   "name": "Velina",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100116",
+    "talent2": "100126",
+    "talent3": "100136",
+    "crown4": "100941",
+    "boss3": "110515",
+    "weekly4": "110010",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1571": {
+   "name": "Norma",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110515",
+    "weekly4": "110010",
+    "seal1": "100212",
+    "seal2": "100222",
+    "seal3": "100232"
+   }
+  },
+  "1581": {
+   "name": "Remielle",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100117",
+    "talent2": "100127",
+    "talent3": "100137",
+    "crown4": "100941",
+    "boss3": "110515",
+    "weekly4": "110010",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1591": {
+   "name": "Sigrid",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100112",
+    "talent2": "100122",
+    "talent3": "100132",
+    "crown4": "100941",
+    "boss3": "110512",
+    "weekly4": "110007",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1601": {
+   "name": "Sunbringer",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110517",
+    "weekly4": "110012",
+    "seal1": "100217",
+    "seal2": "100227",
+    "seal3": "100237"
+   }
+  },
+  "1611": {
+   "name": "Claret",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110516",
+    "weekly4": "110011",
+    "seal1": "100217",
+    "seal2": "100227",
+    "seal3": "100237"
+   }
+  },
+  "1621": {
+   "name": "Roxy",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100116",
+    "talent2": "100126",
+    "talent3": "100136",
+    "crown4": "100941",
+    "boss3": "110516",
+    "weekly4": "110011",
+    "seal1": "100212",
+    "seal2": "100222",
+    "seal3": "100232"
+   }
+  },
+  "1631": {
+   "name": "Severian",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100116",
+    "talent2": "100126",
+    "talent3": "100136",
+    "crown4": "100941",
+    "boss3": "110516",
+    "weekly4": "110010",
+    "seal1": "100211",
+    "seal2": "100221",
+    "seal3": "100231"
+   }
+  },
+  "1641": {
+   "name": "Phoenix",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100111",
+    "talent2": "100121",
+    "talent3": "100131",
+    "crown4": "100941",
+    "boss3": "110514",
+    "weekly4": "110011",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1651": {
+   "name": "Kafka",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100113",
+    "talent2": "100123",
+    "talent3": "100133",
+    "crown4": "100941",
+    "boss3": "110511",
+    "weekly4": "110009",
+    "seal1": "100213",
+    "seal2": "100223",
+    "seal3": "100233"
+   }
+  },
+  "1661": {
+   "name": "Robin",
+   "rarity": 5,
+   "ascension": "asc-1",
+   "skills": [
+    {
+     "name": "basic",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "special",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "dodge",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "chain",
+     "cost": "skill-1",
+     "max": 12
+    },
+    {
+     "name": "core",
+     "cost": "skill-2",
+     "max": 7
+    },
+    {
+     "name": "assist",
+     "cost": "skill-1",
+     "max": 12
+    }
+   ],
+   "bonus": {
+    "3": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    },
+    "5": {
+     "0": 2,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "5": 2
+    }
+   },
+   "mats": {
+    "talent1": "100115",
+    "talent2": "100125",
+    "talent3": "100135",
+    "crown4": "100941",
+    "boss3": "110517",
+    "weekly4": "110012",
+    "seal1": "100215",
+    "seal2": "100225",
+    "seal3": "100235"
+   }
+  }
+ },
+ "weapons": {
+  "12001": {
+   "name": "[Lunar] Plenilúnio",
+   "name_en": "[Lunar] Pleniluna",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "12002": {
+   "name": "[Lunar] Decrescente",
+   "name_en": "[Lunar] Decrescent",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "12003": {
+   "name": "[Lunar] Novilúnio",
+   "name_en": "[Lunar] Noviluna",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "12004": {
+   "name": "[Reverberação] Tipo I",
+   "name_en": "[Reverb] Mark I",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "12005": {
+   "name": "[Reverberação] Tipo II",
+   "name_en": "[Reverb] Mark II",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "12006": {
+   "name": "[Reverberação] Tipo III",
+   "name_en": "[Reverb] Mark III",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "12007": {
+   "name": "[Vórtice] Revólver",
+   "name_en": "[Vortex] Revolver",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "12008": {
+   "name": "[Vórtice] Flecha",
+   "name_en": "[Vortex] Arrow",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "12009": {
+   "name": "[Vórtice] Machado",
+   "name_en": "[Vortex] Hatchet",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "12010": {
+   "name": "[Tempestade Magnética] Alfa",
+   "name_en": "[Magnetic Storm] Alpha",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "12011": {
+   "name": "[Tempestade Magnética] Bravo",
+   "name_en": "[Magnetic Storm] Bravo",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "12012": {
+   "name": "[Tempestade Magnética] Charlie",
+   "name_en": "[Magnetic Storm] Charlie",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "12013": {
+   "name": "[Identidade] Base",
+   "name_en": "[Identity] Base",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101014",
+    "weapon2": "101024",
+    "weapon3": "101034"
+   }
+  },
+  "12014": {
+   "name": "[Identidade] Inflexão",
+   "name_en": "[Identity] Inflection",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101014",
+    "weapon2": "101024",
+    "weapon3": "101034"
+   }
+  },
+  "12015": {
+   "name": "[Cinzas] Cobalto",
+   "name_en": "[Cinder] Cobalt",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101015",
+    "weapon2": "101025",
+    "weapon3": "101035"
+   }
+  },
+  "12016": {
+   "name": "[Lunar] Crescente",
+   "name_en": "[Lunar] Semiluna",
+   "rarity": 3,
+   "ascension": "asc-2",
+   "mats": {
+    "weapon1": "101016",
+    "weapon2": "101026",
+    "weapon3": "101036"
+   }
+  },
+  "13001": {
+   "name": "Superestrela das Ruas",
+   "name_en": "Street Superstar",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "13002": {
+   "name": "Fração de Tempo",
+   "name_en": "Slice of Time",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "13003": {
+   "name": "Gourmet Tropical",
+   "name_en": "Rainforest Gourmet",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "13004": {
+   "name": "Motor da Constelação",
+   "name_en": "Starlight Engine",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "13005": {
+   "name": "Cozido a Vapor",
+   "name_en": "Steam Oven",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "13006": {
+   "name": "Relíquia Óssea",
+   "name_en": "Precious Fossilized Core",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "13007": {
+   "name": "Transmorfo Original",
+   "name_en": "Original Transmorpher",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101014",
+    "weapon2": "101024",
+    "weapon3": "101034"
+   }
+  },
+  "13008": {
+   "name": "Lamento das Estrelas",
+   "name_en": "Weeping Gemini",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "13009": {
+   "name": "Batom Elétrico",
+   "name_en": "Electro-Lip Gloss",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "13010": {
+   "name": "Band de Coelhinho",
+   "name_en": "Bunny Band",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101014",
+    "weapon2": "101024",
+    "weapon3": "101034"
+   }
+  },
+  "13011": {
+   "name": "Abraço da Primavera",
+   "name_en": "Spring Embrace",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101014",
+    "weapon2": "101024",
+    "weapon3": "101034"
+   }
+  },
+  "13012": {
+   "name": "Cubo Mágico",
+   "name_en": "Puzzle Sphere",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101015",
+    "weapon2": "101025",
+    "weapon3": "101035"
+   }
+  },
+  "13013": {
+   "name": "Florescer Dourado",
+   "name_en": "Gilded Blossom",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "13014": {
+   "name": "Passeio Eletromagnético",
+   "name_en": "Radiowave Journey",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101015",
+    "weapon2": "101025",
+    "weapon3": "101035"
+   }
+  },
+  "13015": {
+   "name": "Desejo Irreprimível",
+   "name_en": "Marcato Desire",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "13016": {
+   "name": "Projetor Analógico",
+   "name_en": "Reel Projector",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101014",
+    "weapon2": "101024",
+    "weapon3": "101034"
+   }
+  },
+  "13017": {
+   "name": "Sorte Felina",
+   "name_en": "Catty Luck",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101016",
+    "weapon2": "101026",
+    "weapon3": "101036"
+   }
+  },
+  "13018": {
+   "name": "Eco Rítmico",
+   "name_en": "Boisterous Echoes",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "13019": {
+   "name": "Caldeirão da Lucidez",
+   "name_en": "Cauldron of Clarity",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101015",
+    "weapon2": "101025",
+    "weapon3": "101035"
+   }
+  },
+  "13020": {
+   "name": "Caldeirão Fervente",
+   "name_en": "The Simmering Pot",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "13021": {
+   "name": "Arca de Medula Sangrenta",
+   "name_en": "Bloodmarrow Coffer",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101016",
+    "weapon2": "101026",
+    "weapon3": "101036"
+   }
+  },
+  "13022": {
+   "name": "Travessuras à Luz de Vela",
+   "name_en": "Candlelit Scheme",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101016",
+    "weapon2": "101026",
+    "weapon3": "101036"
+   }
+  },
+  "13101": {
+   "name": "Bateria da Demara - Tipo II",
+   "name_en": "Demara Battery Mark II",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "13103": {
+   "name": "Baú da Fortuna",
+   "name_en": "The Vault",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "13106": {
+   "name": "Assistente Doméstico",
+   "name_en": "Housekeeper",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "13108": {
+   "name": "Réplica de Motor da Constelação",
+   "name_en": "Starlight Engine Replica",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "13111": {
+   "name": "Perfuratriz - Eixo Vermelho",
+   "name_en": "Drill Rig - Red Axis",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "13112": {
+   "name": "Cilindro Grande",
+   "name_en": "Big Cylinder",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101014",
+    "weapon2": "101024",
+    "weapon3": "101034"
+   }
+  },
+  "13113": {
+   "name": "Demônio Bisonho",
+   "name_en": "Bashful Demon",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "13115": {
+   "name": "Canhão Cabum",
+   "name_en": "Kaboom the Cannon",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "13127": {
+   "name": "Pacificador — Especializado",
+   "name_en": "Peacekeeper - Specialized",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101014",
+    "weapon2": "101024",
+    "weapon3": "101034"
+   }
+  },
+  "13128": {
+   "name": "Rugido das Chamas",
+   "name_en": "Roaring Ride",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "13135": {
+   "name": "Estilete",
+   "name_en": "Box Cutter",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "13142": {
+   "name": "Núcleo Sísmico",
+   "name_en": "Tremor Trigram Vessel",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101014",
+    "weapon2": "101024",
+    "weapon3": "101034"
+   }
+  },
+  "13144": {
+   "name": "Fogo Fátuo",
+   "name_en": "Grill O'Wisp",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101015",
+    "weapon2": "101025",
+    "weapon3": "101035"
+   }
+  },
+  "14001": {
+   "name": "Rotor de Canhão",
+   "name_en": "Cannon Rotor",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14002": {
+   "name": "Jogada Livre",
+   "name_en": "Unfettered Game Ball",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "14003": {
+   "name": "Revólver Giratório",
+   "name_en": "Six Shooter",
+   "rarity": 4,
+   "ascension": "asc-3",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "14102": {
+   "name": "Almofada de Aço",
+   "name_en": "Steel Cushion",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14104": {
+   "name": "O Enxofre",
+   "name_en": "The Brimstone",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14105": {
+   "name": "Ninho do Kraken",
+   "name_en": "Kraken's Cradle",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101015",
+    "weapon2": "101025",
+    "weapon3": "101035"
+   }
+  },
+  "14107": {
+   "name": "Presas da Investida",
+   "name_en": "Tusks of Fury",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101014",
+    "weapon2": "101024",
+    "weapon3": "101034"
+   }
+  },
+  "14109": {
+   "name": "Santuário da Tormenta",
+   "name_en": "Hailstorm Shrine",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14110": {
+   "name": "Engrenagens Infernais",
+   "name_en": "Hellfire Gears",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "14114": {
+   "name": "O Restrito",
+   "name_en": "The Restrained",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "14116": {
+   "name": "Coroa Flamejante",
+   "name_en": "Blazing Laurel",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "14117": {
+   "name": "Coqueteleira Ardente",
+   "name_en": "Flamemaker Shaker",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14118": {
+   "name": "Compilador de Fusão",
+   "name_en": "Fusion Compiler",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14119": {
+   "name": "Visitante das Profundezas",
+   "name_en": "Deep Sea Visitor",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14120": {
+   "name": "Caixa de Ervas Zanshin",
+   "name_en": "Zanshin Herb Case",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14121": {
+   "name": "Berço Choroso",
+   "name_en": "Weeping Cradle",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "14122": {
+   "name": "Sábio do Tempo",
+   "name_en": "Timeweaver",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14124": {
+   "name": "Supressora de Motim - Tipo VI",
+   "name_en": "Riot Suppressor Mark VI",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14125": {
+   "name": "Bule Jade-Gelo",
+   "name_en": "Ice-Jade Teapot",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "14126": {
+   "name": "Espinhaço Afiado",
+   "name_en": "Sharpened Stinger",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14129": {
+   "name": "Eclipse de Mil Faces",
+   "name_en": "Myriad Eclipse",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14130": {
+   "name": "Chamas Estrondosas",
+   "name_en": "Bellicose Blaze",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14131": {
+   "name": "Vaidade Elegante",
+   "name_en": "Elegant Vanity",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "14132": {
+   "name": "Soar do Coração Noturno",
+   "name_en": "Heartstring Nocturne",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14133": {
+   "name": "Sonho Estelar do Pássaro",
+   "name_en": "Flight of Fancy",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14134": {
+   "name": "Coelhinha Meio Açucarada",
+   "name_en": "Half-Sugar Bunny",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101014",
+    "weapon2": "101024",
+    "weapon3": "101034"
+   }
+  },
+  "14136": {
+   "name": "Olhos da Ceifadora",
+   "name_en": "Spectral Gaze",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "14137": {
+   "name": "Abrigo de Qingming",
+   "name_en": "Qingming Birdcage",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101015",
+    "weapon2": "101025",
+    "weapon3": "101035"
+   }
+  },
+  "14138": {
+   "name": "Sacrifício da Pureza",
+   "name_en": "Severed Innocence",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14139": {
+   "name": "Fornalha Fufuriosa",
+   "name_en": "Roaring Fur-nace",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "14140": {
+   "name": "Forja das Dez Direções",
+   "name_en": "Practiced Perfection",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14141": {
+   "name": "Sete Mudanças de Tanuki",
+   "name_en": "Metanukimorphosis",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "14143": {
+   "name": "Radiância das Nuvens",
+   "name_en": "Cloudcleave Radiance",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14145": {
+   "name": "Forja dos Sonhos",
+   "name_en": "Dreamlit Hearth",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "14146": {
+   "name": "Cordis Germina",
+   "name_en": "Cordis Germina",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14147": {
+   "name": "Vajra Enfurecido",
+   "name_en": "Wrathful Vajra",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101015",
+    "weapon2": "101025",
+    "weapon3": "101035"
+   }
+  },
+  "14148": {
+   "name": "Chamadas do Passado",
+   "name_en": "Yesterday Calls",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "14149": {
+   "name": "Pensamentos em Canção",
+   "name_en": "Thoughtbop",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101013",
+    "weapon2": "101023",
+    "weapon3": "101033"
+   }
+  },
+  "14150": {
+   "name": "Anjo na Concha",
+   "name_en": "Angel in the Shell",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14151": {
+   "name": "Fantasias de Neon",
+   "name_en": "Neon Fantasies",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "14152": {
+   "name": "Rastro Serpentino",
+   "name_en": "Serpentine Seeker",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14153": {
+   "name": "Máscara do Cavaleiro Radiante",
+   "name_en": "Starlight Rider Faceplate",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101015",
+    "weapon2": "101025",
+    "weapon3": "101035"
+   }
+  },
+  "14154": {
+   "name": "Lua Gélida",
+   "name_en": "Frostfall Sickle",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14155": {
+   "name": "Exúvia Solar",
+   "name_en": "Sol Exuvia",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14156": {
+   "name": "Coração de Jade",
+   "name_en": "Joyau Dore",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14157": {
+   "name": "Assistente-Chefe",
+   "name_en": "Chief Sidekick",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "14158": {
+   "name": "Ode à Ressurreição das Asas",
+   "name_en": "Ode of Resurrected Wings",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14159": {
+   "name": "Exaltação do Cavaleiro",
+   "name_en": "Knight's Extolment",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14160": {
+   "name": "Miragem em Chamas",
+   "name_en": "Dragonfire Mirage",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101016",
+    "weapon2": "101026",
+    "weapon3": "101036"
+   }
+  },
+  "14161": {
+   "name": "Sede Escarlate",
+   "name_en": "Crimson Thirst",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101016",
+    "weapon2": "101026",
+    "weapon3": "101036"
+   }
+  },
+  "14162": {
+   "name": "Caixão da Lua Carmesim",
+   "name_en": "Crimson Moon Casket",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101011",
+    "weapon2": "101021",
+    "weapon3": "101031"
+   }
+  },
+  "14163": {
+   "name": "Garra Aprisionadora",
+   "name_en": "Incarcerating Grip",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101010",
+    "weapon2": "101020",
+    "weapon3": "101030"
+   }
+  },
+  "14164": {
+   "name": "Pluma Renascente",
+   "name_en": "Plume of Rebirth",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14165": {
+   "name": "Motor de teste da Kafka",
+   "name_en": "Requiem Araneae",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101012",
+    "weapon2": "101022",
+    "weapon3": "101032"
+   }
+  },
+  "14166": {
+   "name": "Motor-W Exclusivo da Robin",
+   "name_en": "Iridescent Starsong",
+   "rarity": 5,
+   "ascension": "asc-4",
+   "mats": {
+    "weapon1": "101014",
+    "weapon2": "101024",
+    "weapon3": "101034"
+   }
+  }
+ },
+ "sources": [
+  "https://static.nanoka.cc",
+  "https://git.mero.moe/dimbreath/ZenlessData/raw/branch/master"
+ ],
+ "coin": {
+  "item": "10",
+  "per_exp": {
+   "character": 0,
+   "weapon": 0
+  }
+ },
+ "energy": {
+  "estimated": true,
+  "sources": [
+   "https://west-games.com/zzz-resource-calculator/"
+  ],
+  "run_cost": {
+   "talent": 20,
+   "weapon": 20,
+   "seal": 20,
+   "boss": 40,
+   "exp": 20,
+   "coin": 20
+  },
+  "per_unit": {
+   "boss": 16.0,
+   "coin": 0.00083333,
+   "exp": 0.002,
+   "seal1": 4.0,
+   "seal2": 8.0,
+   "seal3": 12.0,
+   "talent1": 2.7,
+   "talent2": 5.4,
+   "talent3": 8.1,
+   "weapon1": 4.0,
+   "weapon2": 8.0,
+   "weapon3": 12.0
+  },
+  "raw": {
+   "boss": 16.0,
+   "talent_score": 2.7,
+   "weapon_score": 4.0,
+   "seal1": 4.0,
+   "seal2": 8.0,
+   "seal3": 12.0,
+   "exp": 0.002,
+   "coin": 0.0008333333333333334
+  }
+ },
+ "items": {
+  "10": {
+   "name": "Denny",
+   "name_en": "Denny",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/IconCoin.webp",
+   "role": "coin"
+  },
+  "100110": {
+   "name": "Chip Físico Básico",
+   "name_en": "Basic Physical Chip",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillPhys01.webp",
+   "role": "talent"
+  },
+  "100111": {
+   "name": "Chip de Queima Básico",
+   "name_en": "Basic Burn Chip",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillFire01.webp",
+   "role": "talent"
+  },
+  "100112": {
+   "name": "Chip de Congelamento Básico",
+   "name_en": "Basic Freeze Chip",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillIce01.webp",
+   "role": "talent"
+  },
+  "100113": {
+   "name": "Chip de Choque Básico",
+   "name_en": "Basic Shock Chip",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillThunder01.webp",
+   "role": "talent"
+  },
+  "100115": {
+   "name": "Chip de Éter Básico",
+   "name_en": "Basic Ether Chip",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillEther01.webp",
+   "role": "talent"
+  },
+  "100116": {
+   "name": "Chip de Erosão Eólica Básico",
+   "name_en": "Basic Windbite Chip",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillWind01.webp",
+   "role": "talent"
+  },
+  "100117": {
+   "name": "Chip de Lúmen Básico",
+   "name_en": "Basic Lumiflux Chip",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillLight01.webp",
+   "role": "talent"
+  },
+  "100120": {
+   "name": "Chip Físico Avançado",
+   "name_en": "Advanced Physical Chip",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillPhys02.webp",
+   "role": "talent"
+  },
+  "100121": {
+   "name": "Chip de Queima Avançado",
+   "name_en": "Advanced Burn Chip",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillFire02.webp",
+   "role": "talent"
+  },
+  "100122": {
+   "name": "Chip de Congelamento Avançado",
+   "name_en": "Advanced Freeze Chip",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillIce02.webp",
+   "role": "talent"
+  },
+  "100123": {
+   "name": "Chip de Choque Avançado",
+   "name_en": "Advanced Shock Chip",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillThunder02.webp",
+   "role": "talent"
+  },
+  "100125": {
+   "name": "Chip de Éter Avançado",
+   "name_en": "Advanced Ether Chip",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillEther02.webp",
+   "role": "talent"
+  },
+  "100126": {
+   "name": "Chip de Erosão Eólica Avançado",
+   "name_en": "Advanced Windbite Chip",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillWind02.webp",
+   "role": "talent"
+  },
+  "100127": {
+   "name": "Chip de Lúmen Avançado",
+   "name_en": "Advanced Lumiflux Chip",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarSkillLight02.webp",
+   "role": "talent"
+  },
+  "100130": {
+   "name": "Chip Físico Especializado",
+   "name_en": "Specialized Physical Chip",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/RoleSkillExpPhysDmg01.webp",
+   "role": "talent"
+  },
+  "100131": {
+   "name": "Chip de Queima Especializado",
+   "name_en": "Specialized Burn Chip",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/RoleSkillExpFire01.webp",
+   "role": "talent"
+  },
+  "100132": {
+   "name": "Chip de Congelamento Especializado",
+   "name_en": "Specialized Freeze Chip",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/RoleSkillExpIce01.webp",
+   "role": "talent"
+  },
+  "100133": {
+   "name": "Chip de Choque Especializado",
+   "name_en": "Specialized Shock Chip",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/RoleSkillExpThunder01.webp",
+   "role": "talent"
+  },
+  "100135": {
+   "name": "Chip de Éter Especializado",
+   "name_en": "Specialized Ether Chip",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/RoleSkillExpEther01.webp",
+   "role": "talent"
+  },
+  "100136": {
+   "name": "Chip de Erosão de Vento Especializado",
+   "name_en": "Specialized Windbite Chip",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/RoleSkillExpWind01.webp",
+   "role": "talent"
+  },
+  "100137": {
+   "name": "Chip de Lúmen Especializado",
+   "name_en": "Specialized Lumiflux Chip",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/RoleSkillExpLight01.webp",
+   "role": "talent"
+  },
+  "100211": {
+   "name": "Selo de Certificação de Ataque - Básico",
+   "name_en": "Basic Attack Certification Seal",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankDamage01.webp",
+   "role": "seal"
+  },
+  "100212": {
+   "name": "Selo de Certificação de Atordoamento - Básico",
+   "name_en": "Basic Stun Certification Seal",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankStun01.webp",
+   "role": "seal"
+  },
+  "100213": {
+   "name": "Selo de Certificação de Anomalia - Básico",
+   "name_en": "Basic Anomaly Certification Seal",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankBuff01.webp",
+   "role": "seal"
+  },
+  "100214": {
+   "name": "Selo de Certificação de Assistência- Básico",
+   "name_en": "Basic Support Certification Seal",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankSupport01.webp",
+   "role": "seal"
+  },
+  "100215": {
+   "name": "Selo de Certificação de Defesa - Básico",
+   "name_en": "Basic Defense Certification Seal",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankShield01.webp",
+   "role": "seal"
+  },
+  "100216": {
+   "name": "Selo de Certificação de Destruição - Básico",
+   "name_en": "Basic Rupture Certification Seal",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankRuin01.webp",
+   "role": "seal"
+  },
+  "100217": {
+   "name": "Selo de Certificação de Armeiro - Básico",
+   "name_en": "Basic Armorer Certification Seal",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankArmorer01.webp",
+   "role": "seal"
+  },
+  "100221": {
+   "name": "Selo de Certificação de Ataque - Avançado",
+   "name_en": "Advanced Attack Certification Seal",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankDamage02.webp",
+   "role": "seal"
+  },
+  "100222": {
+   "name": "Selo de Certificação de Atordoamento - Avançado",
+   "name_en": "Advanced Stun Certification Seal",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankStun02.webp",
+   "role": "seal"
+  },
+  "100223": {
+   "name": "Selo de Certificação de Anomalia - Avançado",
+   "name_en": "Advanced Anomaly Certification Seal",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankBuff02.webp",
+   "role": "seal"
+  },
+  "100224": {
+   "name": "Selo de Certificação de Assistência - Avançado",
+   "name_en": "Advanced Support Certification Seal",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankSupport02.webp",
+   "role": "seal"
+  },
+  "100225": {
+   "name": "Selo de Certificação de Defesa - Avançado",
+   "name_en": "Advanced Defense Certification Seal",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankShield02.webp",
+   "role": "seal"
+  },
+  "100226": {
+   "name": "Selo de Certificação de Destruição - Avançado",
+   "name_en": "Advanced Rupture Certification Seal",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankRuin02.webp",
+   "role": "seal"
+  },
+  "100227": {
+   "name": "Selo de Certificação de Armeiro - Avançado",
+   "name_en": "Advanced Armorer Certification Seal",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankArmorer02.webp",
+   "role": "seal"
+  },
+  "100231": {
+   "name": "Selo de Certificação de Pioneiro",
+   "name_en": "Pioneer's Certification Seal",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankDamage03.webp",
+   "role": "seal"
+  },
+  "100232": {
+   "name": "Selo de Certificação de Demolidor",
+   "name_en": "Buster Certification Seal",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankStun03.webp",
+   "role": "seal"
+  },
+  "100233": {
+   "name": "Selo de Certificação de Controlador",
+   "name_en": "Controller Certification Seal",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankBuff03.webp",
+   "role": "seal"
+  },
+  "100234": {
+   "name": "Selo de Certificação de Comandante",
+   "name_en": "Ruler Certification Seal",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankSupport03.webp",
+   "role": "seal"
+  },
+  "100235": {
+   "name": "Selo de Certificação de Defensor",
+   "name_en": "Defender Certification Seal",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankShield03.webp",
+   "role": "seal"
+  },
+  "100236": {
+   "name": "Selo de Certificação de Destruição",
+   "name_en": "Arbiter Certification Seal",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankRuin03.webp",
+   "role": "seal"
+  },
+  "100237": {
+   "name": "Selo de Certificação do Manejo da Lâmina",
+   "name_en": "Bladebearer Certification Seal",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/AvatarRankArmorer03.webp",
+   "role": "seal"
+  },
+  "100941": {
+   "name": "Passe de Gaiola de Hamster",
+   "name_en": "Hamster Cage Pass",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/UltimateSkill.webp",
+   "role": "crown"
+  },
+  "101010": {
+   "name": "Polarizador",
+   "name_en": "Attack Component",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankDamage01.webp",
+   "role": "weapon"
+  },
+  "101011": {
+   "name": "Diafragma",
+   "name_en": "Stun Component",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankStun01.webp",
+   "role": "weapon"
+  },
+  "101012": {
+   "name": "Ímã",
+   "name_en": "Anomaly Component",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankBuff01.webp",
+   "role": "weapon"
+  },
+  "101013": {
+   "name": "Divisor de Frequência",
+   "name_en": "Support Component",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankSupport01.webp",
+   "role": "weapon"
+  },
+  "101014": {
+   "name": "Bobina",
+   "name_en": "Defense Component",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankShield01.webp",
+   "role": "weapon"
+  },
+  "101015": {
+   "name": "Diafragma Destruidor",
+   "name_en": "Rupture Component",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankRuin01.webp",
+   "role": "weapon"
+  },
+  "101016": {
+   "name": "Turbina",
+   "name_en": "Armorer Component",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankArmorer01.webp",
+   "role": "weapon"
+  },
+  "101020": {
+   "name": "Polarizador Reforçado",
+   "name_en": "Reinforced Attack Component",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankDamage02.webp",
+   "role": "weapon"
+  },
+  "101021": {
+   "name": "Diafragma Reforçado",
+   "name_en": "Reinforced Stun Component",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankStun02.webp",
+   "role": "weapon"
+  },
+  "101022": {
+   "name": "Ímã Reforçado",
+   "name_en": "Reinforced Anomaly Component",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankBuff02.webp",
+   "role": "weapon"
+  },
+  "101023": {
+   "name": "Divisor de Frequência Reforçado",
+   "name_en": "Reinforced Support Component",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankSupport02.webp",
+   "role": "weapon"
+  },
+  "101024": {
+   "name": "Bobina Reforçada",
+   "name_en": "Reinforced Defense Component",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankShield02.webp",
+   "role": "weapon"
+  },
+  "101025": {
+   "name": "Diafragma Destruidor Reforçado",
+   "name_en": "Reinforced Rupture Component",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankRuin02.webp",
+   "role": "weapon"
+  },
+  "101026": {
+   "name": "Turbina Reforçada",
+   "name_en": "Reinforced Armorer Component",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankArmorer02.webp",
+   "role": "weapon"
+  },
+  "101030": {
+   "name": "Polarizador Especializado",
+   "name_en": "Specialized Attack Component",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankDamage03.webp",
+   "role": "weapon"
+  },
+  "101031": {
+   "name": "Diafragma Especializado",
+   "name_en": "Specialized Stun Component",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankStun03.webp",
+   "role": "weapon"
+  },
+  "101032": {
+   "name": "Ímã Especializado",
+   "name_en": "Specialized Anomaly Component",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankBuff03.webp",
+   "role": "weapon"
+  },
+  "101033": {
+   "name": "Divisor de Frequência Especializado",
+   "name_en": "Specialized Support Component",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankSupport03.webp",
+   "role": "weapon"
+  },
+  "101034": {
+   "name": "Bobina Especializada",
+   "name_en": "Specialized Defense Component",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankShield03.webp",
+   "role": "weapon"
+  },
+  "101035": {
+   "name": "Diafragma Destruidor Especializado",
+   "name_en": "Specialized Rupture Component",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankRuin03.webp",
+   "role": "weapon"
+  },
+  "101036": {
+   "name": "Turbina Especializada",
+   "name_en": "Specialized Armorer Component",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponRankArmorer03.webp",
+   "role": "weapon"
+  },
+  "110001": {
+   "name": "Aperto Tempestuoso",
+   "name_en": "Ferocious Grip",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExBigBoss001.webp",
+   "role": "weekly"
+  },
+  "110002": {
+   "name": "Articulação Viva",
+   "name_en": "Living Drive",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExBigBoss002.webp",
+   "role": "weekly"
+  },
+  "110003": {
+   "name": "Sapatilhas da Última Apresentação",
+   "name_en": "Finale Dance Shoes",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExBigBoss003.webp",
+   "role": "weekly"
+  },
+  "110004": {
+   "name": "Motor Escarlate",
+   "name_en": "Scarlet Engine",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExBigBoss004.webp",
+   "role": "weekly"
+  },
+  "110005": {
+   "name": "Efígie do Fanático",
+   "name_en": "Sycophant's Refinement",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExBigBoss005.webp",
+   "role": "weekly"
+  },
+  "110006": {
+   "name": "Exúvia de Refinamento",
+   "name_en": "Exuvia of Refinement",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExBigBoss006.webp",
+   "role": "weekly"
+  },
+  "110007": {
+   "name": "Espinho Miasmático Carmesim",
+   "name_en": "Crimson Miasma Spike",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExBigBoss007.webp",
+   "role": "weekly"
+  },
+  "110008": {
+   "name": "Cristal Turvo",
+   "name_en": "Clouded Crystalline Substance",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExBigBoss008.webp",
+   "role": "weekly"
+  },
+  "110009": {
+   "name": "Espinho Devorador de Medula",
+   "name_en": "Marrow-Draining Thorn",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExBigBoss009.webp",
+   "role": "weekly"
+  },
+  "110010": {
+   "name": "Carcaça Deteriorada",
+   "name_en": "Timeworn Husk",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExBigBoss010.webp",
+   "role": "weekly"
+  },
+  "110011": {
+   "name": "Núcleo Falsificado",
+   "name_en": "Counterfeit Nucleus",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExBigBoss011.webp",
+   "role": "weekly"
+  },
+  "110012": {
+   "name": "Doomsday Blade",
+   "name_en": "Doomsday Blade",
+   "rarity": 4,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExBigBoss012.webp",
+   "role": "weekly"
+  },
+  "110501": {
+   "name": "Dados de Dimensões Superiores: Obituário de Assassinato",
+   "name_en": "Higher Dimensional Data: Murderous Obituary",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss001.webp",
+   "role": "boss"
+  },
+  "110502": {
+   "name": "Dados de Dimensões Superiores - Terror Carmesim",
+   "name_en": "Higher Dimensional Data: Crimson Awe",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss002.webp",
+   "role": "boss"
+  },
+  "110503": {
+   "name": "Dados de Dimensões Superiores - Perseguição Etérea",
+   "name_en": "Higher Dimensional Data: Ethereal Pursuit",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss003.webp",
+   "role": "boss"
+  },
+  "110504": {
+   "name": "Dados de Dimensões Superiores - Malícia de Aço",
+   "name_en": "Higher Dimensional Data: Steel Malice",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss004.webp",
+   "role": "boss"
+  },
+  "110505": {
+   "name": "Dados de Dimensões Superiores - Investida Destrutiva",
+   "name_en": "Higher Dimensional Data: Destructive Advance",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss005.webp",
+   "role": "boss"
+  },
+  "110506": {
+   "name": "Dados de Dimensões Superiores: Punho Meteórico",
+   "name_en": "Higher Dimensional Data: Falling Fist",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss006.webp",
+   "role": "boss"
+  },
+  "110507": {
+   "name": "Dados de Dimensões Superiores: Espectro Furtivo",
+   "name_en": "Higher Dimensional Data: Stealth Phantom",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss007.webp",
+   "role": "boss"
+  },
+  "110508": {
+   "name": "Dados de Dimensões Superiores: Dragão Trovejante",
+   "name_en": "Higher Dimensional Data: Thunderous Dragon",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss008.webp",
+   "role": "boss"
+  },
+  "110509": {
+   "name": "Dados de Dimensões Superiores: Dissecador Mortal",
+   "name_en": "Higher Dimensional Data: Mortal Cleave",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss009.webp",
+   "role": "boss"
+  },
+  "110510": {
+   "name": "Dados de Dimensões Superiores: Élitro Miasmático",
+   "name_en": "Higher Dimensional Data: Miasmic Elytron",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss010.webp",
+   "role": "boss"
+  },
+  "110511": {
+   "name": "Dados de Dimensões Superiores: Lâmina Tóxica",
+   "name_en": "Higher Dimensional Data: Toxic Edge",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss011.webp",
+   "role": "boss"
+  },
+  "110512": {
+   "name": "Dados de Dimensões Superiores: Açonírico Corrompido",
+   "name_en": "Higher Dimensional Data: Corrupted Dreamsteel",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss012.webp",
+   "role": "boss"
+  },
+  "110513": {
+   "name": "Dados de Dimensões Superiores: Núcleo Corrompido",
+   "name_en": "Higher Dimensional Data: Spiked Corruption Core",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss013.webp",
+   "role": "boss"
+  },
+  "110514": {
+   "name": "Dados de Dimensões Superiores: Penas Miasmáticas Ensanguentadas",
+   "name_en": "Higher Dimensional Data: Bloodstained Miasma Feather",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss014.webp",
+   "role": "boss"
+  },
+  "110515": {
+   "name": "Dados de Dimensões Superiores: Circuito de Erosão Profunda",
+   "name_en": "Higher Dimensional Data: Deep Erosion Circuit",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss015.webp",
+   "role": "boss"
+  },
+  "110516": {
+   "name": "Dados de Dimensões Superiores: Núcleo de Imitação",
+   "name_en": "Higher Dimensional Data: Imitation Core",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss016.webp",
+   "role": "boss"
+  },
+  "110517": {
+   "name": "Higher Dimensional Data: Tattered Dreamveil",
+   "name_en": "Higher Dimensional Data: Tattered Dreamveil",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/ExSmallBoss017.webp",
+   "role": "boss"
+  },
+  "300001": {
+   "name": "Registro de Investigador Aprendiz",
+   "name_en": "Trainee Investigator Log",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/RoleExp01.webp",
+   "role": "exp"
+  },
+  "300002": {
+   "name": "Registro de Investigador Oficial",
+   "name_en": "Official Investigator Log",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/RoleExp02.webp",
+   "role": "exp"
+  },
+  "300003": {
+   "name": "Registro de Investigador Sênior",
+   "name_en": "Senior Investigator Log",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/RoleExp03.webp",
+   "role": "exp"
+  },
+  "301001": {
+   "name": "Bateria de Motor-W",
+   "name_en": "W-Engine Battery",
+   "rarity": 1,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponExp01.webp",
+   "role": "exp"
+  },
+  "301002": {
+   "name": "Fonte de Energia de Motor-W",
+   "name_en": "W-Engine Power Supply",
+   "rarity": 2,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponExp02.webp",
+   "role": "exp"
+  },
+  "301003": {
+   "name": "Módulo de Energia de Motor-W",
+   "name_en": "W-Engine Energy Module",
+   "rarity": 3,
+   "icon": "https://static.nanoka.cc/assets/zzz/WeaponExp03.webp",
+   "role": "exp"
+  }
+ },
+ "templates": {
+  "skill-1": {
+   "2": {
+    "coin": 2000,
+    "mats": {
+     "talent1": 2
+    }
+   },
+   "3": {
+    "coin": 3000,
+    "mats": {
+     "talent1": 3
+    }
+   },
+   "4": {
+    "coin": 6000,
+    "mats": {
+     "talent2": 2
+    }
+   },
+   "5": {
+    "coin": 9000,
+    "mats": {
+     "talent2": 3
+    }
+   },
+   "6": {
+    "coin": 12000,
+    "mats": {
+     "talent2": 4
+    }
+   },
+   "7": {
+    "coin": 18000,
+    "mats": {
+     "talent2": 6
+    }
+   },
+   "8": {
+    "coin": 45000,
+    "mats": {
+     "talent3": 5
+    }
+   },
+   "9": {
+    "coin": 67500,
+    "mats": {
+     "talent3": 8
+    }
+   },
+   "10": {
+    "coin": 90000,
+    "mats": {
+     "talent3": 10
+    }
+   },
+   "11": {
+    "coin": 112500,
+    "mats": {
+     "talent3": 12
+    }
+   },
+   "12": {
+    "coin": 135000,
+    "mats": {
+     "talent3": 15,
+     "crown4": 1
+    }
+   }
+  },
+  "skill-2": {
+   "2": {
+    "coin": 5000,
+    "mats": {}
+   },
+   "3": {
+    "coin": 12000,
+    "mats": {
+     "boss3": 2
+    }
+   },
+   "4": {
+    "coin": 28000,
+    "mats": {
+     "boss3": 4
+    }
+   },
+   "5": {
+    "coin": 60000,
+    "mats": {
+     "weekly4": 2,
+     "boss3": 9
+    }
+   },
+   "6": {
+    "coin": 100000,
+    "mats": {
+     "weekly4": 3,
+     "boss3": 15
+    }
+   },
+   "7": {
+    "coin": 200000,
+    "mats": {
+     "weekly4": 4,
+     "boss3": 30
+    }
+   }
+  },
+  "asc-1": [
+   {
+    "cap": 10,
+    "coin": 24000,
+    "mats": {
+     "seal1": 4
+    }
+   },
+   {
+    "cap": 20,
+    "coin": 56000,
+    "mats": {
+     "seal2": 12
+    }
+   },
+   {
+    "cap": 30,
+    "coin": 120000,
+    "mats": {
+     "seal2": 20
+    }
+   },
+   {
+    "cap": 40,
+    "coin": 200000,
+    "mats": {
+     "seal3": 10
+    }
+   },
+   {
+    "cap": 50,
+    "coin": 400000,
+    "mats": {
+     "seal3": 20
+    }
+   }
+  ],
+  "asc-2": [
+   {
+    "cap": 10,
+    "coin": 7200,
+    "mats": {
+     "weapon1": 2
+    }
+   },
+   {
+    "cap": 20,
+    "coin": 16800,
+    "mats": {
+     "weapon2": 7
+    }
+   },
+   {
+    "cap": 30,
+    "coin": 36000,
+    "mats": {
+     "weapon2": 12
+    }
+   },
+   {
+    "cap": 40,
+    "coin": 60000,
+    "mats": {
+     "weapon3": 6
+    }
+   },
+   {
+    "cap": 50,
+    "coin": 120000,
+    "mats": {
+     "weapon3": 12
+    }
+   }
+  ],
+  "asc-3": [
+   {
+    "cap": 10,
+    "coin": 9600,
+    "mats": {
+     "weapon1": 3
+    }
+   },
+   {
+    "cap": 20,
+    "coin": 22400,
+    "mats": {
+     "weapon2": 10
+    }
+   },
+   {
+    "cap": 30,
+    "coin": 48000,
+    "mats": {
+     "weapon2": 16
+    }
+   },
+   {
+    "cap": 40,
+    "coin": 80000,
+    "mats": {
+     "weapon3": 8
+    }
+   },
+   {
+    "cap": 50,
+    "coin": 160000,
+    "mats": {
+     "weapon3": 16
+    }
+   }
+  ],
+  "asc-4": [
+   {
+    "cap": 10,
+    "coin": 12000,
+    "mats": {
+     "weapon1": 4
+    }
+   },
+   {
+    "cap": 20,
+    "coin": 28000,
+    "mats": {
+     "weapon2": 12
+    }
+   },
+   {
+    "cap": 30,
+    "coin": 60000,
+    "mats": {
+     "weapon2": 20
+    }
+   },
+   {
+    "cap": 40,
+    "coin": 100000,
+    "mats": {
+     "weapon3": 10
+    }
+   },
+   {
+    "cap": 50,
+    "coin": 200000,
+    "mats": {
+     "weapon3": 20
+    }
+   }
+  ]
+ }
+}

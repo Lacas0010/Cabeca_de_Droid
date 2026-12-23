@@ -2932,6 +2932,66 @@ html[data-motion="reduced"] *::after {
     font-size: var(--fs-body);
 }
 
+.farm-cost-block {
+    padding: 10px 12px;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
+}
+
+.farm-cost-block.is-ascension {
+    border-left: 3px solid var(--color-danger);
+}
+
+.farm-cost-head {
+    margin-bottom: 8px;
+}
+
+.farm-mats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+}
+
+.farm-mat {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--fs-label);
+    font-variant-numeric: tabular-nums;
+}
+
+.farm-mat-icon {
+    object-fit: contain;
+}
+
+.farm-mat.is-unknown,
+.farm-mat-note {
+    color: var(--text-secondary);
+}
+
+.farm-mat-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-top: 8px;
+    font-size: var(--fs-label);
+}
+
+.asc-result-head {
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--rpg-border);
+}
+
+.asc-result-list {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding-left: 16px;
+}
+
 /* Trash Finder / Craft Advisor aligned with #build-inspector .relic-piece-row */
 .op-relic-body {
     flex: 1;

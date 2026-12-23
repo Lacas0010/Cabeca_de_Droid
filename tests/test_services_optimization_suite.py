@@ -42,7 +42,7 @@ class TestServicesOptimizationSuite(unittest.TestCase):
         self.assertEqual(res["xp_books_purple"], 0)
 
     def test_daily_farm_recommendations_summary_and_guards(self):
-        """Valida chaves de summary_totals, guarda de rv=None, char_profile=None e chamadas únicas por char."""
+        """Valida chaves de summary_totals, guarda de rv=None e agenda consultada uma vez só."""
         roster = [
             {
                 "id": "10000089",
@@ -56,9 +56,6 @@ class TestServicesOptimizationSuite(unittest.TestCase):
         ]
         mock_sdm = MagicMock()
         mock_sdm.get_daily_farm_schedule.return_value = {"farmable_characters": ["furina"]}
-        mock_sdm.get_character_profile.side_effect = KeyError("missing")
-        mock_sdm._enrich_character_profile.side_effect = KeyError("missing")
-        mock_sdm.get_weapon_profile.return_value = {}
 
         with patch("static_data_manager.static_data_manager", mock_sdm):
             res = build_calculator.get_daily_farm_recommendations("genshin", roster=roster, day_of_week=1)
@@ -70,7 +67,6 @@ class TestServicesOptimizationSuite(unittest.TestCase):
         self.assertGreaterEqual(res["summary_totals"]["currency"], asc["currency_needed"])
         self.assertGreaterEqual(res["summary_totals"]["xp_books"], asc["xp_books_purple"])
         mock_sdm.get_daily_farm_schedule.assert_called_once()
-        mock_sdm.get_character_profile.assert_called_once()
 
     def test_find_trash_relics_uses_substats_priority_and_sub_string(self):
         """Valida que find_trash_relics lê guide['substats_priority'] e relic['sub'] em string."""
@@ -100,51 +96,22 @@ class TestServicesOptimizationSuite(unittest.TestCase):
         self.assertEqual(result["coringa_count"], 1)
         self.assertEqual(result["trash_count"], 1)
 
-    def test_generate_daily_farm_order_hsr_zzz_material_keys(self):
-        """Valida uso de calyx_mat/stagnant_shadow_mat (HSR) e chip_type/core_skill_mat (ZZZ)."""
-        hsr_roster = [
-            {
-                "name": "Acheron",
-                "level": 60,
-                "rarity": 5,
-                "skills": [{"name": "Suprema", "level": 4, "max_level": 10}],
-                "weapon": {"name": "Cone", "level": 60},
-            }
-        ]
-        zzz_roster = [
-            {
-                "name": "Miyabi",
-                "level": 40,
-                "rarity": 5,
-                "skills": [{"name": "Especial", "level": 5, "max_level": 12}],
-                "weapon": {"name": "Motor", "level": 40},
-            }
-        ]
-        with patch("static_data_manager.static_data_manager.get_character_profile") as mock_prof:
-            mock_prof.return_value = {
-                "calyx_mat": "Cálice de Rastros da Inexistência",
-                "stagnant_shadow_mat": "Sombra Estagnada Elétrica",
-                "path": "Nihility",
-            }
-            order_hsr = build_calculator.generate_daily_farm_order(
-                "hsr", roster=hsr_roster, current_energy=240, max_energy=240
-            )
-            self.assertEqual(order_hsr["tasks"][0]["material_name"], "Cálice de Rastros da Inexistência")
-            self.assertTrue(any(t["material_name"] == "Sombra Estagnada Elétrica" for t in order_hsr["tasks"]))
-            self.assertLessEqual(mock_prof.call_count, 2)
+    def test_daily_farm_order_uses_official_materials_and_skips_unknown(self):
+        """A ordem mostra o material do ID oficial; personagem sem registro não gera tarefa com material inventado."""
+        skills = [{"name": "Básico", "level": 1, "max_level": 6}, {"name": "Perícia", "level": 4, "max_level": 10}]
+        acheron = {"id": "1308", "name": "Acheron", "level": 60, "skills": skills, "weapon": {}}
+        miyabi = {"id": "1091", "name": "Miyabi", "level": 40, "skills": skills, "weapon": {}}
+        order = build_calculator.generate_daily_farm_order("hsr", roster=[acheron], current_energy=240, max_energy=240)
+        names = {t["type"]: t["material_name"] for t in order["tasks"]}
+        self.assertEqual(names["talent_domain"], "Incinerador do Paraíso")
+        self.assertEqual(names["boss"], "Bastão de Raio de Transformador")
+        order = build_calculator.generate_daily_farm_order("zzz", roster=[miyabi], current_energy=240, max_energy=240)
+        names = {t["type"]: t["material_name"] for t in order["tasks"]}
+        self.assertEqual(names["boss"], "Selo de Certificação de Controlador")
 
-            mock_prof.reset_mock()
-            mock_prof.return_value = {
-                "chip_type": "Chip de Anomalia Glacial",
-                "core_skill_mat": "Dado de Caos Superior",
-                "specialty": "Anomaly",
-            }
-            order_zzz = build_calculator.generate_daily_farm_order(
-                "zzz", roster=zzz_roster, current_energy=240, max_energy=240
-            )
-            self.assertEqual(order_zzz["tasks"][0]["material_name"], "Chip de Anomalia Glacial")
-            self.assertTrue(any(t["material_name"] == "Dado de Caos Superior" for t in order_zzz["tasks"]))
-            self.assertLessEqual(mock_prof.call_count, 2)
+        unknown = {"id": "9998", "name": "Zzyzx", "level": 60, "skills": skills, "weapon": {}}
+        order = build_calculator.generate_daily_farm_order("hsr", roster=[unknown], current_energy=240, max_energy=240)
+        self.assertFalse({"talent_domain", "boss"} & {t["type"] for t in order["tasks"]})
 
     def test_gacha_math_zzz_hard_pity_num_sims_guard_and_target_copies(self):
         """Valida hard pity 90 no ZZZ, guarda de num_simulations<=0 e target_rank=None com current_copies=1."""

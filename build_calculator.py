@@ -2946,141 +2946,6 @@ def generate_meta_json_from_markdown(game_id: str):
         del META_DATA_CACHE[game_id]
 
 
-# ==========================================================================
-# CALCULADORA DE MATERIAIS DE ASCENSÃO (MANTIDA INTACTA)
-# ==========================================================================
-ASCENSION_TABLES = {
-    "genshin": {
-        1: {"xp": 0, "currency": 0, "boss": 0},
-        20: {"xp": 120000, "currency": 24000, "boss": 0},
-        40: {"xp": 400000, "currency": 120000, "boss": 2},
-        50: {"xp": 750000, "currency": 240000, "boss": 6},
-        60: {"xp": 1300000, "currency": 450000, "boss": 14},
-        70: {"xp": 2100000, "currency": 750000, "boss": 26},
-        80: {"xp": 3600000, "currency": 1250000, "boss": 46},
-        90: {"xp": 5800000, "currency": 2090000, "boss": 46},
-    },
-    "hsr": {
-        1: {"xp": 0, "currency": 0, "boss": 0},
-        20: {"xp": 110000, "currency": 15000, "boss": 0},
-        30: {"xp": 280000, "currency": 45000, "boss": 0},
-        40: {"xp": 600000, "currency": 110000, "boss": 4},
-        50: {"xp": 1100000, "currency": 220000, "boss": 12},
-        60: {"xp": 1900000, "currency": 420000, "boss": 28},
-        70: {"xp": 3100000, "currency": 750000, "boss": 50},
-        80: {"xp": 5100000, "currency": 1300000, "boss": 65},
-    },
-    "zzz": {
-        1: {"xp": 0, "currency": 0, "boss": 0},
-        10: {"xp": 25000, "currency": 5000, "boss": 0},
-        20: {"xp": 80000, "currency": 15000, "boss": 0},
-        30: {"xp": 200000, "currency": 40000, "boss": 2},
-        40: {"xp": 450000, "currency": 100000, "boss": 8},
-        50: {"xp": 900000, "currency": 250000, "boss": 20},
-        60: {"xp": 1800000, "currency": 600000, "boss": 40},
-    },
-}
-
-
-def calculate_ascension(
-    game_id,
-    current_lvl,
-    target_lvl,
-    char_name: Optional[str] = None,
-    char_profile: Optional[Dict[str, Any]] = None,
-):
-    """
-    Calcula a diferença de recursos necessários entre o nível atual e o nível alvo,
-    enriquecendo opcionalmente com materiais reais do personagem via static_data_manager.
-    """
-    game_id = game_id.lower().strip()
-    if game_id not in ASCENSION_TABLES:
-        return None
-
-    table = ASCENSION_TABLES[game_id]
-
-    def get_closest_values(lvl):
-        sorted_keys = sorted(table.keys())
-        xp, curr, boss = 0, 0, 0
-        for k in sorted_keys:
-            if k <= lvl:
-                xp = table[k]["xp"]
-                curr = table[k]["currency"]
-                boss = table[k]["boss"]
-            else:
-                prev_key = next((x for x in reversed(sorted_keys) if x < k), 1)
-                factor = (lvl - prev_key) / (k - prev_key)
-                xp = table[prev_key]["xp"] + int((table[k]["xp"] - table[prev_key]["xp"]) * factor)
-                curr = table[prev_key]["currency"] + int((table[k]["currency"] - table[prev_key]["currency"]) * factor)
-                boss = table[prev_key]["boss"]
-                break
-        return {"xp": xp, "currency": curr, "boss": boss}
-
-    current_res = get_closest_values(current_lvl)
-    target_res = get_closest_values(target_lvl)
-
-    xp_diff = max(0, target_res["xp"] - current_res["xp"])
-    currency_diff = max(0, target_res["currency"] - current_res["currency"])
-    boss_diff = max(0, target_res["boss"] - current_res["boss"])
-
-    xp_books = int(xp_diff / 20000)
-
-    currency_name = "Mora" if game_id == "genshin" else ("Créditos" if game_id == "hsr" else "Dennys")
-    boss_item_name = "Materiais de Chefe"
-    local_specialty = None
-    talent_material = None
-    weekly_boss_mat = None
-    domain_days = None
-    open_today = True
-
-    # Enriquecimento via static_data_manager se nome do personagem for fornecido
-    if char_profile is None and char_name:
-        try:
-            from static_data_manager import static_data_manager
-
-            char_profile = static_data_manager.get_character_profile(game_id, char_name)
-        except (ImportError, KeyError, TypeError, AttributeError) as exc:
-            logger.debug("[CALC] Perfil estático indisponível para %s (%s): %s", char_name, game_id, exc)
-
-    if char_profile:
-        if char_profile.get("boss_mat"):
-            boss_item_name = char_profile["boss_mat"]
-        elif char_profile.get("stagnant_shadow_mat"):
-            boss_item_name = char_profile["stagnant_shadow_mat"]
-        elif char_profile.get("core_skill_mat"):
-            boss_item_name = char_profile["core_skill_mat"]
-
-        local_specialty = char_profile.get("local_specialty")
-        talent_material = (
-            char_profile.get("talent_book") or char_profile.get("calyx_mat") or char_profile.get("chip_type")
-        )
-        weekly_boss_mat = char_profile.get("weekly_boss_mat")
-        domain_days = char_profile.get("domain_days")
-        open_today = char_profile.get("open_today", True)
-
-    daily_energy = 180 if game_id == "genshin" else 240
-    energy_factor = 16 if game_id == "genshin" else (6 if game_id == "hsr" else 8)
-    total_energy_needed = int(boss_diff * energy_factor)
-    estimated_days = round(total_energy_needed / daily_energy, 1) if daily_energy > 0 else 0.0
-
-    return {
-        "xp_needed": xp_diff,
-        "xp_books_purple": 0 if xp_diff <= 0 else (xp_books if xp_books > 0 else 1),
-        "currency_needed": currency_diff,
-        "currency_name": currency_name,
-        "boss_items_needed": boss_diff,
-        "boss_item_name": boss_item_name,
-        "local_specialty": local_specialty,
-        "talent_material": talent_material,
-        "weekly_boss_material": weekly_boss_mat,
-        "domain_days": domain_days,
-        "open_today": open_today,
-        "energy_needed": total_energy_needed,
-        "daily_energy_limit": daily_energy,
-        "estimated_farming_days": estimated_days,
-    }
-
-
 def optimize_character_relics(game_id: str, char_id: str, relics_list: List[Dict[str, Any]]) -> Dict[str, Any]:
     """
     Analisa o inventário de relíquias fornecido e determina a combinação ótima (BiS do inventário)
@@ -3170,277 +3035,18 @@ def optimize_character_relics(game_id: str, char_id: str, relics_list: List[Dict
 # ==========================================
 # 2. CENTRAL DE FARM INTELIGENTE DIÁRIO
 # ==========================================
-FARM_CALENDAR = {
-    "genshin": {
-        0: {
-            "days": "Segunda-feira",
-            "talents": ["Liberdade", "Prosperidade", "Transitoriedade", "Ordem", "Contenda (Natlan)"],
-            "weapons": ["Decara", "Guyun", "Coral", "Densa Nevoeiro", "Madeira Sagrada (Natlan)"],
-        },
-        1: {
-            "days": "Terça-feira",
-            "talents": ["Resistência", "Diligência", "Elegância", "Equidade", "Ignição (Natlan)"],
-            "weapons": ["Dente de Leão", "Elixir", "Grama", "Gota Purificadora", "Chama Noturna (Natlan)"],
-        },
-        2: {
-            "days": "Quarta-feira",
-            "talents": ["Balada", "Ouro", "Luz", "Justiça", "Conflito (Natlan)"],
-            "weapons": ["Gladiador", "Aerosiderite", "Máscara", "Cálice Rúnico", "Vontade Deliberada (Natlan)"],
-        },
-        3: {
-            "days": "Quinta-feira",
-            "talents": ["Liberdade", "Prosperidade", "Transitoriedade", "Ordem", "Contenda (Natlan)"],
-            "weapons": ["Decara", "Guyun", "Coral", "Densa Nevoeiro", "Madeira Sagrada (Natlan)"],
-        },
-        4: {
-            "days": "Sexta-feira",
-            "talents": ["Resistência", "Diligência", "Elegância", "Equidade", "Ignição (Natlan)"],
-            "weapons": ["Dente de Leão", "Elixir", "Grama", "Gota Purificadora", "Chama Noturna (Natlan)"],
-        },
-        5: {
-            "days": "Sábado",
-            "talents": ["Balada", "Ouro", "Luz", "Justiça", "Conflito (Natlan)"],
-            "weapons": ["Gladiador", "Aerosiderite", "Máscara", "Cálice Rúnico", "Vontade Deliberada (Natlan)"],
-        },
-        6: {"days": "Domingo", "talents": ["Todos os materiais abertos"], "weapons": ["Todos os materiais abertos"]},
-    },
-    "hsr": {
-        0: {"days": "Segunda-feira", "note": "Reset Semanal do Universo Simulado e Eco da Guerra (3x recompensas)."},
-        1: {"days": "Terça-feira", "note": "Calyx de Traço & Ascensão com drop normal."},
-        2: {"days": "Quarta-feira", "note": "Foco recomendado: Farm de Túnel de Relíquias."},
-        3: {"days": "Quinta-feira", "note": "Calyx de Traço & Ascensão."},
-        4: {"days": "Sexta-feira", "note": "Foco recomendado: Ornamentos Planares (Universo Divergente/Simulado)."},
-        5: {"days": "Sábado", "note": "Farm livre de Relíquias e Materiais de Ascensão."},
-        6: {"days": "Domingo", "note": "Preparação de Energia para o Reset de Segunda."},
-    },
-    "zzz": {
-        0: {"days": "Segunda-feira", "note": "Reset Semanal do Notorious Hunt (3x Caça aos Chefes de Dano)."},
-        1: {"days": "Terça-feira", "note": "Foco recomendado: HIA Club - Chips de Atributo de Especialidade."},
-        2: {"days": "Quarta-feira", "note": "Foco recomendado: HIA Club - Certificados de Promoção."},
-        3: {"days": "Quinta-feira", "note": "Foco recomendado: Drive Disc Tuning & Limpeza de Rótulo."},
-        4: {"days": "Sexta-feira", "note": "HIA Club - Materiais de Agente."},
-        5: {"days": "Sábado", "note": "Farm livre de Discos e Materiais na Cavidade Zero."},
-        6: {"days": "Domingo", "note": "Preparação de Bateria para o Reset Semanal."},
-    },
-}
+def _genshin_calendar(schedule: Dict[str, Any], lang: str) -> Dict[str, List[str]]:
+    """Livros e materiais de arma abertos no dia, pelos nomes oficiais do domínio."""
+    if schedule.get("weekday") == 6:
+        everything = ["All materials open" if lang == "en" else "Todos os materiais abertos"]
+        return {"talents": everything, "weapons": everything}
+    from services.translation_service import nome_oficial_en
 
-GAME_MAX_LEVELS = {"genshin": 90, "hsr": 80, "zzz": 60}
+    def names(rows: Any) -> List[str]:
+        found = [str(row.get("material") or "") for row in rows or [] if isinstance(row, dict)]
+        return [(nome_oficial_en(n) or n) if lang == "en" else n for n in found if n]
 
-
-def is_genshin_farmable_today(
-    char_name: str, day_of_week: int, farmable_chars: Optional[List[str]] = None
-) -> bool:
-    if day_of_week == 6:  # Domingo tudo aberto
-        return True
-    if farmable_chars is None:
-        try:
-            from static_data_manager import static_data_manager
-
-            sched = static_data_manager.get_daily_farm_schedule("genshin", day_of_week)
-            farmable_chars = [c.lower() for c in sched.get("farmable_characters", [])]
-        except (ImportError, KeyError, TypeError, AttributeError) as exc:
-            logger.debug("[CALC] Agenda diária dinâmica indisponível para %s: %s", char_name, exc)
-            farmable_chars = []
-
-    c_clean = char_name.lower().strip()
-    if any(c_clean == fc or fc in c_clean or c_clean in fc for fc in farmable_chars):
-        return True
-
-    mon_thu = {
-        "amber",
-        "barbara",
-        "klee",
-        "diona",
-        "aloy",
-        "sucrose",
-        "keqing",
-        "ningguang",
-        "qiqi",
-        "xiao",
-        "yelan",
-        "shenhe",
-        "thoma",
-        "yoimiya",
-        "heizou",
-        "kokomi",
-        "tighnari",
-        "candace",
-        "cyno",
-        "faruzan",
-        "lyney",
-        "neuvillette",
-        "navia",
-        "xianyun",
-        "mualani",
-        "kachina",
-        "kinich",
-        "xilonen",
-        "mavuika",
-        "citlali",
-        "ororon",
-    }
-    tue_fri = {
-        "bennett",
-        "diluc",
-        "jean",
-        "noelle",
-        "mona",
-        "eula",
-        "ganyu",
-        "hu tao",
-        "hu_tao",
-        "xiangling",
-        "chongyun",
-        "yun jin",
-        "yun_jin",
-        "yaoyao",
-        "ayaka",
-        "ayato",
-        "sara",
-        "araki",
-        "itto",
-        "nahida",
-        "alhaitham",
-        "dori",
-        "layla",
-        "kaveh",
-        "freminet",
-        "charlotte",
-        "clorinde",
-        "furina",
-        "chasca",
-        "ifa",
-    }
-    wed_sat = {
-        "fischl",
-        "kaeya",
-        "lisa",
-        "venti",
-        "rosaria",
-        "albedo",
-        "beidou",
-        "xingqiu",
-        "zhongli",
-        "yanfei",
-        "baizhu",
-        "raiden",
-        "raiden shogun",
-        "yae miko",
-        "sayu",
-        "gorou",
-        "collei",
-        "nilou",
-        "wanderer",
-        "dehya",
-        "wriothesley",
-        "chevreuse",
-        "arlecchino",
-        "emilie",
-        "lan yan",
-    }
-
-    c_clean = char_name.lower().strip()
-    if day_of_week in (0, 3):
-        return any(k in c_clean for k in mon_thu)
-    elif day_of_week in (1, 4):
-        return any(k in c_clean for k in tue_fri)
-    elif day_of_week in (2, 5):
-        return any(k in c_clean for k in wed_sat)
-    return True
-
-
-ITEM_ICONS = {
-    "genshin": {
-        "mora": "https://enka.network/ui/UI_ItemIcon_202.png",
-        "xp": "https://enka.network/ui/UI_ItemIcon_104003.png",
-        "talent_book": "https://enka.network/ui/UI_ItemIcon_104303.png",
-        "boss": "https://enka.network/ui/UI_ItemIcon_113001.png",
-        "weekly_boss": "https://enka.network/ui/UI_ItemIcon_113021.png",
-        "crown": "https://enka.network/ui/UI_ItemIcon_104319.png",
-        "weapon_ore": "https://enka.network/ui/UI_ItemIcon_104013.png",
-        "weapon_mat": "https://enka.network/ui/UI_ItemIcon_114004.png",
-    },
-    "hsr": {
-        "mora": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/2.png",
-        "xp": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/22.png",
-        "talent_book": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-        "boss": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
-        "weekly_boss": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
-        "crown": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/11.png",
-        "weapon_ore": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/102.png",
-        "weapon_mat": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-    },
-    "zzz": {
-        "mora": "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/4fde02b5f3a4c790dcbef6c74cb4fabf.png",
-        "xp": "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/55c259888e808554c02a3161944d7868.png",
-        "talent_book": "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/ba07d11da190b24386fca2f75b4581a0.png",
-        "boss": "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/e1c89620556d60ab11c7b143162d0f4a.png",
-        "weekly_boss": "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/2196659ee41fc22d1533519c53644f37.png",
-        "crown": "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/faeebca44b20e03ee23b610c4f8ea03d.png",
-        "weapon_ore": "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/4f1444b51f52e8e0ad4a8dc13432b04f.png",
-        "weapon_mat": "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/ba07d11da190b24386fca2f75b4581a0.png",
-    },
-}
-
-GAME_SPECIFIC_TERMS = {
-    "genshin": {
-        "currency_name": "Mora",
-        "xp_book_name": "EXP do Herói",
-        "talent_category": "Talentos",
-        "green_book": "Ensinamentos (2★)",
-        "blue_book": "Guia (3★)",
-        "purple_book": "Filosofias (4★)",
-        "enemy_t1": "Drop Inimigo Comum (1★)",
-        "enemy_t2": "Drop Inimigo Incomum (2★)",
-        "enemy_t3": "Drop Inimigo Raro (3★)",
-        "boss_mat": "Material de Chefe de Campo",
-        "weekly_boss_mat": "Material de Chefe Semanal",
-        "crown_mat": "Coroa da Sabedoria",
-        "ore_name": "Minério de Amplificação Místico",
-        "w_mat_green": "Material de Domínio de Arma (2★)",
-        "w_mat_blue": "Material de Domínio de Arma (3★)",
-        "w_mat_purple": "Material de Domínio de Arma (4★)",
-        "w_mat_gold": "Material de Domínio de Arma (5★)",
-    },
-    "hsr": {
-        "currency_name": "Créditos",
-        "xp_book_name": "Guia do Mochileiro",
-        "talent_category": "Rastros",
-        "green_book": "Esboço / Mat. de Traço (2★)",
-        "blue_book": "Dinâmica / Mat. de Traço (3★)",
-        "purple_book": "Conhecimento / Mat. de Traço (4★)",
-        "enemy_t1": "Componente de Inimigo (1★)",
-        "enemy_t2": "Núcleo de Inimigo (2★)",
-        "enemy_t3": "Essência de Inimigo (3★)",
-        "boss_mat": "Material de Sombra Estagnada",
-        "weekly_boss_mat": "Material do Eco da Guerra",
-        "crown_mat": "Rastro do Destino",
-        "ore_name": "Éter Refinado",
-        "w_mat_green": "Componente de Cone de Luz (2★)",
-        "w_mat_blue": "Módulo de Cone de Luz (3★)",
-        "w_mat_purple": "Núcleo de Cone de Luz (4★)",
-        "w_mat_gold": "Matriz de Cone de Luz (5★)",
-    },
-    "zzz": {
-        "currency_name": "Dennys",
-        "xp_book_name": "Registro Oficial de Investigador",
-        "talent_category": "Habilidades",
-        "green_book": "Chip Básico de Habilidade (2★)",
-        "blue_book": "Chip Avançado de Habilidade (3★)",
-        "purple_book": "Chip Especializado de Habilidade (4★)",
-        "enemy_t1": "Sinalizador Básico (1★)",
-        "enemy_t2": "Sinalizador Avançado (2★)",
-        "enemy_t3": "Sinalizador Especializado (3★)",
-        "boss_mat": "Dado de Alta Dimensão",
-        "weekly_boss_mat": "Material de Caça Notória",
-        "crown_mat": "Passaporte da Gaiola de Hamster",
-        "ore_name": "Fonte de Alimentação de W-Engine",
-        "w_mat_green": "Componente Básico de W-Engine (2★)",
-        "w_mat_blue": "Componente Avançado de W-Engine (3★)",
-        "w_mat_purple": "Componente Especializado (4★)",
-        "w_mat_gold": "Componente Mestre (5★)",
-    },
-}
+    return {"talents": names(schedule.get("open_talents")), "weapons": names(schedule.get("open_weapons"))}
 
 
 def get_daily_farm_recommendations(
@@ -3451,443 +3057,141 @@ def get_daily_farm_recommendations(
     com base nos personagens selecionados da conta que possuem RV < S ou níveis pendentes.
     Inclui detalhamento completo de itens faltantes para Personagem, Talentos e Armas + Prioridades do Prydwen.
     """
+    from calculators import farm_costs, progression
+
     game_id = (game_id or "genshin").lower().strip()
-    max_level = GAME_MAX_LEVELS.get(game_id, 90)
-    max_talent_lvl = 10 if game_id in ["genshin", "hsr"] else 12
-    max_weapon_lvl = 90 if game_id == "genshin" else (80 if game_id == "hsr" else 60)
-    icons = ITEM_ICONS.get(game_id, ITEM_ICONS["genshin"])
-    terms = GAME_SPECIFIC_TERMS.get(game_id, GAME_SPECIFIC_TERMS["genshin"])
+    max_level = int(progression.load_progression(game_id).get("max_level") or 0) or farm_energy_config(game_id)["max_level"]
+    terms = farm_costs.farm_terms(game_id)
 
     if day_of_week is None:
         from services.endgame_service import server_game_date
 
         day_of_week = server_game_date().weekday()  # 0=Segunda, 6=Domingo
 
-    raw_cal = FARM_CALENDAR.get(game_id, {}).get(day_of_week, {"days": "Hoje", "note": "Farm Livre"})
-    game_calendar = dict(raw_cal)
-    if lang == "en":
-        day_en_map = {0: "Monday", 1: "Tuesday", 2: "Wednesday", 3: "Thursday", 4: "Friday", 5: "Saturday", 6: "Sunday"}
-        game_calendar["days"] = day_en_map.get(day_of_week, "Today")
-        if game_calendar.get("talents") and "Todos os materiais abertos" in game_calendar["talents"]:
-            game_calendar["talents"] = ["All materials open"]
-        if game_calendar.get("weapons") and "Todos os materiais abertos" in game_calendar["weapons"]:
-            game_calendar["weapons"] = ["All materials open"]
+    schedule: Dict[str, Any] = {}
+    try:
+        from static_data_manager import static_data_manager
+
+        schedule = static_data_manager.get_daily_farm_schedule(game_id, day_of_week) or {}
+    except (ImportError, KeyError, TypeError, AttributeError) as exc:
+        logger.debug("[CALC] Agenda diária indisponível: %s", exc)
+    day_names = (
+        ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+        if lang == "en"
+        else ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo"]
+    )
+    game_calendar: Dict[str, Any] = {"days": day_names[day_of_week]}
+    if game_id == "genshin":
+        game_calendar.update(_genshin_calendar({**schedule, "weekday": day_of_week}, lang))
 
     meta_db = get_meta_data(game_id)
-
     recommendations = []
-    all_roster_names = []
+    all_roster_names = [char.get("name") for char in roster or [] if char.get("name")]
+    selected = set(selected_chars or [])
 
-    farmable_chars_today: Optional[List[str]] = None
-    if game_id == "genshin" and day_of_week != 6:
+    for char in roster or []:
+        if selected and char.get("name") not in selected:
+            continue
+        name = char.get("name", "Desconhecido")
+        char_id = str(char.get("id", ""))
+        grade = char.get("overall_grade", char.get("build_grade", "N/A"))
+        raw_rv = char.get("overall_score", char.get("build_score", 0.0))
         try:
-            from static_data_manager import static_data_manager
+            rv = float(raw_rv) if raw_rv is not None else 0.0
+        except (ValueError, TypeError):
+            rv = 0.0
+        level = int(char.get("level") or 1)
+        weapon = char.get("weapon") if isinstance(char.get("weapon"), dict) else {}
+        if not char.get("skills") and char.get("raw_md"):
+            from database import parse_skills_from_raw_md
 
-            sched = static_data_manager.get_daily_farm_schedule("genshin", day_of_week)
-            farmable_chars_today = [c.lower() for c in sched.get("farmable_characters", [])]
-        except (ImportError, KeyError, TypeError, AttributeError) as exc:
-            logger.debug("[CALC] Agenda diária dinâmica indisponível: %s", exc)
-            farmable_chars_today = []
+            char = {**char, "skills": parse_skills_from_raw_md(char["raw_md"])}
 
-    if roster:
-        all_roster_names = [char.get("name") for char in roster if char.get("name")]
+        char_meta = meta_db.get(char_id) or next(
+            (v for v in meta_db.values() if isinstance(v, dict) and v.get("name", "").lower() == name.lower()), {}
+        )
+        talent_priority = char_meta.get("talent_priority", "") or ""
 
-        filtered_roster = roster
-        if selected_chars and isinstance(selected_chars, list) and len(selected_chars) > 0:
-            selected_set = set(selected_chars)
-            filtered_roster = [c for c in roster if c.get("name") in selected_set]
+        talents = farm_costs.talent_details(game_id, char, talent_priority)
+        weapon_block = farm_costs.weapon_details(game_id, weapon)
+        weak_build = grade in ["B", "C", "D", "A"]
+        if not (weak_build or level < max_level or talents or weapon_block):
+            continue
 
-        for char in filtered_roster:
-            name = char.get("name", "Desconhecido")
-            char_id = str(char.get("id", ""))
-            grade = char.get("overall_grade", char.get("build_grade", "N/A"))
-            raw_rv = char.get("overall_score", char.get("build_score", 0.0))
-            try:
-                rv = float(raw_rv) if raw_rv is not None else 0.0
-            except (ValueError, TypeError):
-                rv = 0.0
-            level = char.get("level", 1)
-            element = char.get("element", "")
-            icon = char.get("icon", "")
-            weapon = char.get("weapon", {})
-            skills = char.get("skills", [])
-            if not skills and char.get("raw_md"):
-                try:
-                    from database import parse_skills_from_raw_md
+        ascension = None
+        if level < max_level:
+            ascension = calculate_ascension(
+                game_id, level, max_level, name, char_profile={}, char_id=char_id, element=char.get("element", "")
+            )
 
-                    skills = parse_skills_from_raw_md(char["raw_md"])
-                except (ImportError, ValueError, TypeError, AttributeError) as exc:
-                    logger.debug("[CALC] Falha ao extrair skills do markdown de %s: %s", name, exc)
+        reason_parts = []
+        if level < max_level:
+            reason_parts.append(f"Personagem Nv. {level}/{max_level}")
+        if weapon_block:
+            reason_parts.append(f"Arma Nv. {weapon_block['current_level']}/{weapon_block['target_level']}")
+        if talents:
+            reason_parts.append(f"{terms['talent_category']} A Evoluir")
+        if weak_build:
+            reason_parts.append(f"Build nota {grade} (RV: {(rv or 0.0):.1f}%)")
 
-            # Se a lista de skills vier vazia do backend, injeta habilidades padrões oficiais do jogo
-            if not skills:
-                if game_id == "genshin":
-                    skills = [
-                        {"name": "Ataque Normal", "level": 6, "max_level": 10},
-                        {"name": "Habilidade Elemental", "level": 8, "max_level": 10},
-                        {"name": "Suprema (Elemental Burst)", "level": 8, "max_level": 10},
-                    ]
-                elif game_id == "hsr":
-                    skills = [
-                        {"name": "Ataque Básico", "level": 5, "max_level": 10},
-                        {"name": "Perícia Elemental", "level": 8, "max_level": 10},
-                        {"name": "Suprema", "level": 8, "max_level": 10},
-                        {"name": "Talento Passivo", "level": 8, "max_level": 10},
-                    ]
-                else:
-                    skills = [
-                        {"name": "Ataque Básico", "level": 6, "max_level": 12},
-                        {"name": "Esquiva", "level": 6, "max_level": 12},
-                        {"name": "Ataque Especial", "level": 9, "max_level": 12},
-                        {"name": "Ataque de Cadeia / Suprema", "level": 9, "max_level": 12},
-                        {"name": "Ataque de Suporte", "level": 6, "max_level": 12},
-                    ]
+        gear_label = {
+            "genshin": ("Artefatos", "Artifacts"),
+            "hsr": ("Relíquias", "Relics"),
+            "zzz": ("Discos", "Drive Discs"),
+        }.get(game_id, ("Relíquias", "Relics"))
+        talent_domain_open = True
+        if game_id == "genshin":
+            entry = progression.find_character(game_id, char_id, name, char.get("element", ""))
+            books = progression.character_materials(game_id, entry).get("talent") or []
+            talent_domain_open = day_of_week in progression.material_open_days(game_id, books)
+        energy = farm_costs.target_energy(game_id, ascension, talents)
 
-            # Busca prioridade Prydwen
-            char_meta = meta_db.get(char_id, {})
-            if not char_meta and isinstance(meta_db, dict):
-                for k, v in meta_db.items():
-                    if isinstance(v, dict) and v.get("name", "").lower() == name.lower():
-                        char_meta = v
-                        break
-            talent_priority = char_meta.get("talent_priority", "") if isinstance(char_meta, dict) else ""
+        recommendations.append(
+            {
+                "name": name,
+                "id": char_id,
+                "level": level,
+                "max_level": max_level,
+                "grade": grade,
+                "score": rv,
+                "element": char.get("element", ""),
+                "icon": char.get("icon", ""),
+                "weapon_info": weapon,
+                "skills_info": char.get("skills") or [],
+                "talent_priority": talent_priority,
+                "talent_domain_open": talent_domain_open,
+                "farmable_today": talent_domain_open or level < max_level or bool(weapon_block),
+                "reason": " | ".join(reason_parts),
+                "energy_needed": energy["total"],
+                "energy_breakdown": energy["parts"],
+                "items_needed": {
+                    "terms": terms,
+                    "ascension": ascension,
+                    "talent_upgrade_details": talents,
+                    "weapon_upgrade_details": weapon_block,
+                    "relics": f"{gear_label[1]} (current grade: {grade})"
+                    if lang == "en"
+                    else f"{gear_label[0]} (nota atual: {grade})",
+                },
+                "action": f"Evoluir Nível/{terms['talent_category']}/Arma de {name}",
+            }
+        )
 
-            talent_domain_open = True
-            if game_id == "genshin":
-                talent_domain_open = is_genshin_farmable_today(name, day_of_week, farmable_chars=farmable_chars_today)
-
-            w_lvl = weapon.get("level", 1) if isinstance(weapon, dict) and weapon else max_weapon_lvl
-            w_name = weapon.get("name", "Arma Equipada") if isinstance(weapon, dict) and weapon else "Arma Equipada"
-            w_icon = weapon.get("icon", "") if isinstance(weapon, dict) and weapon else ""
-
-            # Verifica se possui algum item/nível pendente
-            has_pending_talents = False
-            if skills:
-                for sk_idx, sk in enumerate(skills):
-                    s_l = sk.get("level", 1)
-                    s_m = sk.get("max_level")
-                    if not s_m:
-                        if game_id == "hsr":
-                            s_m = 1 if sk_idx >= 4 else (6 if sk_idx == 0 else 10)
-                        elif game_id == "genshin":
-                            s_m = 1 if sk_idx >= 3 else 10
-                        else:
-                            s_m = 6 if sk_idx == 5 else 12
-                    if s_l < s_m:
-                        has_pending_talents = True
-                        break
-            else:
-                has_pending_talents = True
-
-            has_pending_weapon = w_lvl < max_weapon_lvl
-
-            if grade in ["B", "C", "D", "A"] or level < max_level or has_pending_talents or has_pending_weapon:
-                reason_parts = []
-                if level < max_level:
-                    reason_parts.append(f"Personagem Nv. {level}/{max_level}")
-                if has_pending_weapon:
-                    reason_parts.append(f"Arma Nv. {w_lvl}/{max_weapon_lvl}")
-                if has_pending_talents:
-                    reason_parts.append(f"{terms['talent_category']} A Evoluir")
-                if grade in ["B", "C", "D", "A"]:
-                    reason_parts.append(f"Build nota {grade} (RV: {(rv or 0.0):.1f}%)")
-
-                reason = " | ".join(reason_parts)
-
-                # Resolução do perfil detalhado do personagem e materiais de farm
-                char_profile = None
-                try:
-                    from static_data_manager import static_data_manager
-
-                    char_profile = static_data_manager.get_character_profile(game_id, name)
-                    if not char_profile:
-                        char_profile = static_data_manager._enrich_character_profile(game_id, dict(char))
-                except (ImportError, KeyError, TypeError, AttributeError) as exc:
-                    logger.debug("[CALC] Perfil estático indisponível em farm (%s): %s", name, exc)
-
-                items_needed = {"icons": icons, "terms": terms}
-
-                # 1. Ascensão de Personagem
-                if level < max_level:
-                    asc_calc = calculate_ascension(
-                        game_id,
-                        level,
-                        max_level,
-                        char_name=name,
-                        char_profile=char_profile if char_profile is not None else {},
-                    )
-                    if asc_calc:
-                        asc_calc["currency_name"] = terms["currency_name"]
-                        asc_calc["xp_book_name"] = terms["xp_book_name"]
-                        if char_profile:
-                            if char_profile.get("boss_mat_name"):
-                                asc_calc["boss_item_name"] = char_profile["boss_mat_name"]
-                            if char_profile.get("boss_mat_icon"):
-                                asc_calc["boss_item_icon"] = char_profile["boss_mat_icon"]
-                            if char_profile.get("local_specialty_name"):
-                                asc_calc["local_specialty"] = char_profile["local_specialty_name"]
-                            if char_profile.get("local_specialty_icon"):
-                                asc_calc["specialty_icon"] = char_profile["local_specialty_icon"]
-                    items_needed["ascension"] = asc_calc
-                else:
-                    items_needed["ascension"] = None
-
-                # 2. Detalhamento por Talento / Habilidade
-                talent_details = []
-
-                # Nomes e ícones específicos para talentos
-                t2_name = (char_profile.get("talent_tier2_name") if char_profile else None) or terms["green_book"]
-                t2_icon = (char_profile.get("talent_tier2_icon") if char_profile else None) or icons["talent_book"]
-                t3_name = (char_profile.get("talent_tier3_name") if char_profile else None) or terms["blue_book"]
-                t3_icon = (char_profile.get("talent_tier3_icon") if char_profile else None) or icons["talent_book"]
-                t4_name = (char_profile.get("talent_tier4_name") if char_profile else None) or terms["purple_book"]
-                t4_icon = (char_profile.get("talent_tier4_icon") if char_profile else None) or icons["talent_book"]
-                e1_name = (char_profile.get("enemy_tier1_name") if char_profile else None) or terms["enemy_t1"]
-                e1_icon = (char_profile.get("enemy_tier1_icon") if char_profile else None) or icons["boss"]
-                e2_name = (char_profile.get("enemy_tier2_name") if char_profile else None) or terms["enemy_t2"]
-                e2_icon = (char_profile.get("enemy_tier2_icon") if char_profile else None) or icons["boss"]
-                e3_name = (char_profile.get("enemy_tier3_name") if char_profile else None) or terms["enemy_t3"]
-                e3_icon = (char_profile.get("enemy_tier3_icon") if char_profile else None) or icons["boss"]
-                wb_name = (char_profile.get("weekly_boss_mat_name") if char_profile else None) or terms[
-                    "weekly_boss_mat"
-                ]
-                wb_icon = (char_profile.get("weekly_boss_mat_icon") if char_profile else None) or icons["weekly_boss"]
-
-                for sk_idx, sk in enumerate(skills):
-                    s_n = sk.get("name", "Habilidade")
-                    s_l = sk.get("level", 1)
-                    if game_id == "hsr":
-                        s_m = 1 if sk_idx >= 4 else (sk.get("max_level") or (6 if sk_idx == 0 else 10))
-                    elif game_id == "genshin":
-                        s_m = 1 if sk_idx >= 3 else (sk.get("max_level") or 10)
-                    else:
-                        s_m = 1 if sk_idx >= 5 else (sk.get("max_level") or 12)
-                    s_icon = sk.get("icon", sk.get("image", sk.get("icon_url", "")))
-
-                    if s_m == 1:
-                        if s_l >= 1:
-                            continue
-                        else:
-                            talent_details.append(
-                                {
-                                    "skill_name": s_n,
-                                    "skill_icon": s_icon,
-                                    "current_level": 0,
-                                    "target_level": 1,
-                                    "green_books": 1,
-                                    "green_book_name": t2_name,
-                                    "green_book_icon": t2_icon,
-                                    "blue_books": 0,
-                                    "blue_book_name": t3_name,
-                                    "blue_book_icon": t3_icon,
-                                    "purple_books": 0,
-                                    "purple_book_name": t4_name,
-                                    "purple_book_icon": t4_icon,
-                                    "enemy_tier1": 2,
-                                    "enemy_t1_name": e1_name,
-                                    "enemy_t1_icon": e1_icon,
-                                    "enemy_tier2": 0,
-                                    "enemy_t2_name": e2_name,
-                                    "enemy_t2_icon": e2_icon,
-                                    "enemy_tier3": 0,
-                                    "enemy_t3_name": e3_name,
-                                    "enemy_t3_icon": e3_icon,
-                                    "weekly_boss_mats": 0,
-                                    "weekly_boss_mat_name": wb_name,
-                                    "weekly_boss_mat_icon": wb_icon,
-                                    "crowns_needed": 0,
-                                    "crown_mat_name": terms["crown_mat"],
-                                    "crown_icon": icons["crown"],
-                                    "currency_needed": 5000,
-                                }
-                            )
-                    elif s_l < s_m:
-                        is_normal = (sk_idx == 0) or any(w in s_n.lower() for w in ["normal", "básico", "basico"])
-                        if is_normal and s_l == 1 and talent_priority:
-                            tp_low = talent_priority.lower()
-                            if not any(w in tp_low for w in ["normal", "basic", "básico", "basico"]):
-                                continue
-
-                        lvl_diff = s_m - s_l
-                        green_books = max(0, min(3, 6 - s_l)) if s_l < 3 else 0
-                        blue_books = max(0, min(21, (6 - s_l) * 4)) if s_l < 6 else 0
-                        purple_books = max(0, (s_m - max(6, s_l)) * 6)
-                        enemy_tier1 = max(0, min(6, (6 - s_l) * 1)) if s_l < 3 else 0
-                        enemy_tier2 = max(0, min(18, (6 - s_l) * 3)) if s_l < 6 else 0
-                        enemy_tier3 = max(0, (s_m - max(6, s_l)) * 3)
-                        weekly_boss_mats = max(0, (s_m - max(6, s_l)) * 2)
-                        crowns_needed = 1 if s_m in [10, 12] and s_l < s_m else 0
-                        currency_needed = lvl_diff * 150000
-
-                        talent_details.append(
-                            {
-                                "skill_name": s_n,
-                                "skill_icon": s_icon,
-                                "current_level": s_l,
-                                "target_level": s_m,
-                                "green_books": green_books,
-                                "green_book_name": t2_name,
-                                "green_book_icon": t2_icon,
-                                "blue_books": blue_books,
-                                "blue_book_name": t3_name,
-                                "blue_book_icon": t3_icon,
-                                "purple_books": purple_books,
-                                "purple_book_name": t4_name,
-                                "purple_book_icon": t4_icon,
-                                "enemy_tier1": enemy_tier1,
-                                "enemy_t1_name": e1_name,
-                                "enemy_t1_icon": e1_icon,
-                                "enemy_tier2": enemy_tier2,
-                                "enemy_t2_name": e2_name,
-                                "enemy_t2_icon": e2_icon,
-                                "enemy_tier3": enemy_tier3,
-                                "enemy_t3_name": e3_name,
-                                "enemy_t3_icon": e3_icon,
-                                "weekly_boss_mats": weekly_boss_mats,
-                                "weekly_boss_mat_name": wb_name,
-                                "weekly_boss_mat_icon": wb_icon,
-                                "crowns_needed": crowns_needed,
-                                "crown_mat_name": terms["crown_mat"],
-                                "crown_icon": icons["crown"],
-                                "currency_needed": currency_needed,
-                            }
-                        )
-
-                items_needed["talent_upgrade_details"] = talent_details
-
-                # 3. Detalhamento de Arma / W-Engine Equipado
-                weapon_details = None
-                if w_lvl < max_weapon_lvl and (has_pending_weapon or weapon):
-                    w_lvl_diff = max(0, max_weapon_lvl - w_lvl)
-                    ores_needed = int(w_lvl_diff * 3.5)
-                    w_currency_needed = w_lvl_diff * 10000
-
-                    w_mat_green = 3 if w_lvl < 40 else 0
-                    w_mat_blue = 9 if w_lvl < 60 else 0
-                    w_mat_purple = 9 if w_lvl < 80 else 0
-                    w_mat_gold = 4 if w_lvl < 90 else 0
-
-                    w_enemy_t1 = 15 if w_lvl < 40 else 0
-                    w_enemy_t2 = 18 if w_lvl < 60 else 0
-                    w_enemy_t3 = 27 if w_lvl < 90 else 0
-
-                    w_prof = {}
-                    try:
-                        from static_data_manager import static_data_manager
-
-                        w_prof = static_data_manager.get_weapon_profile(game_id, w_name)
-                    except (ImportError, KeyError, TypeError, AttributeError) as exc:
-                        logger.debug("[CALC] Perfil de arma indisponível (%s): %s", w_name, exc)
-
-                    weapon_details = {
-                        "weapon_name": w_name,
-                        "weapon_icon": w_icon,
-                        "current_level": w_lvl,
-                        "target_level": max_weapon_lvl,
-                        "ores_needed": ores_needed,
-                        "ore_name": terms["ore_name"],
-                        "ore_icon": icons["weapon_ore"],
-                        "currency_needed": w_currency_needed,
-                        "currency_name": terms["currency_name"],
-                        "currency_icon": icons["mora"],
-                        "w_mat_green": w_mat_green,
-                        "w_mat_green_name": w_prof.get("w_mat_tier2_name", terms["w_mat_green"]),
-                        "w_mat_green_icon": w_prof.get("w_mat_tier2_icon", icons["weapon_mat"]),
-                        "w_mat_blue": w_mat_blue,
-                        "w_mat_blue_name": w_prof.get("w_mat_tier3_name", terms["w_mat_blue"]),
-                        "w_mat_blue_icon": w_prof.get("w_mat_tier3_icon", icons["weapon_mat"]),
-                        "w_mat_purple": w_mat_purple,
-                        "w_mat_purple_name": w_prof.get("w_mat_tier4_name", terms["w_mat_purple"]),
-                        "w_mat_purple_icon": w_prof.get("w_mat_tier4_icon", icons["weapon_mat"]),
-                        "w_mat_gold": w_mat_gold,
-                        "w_mat_gold_name": w_prof.get("w_mat_tier5_name", terms["w_mat_gold"]),
-                        "w_mat_gold_icon": w_prof.get("w_mat_tier5_icon", icons["weapon_mat"]),
-                        "w_enemy_t1": w_enemy_t1,
-                        "w_enemy_t1_name": w_prof.get("enemy_tier1_name", terms["enemy_t1"]),
-                        "w_enemy_t1_icon": w_prof.get("enemy_tier1_icon", icons["boss"]),
-                        "w_enemy_t2": w_enemy_t2,
-                        "w_enemy_t2_name": w_prof.get("enemy_tier2_name", terms["enemy_t2"]),
-                        "w_enemy_t2_icon": w_prof.get("enemy_tier2_icon", icons["boss"]),
-                        "w_enemy_t3": w_enemy_t3,
-                        "w_enemy_t3_name": w_prof.get("enemy_tier3_name", terms["enemy_t3"]),
-                        "w_enemy_t3_icon": w_prof.get("enemy_tier3_icon", icons["boss"]),
-                    }
-                items_needed["weapon_upgrade_details"] = weapon_details
-
-                # 4. Relíquias / Discos
-                gear_label = {
-                    "genshin": ("Artefatos", "Artifacts"),
-                    "hsr": ("Relíquias", "Relics"),
-                    "zzz": ("Discos", "Drive Discs"),
-                }.get(game_id, ("Relíquias", "Relics"))
-                relic_info = (
-                    f"{gear_label[1]} (current grade: {grade})" if lang == "en" else f"{gear_label[0]} (nota atual: {grade})"
-                )
-                items_needed["relics"] = relic_info
-
-                # Se o personagem precisa de ascensão de nível, materiais de chefe, especialidades ou drops de monstros,
-                # todos esses itens de mundo aberto estão abertos 24/7 (hoje!).
-                # Se faltam apenas talentos, o farm depende do domínio de talentos estar aberto hoje.
-                if game_id == "genshin":
-                    if level < max_level or has_pending_weapon:
-                        farmable_today = True
-                    else:
-                        farmable_today = talent_domain_open
-                else:
-                    farmable_today = True
-
-                recommendations.append(
-                    {
-                        "name": name,
-                        "level": level,
-                        "max_level": max_level,
-                        "grade": grade,
-                        "score": rv,
-                        "element": element,
-                        "icon": icon,
-                        "weapon_info": weapon,
-                        "skills_info": skills,
-                        "talent_priority": talent_priority,
-                        "talent_domain_open": talent_domain_open,
-                        "farmable_today": farmable_today,
-                        "reason": reason,
-                        "items_needed": items_needed,
-                        "action": f"Evoluir Nível/{terms['talent_category']}/Arma de {name}",
-                    }
-                )
-
-    summary_totals = {
-        "currency": 0,
-        "xp_books": 0,
-        "green_books": 0,
-        "blue_books": 0,
-        "purple_books": 0,
-        "boss_mats": 0,
-        "weekly_boss_mats": 0,
-        "crowns": 0,
-        "ores": 0,
-    }
-
+    summary_totals = dict.fromkeys(
+        ("currency", "xp_books", "talent_mats", "boss_mats", "weekly_boss_mats", "crowns", "ores"), 0
+    )
+    kind_total = {"talent": "talent_mats", "boss": "boss_mats", "seal": "boss_mats", "weekly": "weekly_boss_mats", "crown": "crowns"}
     for rec in recommendations:
-        in_dict = rec.get("items_needed", {})
-        asc = in_dict.get("ascension")
-        if asc and isinstance(asc, dict):
-            summary_totals["currency"] += asc.get("currency_needed", asc.get("mora_needed", 0)) or 0
-            summary_totals["xp_books"] += asc.get("xp_books_purple", asc.get("purple_books", 0)) or 0
-            summary_totals["boss_mats"] += asc.get("boss_items_needed", asc.get("boss_mats_needed", 0)) or 0
-
-        for td in in_dict.get("talent_upgrade_details", []):
-            summary_totals["currency"] += td.get("currency_needed", 0)
-            summary_totals["green_books"] += td.get("green_books", 0)
-            summary_totals["blue_books"] += td.get("blue_books", 0)
-            summary_totals["purple_books"] += td.get("purple_books", 0)
-            summary_totals["weekly_boss_mats"] += td.get("weekly_boss_mats", 0)
-            summary_totals["crowns"] += td.get("crowns_needed", 0)
-
-        wd = in_dict.get("weapon_upgrade_details")
-        if wd and isinstance(wd, dict):
-            summary_totals["currency"] += wd.get("currency_needed", 0)
-            summary_totals["ores"] += wd.get("ores_needed", 0)
+        items = rec["items_needed"]
+        ascension, weapon_block = items["ascension"] or {}, items["weapon_upgrade_details"] or {}
+        for block in (ascension, *items["talent_upgrade_details"], weapon_block):
+            summary_totals["currency"] += block.get("currency_needed") or 0
+        for block in (ascension, *items["talent_upgrade_details"]):
+            for row in block.get("materials") or []:
+                if row["kind"] in kind_total:
+                    summary_totals[kind_total[row["kind"]]] += row["count"]
+        summary_totals["xp_books"] += ascension.get("xp_books_purple") or 0
+        summary_totals["ores"] += weapon_block.get("ores_needed") or 0
 
     all_roster_characters = []
     if roster:
@@ -4169,21 +3473,14 @@ def talent_farm_location(game_id: str, profile: Optional[Dict[str, Any]], lang: 
     """Onde se farma o material de talento, rastro ou habilidade do personagem."""
     from services.translation_service import traduzir_caminho
 
-    if lang == "en":
-        if profile and profile.get("region"):
-            return f"{profile['region']} Region Domain"
-        if game_id == "hsr":
-            return f"Crimson Calyx ({traduzir_caminho(profile.get('path', ''), 'en') if profile else 'Traces'})"
-        if game_id == "zzz":
-            return f"Skill Training ({traduzir_caminho(profile.get('specialty', ''), 'en') or 'Agent' if profile else 'Agent'})"
-        return "Talent Book Domain"
-    if profile and profile.get("region"):
-        return f"Domínio da Região de {profile['region']}"
+    profile = profile or {}
+    en = lang == "en"
+    if game_id == "genshin":
+        return ("" if en else profile.get("talent_domain")) or ("Talent Book Domain" if en else "Domínio de Livros de Talento")
     if game_id == "hsr":
-        return f"Cálice Rubro ({traduzir_caminho(profile.get('path', ''), 'pt') if profile else 'Rastros'})"
-    if game_id == "zzz":
-        return f"Treinamento de Habilidades ({traduzir_caminho(profile.get('specialty', ''), 'pt') or 'Agente' if profile else 'Agente'})"
-    return "Domínio de Livros de Talento"
+        path = traduzir_caminho(profile.get("path", ""), "en" if en else "pt")
+        return ("Crimson Calyx" if en else "Cálice Rubro") + (f" ({path})" if path else "")
+    return "Combat Simulation" if en else "Simulação de Combate"
 
 
 def generate_daily_farm_order(
@@ -4280,7 +3577,6 @@ def generate_daily_farm_order(
         game_id=g, roster=roster, day_of_week=weekday, selected_chars=selected_chars
     )
     targets = recs_data.get("priority_targets", [])
-    cal_info = recs_data.get("calendar_info", {})
 
     from static_data_manager import static_data_manager
 
@@ -4313,12 +3609,12 @@ def generate_daily_farm_order(
         # Verifica dados estáticos de materiais de talento (Genshin, HSR e ZZZ)
         profile = _get_cached_profile(c_name)
         talent_mat_name = (
-            (profile.get("talent_book") or profile.get("calyx_mat") or profile.get("chip_type") or "")
+            (profile.get("talent_book") or "")
             if profile
             else ""
         )
-        if not talent_mat_name and cal_info.get("talents"):
-            talent_mat_name = cal_info["talents"][0]
+        if not talent_mat_name:
+            continue  # material não identificado fica fora do plano de energia
 
         talent_mat_label = (profile or {}).get("talent_tier4_name") or talent_mat_name
         if lang == "en" and talent_mat_label:
@@ -4407,14 +3703,16 @@ def generate_daily_farm_order(
 
         profile = _get_cached_profile(c_name)
         boss_name = (
-            (profile.get("boss_mat") or profile.get("stagnant_shadow_mat") or profile.get("core_skill_mat") or "")
+            (profile.get("promotion_seal_name") if g == "zzz" else profile.get("boss_mat")) or ""
             if profile
             else ""
-        ) or "Chefe do Mundo"
+        )
+        if not boss_name:
+            continue
         boss_label = boss_name
         if lang == "en":
             boss_label = material_en(
-                g, boss_name, (profile or {}).get("boss_mat_icon") or (profile or {}).get("boss_icon", ""), ""
+                g, boss_name, (profile or {}).get("boss_mat_icon", ""), ""
             )
 
         sig = f"boss_{c_name}_{boss_name}"
@@ -4633,6 +3931,7 @@ def generate_daily_farm_order(
     }
 
 # Re-exports para compatibilidade total de API e mocks (calculators/*)
+from calculators.farm_costs import calculate_ascension  # noqa: E402,F401
 from calculators.gacha_math import simulate_gacha_probabilities, calculate_gacha_forecast  # noqa: E402,F401
 from calculators.stat_breakpoints import calculate_stat_breakpoints  # noqa: E402,F401
 from calculators.account_strategy import _norm_str, analyze_account_gaps, recommend_relic_crafting  # noqa: E402,F401

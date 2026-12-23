@@ -62,10 +62,6 @@ def fetch_json_with_retry(
 # ==========================================================
 WEEKDAY_NAMES_PT = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo"]
 
-# ==========================================================
-# CATÁLOGO DE LIVROS DE TALENTO E MATERIAIS DE GENSHIN IMPACT
-# ==========================================================
-
 def _load_static_catalog_json(filename: str) -> Dict[str, Any]:
     path = get_resource_path(os.path.join("static_data", filename))
     if os.path.exists(path):
@@ -74,28 +70,22 @@ def _load_static_catalog_json(filename: str) -> Dict[str, Any]:
     return {}
 
 
-_MATERIAL_CATALOGS = _load_static_catalog_json("material_catalogs.json")
 _CHARACTER_SEEDS = _load_static_catalog_json("character_seeds.json")
-
-GENSHIN_TALENT_BOOKS = _MATERIAL_CATALOGS.get("GENSHIN_TALENT_BOOKS", {})
-GENSHIN_MOB_DROPS = _MATERIAL_CATALOGS.get("GENSHIN_MOB_DROPS", {})
-GENSHIN_WEAPON_MATERIALS = _MATERIAL_CATALOGS.get("GENSHIN_WEAPON_MATERIALS", {})
-GENSHIN_DOMAINS_SCHEDULE = _MATERIAL_CATALOGS.get("GENSHIN_DOMAINS_SCHEDULE", {})
-
-HSR_CALYX_MATERIALS = _MATERIAL_CATALOGS.get("HSR_CALYX_MATERIALS", {})
-HSR_MOB_DROPS = _MATERIAL_CATALOGS.get("HSR_MOB_DROPS", {})
-HSR_STAGNANT_SHADOW = _MATERIAL_CATALOGS.get("HSR_STAGNANT_SHADOW", {})
-HSR_ECHO_OF_WAR = _MATERIAL_CATALOGS.get("HSR_ECHO_OF_WAR", {})
-
-ZZZ_SKILL_CHIPS = _MATERIAL_CATALOGS.get("ZZZ_SKILL_CHIPS", {})
-ZZZ_PROMOTION_SEALS = _MATERIAL_CATALOGS.get("ZZZ_PROMOTION_SEALS", {})
-ZZZ_MOB_DROPS = _MATERIAL_CATALOGS.get("ZZZ_MOB_DROPS", {})
-ZZZ_EXPERT_CHALLENGE = _MATERIAL_CATALOGS.get("ZZZ_EXPERT_CHALLENGE", {})
-ZZZ_NOTORIOUS_HUNT = _MATERIAL_CATALOGS.get("ZZZ_NOTORIOUS_HUNT", {})
 
 GENSHIN_CHARACTERS_SEED = _CHARACTER_SEEDS.get("GENSHIN_CHARACTERS_SEED", {})
 HSR_CHARACTERS_SEED = _CHARACTER_SEEDS.get("HSR_CHARACTERS_SEED", {})
 ZZZ_CHARACTERS_SEED = _CHARACTER_SEEDS.get("ZZZ_CHARACTERS_SEED", {})
+
+# Manifestos antigos guardavam materiais adivinhados por elemento; hoje eles vêm de `progression_{jogo}.json`
+_LEGACY_MATERIAL_KEY = re.compile(
+    r"^(talent_|calyx_|chip_type|boss_|core_skill_mat|expert_key|stagnant_|echo_|weekly_|enemy_|"
+    r"local_specialty|specialty_icon|crown_|domain_days|schedule_type)"
+)
+
+
+def _without_materials(entry: Dict[str, Any]) -> Dict[str, Any]:
+    return {key: value for key, value in entry.items() if not _LEGACY_MATERIAL_KEY.match(key)}
+
 
 class StaticDataManager:
     def __init__(self):
@@ -113,7 +103,7 @@ class StaticDataManager:
     def init_seed_files_if_missing(self):
         """Garante que os arquivos JSON de seed existam no disco."""
         files_to_seed = {
-            "genshin": {"characters": GENSHIN_CHARACTERS_SEED, "domains": GENSHIN_DOMAINS_SCHEDULE},
+            "genshin": {"characters": GENSHIN_CHARACTERS_SEED},
             "hsr": {"characters": HSR_CHARACTERS_SEED},
             "zzz": {"characters": ZZZ_CHARACTERS_SEED},
         }
@@ -138,7 +128,7 @@ class StaticDataManager:
 
     def _get_fallback_seed(self, game_id: str) -> Dict[str, Any]:
         if game_id == "genshin":
-            return {"characters": GENSHIN_CHARACTERS_SEED, "domains": GENSHIN_DOMAINS_SCHEDULE}
+            return {"characters": GENSHIN_CHARACTERS_SEED}
         elif game_id == "hsr":
             return {"characters": HSR_CHARACTERS_SEED}
         elif game_id == "zzz":
@@ -214,7 +204,6 @@ class StaticDataManager:
         if not found_item:
             return None
 
-        found_item["open_today"] = self._is_character_farm_open_today(g, found_item)
         return self._enrich_character_profile(g, found_item)
 
     @staticmethod
@@ -233,625 +222,101 @@ class StaticDataManager:
         return forms[0]
 
     def _enrich_character_profile(self, game_id: str, item: Dict[str, Any]) -> Dict[str, Any]:
-        """Injeta metadados ricos de itens com ícones CDN oficiais e nomes dos tiers."""
-        enriched = dict(item)
+        """Junta ao cadastro os materiais oficiais do personagem. Sem registro por ID, os campos ficam ausentes."""
+        from calculators import progression
 
-        # Mescla chaves do seed mestre se ausentes no item em cache
-        char_id = str(item.get("id", "")).lower()
-        char_name = str(item.get("name", "")).lower()
-        seed_dict = self._get_fallback_seed(game_id).get("characters", {})
-        seed_char = seed_dict.get(char_id)
-        if not seed_char:
-            for sk, sv in seed_dict.items():
-                if sv.get("name", "").lower() == char_name or sk == char_id:
-                    seed_char = sv
-                    break
-        if seed_char:
-            for k, v in seed_char.items():
-                if k not in enriched or not enriched[k]:
-                    enriched[k] = v
+        profile = _without_materials(item)
+        char_key = str(item.get("id") or "")
+        official_id = str(item.get("hoyolab_id") or "")
+        if game_id == "genshin" and item.get("form_of") == "traveler":
+            official_id = "10000007"
+        entry = progression.find_character(
+            game_id, official_id or char_key, str(item.get("name") or ""), str(item.get("element") or "")
+        )
+        groups = progression.character_materials(game_id, entry)
+        profile["materials_known"] = bool(groups)
 
-        if game_id == "genshin":
-            # 1. Livros de Talento
-            t_key = enriched.get("talent_key")
-            if not t_key:
-                raw_book = str(enriched.get("talent_book", ""))
-                for k in GENSHIN_TALENT_BOOKS.keys():
-                    if k in raw_book.lower() or GENSHIN_TALENT_BOOKS[k]["base"].lower() in raw_book.lower():
-                        t_key = k
-                        break
+        def put(prefix: str, item_id: str) -> None:
+            info = progression.item_info(game_id, item_id)
+            profile[f"{prefix}_name"], profile[f"{prefix}_icon"] = info["name"], info["icon"]
 
-            # Se ainda não encontrou t_key, busca nos domínios oficiais pelo nome do personagem
-            if not t_key:
-                c_name = str(enriched.get("name", "")).lower()
-                c_id = str(enriched.get("id", "")).lower()
-                domains_data = self._cache.get("genshin", {}).get("domains", GENSHIN_DOMAINS_SCHEDULE)
-                for nat, data in domains_data.get("talent_books", {}).items():
-                    for sch_key, sch in data.get("schedules", {}).items():
-                        sch_chars = [x.lower() for x in sch.get("characters", [])]
-                        if any(c_name == sc or c_name in sc or sc in c_name or c_id in sc for sc in sch_chars):
-                            sch_name = sch.get("name", "").lower()
-                            for k, v in GENSHIN_TALENT_BOOKS.items():
-                                if k in sch_name or v["base"].lower() in sch_name:
-                                    t_key = k
-                                    break
-                            if t_key:
-                                break
-                    if t_key:
-                        break
-
-            if not t_key:
-                # Default inteligente por elemento
-                el = str(enriched.get("element", "")).lower()
-                if "anemo" in el:
-                    t_key = "poemas"
-                elif "geo" in el:
-                    t_key = "ouro"
-                elif "electro" in el:
-                    t_key = "luz"
-                elif "dendro" in el:
-                    t_key = "engenhosidade"
-                elif "hydro" in el:
-                    t_key = "justica"
-                elif "pyro" in el:
-                    t_key = "disputa"
-                else:
-                    t_key = "resistencia"
-
-            if t_key and t_key in GENSHIN_TALENT_BOOKS:
-                tb_data = GENSHIN_TALENT_BOOKS[t_key]
-                enriched["talent_tier2_name"] = tb_data["t2"]
-                enriched["talent_tier2_icon"] = tb_data["t2_icon"]
-                enriched["talent_tier3_name"] = tb_data["t3"]
-                enriched["talent_tier3_icon"] = tb_data["t3_icon"]
-                enriched["talent_tier4_name"] = tb_data["t4"]
-                enriched["talent_tier4_icon"] = tb_data["t4_icon"]
-                enriched["domain_days"] = tb_data["days"]
-                enriched["talent_book"] = f"{tb_data['base']} ({tb_data['t4']})"
-
-            # 2. Chefe de Campo (Boss Mat & Icon)
-            boss_name = enriched.get("boss_mat")
-            boss_icon = enriched.get("boss_icon")
-            if not boss_name or boss_name in ["Material de Chefe", ""]:
-                el = str(enriched.get("element", "")).lower()
-                if "pyro" in el:
-                    boss_name, boss_icon = "Semente de Fogo Eterno", "https://enka.network/ui/UI_ItemIcon_113009.png"
-                elif "hydro" in el:
-                    boss_name, boss_icon = (
-                        "Gota d'Água Não Envelhecida",
-                        "https://enka.network/ui/UI_ItemIcon_113051.png",
-                    )
-                elif "anemo" in el:
-                    boss_name, boss_icon = "Semente de Furacão", "https://enka.network/ui/UI_ItemIcon_113006.png"
-                elif "electro" in el:
-                    boss_name, boss_icon = "Pérola da Tempestade", "https://enka.network/ui/UI_ItemIcon_113028.png"
-                elif "dendro" in el:
-                    boss_name, boss_icon = "Videira Suprimida", "https://enka.network/ui/UI_ItemIcon_113040.png"
-                elif "cryo" in el:
-                    boss_name, boss_icon = "Núcleo de Gelo", "https://enka.network/ui/UI_ItemIcon_113005.png"
-                elif "geo" in el:
-                    boss_name, boss_icon = "Pilar de Basalto", "https://enka.network/ui/UI_ItemIcon_113010.png"
-                else:
-                    boss_name, boss_icon = (
-                        "Gota d'Água Não Envelhecida",
-                        "https://enka.network/ui/UI_ItemIcon_113051.png",
-                    )
-            enriched["boss_mat_name"] = boss_name
-            enriched["boss_mat_icon"] = boss_icon
-
-            # 3. Especialidade Local
-            spec_name = enriched.get("local_specialty")
-            spec_icon = enriched.get("specialty_icon")
-            if not spec_name or spec_name in ["Especialidade Local", ""]:
-                el = str(enriched.get("element", "")).lower()
-                if "hydro" in el:
-                    spec_name, spec_icon = "Lírio de Lakelight", "https://enka.network/ui/UI_ItemIcon_101235.png"
-                elif "anemo" in el:
-                    spec_name, spec_icon = "Dente-de-Leão", "https://enka.network/ui/UI_ItemIcon_100021.png"
-                elif "geo" in el:
-                    spec_name, spec_icon = "Cor Lapis", "https://enka.network/ui/UI_ItemIcon_100026.png"
-                elif "electro" in el:
-                    spec_name, spec_icon = "Fruto Amakumo", "https://enka.network/ui/UI_ItemIcon_101207.png"
-                elif "dendro" in el:
-                    spec_name, spec_icon = "Lótus Kalpalata", "https://enka.network/ui/UI_ItemIcon_101217.png"
-                elif "pyro" in el:
-                    spec_name, spec_icon = "Rosa Arco-íris", "https://enka.network/ui/UI_ItemIcon_101231.png"
-                else:
-                    spec_name, spec_icon = "Flor Qingxin", "https://enka.network/ui/UI_ItemIcon_100030.png"
-            enriched["local_specialty_name"] = spec_name
-            enriched["local_specialty_icon"] = spec_icon
-
-            # 4. Chefe Semanal
-            wk_name = enriched.get("weekly_boss_mat")
-            wk_icon = enriched.get("weekly_icon")
-            if not wk_name or wk_name in ["Material de Chefe Semanal", ""]:
-                wk_name, wk_icon = "Massa Sem Luz", "https://enka.network/ui/UI_ItemIcon_113054.png"
-            enriched["weekly_boss_mat_name"] = wk_name
-            enriched["weekly_boss_mat_icon"] = wk_icon
-
-            # 5. Drops de Inimigos Comuns
-            e_key = enriched.get("enemy_key")
-            if not e_key or e_key not in GENSHIN_MOB_DROPS:
-                el = str(enriched.get("element", "")).lower()
-                if "anemo" in el or "hydro" in el:
-                    e_key = "nectar"
-                elif "geo" in el or "cryo" in el:
-                    e_key = "slime"
-                elif "electro" in el:
-                    e_key = "handguard"
-                elif "dendro" in el:
-                    e_key = "fungal_spores"
-                elif "pyro" in el:
-                    e_key = "treasure_hoarder"
-                else:
-                    e_key = "slime"
-
-            mob = GENSHIN_MOB_DROPS.get(e_key, GENSHIN_MOB_DROPS["slime"])
-            enriched["enemy_tier1_name"] = mob["t1"]
-            enriched["enemy_tier1_icon"] = mob["t1_icon"]
-            enriched["enemy_tier2_name"] = mob["t2"]
-            enriched["enemy_tier2_icon"] = mob["t2_icon"]
-            enriched["enemy_tier3_name"] = mob["t3"]
-            enriched["enemy_tier3_icon"] = mob["t3_icon"]
-
-            # Coroa Genshin
-            enriched["crown_mat_name"] = "Coroa da Sabedoria"
-            enriched["crown_icon"] = "https://enka.network/ui/UI_ItemIcon_104319.png"
-
-        elif game_id == "hsr":
-            # 1. Cálice de Rastros por Caminho
-            c_key = enriched.get("calyx_key")
-            if not c_key:
-                p_lower = str(enriched.get("path", "")).lower()
-                for k, v in HSR_CALYX_MATERIALS.items():
-                    if v["path"].lower() == p_lower:
-                        c_key = k
-                        break
-            if not c_key:
-                c_key = "destruction_nanook"
-
-            calyx = HSR_CALYX_MATERIALS.get(c_key, HSR_CALYX_MATERIALS["destruction_nanook"])
-            enriched["talent_tier2_name"] = calyx["t2"]
-            enriched["talent_tier2_icon"] = calyx["t2_icon"]
-            enriched["talent_tier3_name"] = calyx["t3"]
-            enriched["talent_tier3_icon"] = calyx["t3_icon"]
-            enriched["talent_tier4_name"] = calyx["t4"]
-            enriched["talent_tier4_icon"] = calyx["t4_icon"]
-
-            # 2. Sombra Estagnada (Chefe de Ascensão)
-            stagnant_key = enriched.get("stagnant_key")
-            if not stagnant_key:
-                stagnant_key = "primitive_lightning"
-            stag = HSR_STAGNANT_SHADOW.get(
-                stagnant_key,
-                {
-                    "name": enriched.get("stagnant_shadow_mat", "Material de Sombra Estagnada"),
-                    "icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110401.png",
-                },
-            )
-            enriched["boss_mat_name"] = stag["name"]
-            enriched["boss_mat_icon"] = stag["icon"]
-
-            # 3. Eco da Guerra (Chefe Semanal)
-            echo_key = enriched.get("echo_key")
-            if not echo_key:
-                echo_key = "dream_monster"
-            echo = HSR_ECHO_OF_WAR.get(
-                echo_key,
-                {
-                    "name": enriched.get("echo_of_war_mat", "Material de Eco da Guerra"),
-                    "icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110505.png",
-                },
-            )
-            enriched["weekly_boss_mat_name"] = echo["name"]
-            enriched["weekly_boss_mat_icon"] = echo["icon"]
-
-            # 4. Inimigos Comuns
-            e_key = enriched.get("enemy_key") or "dreamjolt"
-            mob = HSR_MOB_DROPS.get(e_key, HSR_MOB_DROPS["silvermane"])
-            enriched["enemy_tier1_name"] = mob["t1"]
-            enriched["enemy_tier1_icon"] = mob["t1_icon"]
-            enriched["enemy_tier2_name"] = mob["t2"]
-            enriched["enemy_tier2_icon"] = mob["t2_icon"]
-            enriched["enemy_tier3_name"] = mob["t3"]
-            enriched["enemy_tier3_icon"] = mob["t3_icon"]
-
-            # Coroa HSR
-            enriched["crown_mat_name"] = "Pegadas do Destino"
-            enriched["crown_icon"] = "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/11.png"
-
-        elif game_id == "zzz":
-            # 1. Chips de Habilidade por Elemento
-            el = str(enriched.get("element", "physical")).lower()
-            chip_key = "physical"
-            for k in ZZZ_SKILL_CHIPS.keys():
-                if k in el:
-                    chip_key = k
-                    break
-            chip = ZZZ_SKILL_CHIPS.get(chip_key, ZZZ_SKILL_CHIPS["physical"])
-            enriched["talent_tier2_name"] = chip["t2"]
-            enriched["talent_tier2_icon"] = chip["t2_icon"]
-            enriched["talent_tier3_name"] = chip["t3"]
-            enriched["talent_tier3_icon"] = chip["t3_icon"]
-            enriched["talent_tier4_name"] = chip["t4"]
-            enriched["talent_tier4_icon"] = chip["t4_icon"]
-
-            # 2. Desafio de Especialista (Habilidade Essencial / Boss)
-            exp_key = enriched.get("expert_key") or "section6"
-            exp_data = ZZZ_EXPERT_CHALLENGE.get(
-                exp_key,
-                {
-                    "name": enriched.get("core_skill_mat", "Emblema de Especialista"),
-                    "icon": "https://act-webstatic.hoyoverse.com/game_record/genshin/equip/UI_ItemIcon_113009.png",
-                },
-            )
-            enriched["boss_mat_name"] = exp_data["name"]
-            enriched["boss_mat_icon"] = exp_data["icon"]
-
-            # 3. Selos de Especialidade
-            spec = str(enriched.get("specialty", "attack")).lower()
-            seal_key = "attack"
-            for k in ZZZ_PROMOTION_SEALS.keys():
-                if k in spec:
-                    seal_key = k
-                    break
-            seal = ZZZ_PROMOTION_SEALS.get(seal_key, ZZZ_PROMOTION_SEALS["attack"])
-            enriched["local_specialty_name"] = seal["t4"]
-            enriched["local_specialty_icon"] = seal["t4_icon"]
-
-            # 4. Caça Notória (Chefe Semanal)
-            wk_key = enriched.get("weekly_key") or "silent_death"
-            wk_data = ZZZ_NOTORIOUS_HUNT.get(
-                wk_key,
-                {
-                    "name": enriched.get("weekly_boss_mat", "Material de Caça Notória"),
-                    "icon": "https://act-webstatic.hoyoverse.com/game_record/genshin/equip/UI_ItemIcon_113028.png",
-                },
-            )
-            enriched["weekly_boss_mat_name"] = wk_data["name"]
-            enriched["weekly_boss_mat_icon"] = wk_data["icon"]
-
-            # 5. Inimigos Comuns
-            e_key = enriched.get("enemy_key") or "ethereal"
-            mob = ZZZ_MOB_DROPS.get(e_key, ZZZ_MOB_DROPS["ethereal"])
-            enriched["enemy_tier1_name"] = mob["t1"]
-            enriched["enemy_tier1_icon"] = mob["t1_icon"]
-            enriched["enemy_tier2_name"] = mob["t2"]
-            enriched["enemy_tier2_icon"] = mob["t2_icon"]
-            enriched["enemy_tier3_name"] = mob["t3"]
-            enriched["enemy_tier3_icon"] = mob["t3_icon"]
-
-            # Coroa ZZZ
-            enriched["crown_mat_name"] = "Passaporte da Gaiola de Hamster"
-            enriched["crown_icon"] = (
-                "https://act-webstatic.hoyoverse.com/game_record/genshin/equip/UI_ItemIcon_104319.png"
-            )
-
-        return enriched
-
-    def get_weapon_profile(self, game_id: str, weapon_name: str) -> Dict[str, Any]:
-        """
-        Retorna o perfil completo de ascensão da arma com os 4 tiers de materiais de domínio
-        e drops de monstros com ícones CDN oficiais.
-        """
-        g = game_id.lower().strip()
-        w_clean = weapon_name.lower().strip()
-
-        if g == "genshin":
-            w_mat_key = "dandelion_gladiator"  # Padrão Favonius
-            mob_key = "chaos"
-
-            # Identificação inteligente por série ou nome de arma
-            if any(k in w_clean for k in ["favonius", "favônio", "favonio", "dente-de-leão", "dandelion"]):
-                w_mat_key = "dandelion_gladiator"
-                mob_key = "chaos"
-            elif any(k in w_clean for k in ["sacrifício", "sacrificial", "boreal", "lobo"]):
-                w_mat_key = "boreal_wolf"
-                mob_key = "arrowhead"
-            elif any(k in w_clean for k in ["decarabian", "cinegética", "windblume", "ferro negro"]):
-                w_mat_key = "decarabian"
-                mob_key = "horn"
-            elif any(k in w_clean for k in ["guyun", "duelo", "solar", "espinha dorsal"]):
-                w_mat_key = "guyun"
-                mob_key = "mask"
-            elif any(k in w_clean for k in ["névoa velada", "mist", "reforjadora", "protótipo rancor"]):
-                w_mat_key = "mist_veiled"
-                mob_key = "treasure_hoarder"
-            elif any(k in w_clean for k in ["aerosiderite", "penhasco", "protótipo arcaico"]):
-                w_mat_key = "aerosiderite"
-                mob_key = "fatui_insignia"
-            elif any(k in w_clean for k in ["mar distante", "distant sea", "akuoumaru", "mistsplitter"]):
-                w_mat_key = "distant_sea"
-                mob_key = "specter"
-            elif any(k in w_clean for k in ["narukami", "kagura", "harakiri", "amenoma"]):
-                w_mat_key = "narukami"
-                mob_key = "handguard"
-            elif any(k in w_clean for k in ["máscara", "mask", "katsuragikiri"]):
-                w_mat_key = "mask"
-                mob_key = "handguard"
-            elif any(
-                k in w_clean
-                for k in ["talismã de ferro", "iron talisman", "luz lunar de xiphos", "madeira da floresta"]
-            ):
-                w_mat_key = "iron_talisman"
-                mob_key = "fungal_spores"
-            elif any(
-                k in w_clean
-                for k in ["jardim do oásis", "oasis garden", "luz das folhas cortadas", "espada de madeira"]
-            ):
-                w_mat_key = "oasis_garden"
-                mob_key = "red_silk"
-            elif any(
-                k in w_clean
-                for k in ["sol escaldante", "scorching sun", "báculo das areias escarlates", "agulha de ferro"]
-            ):
-                w_mat_key = "scorching_sun"
-                mob_key = "fungal_spores"
-            elif any(k in w_clean for k in ["acorde antigo", "chord", "tomo do fluxo eterno", "fluxo eterno"]):
-                w_mat_key = "chord"
-                mob_key = "gear"
-            elif any(
-                k in w_clean for k in ["gota d'água", "dewdrop", "esplendor das águas silenciosas", "águas silenciosas"]
-            ):
-                w_mat_key = "dewdrop"
-                mob_key = "transoceanic"
-            elif any(k in w_clean for k in ["mar primordial", "sacred sea", "semblante da lua carmesim"]):
-                w_mat_key = "sacred_sea"
-                mob_key = "gear"
-            elif any(k in w_clean for k in ["vento noturno", "night-wind", "surfar na crista", "onda"]):
-                w_mat_key = "night_wind"
-                mob_key = "whistle"
-            elif any(k in w_clean for k in ["fogueira ardente", "blazing hearth", "caçador de montanhas"]):
-                w_mat_key = "blazing_hearth"
-                mob_key = "saurian_fang"
-            elif any(k in w_clean for k in ["senhor sagrado", "sacred lord", "hino da cimeira"]):
-                w_mat_key = "sacred_lord"
-                mob_key = "saurian_fang"
-
-            w_data = GENSHIN_WEAPON_MATERIALS.get(w_mat_key, GENSHIN_WEAPON_MATERIALS["dandelion_gladiator"])
-            mob_data = GENSHIN_MOB_DROPS.get(mob_key, GENSHIN_MOB_DROPS["chaos"])
-
-            return {
-                "weapon_name": weapon_name,
-                "w_mat_tier2_name": w_data["t2"],
-                "w_mat_tier2_icon": w_data["t2_icon"],
-                "w_mat_tier3_name": w_data["t3"],
-                "w_mat_tier3_icon": w_data["t3_icon"],
-                "w_mat_tier4_name": w_data["t4"],
-                "w_mat_tier4_icon": w_data["t4_icon"],
-                "w_mat_tier5_name": w_data["t5"],
-                "w_mat_tier5_icon": w_data["t5_icon"],
-                "enemy_tier1_name": mob_data["t1"],
-                "enemy_tier1_icon": mob_data["t1_icon"],
-                "enemy_tier2_name": mob_data["t2"],
-                "enemy_tier2_icon": mob_data["t2_icon"],
-                "enemy_tier3_name": mob_data["t3"],
-                "enemy_tier3_icon": mob_data["t3_icon"],
-            }
-
-        elif g == "hsr":
-            # Identificação inteligente do Caminho do Cone de Luz
-            calyx_key = "destruction_nanook"
-            mob_key = "silvermane"
-
-            if any(
-                k in w_clean
-                for k in [
-                    "passing shore",
-                    "along the passing shore",
-                    "fogo",
-                    "olhos da presa",
-                    "paciência",
-                    "solidão",
-                    "chuva",
-                    "tutorial",
-                    "destino",
-                ]
-            ):
-                calyx_key = "nihility_fiery_spirit"
-                mob_key = "dreamjolt"
-            elif any(
-                k in w_clean
-                for k in [
-                    "flaming",
-                    "whereabouts",
-                    "queda de um aeon",
-                    "sob o céu azul",
-                    "coração secreto",
-                    "mutação",
-                    "topo do mundo",
-                ]
-            ):
-                calyx_key = "destruction_borisin"
-                mob_key = "memoryzone"
-            elif any(
-                k in w_clean
-                for k in ["perseguição", "cruzeiro", "espada estelar", "sono", "jogo de espadas", "silêncio"]
-            ):
-                calyx_key = "hunt_meteor"
-                mob_key = "borisin"
-            elif any(k in w_clean for k in ["vocal", "passado e futuro", "dança", "engrenagens", "reunião", "lua"]):
-                calyx_key = "harmony_firm_note"
-                mob_key = "dreamjolt"
-            elif any(k in w_clean for k in ["vitória", "momento de vitória", "tendência", "primeiro dia", "terra"]):
-                calyx_key = "preservation_amber"
-                mob_key = "memoryzone"
-            elif any(k in w_clean for k in ["tempo não espera", "troca equivalente", "sentimento", "festa"]):
-                calyx_key = "abundance_alien"
-                mob_key = "borisin"
-            elif any(k in w_clean for k in ["antes do amanhecer", "viajante", "paz", "nascimento"]):
-                calyx_key = "erudition_sketch"
-                mob_key = "dreamjolt"
-
-            calyx = HSR_CALYX_MATERIALS.get(calyx_key, HSR_CALYX_MATERIALS["destruction_nanook"])
-            mob = HSR_MOB_DROPS.get(mob_key, HSR_MOB_DROPS["silvermane"])
-
-            return {
-                "weapon_name": weapon_name,
-                "w_mat_tier2_name": calyx["t2"],
-                "w_mat_tier2_icon": calyx["t2_icon"],
-                "w_mat_tier3_name": calyx["t3"],
-                "w_mat_tier3_icon": calyx["t3_icon"],
-                "w_mat_tier4_name": calyx["t4"],
-                "w_mat_tier4_icon": calyx["t4_icon"],
-                "w_mat_tier5_name": calyx["t5"],
-                "w_mat_tier5_icon": calyx["t5_icon"],
-                "enemy_tier1_name": mob["t1"],
-                "enemy_tier1_icon": mob["t1_icon"],
-                "enemy_tier2_name": mob["t2"],
-                "enemy_tier2_icon": mob["t2_icon"],
-                "enemy_tier3_name": mob["t3"],
-                "enemy_tier3_icon": mob["t3_icon"],
-                "ore_name": "Éter Refinado",
-                "ore_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/102.png",
-                "currency_name": "Créditos",
-                "currency_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/2.png",
-            }
-
-        elif g == "zzz":
-            # Identificação inteligente do W-Engine por Especialidade
-            spec_key = "attack"
-            mob_key = "ethereal"
-
-            if any(
-                k in w_clean
-                for k in ["deep sea", "visitor", "visita", "enxofre", "canhão", "estrela", "lâmina", "fúria"]
-            ):
-                spec_key = "attack"
-                mob_key = "ethereal"
-            elif any(k in w_clean for k in ["fusão", "restrição", "vaporizador", "motor", "fita"]):
-                spec_key = "stun"
-                mob_key = "rebel"
-            elif any(k in w_clean for k in ["eletro", "labareda", "bisturi", "lágrima", "calydon", "caos"]):
-                spec_key = "anomaly"
-                mob_key = "rebel"
-            elif any(k in w_clean for k in ["cofre", "timbre", "berço", "ressonância", "eco"]):
-                spec_key = "support"
-                mob_key = "ethereal"
-            elif any(k in w_clean for k in ["escudo", "presa", "fornalha", "defesa"]):
-                spec_key = "defense"
-                mob_key = "rebel"
-
-            seal = ZZZ_PROMOTION_SEALS.get(spec_key, ZZZ_PROMOTION_SEALS["attack"])
-            mob = ZZZ_MOB_DROPS.get(mob_key, ZZZ_MOB_DROPS["ethereal"])
-
-            return {
-                "weapon_name": weapon_name,
-                "w_mat_tier2_name": seal["t2"].replace("Selo de", "Componente de W-Engine"),
-                "w_mat_tier2_icon": seal["t2_icon"],
-                "w_mat_tier3_name": seal["t3"].replace("Selo de", "Componente de W-Engine"),
-                "w_mat_tier3_icon": seal["t3_icon"],
-                "w_mat_tier4_name": seal["t4"].replace("Selo de", "Componente de W-Engine"),
-                "w_mat_tier4_icon": seal["t4_icon"],
-                "w_mat_tier5_name": "Componente Mestre de W-Engine (5★)",
-                "w_mat_tier5_icon": "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/e1c89620556d60ab11c7b143162d0f4a.png",
-                "enemy_tier1_name": mob["t1"],
-                "enemy_tier1_icon": mob["t1_icon"],
-                "enemy_tier2_name": mob["t2"],
-                "enemy_tier2_icon": mob["t2_icon"],
-                "enemy_tier3_name": mob["t3"],
-                "enemy_tier3_icon": mob["t3_icon"],
-                "ore_name": "Fonte de Alimentação de W-Engine",
-                "ore_icon": "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/4f1444b51f52e8e0ad4a8dc13432b04f.png",
-                "currency_name": "Dennys",
-                "currency_icon": "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/4fde02b5f3a4c790dcbef6c74cb4fabf.png",
-            }
-
-        return {}
+        # Os tiers seguem a raridade: verde, azul e roxo, também no ZZZ, que numera de 1 a 3
+        for role, prefix, tiers in (("talent", "talent_tier", (2, 3, 4)), ("enemy", "enemy_tier", (1, 2, 3))):
+            by_rarity: Dict[int, str] = {}
+            for item_id in groups.get(role, []):
+                by_rarity.setdefault(int(progression.item_info(game_id, item_id).get("rarity") or 0), item_id)
+            for tier, item_id in zip(tiers, (by_rarity[r] for r in sorted(by_rarity))):
+                put(f"{prefix}{tier}", item_id)
+        for role, prefix in (
+            ("boss", "boss_mat"),
+            ("weekly", "weekly_boss_mat"),
+            ("specialty", "local_specialty"),
+            ("crown", "crown_mat"),
+        ):
+            if groups.get(role):
+                put(prefix, groups[role][-1])
+                profile[prefix] = profile[f"{prefix}_name"]
+        if groups.get("seal"):
+            put("promotion_seal", groups["seal"][-1])
+        books = groups.get("talent", [])
+        if books:
+            profile["talent_book"] = profile.get("talent_tier4_name") or ""
+        profile["domain_days"] = progression.material_open_days(game_id, books)
+        profile["talent_domain"] = progression.domain_of(game_id, books[-1]).get("name", "") if books else ""
+        profile["open_today"] = self._is_character_farm_open_today(game_id, profile)
+        return profile
 
     def _is_character_farm_open_today(
         self, game_id: str, char_data: Dict[str, Any], weekday: Optional[int] = None
     ) -> bool:
-        """Verifica se o material de talento/ascensão do personagem está disponível hoje."""
+        """O domínio de talento do personagem abre no dia? Só Genshin tem rotação; sem dias conhecidos, não."""
+        if game_id != "genshin":
+            return True
         if weekday is None:
             weekday = datetime.now().weekday()
-
-        if game_id in ["hsr", "zzz"]:
-            return True
-
-        if game_id == "genshin":
-            if weekday == 6:
-                return True
-            domain_days = char_data.get("domain_days", [])
-            return weekday in domain_days
-
-        return True
+        return weekday in (char_data.get("domain_days") or [])
 
     def get_daily_farm_schedule(self, game_id: str, weekday: Optional[int] = None) -> Dict[str, Any]:
-        """Gera a agenda consolidada de domínios e materiais abertos para o dia."""
+        """Agenda de domínios e materiais abertos no dia."""
+        from calculators import progression
+
         g = game_id.lower().strip()
         if weekday is None:
             weekday = datetime.now().weekday()
-
-        weekday_name = WEEKDAY_NAMES_PT[weekday]
-        is_sunday = weekday == 6
-
-        if g == "genshin":
-            open_talents = []
-            open_weapons = []
-            open_chars = []
-
-            domains_data = self._cache["genshin"].get("domains", GENSHIN_DOMAINS_SCHEDULE)
-
-            for nation, data in domains_data.get("talent_books", {}).items():
-                dom_name = data.get("domain", nation.title())
-                for sch_key, sch in data.get("schedules", {}).items():
-                    if is_sunday or weekday in sch.get("days", []):
-                        open_talents.append(
-                            {
-                                "nation": nation.title(),
-                                "domain": dom_name,
-                                "material": sch["name"],
-                                "characters": sch.get("characters", []),
-                            }
-                        )
-                        open_chars.extend(sch.get("characters", []))
-
-            for nation, data in domains_data.get("weapon_materials", {}).items():
-                dom_name = data.get("domain", nation.title())
-                for sch_key, sch in data.get("schedules", {}).items():
-                    if is_sunday or weekday in sch.get("days", []):
-                        open_weapons.append({"nation": nation.title(), "domain": dom_name, "material": sch["name"]})
-
-            # Incorpora todos os personagens do cache que atendem aos dias de farm
-            all_genshin_chars = self._cache.get("genshin", {}).get("characters", {})
-            for cid, cdata in all_genshin_chars.items():
-                if self._is_character_farm_open_today("genshin", cdata, weekday):
-                    cname = cdata.get("name")
-                    if cname:
-                        open_chars.append(cname)
-
-            return {
-                "game_id": "genshin",
-                "weekday": weekday,
-                "weekday_name": weekday_name,
-                "is_all_open_sunday": is_sunday,
-                "open_talents": open_talents,
-                "open_weapons": open_weapons,
-                "farmable_characters": sorted(list(set(open_chars))),
-            }
-        elif g in ["hsr", "zzz"]:
-            chars = list(self._cache.get(g, {}).get("characters", {}).values())
-            char_names = [c.get("name") for c in chars if c.get("name")]
-            return {
-                "game_id": g,
-                "weekday": weekday,
-                "weekday_name": weekday_name,
-                "is_all_open_sunday": True,
-                "open_talents": [],
-                "open_weapons": [],
-                "farmable_characters": sorted(list(set(char_names))),
-            }
-
-        return {
+        characters = [
+            self._enrich_character_profile(g, c) for c in self._cache.get(g, {}).get("characters", {}).values()
+        ]
+        schedule = {
             "game_id": g,
             "weekday": weekday,
-            "weekday_name": weekday_name,
-            "is_all_open_sunday": True,
+            "weekday_name": WEEKDAY_NAMES_PT[weekday],
+            "is_all_open_sunday": g != "genshin" or weekday == 6,
             "open_talents": [],
             "open_weapons": [],
-            "farmable_characters": [],
+            "farmable_characters": sorted(
+                {c["name"] for c in characters if c.get("name") and self._is_character_farm_open_today(g, c, weekday)}
+            ),
         }
+        if g != "genshin":
+            return schedule
+        for domain in progression.load_progression(g).get("domains") or []:
+            if weekday not in domain["days"]:
+                continue
+            top = progression.item_info(g, domain["items"][-1]).get("name", "")
+            row = {"domain": domain["name"], "material": top}
+            if domain["kind"] == "weapon":
+                schedule["open_weapons"].append(row)
+                continue
+            books = set(domain["items"])
+            row["characters"] = sorted(
+                {
+                    entry["name"]
+                    for entry in progression.load_progression(g)["characters"].values()
+                    if books.intersection((entry.get("mats") or {}).values())
+                }
+            )
+            schedule["open_talents"].append(row)
+        return schedule
 
     def get_all_characters(self, game_id: str) -> List[Dict[str, Any]]:
         """Retorna a lista completa de personagens conhecidos com seus materiais."""
@@ -861,9 +326,7 @@ class StaticDataManager:
         chars_dict = self._cache[g].get("characters", {})
         result = []
         for _, c in chars_dict.items():
-            item = self._enrich_character_profile(g, dict(c))
-            item["open_today"] = self._is_character_farm_open_today(g, item)
-            result.append(item)
+            result.append(self._enrich_character_profile(g, dict(c)))
         return sorted(result, key=lambda x: x.get("name", ""))
 
     def sync_upstream_data(self, game_id: Optional[str] = None) -> Dict[str, Any]:
@@ -885,6 +348,13 @@ class StaticDataManager:
                 continue
 
             sync_results[g] = res
+
+        try:
+            from scrapers.scraper_progression import sync_progression
+
+            sync_results["progression"] = sync_progression(target_games)
+        except Exception as exc:
+            logger.warning("[PROGRESSO] Custos não atualizados: %s", exc)
 
         try:
             sync_results["character_elements"] = self._sync_character_elements()
@@ -949,6 +419,7 @@ class StaticDataManager:
                     official.setdefault(str(rc.get("id")), {})["element"] = normalize_element(game_id, rc["element"])
         except Exception as exc:
             logger.warning("[MANIFESTO] Roster de %s indisponível para conferir elementos: %s", game_id, exc)
+        characters = {key: _without_materials(entry) for key, entry in characters.items()}
         mappings = _load_static_catalog_json("hoyolab_mappings.json").get(game_id, {})
         clean, _rejected = validate_characters(game_id, characters, official, mappings)
         if not clean:
@@ -1060,31 +531,6 @@ class StaticDataManager:
                     "rarity": rarity,
                     "element": norm_elem,
                     "path": norm_path,
-                    "calyx_mat": existing.get("calyx_mat", "Cálice de Rastros da Via"),
-                    "calyx_tier2_name": existing.get("calyx_tier2_name", "Esboço de Rastro (2★)"),
-                    "calyx_tier2_icon": existing.get(
-                        "calyx_tier2_icon",
-                        "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-                    ),
-                    "calyx_tier3_name": existing.get("calyx_tier3_name", "Dinâmica de Rastro (3★)"),
-                    "calyx_tier3_icon": existing.get(
-                        "calyx_tier3_icon",
-                        "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-                    ),
-                    "calyx_tier4_name": existing.get("calyx_tier4_name", "Conhecimento de Rastro (4★)"),
-                    "calyx_tier4_icon": existing.get(
-                        "calyx_tier4_icon",
-                        "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-                    ),
-                    "stagnant_shadow_mat": existing.get("stagnant_shadow_mat", "Sombra Estagnada"),
-                    "boss_icon": existing.get(
-                        "boss_icon", "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png"
-                    ),
-                    "echo_of_war_mat": existing.get("echo_of_war_mat", "Eco da Guerra"),
-                    "weekly_icon": existing.get(
-                        "weekly_icon", "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png"
-                    ),
-                    "schedule_type": "Daily",
                     "hoyolab_id": str(cid),
                     "icon": cinfo.get("icon", ""),
                 }
@@ -1137,18 +583,6 @@ class StaticDataManager:
                         "rarity": int(rc.get("rarity") or 5),
                         "element": r_elem,
                         "path": r_path,
-                        "calyx_mat": "Cálice de Rastros da Via",
-                        "calyx_tier2_name": "Esboço de Rastro (2★)",
-                        "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-                        "calyx_tier3_name": "Dinâmica de Rastro (3★)",
-                        "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-                        "calyx_tier4_name": "Conhecimento de Rastro (4★)",
-                        "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-                        "stagnant_shadow_mat": "Sombra Estagnada",
-                        "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
-                        "echo_of_war_mat": "Eco da Guerra",
-                        "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
-                        "schedule_type": "Daily",
                         "hoyolab_id": r_id,
                         "icon": rc.get("icon", ""),
                     }
@@ -1190,7 +624,6 @@ class StaticDataManager:
         current_chars = dict(GENSHIN_CHARACTERS_SEED)
         if "characters" in self._cache.get("genshin", {}):
             current_chars.update(self._cache["genshin"]["characters"])
-        current_domains = self._cache.get("genshin", {}).get("domains", GENSHIN_DOMAINS_SCHEDULE)
         enka_weapon_ids = set()
         enka_elem_ids = set()
 
@@ -1239,23 +672,11 @@ class StaticDataManager:
                     "rarity": rarity,
                     "element": elem or existing.get("element", "Anemo"),
                     "weapon": weap or existing.get("weapon", "Sword"),
-                    "talent_book": existing.get("talent_book", "Livro de Talento"),
-                    "talent_key": existing.get("talent_key", ""),
-                    "domain_days": existing.get("domain_days", [0, 3, 6]),
-                    "boss_mat": existing.get("boss_mat", "Material de Chefe"),
-                    "boss_icon": existing.get("boss_icon", "https://enka.network/ui/UI_ItemIcon_113001.png"),
-                    "local_specialty": existing.get("local_specialty", "Especialidade Local"),
-                    "specialty_icon": existing.get("specialty_icon", "https://enka.network/ui/UI_ItemIcon_100021.png"),
-                    "weekly_boss_mat": existing.get("weekly_boss_mat", "Material de Chefe Semanal"),
-                    "weekly_icon": existing.get("weekly_icon", "https://enka.network/ui/UI_ItemIcon_113021.png"),
-                    "enemy_key": existing.get("enemy_key", "slime"),
                     "hoyolab_id": str(cid),
                     "enka_id": str(cid),
                     "side_icon": cinfo.get("SideIconName", ""),
                 }
 
-                # Auto-enriquecimento dinâmico caso seja um personagem novo descoberto via Upstream
-                char_entry = self._enrich_character_profile("genshin", char_entry)
                 current_chars[safe_id] = char_entry
 
         # Complementa personagens recentes presentes no catálogo Prydwen Genshin (ex.: Odette, Alyosha, Nicole, Prune)
@@ -1280,19 +701,9 @@ class StaticDataManager:
                             "rarity": p_rar if p_rar in (4, 5) else 5,
                             "element": p_elem or "Anemo",
                             "weapon": p_weap or "Sword",
-                            "talent_book": "Livro de Talento",
-                            "talent_key": "",
-                            "domain_days": [0, 3, 6],
-                            "boss_mat": "Material de Chefe",
-                            "boss_icon": "https://enka.network/ui/UI_ItemIcon_113001.png",
-                            "local_specialty": "Especialidade Local",
-                            "specialty_icon": "https://enka.network/ui/UI_ItemIcon_100021.png",
-                            "weekly_boss_mat": "Material de Chefe Semanal",
-                            "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113021.png",
-                            "enemy_key": "slime",
                             "url": pc.get("url", ""),
                         }
-                        current_chars[safe_id] = self._enrich_character_profile("genshin", char_entry)
+                        current_chars[safe_id] = char_entry
                     elif safe_id in current_chars:
                         existing_c = current_chars[safe_id]
                         if p_weap and (not existing_c.get("weapon") or safe_id not in enka_weapon_ids):
@@ -1365,7 +776,7 @@ class StaticDataManager:
             pass
 
         current_chars = self._finalize_characters("genshin", current_chars, facts)
-        payload = {"characters": current_chars, "domains": current_domains}
+        payload = {"characters": current_chars}
         self._cache["genshin"] = payload
 
         try:
@@ -1408,23 +819,18 @@ class StaticDataManager:
                             "rarity": ag_rar if ag_rar in (4, 5) else 5,
                             "element": ag_elem or "Physical",
                             "specialty": ag_spec or "Attack",
-                            "chip_type": "Chip de Combate Especializado",
-                            "core_skill_mat": "Emblema de Especialista",
-                            "weekly_boss_mat": "Material de Notorious Hunt",
-                            "schedule_type": "Daily",
                             "url": ag.get("url", ""),
                         }
                     else:
                         existing = current_chars[safe_id]
                         if ag.get("url") and not existing.get("url"):
                             existing["url"] = ag["url"]
-                        if "expert_key" not in existing:
-                            if ag_spec:
-                                existing["specialty"] = ag_spec
-                            if ag_elem:
-                                existing["element"] = ag_elem
-                            if ag_rar in (4, 5):
-                                existing["rarity"] = ag_rar
+                        if ag_spec:
+                            existing["specialty"] = ag_spec
+                        if ag_elem:
+                            existing["element"] = ag_elem
+                        if ag_rar in (4, 5):
+                            existing["rarity"] = ag_rar
         except Exception:
             pass
 

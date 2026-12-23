@@ -38,8 +38,8 @@ class TestStaticDataSuite(unittest.TestCase):
         furina = static_data_manager.get_character_profile("genshin", "furina")
         self.assertIsNotNone(furina)
         self.assertEqual(furina["name"], "Furina")
-        self.assertIn("Justiça", furina["talent_book"])
-        self.assertEqual(furina["boss_mat"], "Gota d'Água Não Envelhecida")
+        self.assertEqual(furina["talent_book"], "Filosofia da Justiça")
+        self.assertEqual(furina["boss_mat"], "Água Que Falhou de Transcender")
 
         # HSR
         acheron = static_data_manager.get_character_profile("hsr", "acheron")
@@ -96,6 +96,7 @@ class TestStaticDataSuite(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmpdir,
             patch("static_data_manager.requests.get", return_value=mock_resp),
+            patch("scrapers.scraper_progression.sync_progression", return_value={}),
             patch("scrapers.endgame_icons_scraper.sync_endgame_icons", return_value={}),
             patch("scrapers.role_icons_scraper.sync_role_icons", return_value={}),
             patch("scrapers.resource_icons_scraper.sync_resource_icons", return_value={}),
@@ -119,6 +120,7 @@ class TestStaticDataSuite(unittest.TestCase):
             tempfile.TemporaryDirectory() as tmpdir,
             patch("static_data_manager.requests.get", side_effect=Exception("Connection timed out")),
             patch("static_data_manager.time.sleep"),
+            patch("scrapers.scraper_progression.sync_progression", return_value={}),
             patch("scrapers.endgame_icons_scraper.sync_endgame_icons", return_value={}),
             patch("scrapers.role_icons_scraper.sync_role_icons", return_value={}),
             patch("scrapers.resource_icons_scraper.sync_resource_icons", return_value={}),
@@ -151,13 +153,14 @@ class TestStaticDataSuite(unittest.TestCase):
         # Cálculo básico sem personagem
         res_generic = calculate_ascension("genshin", 20, 90)
         self.assertIsNotNone(res_generic)
-        self.assertEqual(res_generic["boss_item_name"], "Materiais de Chefe")
+        self.assertEqual(res_generic["boss_item_name"], "Material não identificado")
+        self.assertFalse(res_generic["materials_known"])
 
         # Cálculo enriquecido com personagem Furina
         res_furina = calculate_ascension("genshin", 20, 90, char_name="Furina")
         self.assertIsNotNone(res_furina)
-        self.assertEqual(res_furina["boss_item_name"], "Gota d'Água Não Envelhecida")
-        self.assertEqual(res_furina["local_specialty"], "Lírio de Lakelight")
+        self.assertEqual(res_furina["boss_item_name"], "Água Que Falhou de Transcender")
+        self.assertEqual(res_furina["local_specialty"], "Flor da Luz do Lago")
         self.assertIn("Justiça", res_furina["talent_material"])
         self.assertIn(1, res_furina["domain_days"])  # Terça
 
@@ -209,52 +212,35 @@ class TestStaticDataSuite(unittest.TestCase):
         )
         self.assertEqual(res_mat.status_code, 200)
         mat_data = res_mat.json()
-        self.assertEqual(mat_data["boss_item_name"], "Gota d'Água Não Envelhecida")
-        self.assertEqual(mat_data["local_specialty"], "Lírio de Lakelight")
+        self.assertEqual(mat_data["boss_item_name"], "Água Que Falhou de Transcender")
+        self.assertEqual(mat_data["local_specialty"], "Flor da Luz do Lago")
 
     def test_hsr_specific_material_resolution(self):
         acheron = static_data_manager.get_character_profile("hsr", "acheron")
         self.assertIsNotNone(acheron)
         self.assertEqual(acheron["name"], "Acheron")
-        self.assertIn("Incinerador Celestial", acheron.get("talent_tier4_name", ""))
+        self.assertEqual(acheron["talent_tier4_name"], "Incinerador do Paraíso")
         self.assertTrue(
-            acheron.get("talent_tier4_icon", "").startswith("https://raw.githubusercontent.com/Mar-7th/StarRailRes")
+            acheron["talent_tier4_icon"].startswith("https://raw.githubusercontent.com/Mar-7th/StarRailRes")
         )
-        self.assertIn("Estatuto", acheron.get("boss_mat_name", ""))
-        self.assertIn("Monstro dos Sonhos", acheron.get("weekly_boss_mat_name", ""))
-        self.assertIn("Pensamento", acheron.get("enemy_tier1_name", ""))
+        self.assertEqual(acheron["boss_mat_name"], "Bastão de Raio de Transformador")
+        self.assertEqual(acheron["enemy_tier1_name"], "Componente da Coleção de Sonhos")
 
         firefly = static_data_manager.get_character_profile("hsr", "firefly")
-        self.assertIsNotNone(firefly)
-        self.assertIn("Chama Estrondosa", firefly.get("boss_mat_name", ""))
-        self.assertIn("Mandíbula Voraz Lunífera", firefly.get("talent_tier4_name", ""))
-
-        # Teste Light Cone profile
-        lc_prof = static_data_manager.get_weapon_profile("hsr", "Along the Passing Shore")
-        self.assertIsNotNone(lc_prof)
-        self.assertIn("Incinerador Celestial", lc_prof.get("w_mat_tier4_name", ""))
-        self.assertTrue(
-            lc_prof.get("w_mat_tier4_icon", "").startswith("https://raw.githubusercontent.com/Mar-7th/StarRailRes")
-        )
+        self.assertEqual(firefly["boss_mat_name"], "Coração Violento")
+        self.assertEqual(firefly["weekly_boss_mat_name"], "Eco Perdido do Desejo Partilhado")
 
     def test_zzz_specific_material_resolution(self):
         ellen = static_data_manager.get_character_profile("zzz", "ellen")
-        self.assertIsNotNone(ellen)
         self.assertEqual(ellen["name"], "Ellen Joe")
-        self.assertIn("Chip Especializado de Gelo", ellen.get("talent_tier4_name", ""))
-        self.assertTrue(ellen.get("talent_tier4_icon", "").startswith("https://"))
-        self.assertIn("Insígnia de Serviço Victoria", ellen.get("boss_mat_name", ""))
-        self.assertIn("Passaporte da Gaiola", ellen.get("crown_mat_name", ""))
+        self.assertEqual(ellen["talent_tier4_name"], "Chip de Congelamento Especializado")
+        self.assertTrue(ellen["talent_tier4_icon"].startswith("https://"))
+        self.assertEqual(ellen["boss_mat_name"], "Dados de Dimensões Superiores: Obituário de Assassinato")
+        self.assertEqual(ellen["crown_mat_name"], "Passe de Gaiola de Hamster")
 
         miyabi = static_data_manager.get_character_profile("zzz", "miyabi")
-        self.assertIsNotNone(miyabi)
-        self.assertIn("Selo de Anomalia", miyabi.get("local_specialty_name", ""))
-
-        # Teste W-Engine profile
-        w_prof = static_data_manager.get_weapon_profile("zzz", "Deep Sea Visitor")
-        self.assertIsNotNone(w_prof)
-        self.assertTrue(len(w_prof.get("w_mat_tier4_name", "")) > 0)
-        self.assertTrue(w_prof.get("w_mat_tier4_icon", "").startswith("https://"))
+        self.assertEqual(miyabi["promotion_seal_name"], "Selo de Certificação de Controlador")
+        self.assertNotEqual(miyabi["boss_mat_name"], ellen["boss_mat_name"])
 
     def test_roster_path_and_weapon_enrichment(self):
         """Valida que get_roster enriquece path para HSR e weapon_type/path para Genshin."""

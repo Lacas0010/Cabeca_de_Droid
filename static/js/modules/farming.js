@@ -253,28 +253,6 @@ function formatFarmingDay(dayStr) {
     return dayMap[dayStr] || dayStr;
 }
 
-function formatFarmingNote(noteStr) {
-    if (!noteStr) return "";
-    const isEn = Boolean(window.isEn || (window.getCurrentLanguage && window.getCurrentLanguage() === 'en') || window.currentLang === 'en');
-    if (!isEn) return noteStr;
-    let s = String(noteStr);
-    return s.replace(/Reset Semanal do Notorious Hunt \(3x Caça aos Chefes de Dano\)\./gi, "Weekly Reset of Notorious Hunt (3x Boss Hunt).")
-            .replace(/Reset Semanal do Universo Simulado e Eco da Guerra \(3x recompensas\)\./gi, "Weekly Reset of Simulated Universe and Echo of War (3x rewards).")
-            .replace(/Calyx de Traço & Ascensão com drop normal\./gi, "Trace & Ascension Calyx with normal drop.")
-            .replace(/Calyx de Traço & Ascensão\./gi, "Trace & Ascension Calyx.")
-            .replace(/Foco recomendado:\s*Farm de Túnel de Relíquias\./gi, "Recommended focus: Relic Tunnel Farming.")
-            .replace(/Foco recomendado:\s*Ornamentos Planares \(Universo Divergente\/Simulado\)\./gi, "Recommended focus: Planar Ornaments (Divergent/Simulated Universe).")
-            .replace(/Farm livre de Relíquias e Materiais de Ascensão\./gi, "Free farming of Relics and Ascension Materials.")
-            .replace(/Preparação de Energia para o Reset de Segunda\./gi, "Stamina preparation for Monday Reset.")
-            .replace(/Foco recomendado:\s*HIA Club - Chips de Atributo de Especialidade\./gi, "Recommended focus: HIA Club - Specialty Attribute Chips.")
-            .replace(/Foco recomendado:\s*HIA Club - Certificados de Promoção\./gi, "Recommended focus: HIA Club - Promotion Seals.")
-            .replace(/Foco recomendado:\s*Drive Disc Tuning & Limpeza de Rótulo\./gi, "Recommended focus: Drive Disc Tuning & Label Cleanup.")
-            .replace(/HIA Club - Materiais de Agente\./gi, "HIA Club - Agent Materials.")
-            .replace(/Farm livre de Discos e Materiais na Cavidade Zero\./gi, "Free farming of Drive Discs and Hollow Zero Materials.")
-            .replace(/Preparação de Bateria para o Reset Semanal\./gi, "Battery preparation for Weekly Reset.")
-            .replace(/Todos os materiais abertos/gi, "All materials open");
-}
-
 // ==========================================================================
 // Módulo: farming.js
 // Cabeça de Droid - Vanilla ES6 Module
@@ -359,9 +337,8 @@ function formatFarmingNote(noteStr) {
                         </div>
                         <div class="farm-calendar-lines">
             `;
-            if (cal.talents) html += `<div><strong>${isEn ? "Talents / Mats:" : "Livros / Mat.:"}</strong> ${cal.talents.join(", ")}</div>`;
-            if (cal.weapons) html += `<div><strong>${isEn ? "Weapons / Asc.:" : "Armas / Elev.:"}</strong> ${cal.weapons.join(", ")}</div>`;
-            if (cal.note) html += `<div class="is-note"><strong>${isEn ? "Note:" : "Nota:"}</strong> ${escapeHtml(formatFarmingNote(cal.note))}</div>`;
+            if (cal.talents) html += `<div><strong>${isEn ? "Talents / Mats:" : "Livros / Mat.:"}</strong> ${escapeHtml(cal.talents.join(", "))}</div>`;
+            if (cal.weapons) html += `<div><strong>${isEn ? "Weapons / Asc.:" : "Armas / Elev.:"}</strong> ${escapeHtml(cal.weapons.join(", "))}</div>`;
             html += `</div></div></div>`;
 
             html += savedSelected?.includes("__none__")
@@ -404,7 +381,7 @@ function formatFarmingNote(noteStr) {
                 const priorityOf = (t) => {
                     const lacksLevel = t.level < t.max_level;
                     if (lacksLevel && t.farmable_today !== false) return 1;
-                    return lacksLevel || t.items_needed?.talents ? 2 : 3;
+                    return lacksLevel || t.items_needed?.talent_upgrade_details?.length ? 2 : 3;
                 };
                 [...displayTargets].sort((a, b) => priorityOf(a) - priorityOf(b)).forEach(t => {
                     const gradeColors = { SSS: "#F5B82E", SS: "#ec4899", S: "#22C55E", A: "#38BDF8", B: "#9BA1AE", C: "#68707E", D: "#EF4444" };
@@ -416,7 +393,7 @@ function formatFarmingNote(noteStr) {
                     const pLabel = isP1 ? "P1" : (isP2 ? "P2" : "P3");
                     const pCls = isP1 ? "is-p1" : (isP2 ? "is-p2" : "is-p3");
                     const pStampCls = isP1 ? "is-gold-solid" : (isP2 ? "is-green" : "is-cyan");
-                    const estEnergy = isP1 ? (gameId === "zzz" ? 180 : 160) : (isP2 ? (gameId === "zzz" ? 120 : 80) : 40);
+                    const estEnergy = t.energy_needed || 0;
                     const energyIconHtml = typeof window.renderResourceIcon === "function" ? window.renderResourceIcon(gameId, "energy", { size: 14 }) : `<i class="fa-solid fa-bolt"></i>`;
 
                     html += `
@@ -425,7 +402,7 @@ function formatFarmingNote(noteStr) {
                             <div class="farm-op-side">
                                 <span class="rpg-stamp farm-op-prio ${pStampCls}"><span>${escapeHtml(pLabel)}</span></span>
                                 ${t.icon ? `<img src="${escapeHtml(t.icon)}" class="farm-op-avatar" width="48" height="48" loading="lazy" decoding="async" style="border-color: ${elemColor};" alt="${escapeHtml(t.name)}">` : ''}
-                                <span class="farm-op-energy" title="${isEn ? "Estimated energy cost" : "Custo estimado de energia"}">${energyIconHtml}<span>~${estEnergy}</span></span>
+                                <span class="farm-op-energy" title="${isEn ? "Estimated energy to cap level and skills, using average drops" : "Energia estimada até o teto de nível e habilidades, pelo drop médio"}">${estEnergy ? `${energyIconHtml}<span>~${estEnergy}</span>` : ""}</span>
                             </div>
                             <div class="farm-op-main">
                                 <div class="farm-op-head">
@@ -450,192 +427,35 @@ function formatFarmingNote(noteStr) {
                     `;
 
                     const gameIdStr = (t.game_id || gameId || "genshin").toLowerCase().trim();
-                    const ic = (t.items_needed && t.items_needed.icons) || {};
-
-                    const defaultTermsByGame = isEn ? {
-                        genshin: {
-                            currency_name: "Mora",
-                            xp_book_name: "Hero's Wit",
-                            talent_category: "Talents",
-                            green_book: "Teachings (2★)",
-                            blue_book: "Guide (3★)",
-                            purple_book: "Philosophies (4★)",
-                            enemy_t1: "Common Enemy Drop (1★)",
-                            enemy_t2: "Uncommon Enemy Drop (2★)",
-                            enemy_t3: "Rare Enemy Drop (3★)",
-                            boss_mat: "Field Boss Material",
-                            weekly_boss_mat: "Weekly Boss Material",
-                            crown_mat: "Crown of Insight",
-                            ore_name: "Mystic Enhancement Ore",
-                            w_mat_green: "Weapon Domain Mat. (2★)",
-                            w_mat_blue: "Weapon Domain Mat. (3★)",
-                            w_mat_purple: "Weapon Domain Mat. (4★)",
-                            w_mat_gold: "Weapon Domain Mat. (5★)"
-                        },
-                        hsr: {
-                            currency_name: "Credits",
-                            xp_book_name: "Traveler's Guide",
-                            talent_category: "Traces",
-                            green_book: "Trace Material (2★)",
-                            blue_book: "Trace Material (3★)",
-                            purple_book: "Trace Material (4★)",
-                            enemy_t1: "Enemy Component (1★)",
-                            enemy_t2: "Enemy Core (2★)",
-                            enemy_t3: "Enemy Essence (3★)",
-                            boss_mat: "Stagnant Shadow Material",
-                            weekly_boss_mat: "Echo of War Material",
-                            crown_mat: "Tracks of Destiny",
-                            ore_name: "Refined Aether",
-                            w_mat_green: "Light Cone Material (2★)",
-                            w_mat_blue: "Light Cone Material (3★)",
-                            w_mat_purple: "Light Cone Material (4★)",
-                            w_mat_gold: "Light Cone Material (5★)"
-                        },
-                        zzz: {
-                            currency_name: "Dennys",
-                            xp_book_name: "Official Investigator Log",
-                            talent_category: "Skills",
-                            green_book: "Basic Skill Chip (2★)",
-                            blue_book: "Advanced Skill Chip (3★)",
-                            purple_book: "Specialized Skill Chip (4★)",
-                            enemy_t1: "Basic Certification Seal (1★)",
-                            enemy_t2: "Advanced Certification Seal (2★)",
-                            enemy_t3: "Specialized Certification Seal (3★)",
-                            boss_mat: "Higher Dimensional Data",
-                            weekly_boss_mat: "Notorious Hunt Material",
-                            crown_mat: "Hamster Cage Pass",
-                            ore_name: "W-Engine Power Supply",
-                            w_mat_green: "Basic W-Engine Component (2★)",
-                            w_mat_blue: "Advanced W-Engine Component (3★)",
-                            w_mat_purple: "Specialized Component (4★)",
-                            w_mat_gold: "Master Component (5★)"
-                        }
-                    } : {
-                        genshin: {
-                            currency_name: "Mora",
-                            xp_book_name: "EXP do Herói",
-                            talent_category: "Talentos",
-                            green_book: "Ensinamentos (2★)",
-                            blue_book: "Guia (3★)",
-                            purple_book: "Filosofias (4★)",
-                            enemy_t1: "Drop Inimigo Comum (1★)",
-                            enemy_t2: "Drop Inimigo Incomum (2★)",
-                            enemy_t3: "Drop Inimigo Raro (3★)",
-                            boss_mat: "Material de Chefe de Campo",
-                            weekly_boss_mat: "Material de Chefe Semanal",
-                            crown_mat: "Coroa da Sabedoria",
-                            ore_name: "Minério de Amplificação Místico",
-                            w_mat_green: "Material de Domínio de Arma (2★)",
-                            w_mat_blue: "Material de Domínio de Arma (3★)",
-                            w_mat_purple: "Material de Domínio de Arma (4★)",
-                            w_mat_gold: "Material de Domínio de Arma (5★)"
-                        },
-                        hsr: {
-                            currency_name: "Créditos",
-                            xp_book_name: "Guia do Mochileiro",
-                            talent_category: "Rastros",
-                            green_book: "Esboço / Mat. de Traço (2★)",
-                            blue_book: "Dinâmica / Mat. de Traço (3★)",
-                            purple_book: "Conhecimento / Mat. de Traço (4★)",
-                            enemy_t1: "Componente de Inimigo (1★)",
-                            enemy_t2: "Núcleo de Inimigo (2★)",
-                            enemy_t3: "Essência de Inimigo (3★)",
-                            boss_mat: "Material de Sombra Estagnada",
-                            weekly_boss_mat: "Material do Eco da Guerra",
-                            crown_mat: "Rastro do Destino",
-                            ore_name: "Éter Refinado",
-                            w_mat_green: "Componente de Cone de Luz (2★)",
-                            w_mat_blue: "Módulo de Cone de Luz (3★)",
-                            w_mat_purple: "Núcleo de Cone de Luz (4★)",
-                            w_mat_gold: "Matriz de Cone de Luz (5★)"
-                        },
-                        zzz: {
-                            currency_name: "Dennys",
-                            xp_book_name: "Registro Oficial de Investigador",
-                            talent_category: "Habilidades",
-                            green_book: "Chip Básico de Habilidade (2★)",
-                            blue_book: "Chip Avançado de Habilidade (3★)",
-                            purple_book: "Chip Especializado de Habilidade (4★)",
-                            enemy_t1: "Sinalizador Básico (1★)",
-                            enemy_t2: "Sinalizador Avançado (2★)",
-                            enemy_t3: "Sinalizador Especializado (3★)",
-                            boss_mat: "Dado de Alta Dimensão",
-                            weekly_boss_mat: "Material de Caça Notória",
-                            crown_mat: "Passaporte da Gaiola de Hamster",
-                            ore_name: "Fonte de Alimentação de W-Engine",
-                            w_mat_green: "Componente Básico de W-Engine (2★)",
-                            w_mat_blue: "Componente Avançado de W-Engine (3★)",
-                            w_mat_purple: "Componente Especializado (4★)",
-                            w_mat_gold: "Componente Mestre (5★)"
-                        }
-                    };
-
-                    const terms = Object.assign({}, defaultTermsByGame[gameIdStr] || defaultTermsByGame.genshin, (t.items_needed && t.items_needed.terms) || {});
-
-                    const defaultIconsByGame = {
-                        genshin: {
-                            mora: "https://enka.network/ui/UI_ItemIcon_202.png",
-                            xp: "https://enka.network/ui/UI_ItemIcon_104003.png",
-                            talent_book: "https://enka.network/ui/UI_ItemIcon_104303.png",
-                            boss: "https://enka.network/ui/UI_ItemIcon_113001.png",
-                            weekly_boss: "https://enka.network/ui/UI_ItemIcon_113021.png",
-                            crown: "https://enka.network/ui/UI_ItemIcon_104319.png",
-                            weapon_ore: "https://enka.network/ui/UI_ItemIcon_104013.png"
-                        },
-                        hsr: {
-                            mora: "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/2.png",
-                            xp: "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/22.png",
-                            talent_book: "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-                            boss: "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
-                            weekly_boss: "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
-                            crown: "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/11.png",
-                            weapon_ore: "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/102.png"
-                        },
-                        zzz: {
-                            mora: "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/4fde02b5f3a4c790dcbef6c74cb4fabf.png",
-                            xp: "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/55c259888e808554c02a3161944d7868.png",
-                            talent_book: "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/ba07d11da190b24386fca2f75b4581a0.png",
-                            boss: "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/e1c89620556d60ab11c7b143162d0f4a.png",
-                            weekly_boss: "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/2196659ee41fc22d1533519c53644f37.png",
-                            crown: "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/faeebca44b20e03ee23b610c4f8ea03d.png",
-                            weapon_ore: "https://act-webstatic.hoyoverse.com/darkmatter/nap/prod_gf_cn/item_icon_u8d5de/4f1444b51f52e8e0ad4a8dc13432b04f.png"
-                        }
-                    };
-
-                    const finalIcons = Object.assign({}, defaultIconsByGame[gameIdStr] || defaultIconsByGame.genshin, ic);
-
-                    const moraIcon = `<img src="${escapeHtml(finalIcons.mora)}" width="18" height="18" loading="lazy" decoding="async" style="width:18px; height:18px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=' ';">`;
-                    const xpIcon = `<img src="${escapeHtml(finalIcons.xp)}" width="18" height="18" loading="lazy" decoding="async" style="width:18px; height:18px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=' ';">`;
-                    const talentIcon = `<img src="${escapeHtml(finalIcons.talent_book)}" width="18" height="18" loading="lazy" decoding="async" style="width:18px; height:18px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=' ';">`;
-                    const bossIcon = `<img src="${escapeHtml(finalIcons.boss)}" width="18" height="18" loading="lazy" decoding="async" style="width:18px; height:18px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=' ';">`;
-
-                    // Helper para renderizar ícone com fallback seguro
-                    const makeMatIcon = (src, fallbackSrc, size = 18) => {
-                        const effectiveSrc = src || fallbackSrc;
-                        return `<img src="${escapeHtml(effectiveSrc)}" width="${size}" height="${size}" loading="lazy" decoding="async" style="width:${size}px; height:${size}px; vertical-align:middle; margin-right:4px; object-fit:contain; border-radius:0;" onerror="this.onerror=null; this.src='${fallbackSrc}';">`;
-                    };
+                    const terms = t.items_needed?.terms || {};
+                    const matIcon = (src, size = 18) => src
+                        ? `<img src="${escapeHtml(src)}" width="${size}" height="${size}" class="farm-mat-icon" loading="lazy" decoding="async" alt="" onerror="this.remove()">`
+                        : "";
+                    const matChip = (m) => `<span class="farm-mat">${matIcon(m.icon)}<b>${m.count}×</b> ${escapeHtml(isEn ? m.name_en : m.name)}</span>`;
+                    const coinChip = (amount) => amount > 0
+                        ? `<span class="farm-mat">${matIcon(terms.currency_icon)}<b>${amount.toLocaleString()}</b> ${escapeHtml(terms.currency_name || "")}</span>`
+                        : "";
+                    const unknownChip = `<span class="farm-mat is-unknown">${_say("Material não identificado", "Unidentified material")}</span>`;
+                    // Quem está no teto da fase pode já ter ascendido: o HoYoLAB não informa
+                    const unsureNote = (block) => block.unsure_materials?.length
+                        ? `<div class="farm-mat-note">${_say(`Só se ainda não ascendeu no Nv. ${block.unsure_level ?? block.current_level}:`, `Only if not yet ascended at Lv. ${block.unsure_level ?? block.current_level}:`)} ${block.unsure_materials.map(matChip).join("")}</div>`
+                        : "";
 
                     // 1. Ascensão de Personagem
-                    if (t.items_needed && t.items_needed.ascension) {
+                    if (t.items_needed?.ascension) {
                         const asc = t.items_needed.ascension;
-                        const bIconHtml = makeMatIcon(asc.boss_item_icon, finalIcons.boss);
-                        const specIconHtml = makeMatIcon(asc.specialty_icon, finalIcons.boss);
                         html += `
-                            <div style="background:#0D0E11; padding:10px 12px; border:1px solid #2B303B; border-radius:0; border-left:3px solid #ef4444;">
-                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
-                                    <strong style="color:#f87171; display:flex; align-items:center; gap:6px; font-size:var(--fs-body);">
-                                         ${isEn ? "Level Up & Character Ascension" : "Elevação de Nível & Ascensão do Personagem"} (${isEn ? "Lv." : "Nv."} ${t.level} ➔ ${isEn ? "Lv." : "Nv."} ${t.max_level})
-                                    </strong>
-                                    <span style="font-size:var(--fs-label); padding:2px 8px; border-radius:0; background:#14161A; border:1px solid rgba(34,197,94,0.45); color:#34d399; font-weight:700;">
-                                        <i class="fa-solid fa-earth-americas"></i> ${isEn ? "Open Today (Field Boss & Specialties 24/7)" : "Aberto Hoje (Chefe de Campo & Especialidades 24/7)"}
-                                    </span>
+                            <div class="farm-cost-block is-ascension">
+                                <div class="farm-cost-head">
+                                    <strong>${isEn ? "Level & Ascension" : "Nível e Ascensão"} (${isEn ? "Lv." : "Nv."} ${t.level} ➔ ${t.max_level})</strong>
                                 </div>
-                                <div style="color:#cbd5e1; line-height:1.6; font-size:var(--fs-body); display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:6px;">
-                                    <div>${xpIcon} <strong>${escapeHtml(terms.xp_book_name)}:</strong> ${asc.xp_needed.toLocaleString()} EXP (~${asc.xp_books_purple} ${isEn ? "Purples" : "un. Roxos"})</div>
-                                    <div>${moraIcon} <strong>${escapeHtml(terms.currency_name)}:</strong> ${asc.currency_needed.toLocaleString()}</div>
-                                    ${asc.boss_items_needed > 0 ? `<div>${bIconHtml} <strong>${escapeHtml(asc.boss_item_name || terms.boss_mat)}:</strong> ${asc.boss_items_needed} ${isEn ? "pcs." : "un."}</div>` : ''}
-                                    ${asc.local_specialty ? `<div>${specIconHtml} <strong>${asc.local_specialty}:</strong> ${isEn ? "Local Specialty" : "Especialidade Local"}</div>` : ''}
+                                <div class="farm-mats">
+                                    <span class="farm-mat">${matIcon(terms.xp_book_icon)}<b>${asc.xp_books_purple}×</b> ${escapeHtml(terms.xp_book_name || "")} · ${asc.xp_needed.toLocaleString()} EXP</span>
+                                    ${coinChip(asc.currency_needed)}
+                                    ${asc.materials.map(matChip).join("")}
+                                    ${asc.materials_known ? "" : unknownChip}
                                 </div>
+                                ${unsureNote(asc)}
                             </div>
                         `;
                     }
@@ -658,17 +478,7 @@ function formatFarmingNote(noteStr) {
                                 <div style="display:flex; flex-direction:column; gap:6px;">
                         `;
                         t.items_needed.talent_upgrade_details.forEach(td => {
-                            let matsList = [];
-                            if (td.green_books > 0) matsList.push(`${makeMatIcon(td.green_book_icon, finalIcons.talent_book)} ${td.green_books}x ${escapeHtml(td.green_book_name || terms.green_book)}`);
-                            if (td.blue_books > 0) matsList.push(`${makeMatIcon(td.blue_book_icon, finalIcons.talent_book)} ${td.blue_books}x ${escapeHtml(td.blue_book_name || terms.blue_book)}`);
-                            if (td.purple_books > 0) matsList.push(`${makeMatIcon(td.purple_book_icon, finalIcons.talent_book)} ${td.purple_books}x ${escapeHtml(td.purple_book_name || terms.purple_book)}`);
-                            if (td.enemy_tier1 > 0) matsList.push(`${makeMatIcon(td.enemy_t1_icon, finalIcons.boss)} ${td.enemy_tier1}x ${escapeHtml(td.enemy_t1_name || terms.enemy_t1 || 'Drop Inimigo (1★)')}`);
-                            if (td.enemy_tier2 > 0) matsList.push(`${makeMatIcon(td.enemy_t2_icon, finalIcons.boss)} ${td.enemy_tier2}x ${escapeHtml(td.enemy_t2_name || terms.enemy_t2 || 'Drop Inimigo (2★)')}`);
-                            if (td.enemy_tier3 > 0) matsList.push(`${makeMatIcon(td.enemy_t3_icon, finalIcons.boss)} ${td.enemy_tier3}x ${escapeHtml(td.enemy_t3_name || terms.enemy_t3 || 'Drop Inimigo (3★)')}`);
-                            if (td.weekly_boss_mats > 0) matsList.push(`${makeMatIcon(td.weekly_boss_mat_icon, finalIcons.weekly_boss)} ${td.weekly_boss_mats}x ${escapeHtml(td.weekly_boss_mat_name || terms.weekly_boss_mat)}`);
-                            if (td.crowns_needed > 0) matsList.push(`${makeMatIcon(td.crown_icon, finalIcons.crown)} ${td.crowns_needed}x ${escapeHtml(td.crown_mat_name || terms.crown_mat)}`);
-
-                            const skillIconHtml = td.skill_icon ? `<img src="${escapeHtml(td.skill_icon)}" width="20" height="20" loading="lazy" decoding="async" style="width:20px; height:20px; vertical-align:middle; margin-right:6px; object-fit:contain; border-radius:0; background:#14161A; border:1px solid #2B303B; padding:2px;">` : talentIcon;
+                            const skillIconHtml = td.skill_icon ? `<img src="${escapeHtml(td.skill_icon)}" width="20" height="20" loading="lazy" decoding="async" style="width:20px; height:20px; vertical-align:middle; margin-right:6px; object-fit:contain; border-radius:0; background:#14161A; border:1px solid #2B303B; padding:2px;">` : "";
 
                             html += `
                                 <div style="background:#14161A; padding:8px 12px; border-radius:0; border:1px solid #2B303B;">
@@ -679,8 +489,9 @@ function formatFarmingNote(noteStr) {
                                         </span>
                                     </div>
                                     <div style="font-size:var(--fs-label); color:#cbd5e1; margin-top:5px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-                                        <span>${moraIcon} <strong>${escapeHtml(terms.currency_name)}:</strong> ${td.currency_needed.toLocaleString()}</span>
-                                        ${matsList.length > 0 ? `<span style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">${matsList.join(" • ")}</span>` : ''}
+                                        ${coinChip(td.currency_needed)}
+                                        ${td.materials.map(matChip).join("")}
+                                        ${td.materials_known ? "" : unknownChip}
                                     </div>
                                 </div>
                             `;
@@ -696,25 +507,18 @@ function formatFarmingNote(noteStr) {
                         const wd = t.items_needed.weapon_upgrade_details;
                         const wIconImg = wd.weapon_icon ? `<img src="${escapeHtml(wd.weapon_icon)}" width="24" height="24" loading="lazy" decoding="async" style="width:24px; height:24px; object-fit:contain; background:#14161A; border-radius:0; padding:2px; border:1px solid #2B303B;">` : '';
 
-                        let wMats = [];
-                        if (wd.ores_needed > 0) wMats.push(`<div>${makeMatIcon(wd.ore_icon, finalIcons.weapon_ore)} <strong>${escapeHtml(wd.ore_name || terms.ore_name)}:</strong> ~${wd.ores_needed} un.</div>`);
-                        if (wd.w_mat_green > 0) wMats.push(`<div>${makeMatIcon(wd.w_mat_green_icon, finalIcons.weapon_mat)} <strong>${escapeHtml(wd.w_mat_green_name || terms.w_mat_green || (isEn ? 'Weapon Domain Mat. (2★)' : 'Mat. Domínio Arma (2★)'))}:</strong> ${wd.w_mat_green} un.</div>`);
-                        if (wd.w_mat_blue > 0) wMats.push(`<div>${makeMatIcon(wd.w_mat_blue_icon, finalIcons.weapon_mat)} <strong>${escapeHtml(wd.w_mat_blue_name || terms.w_mat_blue || (isEn ? 'Weapon Domain Mat. (3★)' : 'Mat. Domínio Arma (3★)'))}:</strong> ${wd.w_mat_blue} un.</div>`);
-                        if (wd.w_mat_purple > 0) wMats.push(`<div>${makeMatIcon(wd.w_mat_purple_icon, finalIcons.weapon_mat)} <strong>${escapeHtml(wd.w_mat_purple_name || terms.w_mat_purple || (isEn ? 'Weapon Domain Mat. (4★)' : 'Mat. Domínio Arma (4★)'))}:</strong> ${wd.w_mat_purple} un.</div>`);
-                        if (wd.w_mat_gold > 0) wMats.push(`<div>${makeMatIcon(wd.w_mat_gold_icon, finalIcons.weapon_mat)} <strong>${escapeHtml(wd.w_mat_gold_name || terms.w_mat_gold || (isEn ? 'Weapon Domain Mat. (5★)' : 'Mat. Domínio Arma (5★)'))}:</strong> ${wd.w_mat_gold} un.</div>`);
-                        if (wd.w_enemy_t1 > 0) wMats.push(`<div>${makeMatIcon(wd.w_enemy_t1_icon, finalIcons.boss)} <strong>${escapeHtml(wd.w_enemy_t1_name || terms.enemy_t1 || 'Drop Inimigo (1★)')}:</strong> ${wd.w_enemy_t1} un.</div>`);
-                        if (wd.w_enemy_t2 > 0) wMats.push(`<div>${makeMatIcon(wd.w_enemy_t2_icon, finalIcons.boss)} <strong>${escapeHtml(wd.w_enemy_t2_name || terms.enemy_t2 || 'Drop Inimigo (2★)')}:</strong> ${wd.w_enemy_t2} un.</div>`);
-                        if (wd.w_enemy_t3 > 0) wMats.push(`<div>${makeMatIcon(wd.w_enemy_t3_icon, finalIcons.boss)} <strong>${escapeHtml(wd.w_enemy_t3_name || terms.enemy_t3 || 'Drop Inimigo (3★)')}:</strong> ${wd.w_enemy_t3} un.</div>`);
-                        if (wd.currency_needed > 0) wMats.push(`<div>${moraIcon} <strong>${escapeHtml(terms.currency_name)}:</strong> ${wd.currency_needed.toLocaleString()}</div>`);
-
                         html += `
                             <div style="background:#0D0E11; padding:10px 12px; border:1px solid #2B303B; border-radius:0; border-left:3px solid #22C55E;">
                                 <strong style="color:#4ADE80; display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:var(--fs-body);">
                                     ${wIconImg} ${isEn ? "Equipped Weapon Ascension" : "Elevação da Arma Equipada"} (${escapeHtml(wd.weapon_name)}) - ${isEn ? "Lv." : "Nv."} ${wd.current_level} ➔ ${isEn ? "Lv." : "Nv."} ${wd.target_level}
                                 </strong>
-                                <div style="color:#cbd5e1; line-height:1.6; font-size:var(--fs-body); display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:6px;">
-                                    ${wMats.join("")}
+                                <div class="farm-mats">
+                                    ${wd.ores_needed > 0 ? `<span class="farm-mat">${matIcon(wd.ore_icon)}<b>${wd.ores_needed}×</b> ${escapeHtml(wd.ore_name)}</span>` : ""}
+                                    ${coinChip(wd.currency_needed)}
+                                    ${wd.materials.map(matChip).join("")}
+                                    ${wd.materials_known ? "" : unknownChip}
                                 </div>
+                                ${unsureNote(wd)}
                             </div>
                         `;
                     }

@@ -115,12 +115,14 @@ def build_domain_plan(game_id: str, targets: List[Dict[str, Any]], lang: str = "
             # O chip do ZZZ depende do elemento, não da especialidade: um local só para todos
             title = place.split(" (")[0] if game_id == "zzz" else place
             open_today = bool(target.get("farmable_today", True))
-            add("talent", title, material, key, cfg["talent_run_cost"], target, open_today)
+            if key:  # material não identificado fica fora do plano de energia
+                add("talent", title, material, key, cfg["talent_run_cost"], target, open_today)
         if target.get("level", 1) < target.get("max_level", cfg["max_level"]):
-            boss = key = profile.get("boss_mat") or profile.get("stagnant_shadow_mat") or profile.get("core_skill_mat") or ""
+            boss = key = (profile.get("promotion_seal_name") if game_id == "zzz" else profile.get("boss_mat")) or ""
             if is_en and boss:
-                boss = material_en(game_id, boss, profile.get("boss_mat_icon") or profile.get("boss_icon", ""), "")
-            add("boss", "Ascension Boss" if is_en else "Chefe de Ascensão", boss, key, cfg["boss_run_cost"], target)
+                boss = material_en(game_id, boss, profile.get("boss_mat_icon", ""), "")
+            if key:
+                add("boss", "Ascension Boss" if is_en else "Chefe de Ascensão", boss, key, cfg["boss_run_cost"], target)
         elif str(target.get("grade") or "").upper() in ("A", "B", "C", "D"):
             add(
                 "relic",
