@@ -3195,7 +3195,7 @@ function animateWishCSS(gameId, maxRarity, onComplete) {
         modal.style.display = "flex";
         modal.style.opacity = "1";
         modal.style.visibility = "visible";
-        modal.style.zIndex = "999999";
+        modal.style.zIndex = "var(--z-wish)";
     }
 
     if (revealContainer) revealContainer.style.display = "none";

@@ -333,13 +333,26 @@ const clearTransient = () => {
   for (const L of layers) L.live = L.live.filter((p) => p.life === Infinity);
 };
 
+// Partículas e traços seguem o acento do jogo ativo (html[data-active-game] em css/rpg_revamp.css).
+const syncPalette = () => {
+  const cs = getComputedStyle(document.documentElement);
+  const accent = cs.getPropertyValue('--game-accent').trim();
+  if (!/^#[0-9a-f]{6}$/i.test(accent)) return;
+  const mix = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(lerp(parseInt(hex.slice(i, i + 2), 16), 255, k)).toString(16).padStart(2, '0')).join('');
+  const ink = cs.getPropertyValue('--rpg-bg').trim() || '#0D0E11';
+  P.accent = accent; P.shade = mix(accent, 0.55); P.ink = ink; P.sfx = [ink, '#ffffff'];
+  P.line = cs.getPropertyValue('--game-accent-strong').trim() || accent;
+};
+syncPalette();
+new MutationObserver(syncPalette).observe(document.documentElement, { attributes: true, attributeFilter: ['data-active-game'] });
+
 const api = window.SakugaFX = {
   version: 1, paused: false,
   get P() { return P; }, get calm() { return isCalmMode(); }, set calm(v) { calm = !!v; }, get now() { return now; },
   TAU, clamp, lerp, rnd, Spring,
   advance, later, persist, blob, shape, get g() { return g; },
   puff, burst, shards, ring, splash, slash, lines, ticks, donut, wob, kira, sfx, hollow, dotted,
-  at, esc, squashy, Base, define, isOccluded, clearTransient,
+  at, esc, squashy, Base, define, isOccluded, clearTransient, syncPalette,
 };
 })();
 // <<< sakuga core

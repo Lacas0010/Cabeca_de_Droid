@@ -755,7 +755,7 @@ async function generateBuildCardCanvas(char, gameId) {
         const affImg = (await loadImage(affIconUrl)) || (await loadImage(defaultElemIcon));
         const affBoxY = rkBoxY + rkNodeH + 10;
         const affBoxH = 30;
-        drawRoundedRect(rkBoxX - 4, affBoxY, rkTotalW + 8, affBoxH, 6, "#1E2127", "rgba(56, 189, 248, 0.45)", 1);
+        drawRoundedRect(rkBoxX - 4, affBoxY, rkTotalW + 8, affBoxH, 6, "#1B1E24", "rgba(56, 189, 248, 0.45)", 1);
         if (affImg) {
             ctx.save();
             ctx.drawImage(affImg, rkBoxX + 4, affBoxY + 4, 22, 22);
@@ -956,7 +956,7 @@ async function generateBuildCardCanvas(char, gameId) {
         const weaponImg = (await loadImage(weapon.icon)) || (await loadImage(weaponUrl));
 
         if (weaponImg) {
-            drawRoundedRect(wx + 8, wy + 8, 40, 40, 4, "#16181C", "#2A2E37", 1);
+            drawRoundedRect(wx + 8, wy + 8, 40, 40, 4, "#14161A", "#2B303B", 1);
             ctx.drawImage(weaponImg, wx + 10, wy + 10, 36, 36);
         }
         const textX = weaponImg ? wx + 54 : wx + 12;
@@ -1090,8 +1090,8 @@ async function generateBuildCardCanvas(char, gameId) {
 
                 if (cleanSub) {
                     const isPriority = cleanSub.includes("CRIT") || cleanSub.includes("Recarga") || cleanSub.includes("ATQ") || cleanSub.includes("Quebra");
-                    const pillBg = isPriority ? "#262A33" : "#1E2127";
-                    const pillBorder = isPriority ? "rgba(255, 255, 255, 0.14)" : "#2A2E37";
+                    const pillBg = isPriority ? "#242832" : "#1B1E24";
+                    const pillBorder = isPriority ? "rgba(255, 255, 255, 0.14)" : "#2B303B";
 
                     drawChamferRect(px, py, pillW, pillH, 4, pillBg, pillBorder, 1);
 
@@ -1278,10 +1278,10 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
     canvas.height = height;
     const ctx = canvas.getContext("2d");
 
-    ctx.fillStyle = "#0F1012";
+    ctx.fillStyle = "#0D0E11";
     ctx.fillRect(0, 0, width, height);
 
-    drawRoundedRect(ctx, 10, 10, width - 20, height - 20, 8, "transparent", "#2A2E37", 1);
+    drawRoundedRect(ctx, 10, 10, width - 20, height - 20, 8, "transparent", "#2B303B", 1);
 
     let titleX = 30;
     if (logoImg) {
@@ -1313,7 +1313,7 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
     const kpiY = 28;
     kpis.forEach((kpi, idx) => {
         const kpiX = width - 30 - (3 - idx) * (kpiW + 10);
-        drawRoundedRect(ctx, kpiX, kpiY, kpiW, kpiH, 6, "#16181C", "#2A2E37", 1);
+        drawRoundedRect(ctx, kpiX, kpiY, kpiW, kpiH, 6, "#14161A", "#2B303B", 1);
 
         ctx.font = "bold 9px 'Inter', sans-serif";
         ctx.fillStyle = "#9BA1AE";
@@ -1326,7 +1326,7 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
         ctx.textAlign = "left";
     });
 
-    ctx.strokeStyle = "#2A2E37";
+    ctx.strokeStyle = "#2B303B";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(30, 122);
@@ -1340,7 +1340,7 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
         const color = tierColors[tier] || "#9BA1AE";
         const rowH = tierRowHeights[tier];
 
-        drawRoundedRect(ctx, 30, currentY, width - 60, rowH, 8, "#16181C", "#2A2E37", 1);
+        drawRoundedRect(ctx, 30, currentY, width - 60, rowH, 8, "#14161A", "#2B303B", 1);
 
         const badgeW = 58;
         const badgeH = rowH - 16;
@@ -1350,7 +1350,7 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
         drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 6, color, "transparent", 0);
 
         ctx.font = "bold 22px 'Inter', sans-serif";
-        ctx.fillStyle = "#0F1012";
+        ctx.fillStyle = "#0D0E11";
         ctx.textAlign = "center";
         ctx.fillText(tier, badgeX + badgeW / 2, badgeY + badgeH / 2 + 7);
         ctx.textAlign = "left";
@@ -1369,7 +1369,7 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
                 const cx = charStartX + col * (charW + 10);
                 const cy = currentY + 9 + row * (charH + 8);
 
-                drawRoundedRect(ctx, cx, cy, charW, charH, 6, "#1E2127", "#2A2E37", 1);
+                drawRoundedRect(ctx, cx, cy, charW, charH, 6, "#1B1E24", "#2B303B", 1);
 
                 const avatarSize = 42;
                 const avatarX = cx + 8;
@@ -1405,7 +1405,7 @@ window.generateTierListCardCanvas = async (gameId, auditData) => {
 
                 const gradeStr = c.grade || "D";
                 const gradeBadgeX = textX + ctx.measureText(scoreStr).width + 6;
-                drawRoundedRect(ctx, gradeBadgeX, cy + 30, 30, 16, 4, "#262A33", "#2A2E37", 1);
+                drawRoundedRect(ctx, gradeBadgeX, cy + 30, 30, 16, 4, "#242832", "#2B303B", 1);
                 ctx.font = "bold 10px 'Inter', sans-serif";
                 ctx.fillStyle = "#F2F4F8";
                 ctx.textAlign = "center";

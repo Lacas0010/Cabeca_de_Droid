@@ -195,8 +195,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
 
-        self.assertIn("css/rpg_motion.css?v=2.4", html)
-        self.assertIn("css/rpg_revamp.css?v=5.3", html)
+        self.assertIn("css/rpg_motion.css?v=2.5", html)
+        self.assertIn("css/rpg_revamp.css?v=5.4", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")

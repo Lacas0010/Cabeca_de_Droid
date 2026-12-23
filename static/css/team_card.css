@@ -14,8 +14,8 @@
 }
 
 .team-builder-header {
-    background: var(--rpg-surface, #16181C);
-    border: 1px solid var(--rpg-border, #2A2E37);
+    background: var(--rpg-surface, var(--rpg-surface));
+    border: 1px solid var(--rpg-border, var(--rpg-border));
     border-top: 2px solid var(--game-accent, #38D6FF);
     border-radius: 0;
     clip-path: var(--rpg-cut-md, polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)));
@@ -94,8 +94,8 @@
 }
 
 .team-name-input {
-    background: var(--rpg-surface-2, #1E2127);
-    border: 1px solid var(--rpg-border, #2A2E37);
+    background: var(--rpg-surface-2, var(--rpg-surface-2));
+    border: 1px solid var(--rpg-border, var(--rpg-border));
     border-radius: 0;
     padding: 8px 14px;
     color: var(--text-primary, #F2F4F8);
@@ -110,15 +110,15 @@
 
 .team-name-input:focus {
     border-color: var(--border-strong, rgba(255, 255, 255, 0.18));
-    background: var(--surface-elevated, #262A33);
+    background: var(--surface-elevated, var(--rpg-surface-3));
 }
 
 .team-selection-counter {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: var(--rpg-surface-2, #1E2127);
-    border: 1px solid var(--rpg-border, #2A2E37);
+    background: var(--rpg-surface-2, var(--rpg-surface-2));
+    border: 1px solid var(--rpg-border, var(--rpg-border));
     border-left: 3px solid var(--game-accent, #38D6FF);
     padding: 5px 12px;
     border-radius: 0;
@@ -140,8 +140,8 @@
 
 /* --- Grade de Seleção de Personagens Obtidos --- */
 .team-roster-selector-card {
-    background: var(--rpg-surface, #16181C);
-    border: 1px solid var(--rpg-border, #2A2E37);
+    background: var(--rpg-surface, var(--rpg-surface));
+    border: 1px solid var(--rpg-border, var(--rpg-border));
     border-left: 3px solid var(--game-accent, #38D6FF);
     border-radius: 0;
     clip-path: var(--rpg-cut-md, polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)));
@@ -164,8 +164,8 @@
 }
 
 .selector-search-input {
-    background: var(--surface-inset, #1E2127);
-    border: 1px solid var(--border-subtle, #2A2E37);
+    background: var(--surface-inset, var(--rpg-surface-2));
+    border: 1px solid var(--border-subtle, var(--rpg-border));
     border-radius: var(--radius-control, 4px);
     padding: 5px 12px;
     color: var(--text-primary, #F2F4F8);
@@ -195,8 +195,8 @@
 .team-picker-item {
     width: 76px;
     flex-shrink: 0;
-    background: var(--rpg-surface-2, #1E2127);
-    border: 1px solid var(--rpg-border, #2A2E37);
+    background: var(--rpg-surface-2, var(--rpg-surface-2));
+    border: 1px solid var(--rpg-border, var(--rpg-border));
     border-radius: 0;
     clip-path: var(--chamfer-sm, polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)));
     padding: 6px;
@@ -211,7 +211,7 @@
 }
 
 .team-picker-item:hover {
-    background: var(--surface-elevated, #262A33);
+    background: var(--surface-elevated, var(--rpg-surface-3));
     transform: translateY(-2px);
     border-color: var(--border-strong, rgba(255, 255, 255, 0.18));
 }
@@ -226,7 +226,7 @@
     width: 50px;
     height: 50px;
     border-radius: 0;
-    background: var(--surface-canvas, #0F1012);
+    background: var(--surface-canvas, var(--rpg-bg));
     overflow: hidden;
     position: relative;
     border: 1.5px solid #68707E;
@@ -265,7 +265,7 @@
     width: 20px;
     height: 20px;
     background: linear-gradient(135deg, #E9A13B, #d97706);
-    color: #0F1012;
+    color: #0D0E11;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -320,7 +320,7 @@
     top: 6px;
     left: 6px;
     background: var(--rarity-5, #EAB308);
-    color: #0F1012;
+    color: #0D0E11;
     font-family: var(--font-ui, 'Inter', sans-serif);
     font-variant-numeric: tabular-nums;
     font-weight: 800;
@@ -350,8 +350,8 @@
     width: 1200px;
     min-width: 1200px;
     /* Largura estrita para estabilidade matemática de renderização */
-    background: #0D0E11;
-    border: 1px solid #2B303B;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     border-top: 3px solid var(--game-accent, #38D6FF);
     border-radius: 0;
     box-shadow: none;
@@ -468,8 +468,8 @@
 
 /* Sub-card do Personagem com Splash Art em Camadas */
 .team-char-subcard {
-    background: #14161A;
-    border: 1px solid #2B303B;
+    background: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
     border-radius: 0;
     clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
     padding: 12px 10px 10px;
@@ -507,7 +507,7 @@
     right: 12px;
     width: 18px;
     height: 3px;
-    background: #0D0E11;
+    background: var(--rpg-bg);
     transform: skewX(-28deg);
     z-index: 4;
 }
@@ -537,7 +537,7 @@
     transform: scale(1.05);
 }
 
-/* Degradê Suave e Sólido na cor do card (#16181C) da base para transparente no topo */
+/* Degradê Suave e Sólido na cor do card (var(--rpg-surface)) da base para transparente no topo */
 .subcard-splash-gradient {
     position: absolute;
     inset: 0;
@@ -548,8 +548,8 @@
             rgba(22, 24, 28, 0.06) 24%,
             rgba(22, 24, 28, 0.55) 42%,
             rgba(22, 24, 28, 0.92) 56%,
-            #16181C 72%,
-            #16181C 100%);
+            var(--rpg-surface) 72%,
+            var(--rpg-surface) 100%);
 }
 
 /* Camada de Conteúdo */
@@ -611,8 +611,8 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: #16181C;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
     padding: 2px 7px;
     border-radius: 4px;
     font-size: 10px;
@@ -638,8 +638,8 @@
     font-variant-numeric: tabular-nums;
     font-size: 10.5px;
     font-weight: 700;
-    background: #16181C;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
     padding: 2px 6px;
     border-radius: 4px;
     color: #F2F4F8;
@@ -652,7 +652,7 @@
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
-    background: #1E2127;
+    background: var(--rpg-surface-2);
     border: 1px solid var(--char-rarity-color, #EAB308);
     color: var(--char-rarity-color, #FDE047);
     flex-shrink: 0;
@@ -713,10 +713,10 @@
 /* Slot Vazio Placeholder */
 .empty-slot-card {
     min-height: 480px;
-    border: 1px dashed #2B303B;
+    border: 1px dashed var(--rpg-border);
     border-radius: 0;
     clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
-    background: #14161A;
+    background: var(--rpg-surface);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -731,7 +731,7 @@
 
 .empty-slot-card:hover {
     border-color: rgba(255, 255, 255, 0.18);
-    background: #1E2127;
+    background: var(--rpg-surface-2);
     color: #F2F4F8;
 }
 
@@ -753,8 +753,8 @@
 
 /* Bloco de Arma / Equipamento */
 .subcard-equip-strip {
-    background: #1B1E24;
-    border: 1px solid #2B303B;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
     border-left: 2px solid var(--equip-border, var(--game-accent, #38D6FF));
     border-radius: 0;
     padding: 5px 8px;
@@ -768,7 +768,7 @@
     width: 32px;
     height: 32px;
     border-radius: 4px;
-    background: #16181C;
+    background: var(--rpg-surface);
     border: 1px solid var(--equip-border, #EAB308);
     flex-shrink: 0;
     overflow: hidden;
@@ -824,8 +824,8 @@
 
 /* Bloco de Relíquias / Artefatos / Discos com Ícone do Set */
 .subcard-relic-box {
-    background: #1B1E24;
-    border: 1px solid #2B303B;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
     border-radius: 0;
     padding: 6px 8px;
     display: flex;
@@ -966,8 +966,8 @@
 }
 
 .subcard-stat-cell {
-    background: #1B1E24;
-    border: 1px solid #2B303B;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
     border-radius: 0;
     padding: 3px 2px;
     display: flex;
@@ -1061,8 +1061,8 @@
     font-size: 11.5px;
     font-weight: 700;
     color: #F2F4F8;
-    background: #1E2127;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
     padding: 3px 10px;
     border-radius: 4px;
 }

@@ -194,7 +194,7 @@ window.renderEndgameCardCanvas = async function(canvas, gameId = "hsr", exportMo
         const totStars = modes.reduce((a, m) => a + (m.cycle_ended ? 0 : Number(m.stars) || 0), 0);
         const maxStars = modes.reduce((a, m) => a + (Number(m.max_stars) || 0), 0);
         _egChamfer(ctx, 1860, 48, 480, 110, 16);
-        ctx.fillStyle = "#16181C";
+        ctx.fillStyle = "#14161A";
         ctx.fill();
         ctx.strokeStyle = gMeta.accent;
         ctx.lineWidth = 2.5;
@@ -312,7 +312,7 @@ window.renderEndgameCardCanvas = async function(canvas, gameId = "hsr", exportMo
         ctx.lineTo(0, H);
         ctx.closePath();
         ctx.clip();
-        ctx.fillStyle = "#16181C";
+        ctx.fillStyle = "#14161A";
         ctx.fillRect(0, 0, 820, H);
         if (splashImg) {
             const sc = Math.max(820 / splashImg.width, H / splashImg.height);
@@ -380,7 +380,7 @@ window.renderEndgameCardCanvas = async function(canvas, gameId = "hsr", exportMo
         kpis.slice(0, 4).forEach((k, i) => {
             const kx = 840 + i * (kw + 20);
             _egChamfer(ctx, kx, 214, kw, 118, 14);
-            ctx.fillStyle = "#16181C";
+            ctx.fillStyle = "#14161A";
             ctx.fill();
             ctx.fillStyle = k.col;
             ctx.fillRect(kx, 228, 6, 90);

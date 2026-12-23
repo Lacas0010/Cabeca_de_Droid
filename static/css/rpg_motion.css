@@ -17,7 +17,7 @@
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 9500;
+    z-index: var(--z-wipe);
     overflow: hidden;
     background: transparent !important;
     opacity: 1 !important;
@@ -41,7 +41,7 @@
 }
 
 .rpg-game-wipe .wipe-blade-dark {
-    background: #0D0E11;
+    background: var(--rpg-bg);
     border-left: 4px solid var(--wipe-accent, var(--game-accent));
     border-right: 4px solid var(--wipe-accent, var(--game-accent));
     z-index: 2;

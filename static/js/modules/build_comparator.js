@@ -1138,8 +1138,8 @@ async function generateDiffCardCanvas(cData) {
         });
     }
 
-    // Fundo Sólido Grafite Fosco (#0F1012)
-    ctx.fillStyle = "#0F1012";
+    // Fundo Sólido Grafite Fosco (#0D0E11)
+    ctx.fillStyle = "#0D0E11";
     ctx.fillRect(0, 0, width, height);
 
     // Carrega Imagem do Personagem
@@ -1150,7 +1150,7 @@ async function generateDiffCardCanvas(cData) {
     const diffs = cData.diffs || {};
 
     // 1. CABEÇALHO DO CARD
-    drawRoundedRect(30, 24, width - 60, 110, 8, "#16181C", "#2A2E37", 1);
+    drawRoundedRect(30, 24, width - 60, 110, 8, "#14161A", "#2B303B", 1);
 
     if (charImg) {
         ctx.save();
@@ -1181,7 +1181,7 @@ async function generateDiffCardCanvas(cData) {
     const scoreDiff = diffs.score_diff !== undefined ? diffs.score_diff : (scoreCurr - scorePrev).toFixed(1);
 
     // KPI Badge no Canto do Cabeçalho
-    drawRoundedRect(width - 240, 42, 190, 74, 6, "#1E2127", "rgba(236, 72, 153, 0.4)");
+    drawRoundedRect(width - 240, 42, 190, 74, 6, "#1B1E24", "rgba(236, 72, 153, 0.4)");
     ctx.fillStyle = "#ec4899";
     ctx.font = "bold 11px 'Inter', sans-serif";
     ctx.fillText("EVOLUÇÃO RV (BUILD SCORE)", width - 225, 62);
@@ -1195,7 +1195,7 @@ async function generateDiffCardCanvas(cData) {
     }
 
     // 2. SEÇÃO DA ARMA
-    drawRoundedRect(30, 150, 560, 95, 8, "#16181C", "#2A2E37");
+    drawRoundedRect(30, 150, 560, 95, 8, "#14161A", "#2B303B");
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 13px sans-serif";
 
@@ -1227,7 +1227,7 @@ async function generateDiffCardCanvas(cData) {
     ctx.fillText(`Nv. ${wTarget?.level || 1}`, 368, 213);
 
     // 2.5. SEÇÃO DE HABILIDADES E TALENTOS
-    drawRoundedRect(30, 255, 560, 130, 8, "#16181C", "#2A2E37");
+    drawRoundedRect(30, 255, 560, 130, 8, "#14161A", "#2B303B");
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 13px sans-serif";
     ctx.fillText("EVOLUÇÃO DE HABILIDADES & TALENTOS", 45, 275);
@@ -1267,7 +1267,7 @@ async function generateDiffCardCanvas(cData) {
             const xPill = col === 0 ? 45 : 315;
             const yPill = 287 + row * 28;
 
-            drawRoundedRect(xPill, yPill, 255, 24, 4, "#1E2127", "#2A2E37");
+            drawRoundedRect(xPill, yPill, 255, 24, 4, "#1B1E24", "#2B303B");
 
             const sImg = skillImgMap[sName];
             let xText = xPill + 10;
@@ -1302,7 +1302,7 @@ async function generateDiffCardCanvas(cData) {
     }
 
     // 3. ATRIBUTOS GERAIS
-    drawRoundedRect(30, 395, 560, 435, 8, "#16181C", "#2A2E37");
+    drawRoundedRect(30, 395, 560, 435, 8, "#14161A", "#2B303B");
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 13px sans-serif";
     ctx.fillText("ATRIBUTOS FINAIS COMPARADOS", 45, 417);
@@ -1321,7 +1321,7 @@ async function generateDiffCardCanvas(cData) {
             const valB = statsBase[k] !== undefined ? String(statsBase[k]) : 'N/A';
             const valT = statsTarget[k] !== undefined ? String(statsTarget[k]) : 'N/A';
 
-            drawRoundedRect(45, yStat, 530, 34, 6, "#1E2127", "#2A2E37");
+            drawRoundedRect(45, yStat, 530, 34, 6, "#1B1E24", "#2B303B");
             ctx.fillStyle = "#94a3b8";
             ctx.font = "11px sans-serif";
             ctx.fillText(k, 60, yStat + 21);
@@ -1350,7 +1350,7 @@ async function generateDiffCardCanvas(cData) {
     }
 
     // 4. COMPARATIVO DE ARTEFATOS (PAINEL DIREITO "FOI DESSE PRA ESSE" COM SUBSTATUS)
-    drawRoundedRect(610, 150, 560, 680, 8, "#16181C", "#2A2E37");
+    drawRoundedRect(610, 150, 560, 680, 8, "#14161A", "#2B303B");
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 13px sans-serif";
     ctx.fillText(isEn ? "ARTIFACTS & RELICS (FROM ➔ TO)" : "ARTEFATOS & RELÍQUIAS (DE ➔ PARA)", 625, 175);
@@ -1370,7 +1370,7 @@ async function generateDiffCardCanvas(cData) {
         const subListT = parseSubstats(rt.sub, rt.substats_detail);
         const formatSubText = (s) => (Number(s?.procs) >= 1 ? `${s.text} (+${s.procs})` : (s?.text || ""));
 
-        drawRoundedRect(625, yRelic, 530, 98, 6, isReplaced ? "rgba(236, 72, 153, 0.08)" : "#1E2127", isReplaced ? "rgba(236, 72, 153, 0.35)" : "#2A2E37");
+        drawRoundedRect(625, yRelic, 530, 98, 6, isReplaced ? "rgba(236, 72, 153, 0.08)" : "#1B1E24", isReplaced ? "rgba(236, 72, 153, 0.35)" : "#2B303B");
 
         ctx.fillStyle = isReplaced ? "#ec4899" : "#38bdf8";
         ctx.font = "bold 11px sans-serif";
@@ -1543,7 +1543,7 @@ window.loadSnapshotCharacters = async (detailsEl) => {
             chars = chars.filter(c => changed.has(c.name));
         }
         grid.innerHTML = chars.map(c => `
-            <div style="background: #1E2127; border: 1px solid #2A2E37; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; gap: 10px;">
+            <div style="background: #1B1E24; border: 1px solid #2B303B; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; gap: 10px;">
                 <img src="${escapeHtml(c.icon || '/assets/logo.png')}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid ${c.rarity >= 5 ? '#f59e0b' : '#a855f7'};" onerror="this.src='/assets/logo.png'">
                 <div style="overflow: hidden; flex: 1; min-width: 0;">
                     <strong style="display: block; font-size: 12px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(c.name)}</strong>
@@ -1600,7 +1600,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
     }
 
     container.innerHTML = `
-        <div class="history-compare-card" style="background: #16181C; border: 1px solid #2A2E37; border-radius: 8px; padding: 16px 20px; margin-bottom: 24px;">
+        <div class="history-compare-card" style="background: #14161A; border: 1px solid #2B303B; border-radius: 8px; padding: 16px 20px; margin-bottom: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                 <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
                     <div class="skeleton-line" style="width: 140px; height: 16px;"></div>
@@ -1617,7 +1617,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
         <div class="timeline-stepper" style="position: relative; padding-left: 24px; border-left: 3px solid rgba(236, 72, 153, 0.3); display: flex; flex-direction: column; gap: 28px; margin-left: 10px;">
             ${[1, 2].map(() => `
                 <div class="timeline-item" style="position: relative;">
-                    <div style="position: absolute; left: -33px; top: 18px; width: 16px; height: 16px; border-radius: 50%; background: rgba(56, 189, 248, 0.5); border: 3px solid #0F1012;"></div>
+                    <div style="position: absolute; left: -33px; top: 18px; width: 16px; height: 16px; border-radius: 50%; background: rgba(56, 189, 248, 0.5); border: 3px solid #0D0E11;"></div>
                     <div class="skeleton-timeline-card">
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 16px; margin-bottom: 16px;">
                             <div style="width: 45%;">

@@ -795,7 +795,7 @@ async function _loadRosterImpl(gameId) {
                 : `Sincronizar Personagens de ${gName} Agora`;
 
             gallery.innerHTML = `
-                <div class="empty-state-box" style="grid-column: 1 / -1; padding: 48px 24px; text-align: center; background: #16181C; border: 1px dashed #2A2E37; border-radius: 4px; margin: 16px 0;">
+                <div class="empty-state-box" style="grid-column: 1 / -1; padding: 48px 24px; text-align: center; background: #14161A; border: 1px dashed #2B303B; border-radius: 4px; margin: 16px 0;">
                     <div style="width: 56px; height: 56px; border-radius: 4px; background: var(--game-accent-soft); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--game-accent); font-size: 24px;">
                         <i class="fa-solid fa-users"></i>
                     </div>

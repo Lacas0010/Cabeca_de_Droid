@@ -4,6 +4,7 @@
    ========================================================================== */
 
 :root {
+    /* Paleta oficial de superfícies: única fonte de verdade (--surface-* em style.css são aliases) */
     --rpg-bg: #0D0E11;
     --rpg-surface: #14161A;
     --rpg-surface-2: #1B1E24;
@@ -30,6 +31,23 @@
     --chamfer-lg: var(--rpg-cut-lg);
     --chamfer-tab: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
     --chamfer-badge: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+
+    /* Escala de camadas. Teto de 200000, sempre abaixo de canvas.sakuga-fx (2147483000) */
+    --z-hud: 40;
+    --z-drawer: 2100;
+    --z-inspector-backdrop: 2400;
+    --z-inspector: 2500;
+    --z-quick-search: 2600;
+    --z-wipe: 9500;
+    --z-modal: 9999;
+    --z-modal-nested: 10050;
+    --z-popover: 150000;
+    --z-wish: 160000;
+    --z-updater: 170000;
+    --z-confirm: 180000;
+    --z-lock: 190000;
+    --z-toast: 195000;
+    --z-tooltip: 200000;
 }
 
 html[data-active-game="hsr"] {
@@ -45,7 +63,7 @@ html[data-active-game="hsr"] {
     --sk-acc: #F5B82E;
     --sk-fill: #F5B82E;
     --sk-tick: #F5B82E;
-    --sk-pri: #4F46E5;
+    --sk-pri: var(--game-accent);
 }
 
 html[data-active-game="genshin"] {
@@ -61,7 +79,7 @@ html[data-active-game="genshin"] {
     --sk-acc: #38D6FF;
     --sk-fill: #38D6FF;
     --sk-tick: #38D6FF;
-    --sk-pri: #0284C7;
+    --sk-pri: var(--game-accent);
 }
 
 html[data-active-game="zzz"] {
@@ -77,7 +95,7 @@ html[data-active-game="zzz"] {
     --sk-acc: #FF7A1A;
     --sk-fill: #FF7A1A;
     --sk-tick: #FF7A1A;
-    --sk-pri: #FF7A1A;
+    --sk-pri: var(--game-accent);
 }
 
 /* ==========================================================================
@@ -140,7 +158,7 @@ body {
    ========================================================================== */
 .top-hud {
     position: relative;
-    z-index: 40;
+    z-index: var(--z-hud);
     flex-shrink: 0;
     background: var(--rpg-surface);
     border-bottom: 1px solid var(--rpg-border);
@@ -352,8 +370,8 @@ sakuga-button.hud-nav-btn.active .hud-nav-num {
 .sidebar-quick-search-btn.hud-search-btn::part(button) {
     min-height: 32px;
     padding: 4px 10px;
-    background: #0F1012;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     border-radius: 0;
     clip-path: var(--chamfer-sm);
     font-style: normal;
@@ -364,7 +382,7 @@ sakuga-button.hud-nav-btn.active .hud-nav-num {
 }
 
 .sidebar-quick-search-btn.hud-search-btn:hover::part(button) {
-    background: #1E2127;
+    background: var(--rpg-surface-2);
     border-color: var(--game-accent-border);
     color: #F2F4F8;
 }
@@ -383,8 +401,8 @@ sakuga-button.hud-sys-btn::part(button) {
     gap: 5px;
     min-height: 32px;
     padding: 4px 9px;
-    background: #1E2127;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
     border-radius: 0;
     clip-path: var(--chamfer-sm);
     font-family: var(--font-ui);
@@ -396,7 +414,7 @@ sakuga-button.hud-sys-btn::part(button) {
 }
 
 sakuga-button.hud-sys-btn:hover::part(button) {
-    background: #262A33;
+    background: var(--rpg-surface-3);
     color: #F2F4F8;
     border-color: var(--game-accent-border);
 }
@@ -418,7 +436,7 @@ sakuga-button.hud-sys-btn.active::part(button) {
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     background: #F59E0B;
-    color: #0F1012;
+    color: #0D0E11;
     clip-path: var(--chamfer-badge);
 }
 
@@ -447,8 +465,8 @@ sakuga-button.hud-sync-btn {
     gap: 6px;
     padding: 4px 8px;
     min-height: 32px;
-    background: #0F1012;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     font-size: 11px;
     font-weight: 600;
     color: #9BA1AE;
@@ -473,8 +491,8 @@ sakuga-button.hud-sync-btn {
 .hud-lang-pill {
     display: inline-flex;
     align-items: center;
-    background: #0F1012;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     padding: 2px;
     gap: 2px;
     clip-path: var(--chamfer-sm);
@@ -499,8 +517,8 @@ sakuga-button.hud-sync-btn {
 sakuga-button.hud-version-btn::part(button) {
     min-height: 32px;
     padding: 3px 8px;
-    background: #0F1012;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     border-radius: 0;
     clip-path: var(--chamfer-sm);
     font-style: normal;
@@ -536,8 +554,8 @@ sakuga-button.hud-version-btn:hover::part(button) {
     right: 0;
     bottom: 0;
     width: min(300px, 86vw);
-    z-index: 2100;
-    background: #16181C;
+    z-index: var(--z-drawer);
+    background: var(--rpg-surface);
     border-left: 2px solid var(--game-accent);
     padding: 16px;
     flex-direction: column;
@@ -557,7 +575,7 @@ sakuga-button.hud-version-btn:hover::part(button) {
     align-items: center;
     justify-content: space-between;
     padding-bottom: 10px;
-    border-bottom: 1px solid #2A2E37;
+    border-bottom: 1px solid var(--rpg-border);
 }
 
 .hud-mobile-drawer-list {
@@ -573,8 +591,8 @@ sakuga-button.hud-version-btn:hover::part(button) {
     font-style: normal;
     font-size: 13px;
     font-weight: 700;
-    background: #1E2127;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
     border-radius: 0;
     clip-path: var(--chamfer-sm);
 }
@@ -622,8 +640,8 @@ sakuga-button.hud-version-btn:hover::part(button) {
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
-    background: #16181C;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
     border-left: 3px solid var(--game-accent);
     padding: 8px 12px;
     margin-bottom: 16px;
@@ -652,14 +670,14 @@ sakuga-button.hud-subtab-btn::part(button) {
     font-weight: 700;
     border-radius: 0;
     clip-path: var(--chamfer-badge);
-    background: #1E2127;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
     color: #9BA1AE;
     box-shadow: none;
 }
 
 sakuga-button.hud-subtab-btn:hover::part(button) {
-    background: #262A33;
+    background: var(--rpg-surface-3);
     color: #F2F4F8;
 }
 
@@ -675,7 +693,7 @@ sakuga-button.hud-subtab-btn.active::part(button) {
     align-items: center;
     gap: 6px;
     padding: 4px 10px;
-    background: #0F1012;
+    background: var(--rpg-bg);
     border: 1px solid var(--game-accent-border);
     color: var(--game-accent);
     font-size: 11px;
@@ -854,7 +872,7 @@ sakuga-button.action-btn::part(button) {
 .energy-box.is-clickable:hover,
 .overview-card.game-card.is-clickable:hover {
     transform: translateY(-2px);
-    background: #1E2127 !important;
+    background: var(--rpg-surface-2) !important;
     border-color: var(--game-accent-border) !important;
 }
 
@@ -945,8 +963,8 @@ sakuga-button.action-btn::part(button) {
 .energy-strip-row .dn-pill {
     border-radius: 0 !important;
     clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
-    background: #0D0E11 !important;
-    border-color: #2B303B !important;
+    background: var(--rpg-bg) !important;
+    border-color: var(--rpg-border) !important;
 }
 
 .rpg-energy-meter {
@@ -958,8 +976,8 @@ sakuga-button.action-btn::part(button) {
     position: relative;
     width: 100%;
     height: 12px;
-    background: #0D0E11;
-    border: 1px solid #2B303B;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     overflow: hidden;
     transform: skewX(-12deg);
 }
@@ -996,8 +1014,8 @@ sakuga-button.action-btn::part(button) {
         90deg,
         transparent 0,
         transparent calc(10% - 2px),
-        #0D0E11 calc(10% - 2px),
-        #0D0E11 10%
+        var(--rpg-bg) calc(10% - 2px),
+        var(--rpg-bg) 10%
     );
 }
 
@@ -1048,7 +1066,7 @@ sakuga-button.action-btn::part(button) {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 150000;
+    z-index: var(--z-popover);
     min-width: 190px;
     padding: 10px 12px;
     background: var(--rpg-surface-2);
@@ -1080,8 +1098,8 @@ sakuga-button.action-btn::part(button) {
 .char-rank-badge {
     border-radius: 0 !important;
     clip-path: var(--chamfer-badge);
-    background: #0F1012 !important;
-    border-color: #2A2E37 !important;
+    background: var(--rpg-bg) !important;
+    border-color: var(--rpg-border) !important;
 }
 
 .gallery-mode-chip {
@@ -1114,8 +1132,8 @@ sakuga-button.action-btn::part(button) {
 }
 
 .endgame-mode-rail {
-    background: #16181C;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
     border-top: 2px solid var(--game-accent);
     padding: 12px;
     display: flex;
@@ -1130,7 +1148,7 @@ sakuga-button.action-btn::part(button) {
     letter-spacing: 0.08em;
     color: #9BA1AE;
     padding-bottom: 6px;
-    border-bottom: 1px solid #2A2E37;
+    border-bottom: 1px solid var(--rpg-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1144,8 +1162,8 @@ sakuga-button.action-btn::part(button) {
     width: 100%;
     justify-content: space-between;
     padding: 10px 11px;
-    background: #1E2127;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
     border-radius: 0;
     clip-path: var(--chamfer-sm);
     font-style: normal;
@@ -1299,8 +1317,8 @@ sakuga-button.action-btn::part(button) {
     z-index: 2;
     background: linear-gradient(
         to top,
-        #0D0E11 0%,
-        #0D0E11 22%,
+        var(--rpg-bg) 0%,
+        var(--rpg-bg) 22%,
         rgba(13, 14, 17, 0.88) 44%,
         rgba(13, 14, 17, 0.18) 68%,
         rgba(13, 14, 17, 0) 82%
@@ -1431,7 +1449,7 @@ sakuga-button.inspector-back-btn::part(button) {
     gap: 7px;
     padding: 6px 14px;
     min-height: 34px;
-    background: #1E2127;
+    background: var(--rpg-surface-2);
     border: 1px solid var(--game-accent-border);
     border-radius: 0;
     clip-path: var(--chamfer-sm);
@@ -1463,8 +1481,8 @@ sakuga-button.ins-nav-arrow-btn::part(button) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #1E2127;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
     border-radius: 0;
     clip-path: var(--chamfer-badge);
     color: #9BA1AE;
@@ -1496,8 +1514,8 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
     align-items: center;
     gap: 6px;
     padding: 3px 8px 3px 4px;
-    background: #1E2127;
-    border: 1px solid #2A2E37;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
     clip-path: var(--chamfer-badge);
     cursor: pointer;
     flex-shrink: 0;
@@ -1505,7 +1523,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 }
 
 .ins-strip-item:hover {
-    background: #262A33;
+    background: var(--rpg-surface-3);
     border-color: rgba(255, 255, 255, 0.24);
     transform: translateY(-1px);
 }
@@ -1520,7 +1538,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
     height: 26px;
     object-fit: cover;
     object-position: top center;
-    background: #0F1012;
+    background: var(--rpg-bg);
     display: block;
 }
 
@@ -1590,8 +1608,8 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 #tab-home .overview-card.game-card {
     border-radius: 0 !important;
     clip-path: var(--rpg-cut-md);
-    background: #14161A !important;
-    border: 1px solid #2B303B !important;
+    background: var(--rpg-surface) !important;
+    border: 1px solid var(--rpg-border) !important;
     border-left-width: 4px !important;
     padding: 14px 16px !important;
     gap: 12px !important;
@@ -1603,8 +1621,8 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 #tab-home .overview-card.game-card.hsr-theme { border-left-color: var(--color-hsr) !important; }
 
 #tab-home .overview-card.game-card .stat-box {
-    background: #1B1E24;
-    border: 1px solid #2B303B;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
     border-radius: 0;
     padding: 8px 10px;
 }
@@ -1624,15 +1642,15 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 }
 
 #tab-home .reset-radar-item {
-    background: #1B1E24 !important;
-    border: 1px solid #2B303B !important;
+    background: var(--rpg-surface-2) !important;
+    border: 1px solid var(--rpg-border) !important;
     clip-path: var(--chamfer-sm);
 }
 
 /* Gallery List Rows & Chamfered Filter Pills */
 .char-card.char-list-row {
-    background: #14161A !important;
-    border: 1px solid #2B303B !important;
+    background: var(--rpg-surface) !important;
+    border: 1px solid var(--rpg-border) !important;
     border-left-width: 4px !important;
     border-radius: 0 !important;
     clip-path: var(--chamfer-sm);
@@ -1640,7 +1658,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 }
 
 .char-card.char-list-row:hover {
-    background: #1B1E24 !important;
+    background: var(--rpg-surface-2) !important;
     border-color: var(--game-accent) !important;
     transform: translateX(3px);
 }
@@ -1655,8 +1673,8 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 
 /* Build Inspector Interior: Unified --char-element-accent & Sharp RPG Sheet */
 #build-inspector .inspector-card {
-    background: #14161A !important;
-    border: 1px solid #2B303B !important;
+    background: var(--rpg-surface) !important;
+    border: 1px solid var(--rpg-border) !important;
     border-top: 2px solid var(--char-element-accent, var(--game-accent)) !important;
     border-radius: 0 !important;
     clip-path: var(--rpg-cut-md);
@@ -1668,7 +1686,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
     gap: 8px;
     padding-bottom: 8px;
     margin-bottom: 10px;
-    border-bottom: 1px solid #2B303B;
+    border-bottom: 1px solid var(--rpg-border);
     color: #F2F4F8;
     font-size: 12px;
     font-weight: 800;
@@ -1681,8 +1699,8 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 }
 
 #build-inspector .stat-card {
-    background: #1B1E24 !important;
-    border: 1px solid #2B303B !important;
+    background: var(--rpg-surface-2) !important;
+    border: 1px solid var(--rpg-border) !important;
     border-radius: 0 !important;
     clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
 }
@@ -1697,7 +1715,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 }
 
 #build-inspector .rank-node--active {
-    background: color-mix(in srgb, var(--char-element-accent, var(--game-accent)) 14%, #14161A) !important;
+    background: color-mix(in srgb, var(--char-element-accent, var(--game-accent)) 14%, var(--rpg-surface)) !important;
     border-color: var(--char-element-accent, var(--game-accent)) !important;
 }
 
@@ -1727,12 +1745,12 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 #build-inspector .set-badge,
 #build-inspector .overall-build-banner {
     border-radius: 0 !important;
-    border-color: #2B303B;
+    border-color: var(--rpg-border);
 }
 
 #build-inspector .relic-piece-row {
-    background: #1B1E24 !important;
-    border: 1px solid #2B303B !important;
+    background: var(--rpg-surface-2) !important;
+    border: 1px solid var(--rpg-border) !important;
     border-left: 4px solid #4B5563 !important;
     border-radius: 0 !important;
     clip-path: var(--chamfer-sm);
@@ -1767,8 +1785,8 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 
 .endgame-stage-card,
 .team-matcher-card {
-    background: #14161A !important;
-    border: 1px solid #2B303B !important;
+    background: var(--rpg-surface) !important;
+    border: 1px solid var(--rpg-border) !important;
     border-left: 3px solid var(--game-accent) !important;
     clip-path: var(--rpg-cut-md);
 }
@@ -1776,8 +1794,8 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 .endgame-team-node,
 .team-matcher-slot,
 .team-matcher-sub-chip {
-    background: #1B1E24 !important;
-    border: 1px solid #2B303B !important;
+    background: var(--rpg-surface-2) !important;
+    border: 1px solid var(--rpg-border) !important;
 }
 
 .matcher-rank-stamp {
@@ -1814,8 +1832,8 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 .matcher-compat-track {
     width: 112px;
     height: 5px;
-    background: #0D0E11;
-    border: 1px solid #2B303B;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     overflow: hidden;
 }
 
@@ -1851,8 +1869,8 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
     position: relative;
     width: 100%;
     height: 10px;
-    background: #0D0E11;
-    border: 1px solid #2B303B;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     overflow: visible;
 }
 
@@ -1913,13 +1931,13 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 .god-roll-card {
     border: 1px solid #F5B82E !important;
     border-left: 4px solid #F5B82E !important;
-    background: #14161A !important;
+    background: var(--rpg-surface) !important;
 }
 
 .cursed-roll-card {
     border: 1px solid #EF4444 !important;
     border-left: 4px solid #EF4444 !important;
-    background: #14161A !important;
+    background: var(--rpg-surface) !important;
 }
 
 /* ==========================================================================
@@ -2004,7 +2022,7 @@ html[data-motion="reduced"] *::after {
         width: 100%;
         justify-content: safe center;
         padding-top: 6px;
-        border-top: 1px solid #2A2E37;
+        border-top: 1px solid var(--rpg-border);
     }
 
     .home-rpg-grid,
@@ -2500,14 +2518,14 @@ html[data-motion="reduced"] *::after {
 }
 
 .rpg-split-half.is-left {
-    background: linear-gradient(135deg, rgba(245, 184, 46, 0.14) 0%, #14161A 56%);
-    border-right: 1px solid #2B303B;
+    background: linear-gradient(135deg, rgba(245, 184, 46, 0.14) 0%, var(--rpg-surface) 56%);
+    border-right: 1px solid var(--rpg-border);
     border-top: 3px solid #F5B82E;
     padding-right: 36px;
 }
 
 .rpg-split-half.is-right {
-    background: linear-gradient(225deg, rgba(239, 68, 68, 0.16) 0%, #14161A 56%);
+    background: linear-gradient(225deg, rgba(239, 68, 68, 0.16) 0%, var(--rpg-surface) 56%);
     border-top: 3px solid #EF4444;
     padding-left: 36px;
 }
@@ -2519,7 +2537,7 @@ html[data-motion="reduced"] *::after {
     left: 50%;
     width: 10px;
     transform: translateX(-50%) rotate(8deg);
-    background: #0D0E11;
+    background: var(--rpg-bg);
     border-left: 2px solid #F5B82E;
     border-right: 2px solid #EF4444;
     z-index: 3;
@@ -2642,7 +2660,7 @@ html[data-motion="reduced"] *::after {
 
     .rpg-split-half.is-left {
         border-right: none;
-        border-bottom: 2px solid #2B303B;
+        border-bottom: 2px solid var(--rpg-border);
         padding-right: 20px;
     }
 
@@ -2663,8 +2681,8 @@ html[data-motion="reduced"] *::after {
    PHASE 3 — 05 FARM, TRASH FINDER & CRAFT ADVISOR
    ========================================================================== */
 .farm-calendar-deck {
-    background: #14161A;
-    border: 1px solid #2B303B;
+    background: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
     border-left: 4px solid var(--game-accent);
     margin-bottom: 14px;
     padding: 12px 14px;
@@ -2684,8 +2702,8 @@ html[data-motion="reduced"] *::after {
     align-items: center;
     justify-content: center;
     padding: 6px 4px;
-    background: #0D0E11;
-    border: 1px solid #2B303B;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     color: #68707E;
     font-family: "Outfit", "Inter", sans-serif;
     font-size: 11px;
@@ -2728,8 +2746,8 @@ html[data-motion="reduced"] *::after {
 
 .farm-focus-tray {
     padding: 12px 14px;
-    background: #14161A;
-    border: 1px solid #2B303B;
+    background: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
     border-top: 2px solid #22C55E;
     margin-bottom: 14px;
 }
@@ -2792,7 +2810,7 @@ html[data-motion="reduced"] *::after {
     height: 48px;
     border-radius: 0;
     border: 2px solid var(--game-accent);
-    background: #0D0E11;
+    background: var(--rpg-bg);
     object-fit: cover;
 }
 
@@ -2803,8 +2821,8 @@ html[data-motion="reduced"] *::after {
     font-size: 10.5px;
     font-weight: 800;
     color: #F5B82E;
-    background: #0D0E11;
-    border: 1px solid #2B303B;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     padding: 2px 5px;
     font-variant-numeric: tabular-nums;
 }
@@ -2824,7 +2842,7 @@ html[data-motion="reduced"] *::after {
     flex-wrap: wrap;
     gap: 8px;
     padding-bottom: 8px;
-    border-bottom: 1px solid #2B303B;
+    border-bottom: 1px solid var(--rpg-border);
 }
 
 .farm-op-title-group,
@@ -2854,8 +2872,8 @@ html[data-motion="reduced"] *::after {
     display: inline-block;
     width: 68px;
     height: 6px;
-    background: #0D0E11;
-    border: 1px solid #2B303B;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     overflow: hidden;
 }
 
@@ -2916,7 +2934,7 @@ html[data-motion="reduced"] *::after {
     padding: 2px 8px;
     font-size: 11px;
     font-weight: 800;
-    background: #0D0E11;
+    background: var(--rpg-bg);
     border: 1px solid #3C4352;
     color: #F2F4F8;
     font-variant-numeric: tabular-nums;
@@ -2934,8 +2952,8 @@ html[data-motion="reduced"] *::after {
 
 .op-substat-cell {
     padding: 4px 7px;
-    background: #0D0E11;
-    border: 1px solid #2B303B;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     font-size: 11px;
     color: #cbd5e1;
     white-space: nowrap;
@@ -2969,7 +2987,7 @@ html[data-motion="reduced"] *::after {
     gap: 6px;
     flex-shrink: 0;
     padding-left: 10px;
-    border-left: 1px solid #2B303B;
+    border-left: 1px solid var(--rpg-border);
 }
 
 #tab-craft-recommendations-body .rpg-op-row.craft-rec-card {
@@ -2993,7 +3011,7 @@ html[data-motion="reduced"] *::after {
         padding-left: 0;
         padding-top: 8px;
         border-left: none;
-        border-top: 1px solid #2B303B;
+        border-top: 1px solid var(--rpg-border);
     }
 }
 
@@ -3048,8 +3066,8 @@ html[data-motion="reduced"] *::after {
     align-items: stretch;
     gap: 0;
     margin-bottom: 10px;
-    background: #14161A;
-    border: 1px solid #2B303B;
+    background: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
     border-left: 4px solid #9BA1AE;
 }
 
@@ -3106,9 +3124,9 @@ html[data-motion="reduced"] *::after {
     align-items: center;
     gap: 9px;
     padding: 6px 12px 6px 6px;
-    background: #1B1E24;
+    background: var(--rpg-surface-2);
     clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-    border: 1px solid #2B303B;
+    border: 1px solid var(--rpg-border);
     cursor: pointer;
     transition: border-color 0.16s ease, transform 0.16s ease;
     min-width: 0;
@@ -3132,7 +3150,7 @@ html[data-motion="reduced"] *::after {
     border-radius: 0;
     object-fit: cover;
     border: 2px solid var(--tier-color, #9BA1AE);
-    background: #0D0E11;
+    background: var(--rpg-bg);
     display: block;
 }
 
@@ -3142,7 +3160,7 @@ html[data-motion="reduced"] *::after {
     right: -2px;
     width: 15px;
     height: 15px;
-    background: #0D0E11;
+    background: var(--rpg-bg);
     border: 1px solid #3C4352;
     padding: 1px;
     object-fit: contain;
@@ -3179,8 +3197,8 @@ html[data-motion="reduced"] *::after {
     font-size: 9.5px;
     color: #F2F4F8;
     font-weight: 900;
-    background: #0D0E11;
-    border: 1px solid #2B303B;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
     padding: 1px 5px;
 }
 
@@ -3214,7 +3232,7 @@ html[data-motion="reduced"] *::after {
     border-radius: 0;
     object-fit: cover;
     flex-shrink: 0;
-    background: #0D0E11;
+    background: var(--rpg-bg);
     border: 2px solid #F5B82E;
 }
 
@@ -3248,7 +3266,7 @@ html[data-motion="reduced"] *::after {
     width: 28px;
     height: 28px;
     object-fit: contain;
-    background: #0D0E11;
+    background: var(--rpg-bg);
     border: 1px solid rgba(245, 184, 46, 0.45);
     padding: 2px;
 }
@@ -3264,7 +3282,7 @@ html[data-motion="reduced"] *::after {
     position: relative;
     z-index: 2;
     background: rgba(13, 14, 17, 0.9);
-    border: 1px solid #2B303B;
+    border: 1px solid var(--rpg-border);
     padding: 9px 10px;
 }
 
@@ -3365,15 +3383,15 @@ html[data-motion="reduced"] *::after {
     align-items: center;
     gap: 6px;
     padding: 11px 10px;
-    background: #14161A;
-    border: 1px solid #2B303B;
-    border-top: 2px solid #2B303B;
+    background: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
+    border-top: 2px solid var(--rpg-border);
     font-variant-numeric: tabular-nums;
 }
 
 .gaps-elem-cell.is-strong {
     border-top-color: #22C55E;
-    background: #14161A;
+    background: var(--rpg-surface);
 }
 
 .gaps-elem-cell.is-mod {
@@ -3428,8 +3446,8 @@ html[data-motion="reduced"] *::after {
     gap: 8px;
     font-size: 11px;
     padding: 6px 8px;
-    background: #0D0E11;
-    border: 1px solid #2B303B;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
 }
 
 .gaps-targets-row {
