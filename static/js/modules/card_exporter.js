@@ -1229,7 +1229,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const isEn = Boolean(window.isEn);
         if (!window.currentInspectorChar || !window.currentInspectorGameId) {
 
-    showToast(isEn ? "Error: No character selected." : "Erro: Nenhum personagem selecionado.");
+    showToast(isEn ? "Error: No character selected." : "Erro: Nenhum personagem selecionado.", "error");
             return;
         }
 

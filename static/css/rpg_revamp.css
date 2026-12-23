@@ -3343,7 +3343,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .gaps-elem-cell.is-strong {
-    border-top-color: #22C55E;
+    border-top-color: var(--rpg-border-strong);
     background: var(--rpg-surface);
 }
 
@@ -3866,8 +3866,9 @@ span.home-now-item {
 }
 
 .farm-list-modes sakuga-button.active::part(button) {
-    background: var(--game-accent);
-    color: var(--game-accent-fg);
+    background: var(--rpg-surface-3);
+    border-color: var(--game-accent-border);
+    color: #F2F4F8;
 }
 
 .farm-target-row.farm-op-row {
@@ -3963,4 +3964,23 @@ span.home-now-item {
     opacity: 0.22;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Cpath d='M100 20c26 0 42 20 42 46 0 22-10 38-22 46v14c34 8 58 26 66 58l14 116H0l14-116c8-32 32-50 66-58v-14c-12-8-22-24-22-46 0-26 16-46 42-46z'/%3E%3C/svg%3E") center bottom / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Cpath d='M100 20c26 0 42 20 42 46 0 22-10 38-22 46v14c34 8 58 26 66 58l14 116H0l14-116c8-32 32-50 66-58v-14c-12-8-22-24-22-46 0-26 16-46 42-46z'/%3E%3C/svg%3E") center bottom / contain no-repeat;
+}
+
+/* ==========================================================================
+   SÓ A EXCEÇÃO GANHA SELO
+   ========================================================================== */
+.farm-target-row.is-prio-shared .farm-op-prio,
+.farm-target-row.is-cost-shared .farm-op-energy {
+    display: none;
+}
+
+.gaps-arch-count {
+    font-size: var(--fs-body);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #9BA1AE;
+}
+
+.tracker-banner-card.is-loading {
+    min-height: 296px;
 }

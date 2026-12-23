@@ -87,6 +87,19 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             sizes = re.findall(r"font-size: *([0-9.]+)px", (STATIC_DIR / path).read_text(encoding="utf-8"))
             self.assertEqual([s for s in sizes if float(s) <= 60], [], path)
 
+    def test_only_exceptions_get_badges_and_loading_is_not_zero(self):
+        """UX-05 e UX-08: normal sem selo; antes da resposta, skeleton ou travessão em vez de zero."""
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        comparator = (MODULES_DIR / "build_comparator.js").read_text(encoding="utf-8")
+        self.assertNotIn("comparison-badge match", comparator)
+        self.assertNotIn("diff-badge-same", comparator)
+        soup = BeautifulSoup(html, "html.parser")
+        for stat in ("total-pulls", "total-fives", "avg-pity", "winrate", "main-status"):
+            self.assertIsNotNone(soup.select_one(f"#tracker-stat-{stat} > .skeleton-value"), stat)
+        self.assertTrue(soup.find(id="tracker-luck-badge").has_attr("hidden"))
+        self.assertEqual(soup.find(id="tab-gacha-chance-lbl").text, "—")
+        self.assertIn('part", "action"', (MODULES_DIR / "modal.js").read_text(encoding="utf-8"))
+
     def test_all_critical_dom_ids_preserved(self):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
@@ -232,7 +245,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         soup = BeautifulSoup(html, "html.parser")
 
         self.assertIn("css/rpg_motion.css?v=2.9", html)
-        self.assertIn("css/rpg_revamp.css?v=6.0", html)
+        self.assertIn("css/rpg_revamp.css?v=6.1", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")

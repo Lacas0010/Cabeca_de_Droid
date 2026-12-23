@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from playwright.sync_api import sync_playwright
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -63,10 +64,12 @@ def main() -> int:
             for game in GAMES:
                 for tab in TABS:
                     page.evaluate("([g, t]) => { setGlobalGame(g); navigateToHudTab(t); }", [game, tab])
-                    page.wait_for_timeout(500)
-                    active = page.evaluate("window.activeHudTab")
-                    if active != tab:
-                        failures.append(f"{label} {game} {tab}: abriu {active}")
+                    try:
+                        page.wait_for_function("t => window.activeHudTab === t", arg=tab, timeout=5000)
+                    except PlaywrightTimeout:
+                        failures.append(f"{label} {game} {tab}: abriu {page.evaluate('window.activeHudTab')}")
+                        continue
+                    page.wait_for_timeout(400)
                     failures += [f"{label} {game} {tab}: {p}" for p in page.evaluate(HEADER_JS, tab)]
                     overflow = page.evaluate(OVERFLOW_JS)
                     if overflow > 0:

@@ -168,10 +168,9 @@
     --radar-player-fill: var(--game-accent, #38D6FF);
     --radar-target-stroke: var(--color-zzz);
     --radar-grid-stroke: rgba(155, 161, 174, 0.22);
-    --radar-status-ok: #10b981;
+    --radar-status-ok: #C5CAD4;
     --radar-status-warn: #fbbf24;
     --radar-status-low: #f87171;
-    --radar-status-flex: #38bdf8;
 
     /* Paleta Sakuga VFX harmonizada às superfícies foscas (preserva todas as partículas/molas/efeitos) */
     --sk-card: var(--rpg-surface-2);
@@ -2971,6 +2970,36 @@ border: 1px solid rgba(255, 255, 255, 0.07);
     justify-content: space-between;
 }
 
+/* Mesma geometria do conteúdo final: cantos chanfrados, sem raio */
+.skeleton-card,
+.skeleton-row,
+.skeleton-box,
+.skeleton-code-card,
+.skeleton-timeline-card,
+.skeleton-luck-hero {
+    border-radius: 0;
+    clip-path: var(--chamfer-sm);
+}
+
+.skeleton-avatar,
+.skeleton-badge,
+.skeleton-name,
+.skeleton-lvl,
+.skeleton-line {
+    border-radius: 0;
+}
+
+/* Número ainda não carregado: ocupa a linha do valor */
+.skeleton-value {
+    display: inline-block;
+    width: 4.5ch;
+    height: 0.9em;
+    vertical-align: middle;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.11) 50%, rgba(255, 255, 255, 0.05) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
 @keyframes shimmer {
     0% {
         background-position: -200% 0;
@@ -3394,11 +3423,6 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     line-height: 1.2;
 }
 
-.comparison-badge.match {
-    background: rgba(16, 185, 129, 0.15);
-    color: #10b981;
-    border: 1px solid rgba(16, 185, 129, 0.3);
-}
 
 .comparison-badge.warning {
     background: rgba(245, 158, 11, 0.15);
@@ -3643,10 +3667,9 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     flex-shrink: 0;
 }
 
-.meta-radar-status-dot.status-ok { background: #10b981; box-shadow: none; }
+.meta-radar-status-dot:is(.status-ok, .status-flex) { background: #4B5563; }
 .meta-radar-status-dot.status-close { background: #fbbf24; box-shadow: none; }
 .meta-radar-status-dot.status-low { background: #f87171; box-shadow: none; }
-.meta-radar-status-dot.status-flex { background: #38bdf8; }
 .meta-radar-status-dot.status-missing { background: #68707E; }
 
 .meta-radar-row-values {
@@ -5861,8 +5884,20 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     line-height: 1.35;
 }
 
-#sakuga-global-toast::part(close) {
+#sakuga-global-toast::part(close),
+#sakuga-global-toast::part(action) {
     pointer-events: auto;
+}
+
+#sakuga-global-toast::part(action) {
+    flex: none;
+    min-height: 32px;
+    padding: 4px 10px;
+    font: 700 var(--fs-body)/1.2 var(--font-ui);
+    color: #F2F4F8;
+    background: var(--rpg-surface-3);
+    border: 1px solid var(--rpg-border-strong);
+    cursor: pointer;
 }
 
 .modal-overlay {

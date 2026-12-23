@@ -108,8 +108,30 @@ function setupPinSecurityUI() {
     }
 }
 
-function showToast(message, type = "info") {
+const TOAST_ICONS = {
+    success: "M3.5 10.5l4.5 4.5 8.5-10",
+    error: "M5 5l10 10M15 5L5 15",
+    info: "M10 9v7M10 4.4v.2",
+};
+
+/** action = { label, onClick }: botão extra (ex.: "Tentar de novo"). O toast fica 8s na tela quando há ação. */
+function showToast(message, type = "info", action = null) {
     const sakugaToast = document.getElementById("sakuga-global-toast");
+    const toastRoot = sakugaToast?.shadowRoot;
+    toastRoot?.querySelector(".ic path")?.setAttribute("d", TOAST_ICONS[type === "warning" ? "error" : type] || TOAST_ICONS.info);
+    toastRoot?.querySelector("[part=action]")?.remove();
+    sakugaToast?.setAttribute("duration", action ? "8" : "3");
+    if (toastRoot && action) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("part", "action");
+        btn.textContent = action.label;
+        btn.addEventListener("click", () => {
+            sakugaToast.hide();
+            action.onClick();
+        });
+        toastRoot.querySelector(".x")?.before(btn);
+    }
     if (sakugaToast && typeof sakugaToast.show === "function") {
         if (type === "error") {
             sakugaToast.style.setProperty("--sk-pri", "#ef4444");

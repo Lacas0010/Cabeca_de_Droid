@@ -249,6 +249,20 @@ function _updateHistoryChartsForFilter(bannerCat) {
     renderMonthlyTimelineSvg(summary.monthly_timeline || []);
 }
 
+/** Escreve o mesmo conteúdo nos 5 KPIs: skeleton enquanto carrega, travessão se falhar. */
+function _setTrackerKpis(html) {
+    ["total-pulls", "total-fives", "avg-pity", "winrate", "main-status"].forEach(id => {
+        const el = document.getElementById(`tracker-stat-${id}`);
+        if (el) el.innerHTML = html;
+    });
+    ["pity-pct", "streak", "cr-pill"].forEach(id => {
+        const el = document.getElementById(`tracker-stat-${id}`);
+        if (el) el.textContent = "";
+    });
+    const badge = document.getElementById("tracker-luck-badge");
+    if (badge) badge.hidden = true;
+}
+
 /**
  * Carrega KPIs globais, banner cards, gráficos SVG e histórico paginado via /summary + /pulls.
  */
@@ -263,10 +277,11 @@ window.loadGachaTracker = async function(gameId) {
     _syncViewModeButtons();
     updateBannerFilterOptions(gid);
 
+    _setTrackerKpis('<span class="skeleton-value"></span>');
     const bannersContainer = document.getElementById("tracker-banners-container");
     if (bannersContainer) {
-        bannersContainer.innerHTML = [1, 2, 3].map(() => `
-            <div class="tracker-banner-card" style="min-height: 200px;">
+        bannersContainer.innerHTML = [1, 2, 3, 4].map(() => `
+            <div class="tracker-banner-card is-loading">
                 <div class="skeleton-line" style="width: 55%; height: 14px; margin-bottom: 14px;"></div>
                 <div class="skeleton-line" style="width: 38%; height: 28px; margin-bottom: 14px;"></div>
                 <div class="skeleton-box" style="width: 100%; height: 10px; margin-bottom: 14px;"></div>
@@ -353,7 +368,7 @@ window.loadGachaTracker = async function(gameId) {
         const mainBanner = (data.banners || []).find(b => b.banner_category === "character") || (data.banners || [])[0];
         const statusEl = document.getElementById("tracker-stat-main-status");
         if (statusEl) {
-            if (mainBanner) {
+            if (mainBanner && Number(data.total_pulls) > 0) {
                 statusEl.textContent = mainBanner.is_guaranteed ? (en ? "GUARANTEED" : "GARANTIDO") : "50/50";
                 statusEl.style.color = mainBanner.is_guaranteed ? "#34D399" : "#FBBF24";
             } else {
@@ -371,6 +386,7 @@ window.loadGachaTracker = async function(gameId) {
 
         const luckBadgeEl = document.getElementById("tracker-luck-badge");
         if (luckBadgeEl) {
+            luckBadgeEl.hidden = false;
             const label = data.pity_luck ? (en ? data.pity_luck.label_en : data.pity_luck.label_pt) : (data.overall_luck_rating || (en ? "No data" : "Sem dados"));
             luckBadgeEl.innerHTML = `<i class="fa-solid fa-clover" style="color: #34d399;"></i> ${escapeHtml(label)}`;
         }
@@ -416,6 +432,7 @@ window.loadGachaTracker = async function(gameId) {
     } catch (err) {
         if (err.name === "AbortError" || reqSeq !== _trackerSummaryReqSeq) return;
         console.error("Erro ao carregar resumo do Gacha Tracker:", err);
+        _setTrackerKpis("—");
         if (bannersContainer) {
             bannersContainer.innerHTML = `
                 <div class="tracker-error-box">

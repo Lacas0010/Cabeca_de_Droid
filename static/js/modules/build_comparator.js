@@ -57,10 +57,9 @@ function setupInspectorTabs() {
 // GRÁFICO RADAR: MINHA BUILD VS. BENCHMARK META (SVG INTERATIVO)
 // ==========================================================================
 function _getRadarStatusColor(status) {
-    if (status === "ok") return "var(--radar-status-ok, #10b981)";
+    if (status === "ok" || status === "flex") return "var(--radar-status-ok)";
     if (status === "close") return "var(--radar-status-warn, #fbbf24)";
     if (status === "low") return "var(--radar-status-low, #f87171)";
-    if (status === "flex") return "var(--radar-status-flex, #38bdf8)";
     return "var(--text-muted, #94a3b8)";
 }
 
@@ -306,26 +305,13 @@ function renderMetaRadarChart(metaRadar, gameId) {
         let badgeClass = "neutral";
         let badgeIcon = "fa-circle-info";
         let badgeText = "";
-        const isBaseOkRow = ax.status === "ok" && (ax.tags || []).includes("base_ok") && (ax.diff_num || 0) < 0;
         const isInCombatCloseRow = ax.status === "close" && (ax.tags || []).includes("in_combat");
         const isBaselineRow = Boolean(ax.is_baseline || (ax.tags || []).includes("baseline"));
 
+        const isWithinMeta = ax.status === "ok" || ax.status === "flex";
         if (isBaselineRow) {
-            if (ax.status === "ok") {
-                badgeClass = "match";
-                badgeIcon = "fa-check";
-                badgeText = isEn ? "Avg OK" : "Na média";
-            } else {
-                badgeClass = "neutral";
-                badgeIcon = "fa-chart-simple";
-                badgeText = isEn ? "Avg Ref." : "Ref. Base";
-            }
-        } else if (ax.status === "ok") {
-            badgeClass = "match";
-            badgeIcon = "fa-check";
-            badgeText = isBaseOkRow
-                ? t("radar_tag_base_ok", "VEL Base OK")
-                : `${t("comp_badge_meta_ok", "Meta OK")}${ax.diff_display ? ` (${ax.diff_display})` : ""}`;
+            badgeIcon = "fa-chart-simple";
+            badgeText = isEn ? "Avg Ref." : "Ref. Base";
         } else if (isInCombatCloseRow) {
             badgeClass = "warning";
             badgeIcon = "fa-bolt";
@@ -334,10 +320,6 @@ function renderMetaRadarChart(metaRadar, gameId) {
             badgeClass = "warning";
             badgeIcon = "fa-triangle-exclamation";
             badgeText = `${t("comp_badge_meta_close", "Próximo")}${ax.diff_display ? ` (${ax.diff_display})` : ""}`;
-        } else if (ax.status === "flex") {
-            badgeClass = "match";
-            badgeIcon = "fa-sparkles";
-            badgeText = t("radar_tag_flex", "Flexível");
         } else if (ax.status === "missing") {
             badgeClass = "neutral";
             badgeIcon = "fa-circle-question";
@@ -351,11 +333,13 @@ function renderMetaRadarChart(metaRadar, gameId) {
         // Evita duplicar pill de tag quando o badge principal já exibe o mesmo rótulo (ex.: VEL Base OK / Média Ref.)
         const visibleTags = (ax.tags || []).filter(tg => {
             if (tg === "range") return false;
-            if (tg === "base_ok" && isBaseOkRow) return false;
-            if (tg === "baseline" && isBaselineRow && ax.status !== "ok") return false;
+            if (tg === "baseline" && isBaselineRow) return false;
             return true;
         });
-        const tagsHtml = _renderRadarTagChips(visibleTags, t);
+        // Dentro da meta: só número e barra. Selo e tags ficam para o que está fora dela
+        const badgesHtml = isWithinMeta ? "" : `
+                        ${_renderRadarTagChips(visibleTags, t)}
+                        <span class="comparison-badge ${badgeClass}"><i class="fa-solid ${badgeIcon}"></i> ${escapeHtml(badgeText)}</span>`;
         const titleAttr = ax.tooltip_note ? ` title="${escapeHtml(ax.tooltip_note)}"` : "";
 
         return `
@@ -376,10 +360,7 @@ function renderMetaRadarChart(metaRadar, gameId) {
                         <div class="meta-radar-mini-fill" style="width:${barPct.toFixed(1)}%; background:${col};"></div>
                         <div class="meta-radar-mini-tick" style="left:${metaTickPct.toFixed(1)}%;"></div>
                     </div>
-                    <div class="meta-radar-tags-wrap">
-                        ${tagsHtml}
-                        <span class="comparison-badge ${badgeClass}"><i class="fa-solid ${badgeIcon}"></i> ${escapeHtml(badgeText)}</span>
-                    </div>
+                    <div class="meta-radar-tags-wrap">${badgesHtml}</div>
                 </div>
             </div>
         `;
@@ -663,23 +644,14 @@ async function loadBuildComparison() {
             ? (isEn ? weaponEval.bis_name_en : weaponEval.bis_name_pt)
             : (target.weapon || (isEn ? "Not available" : "Não informado"));
 
+        // Arma, conjunto e main stat dentro do meta não ganham selo nem linha de diagnóstico
         let weaponBadgeHtml = "";
-        if (weaponMatchTier === 1) {
-            weaponBadgeHtml = `<span class="comparison-badge match"><i class="fa-solid fa-crown"></i> ${t("comp_badge_bis", "Ideal (BIS)")}</span>`;
-            feedbackBullets.push(isEn 
-                ? `<strong>Weapon:</strong> <span style="color: #10b981;">BiS</span> equipped.`
-                : `<strong>Arma:</strong> <span style="color: #10b981;">BiS</span> equipada.`);
-        } else if (weaponMatchTier === 2) {
-            weaponBadgeHtml = `<span class="comparison-badge match"><i class="fa-solid fa-check"></i> ${t("comp_badge_rec", "Recomendada")}</span>`;
-            feedbackBullets.push(isEn 
-                ? `<strong>Weapon:</strong> <span style="color: #38bdf8;">Meta option</span> equipped.`
-                : `<strong>Arma:</strong> <span style="color: #38bdf8;">Opção recomendada</span> equipada.`);
-        } else if (weaponMatchTier === 3) {
+        if (weaponMatchTier === 3) {
             weaponBadgeHtml = `<span class="comparison-badge warning"><i class="fa-solid fa-triangle-exclamation"></i> ${t("comp_badge_alt", "Alternativa")}</span>`;
             feedbackBullets.push(isEn 
                 ? `<strong>Weapon:</strong> Viable alternative. BiS: <em>${escapeHtml(displayTargetWeapon || 'BiS weapon')}</em>.`
                 : `<strong>Arma:</strong> Alternativa viável. BiS: <em>${escapeHtml(displayTargetWeapon || 'arma BiS')}</em>.`);
-        } else {
+        } else if (weaponMatchTier === 0) {
             weaponBadgeHtml = `<span class="comparison-badge mismatch"><i class="fa-solid fa-xmark"></i> ${t("comp_badge_sub", "Subótimo")}</span>`;
             feedbackBullets.push(isEn 
                 ? `<strong>Weapon:</strong> Off-meta. Target: <em>${escapeHtml(displayTargetWeapon || 'recommended weapon')}</em>.`
@@ -748,25 +720,12 @@ async function loadBuildComparison() {
         }
         
         let setBadgeHtml = "";
-        if (setMatchTier === 1) {
-            const bisBadgeLbl = (setEval && setEval.has_bis_planar && bisPlanarDisplay)
-                ? (isEn ? "4p + Planar BIS" : "4p + Planar BIS")
-                : t("comp_badge_set_bis", "4p BIS Ideal");
-            setBadgeHtml = `<span class="comparison-badge match"><i class="fa-solid fa-circle-check"></i> ${escapeHtml(bisBadgeLbl)}</span>`;
-            feedbackBullets.push(isEn 
-                ? `<strong>Set:</strong> <span style="color: #10b981;">BiS 4p</span> active.`
-                : `<strong>Conjunto:</strong> <span style="color: #10b981;">Set BiS</span> ativo.`);
-        } else if (setMatchTier === 2) {
-            setBadgeHtml = `<span class="comparison-badge match"><i class="fa-solid fa-check"></i> ${t("comp_badge_set_meta", "Conjunto Meta")}</span>`;
-            feedbackBullets.push(isEn 
-                ? `<strong>Set:</strong> <span style="color: #38bdf8;">Meta set</span> active.`
-                : `<strong>Conjunto:</strong> <span style="color: #38bdf8;">Set meta</span> ativo.`);
-        } else if (setMatchTier === 3) {
+        if (setMatchTier === 3) {
             setBadgeHtml = `<span class="comparison-badge warning"><i class="fa-solid fa-triangle-exclamation"></i> ${t("comp_badge_set_alt", "Alternativo")}</span>`;
             feedbackBullets.push(isEn 
                 ? `<strong>Set:</strong> Alternative active. BiS: <em>${escapeHtml(bisSetDisplay || 'meta 4p')}</em>.`
                 : `<strong>Conjunto:</strong> Alternativo ativo. BiS: <em>${escapeHtml(bisSetDisplay || 'set 4p BiS')}</em>.`);
-        } else {
+        } else if (setMatchTier === 0) {
             setBadgeHtml = `<span class="comparison-badge mismatch"><i class="fa-solid fa-xmark"></i> ${t("comp_badge_set_inc", "Incompleto")}</span>`;
             feedbackBullets.push(isEn 
                 ? `<strong>Set:</strong> No meta set bonus active.`
@@ -812,12 +771,8 @@ async function loadBuildComparison() {
                     const displaySlotTarget = isEn ? (sl.target_en || sl.target_pt) : (sl.target_pt || sl.target_en);
                     let statClass = "comparison-mismatch";
                     let slotBadgeHtml = "";
-                    if (sl.status === "flex") {
+                    if (sl.status === "flex" || sl.status === "ideal") {
                         statClass = "comparison-match";
-                        slotBadgeHtml = `<span class="comparison-badge match" style="margin-left: 6px;"><i class="fa-solid fa-check"></i> ${t("comp_badge_slot_flex", "Flexível")}</span>`;
-                    } else if (sl.status === "ideal") {
-                        statClass = "comparison-match";
-                        slotBadgeHtml = `<span class="comparison-badge match" style="margin-left: 6px;"><i class="fa-solid fa-check"></i> ${t("comp_badge_slot_ideal", "Ideal")}</span>`;
                     } else if (sl.status === "valid") {
                         statClass = "comparison-warning";
                         slotBadgeHtml = `<span class="comparison-badge warning" style="margin-left: 6px;"><i class="fa-solid fa-check-double"></i> ${t("comp_badge_slot_valid", "Válido")}</span>`;
@@ -873,10 +828,6 @@ async function loadBuildComparison() {
                         if (isFirstMatch) {
                             scoreTotal += pointsPerSlot;
                             statClass = "comparison-match";
-                            const slotLabel = isWildcardTarget && (!firstOptNorm || firstOptNorm === "anything" || options.length === 1)
-                                ? t("comp_badge_slot_flex", "Flexível")
-                                : t("comp_badge_slot_ideal", "Ideal");
-                            slotBadgeHtml = `<span class="comparison-badge match" style="margin-left: 6px;"><i class="fa-solid fa-check"></i> ${escapeHtml(slotLabel)}</span>`;
                         } else if (isAnyMatch) {
                             scoreTotal += pointsPerSlot * 0.75;
                             statClass = "comparison-warning";
@@ -909,9 +860,7 @@ async function loadBuildComparison() {
                 });
             }
             
-            if (slotIssues.length === 0) {
-                feedbackBullets.push(isEn ? `<strong>Main Stats:</strong> <span style="color: #10b981;">All slots</span> match.` : `<strong>Main Stats:</strong> <span style="color: #10b981;">Todos os slots</span> certos.`);
-            } else {
+            if (slotIssues.length > 0) {
                 feedbackBullets.push(isEn ? `<strong>Main Stats:</strong> Replace: <em>${slotIssues.map(escapeHtml).join(", ")}</em>.` : `<strong>Main Stats:</strong> Trocar: <em>${slotIssues.map(escapeHtml).join(", ")}</em>.`);
             }
         }
@@ -925,13 +874,7 @@ async function loadBuildComparison() {
             scoreTotal += Number(radarSummary.benchmark_score_20 || 0);
 
             const lagging = (metaRadar.axes || []).filter(ax => ax.status === "low" || ax.status === "close");
-            if (lagging.length === 0) {
-                feedbackBullets.push(
-                    isEn
-                        ? `<strong>Radar:</strong> <span style="color: #10b981;">All target stats met</span>.`
-                        : `<strong>Radar:</strong> <span style="color: #10b981;">Metas principais fechadas</span>.`
-                );
-            } else {
+            if (lagging.length > 0) {
                 const lagNames = lagging.slice(0, 3).map(ax => {
                     const lbl = isEn ? (ax.label_en || ax.label_pt) : (ax.label_pt || ax.label_en);
                     if ((ax.tags || []).includes("in_combat")) {
@@ -1003,6 +946,7 @@ async function loadBuildComparison() {
                 scoreBar.style.background = "linear-gradient(90deg, #ef4444, #b91c1c)";
             }
             
+            if (!feedbackBullets.length) feedbackBullets.push(isEn ? "Nothing off target." : "Nada fora da meta.");
             feedbackList.innerHTML = feedbackBullets.map(b => `<div style="display: flex; gap: 6px; align-items: flex-start;"><span style="color: var(--color-hsr);">•</span> <span>${b}</span></div>`).join("");
         }
         
@@ -1078,7 +1022,7 @@ window.generateAndOpenDiffCardModal = async function() {
                         showToast("Card de comparativo copiado para a área de transferência!", "success");
                     });
                 } catch (err) {
-                    showToast("Erro ao copiar imagem: " + err.message);
+                    showToast("Erro ao copiar imagem: " + err.message, "error");
                 }
             };
         }
@@ -1291,10 +1235,10 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                     showToast(window.t ? window.t("history_toast_created") : "Snapshot de evolução criado com sucesso!", "success");
                     window.loadAccountHistory(targetGame);
                 } else {
-                    showToast("Erro ao criar snapshot: " + (resData.detail || resData.message || "Erro desconhecido"));
+                    showToast("Erro ao criar snapshot: " + (resData.detail || resData.message || "Erro desconhecido"), "error");
                 }
             } catch (e) {
-                showToast("Erro de rede ao criar snapshot.");
+                showToast("Erro de rede ao criar snapshot.", "error");
             } finally {
                 btnSnapshot.disabled = false;
                 btnSnapshot.innerHTML = `<i class="fa-solid fa-camera-retro"></i> ${window.t ? window.t("history_btn_create") : "Criar Novo Snapshot Agora"}`;
@@ -1307,11 +1251,11 @@ window.loadAccountHistory = async (gameId = "hsr") => {
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                 <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
                     <div class="skeleton-line" style="width: 140px; height: 16px;"></div>
-                    <div class="skeleton-box" style="width: 160px; height: 32px; border-radius: 6px;"></div>
+                    <div class="skeleton-box" style="width: 160px; height: 32px; "></div>
                     <div class="skeleton-line" style="width: 20px; height: 16px;"></div>
-                    <div class="skeleton-box" style="width: 160px; height: 32px; border-radius: 6px;"></div>
+                    <div class="skeleton-box" style="width: 160px; height: 32px; "></div>
                 </div>
-                <div class="skeleton-box" style="width: 130px; height: 32px; border-radius: 8px;"></div>
+                <div class="skeleton-box" style="width: 130px; height: 32px; "></div>
             </div>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
@@ -1328,15 +1272,15 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                 <div class="skeleton-line" style="width: 180px; height: 20px;"></div>
                             </div>
                             <div style="display: flex; gap: 12px; flex: 1; justify-content: flex-end;">
-                                <div class="skeleton-box" style="width: 90px; height: 50px; border-radius: 10px;"></div>
-                                <div class="skeleton-box" style="width: 90px; height: 50px; border-radius: 10px;"></div>
-                                <div class="skeleton-box" style="width: 90px; height: 50px; border-radius: 10px;"></div>
+                                <div class="skeleton-box" style="width: 90px; height: 50px; "></div>
+                                <div class="skeleton-box" style="width: 90px; height: 50px; "></div>
+                                <div class="skeleton-box" style="width: 90px; height: 50px; "></div>
                             </div>
                         </div>
                         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px;">
-                            <div class="skeleton-box" style="height: 60px; border-radius: 10px;"></div>
-                            <div class="skeleton-box" style="height: 60px; border-radius: 10px;"></div>
-                            <div class="skeleton-box" style="height: 60px; border-radius: 10px;"></div>
+                            <div class="skeleton-box" style="height: 60px; "></div>
+                            <div class="skeleton-box" style="height: 60px; "></div>
+                            <div class="skeleton-box" style="height: 60px; "></div>
                         </div>
                     </div>
                 </div>
@@ -1620,7 +1564,6 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                                 ${d.is_new ? `<span class="diff-badge-gain">${isEn ? "New!" : "Novo!"}</span>` : ''}
                                                 ${scoreD > 0 ? `<span class="diff-badge-gain">+${scoreD}% RV</span>` : ''}
                                                 ${rankChg ? `<span class="diff-badge-gain">${isEn ? "Rank up" : "Cópia+"}</span>` : ''}
-                                                ${!d.is_new && !scoreD && !rankChg ? `<span class="diff-badge-same">${window.t("hist_no_change")}</span>` : ''}
                                             </div>
                                         </div>
                                     </div>
@@ -1674,13 +1617,13 @@ window.loadPromoCodes = async (gameId = "hsr") => {
                     <div class="skeleton-code-card">
                         <div>
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <div class="skeleton-box" style="width: 140px; height: 28px; border-radius: 6px;"></div>
-                                <div class="skeleton-box" style="width: 75px; height: 22px; border-radius: 6px;"></div>
+                                <div class="skeleton-box" style="width: 140px; height: 28px; "></div>
+                                <div class="skeleton-box" style="width: 75px; height: 22px; "></div>
                             </div>
                             <div class="skeleton-line" style="width: 200px; height: 12px; margin-top: 8px;"></div>
                             <div class="skeleton-line" style="width: 100px; height: 10px; margin-top: 4px;"></div>
                         </div>
-                        <div class="skeleton-box" style="width: 110px; height: 34px; border-radius: 6px;"></div>
+                        <div class="skeleton-box" style="width: 110px; height: 34px; "></div>
                     </div>
                 `).join("")}
             </div>
@@ -1818,7 +1761,7 @@ window.loadPromoCodes = async (gameId = "hsr") => {
                         setTimeout(() => window.loadPromoCodes(game), 1500);
                     }
                 } catch (e) {
-                    showToast(window.isEn ? "Error redeeming code." : "Erro ao resgatar código.");
+                    showToast(window.isEn ? "Error redeeming code." : "Erro ao resgatar código.", "error");
                 } finally {
                     btn.disabled = false;
                     btn.innerHTML = origBtnHtml;
@@ -1976,7 +1919,7 @@ window.saveAppConfiguration = async () => {
         showToast("Configurações atualizadas!", "success");
     } catch (e) {
 
-        showToast(isEn ? "Error saving settings." : "Erro ao salvar configurações.");
+        showToast(isEn ? "Error saving settings." : "Erro ao salvar configurações.", "error");
     }
 };
 

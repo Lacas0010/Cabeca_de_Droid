@@ -170,10 +170,10 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         self.assertIn("css/gacha.css?v=4.12", html)
         self.assertIn("css/endgame_strategy.css?v=4.6", html)
         self.assertIn("css/team_card.css?v=2.9", html)
-        self.assertIn("style.css?v=44.0", html)
-        self.assertIn("css/rpg_revamp.css?v=6.0", html)
+        self.assertIn("style.css?v=44.1", html)
+        self.assertIn("css/rpg_revamp.css?v=6.1", html)
         self.assertIn("css/rpg_motion.css?v=2.9", html)
-        self.assertIn("js/app.js?v=72.0", html)
+        self.assertIn("js/app.js?v=72.1", html)
 
         gacha_css = _read(CSS_DIR / "gacha.css")
         self.assertEqual(gacha_css.count("@keyframes wishCardPop"), 1)
@@ -188,7 +188,7 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
 
         app_js = _read(JS_DIR / "app.js")
         for mod_ver in [
-            "i18n.js?v=45.0",
+            "i18n.js?v=45.1",
             "ui_motion.js?v=2.4",
             "api_client.js?v=32.3",
             "navigation.js?v=31.0",
@@ -198,14 +198,14 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
             "endgame_analytics.js?v=1.0",
             "endgame_tools.js?v=1.0",
             "endgame_card_exporter.js?v=1.3",
-            "roster.js?v=39.5",
-            "card_exporter.js?v=5.3",
-            "build_comparator.js?v=40.8",
+            "roster.js?v=39.6",
+            "card_exporter.js?v=5.4",
+            "build_comparator.js?v=40.9",
             "team_builder.js?v=1.2",
-            "farming.js?v=34.7",
+            "farming.js?v=34.8",
             "quick_search.js?v=3.1",
-            "gacha_sim.js?v=39.0",
-            "gacha_tracker.js?v=31.4",
+            "gacha_sim.js?v=39.1",
+            "gacha_tracker.js?v=31.5",
         ]:
             self.assertIn(mod_ver, app_js)
 

@@ -46,22 +46,38 @@ function _setupFarmList(list, isEn) {
     const paint = () => {
         const groups = new Map();
         rows.forEach(row => {
-            const key = mode === "domain" ? row.dataset.domain : "";
+            const key = mode === "domain" ? row.dataset.domain : row.dataset.prio;
             groups.set(key, [...(groups.get(key) || []), row]);
         });
         // Domínio que atende mais personagens primeiro; quem só precisa de peças fica no fim
-        const ordered = [...groups].sort((a, b) => Boolean(b[0]) - Boolean(a[0]) || b[1].length - a[1].length);
+        const ordered = mode === "domain"
+            ? [...groups].sort((a, b) => Boolean(b[0]) - Boolean(a[0]) || b[1].length - a[1].length)
+            : [...groups];
+        const prioNames = isEn
+            ? { P1: "Level up today", P2: "Talents or level", P3: "Gear only" }
+            : { P1: "Subir de nível hoje", P2: "Talentos ou nível", P3: "Só peças" };
         const nodes = [];
         let left = limit;
         ordered.forEach(([title, members]) => {
             if (left <= 0) return;
-            if (mode === "domain") {
-                const head = document.createElement("h5");
-                head.className = "farm-domain-head";
-                const label = title || (isEn ? "Relics, artifacts and discs" : "Relíquias, artefatos e discos");
-                head.textContent = `${label} · ${members.length}`;
-                nodes.push(head);
-            }
+            // Prioridade e custo iguais em todo o grupo saem das linhas e aparecem uma vez aqui
+            const samePrio = members.every(m => m.dataset.prio === members[0].dataset.prio);
+            const sameCost = members.every(m => m.dataset.cost === members[0].dataset.cost);
+            members.forEach(m => {
+                m.classList.toggle("is-prio-shared", samePrio);
+                m.classList.toggle("is-cost-shared", sameCost);
+            });
+            const head = document.createElement("h5");
+            head.className = "farm-domain-head";
+            const label = mode === "domain"
+                ? (title || (isEn ? "Relics, artifacts and discs" : "Relíquias, artefatos e discos"))
+                : `${title} · ${prioNames[title]}`;
+            head.textContent = [
+                `${label} · ${members.length}`,
+                mode === "domain" && samePrio && members[0].dataset.prio,
+                sameCost && (isEn ? `~${members[0].dataset.cost} each` : `~${members[0].dataset.cost} cada`),
+            ].filter(Boolean).join(" · ");
+            nodes.push(head);
             nodes.push(...members.slice(0, left));
             left -= members.length;
         });
@@ -156,15 +172,15 @@ function formatFarmingNote(noteStr) {
 
         body.innerHTML = `
             <div style="display: flex; flex-direction: column; gap: 14px; padding: 12px 0;">
-                <div class="skeleton-box" style="height: 52px; border-radius: 12px;"></div>
+                <div class="skeleton-box" style="height: 52px; "></div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
                     ${Array(4).fill(0).map(() => `
-                        <div class="skeleton-box" style="height: 140px; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+                        <div class="skeleton-box" style="height: 140px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
                             <div class="skeleton-line" style="width: 55%; height: 16px;"></div>
                             <div style="display: flex; gap: 8px;">
-                                <div class="skeleton-box" style="width: 38px; height: 38px; border-radius: 8px;"></div>
-                                <div class="skeleton-box" style="width: 38px; height: 38px; border-radius: 8px;"></div>
-                                <div class="skeleton-box" style="width: 38px; height: 38px; border-radius: 8px;"></div>
+                                <div class="skeleton-box" style="width: 38px; height: 38px; "></div>
+                                <div class="skeleton-box" style="width: 38px; height: 38px; "></div>
+                                <div class="skeleton-box" style="width: 38px; height: 38px; "></div>
                             </div>
                             <div class="skeleton-line" style="width: 75%; height: 12px; margin-top: auto;"></div>
                         </div>
@@ -356,10 +372,10 @@ function formatFarmingNote(noteStr) {
                     const energyIconHtml = typeof window.renderResourceIcon === "function" ? window.renderResourceIcon(gameId, "energy", { size: 14 }) : `<i class="fa-solid fa-bolt"></i>`;
 
                     html += `
-                        <details class="rpg-op-row farm-op-row farm-target-row ${pCls}" data-domain="${escapeHtml(_farmDomainOf(t))}">
+                        <details class="rpg-op-row farm-op-row farm-target-row ${pCls}" data-domain="${escapeHtml(_farmDomainOf(t))}" data-prio="${pLabel}" data-cost="${estEnergy}">
                             <summary class="farm-op-summary">
                             <div class="farm-op-side">
-                                <span class="rpg-stamp ${pStampCls}"><span>${escapeHtml(pLabel)}</span></span>
+                                <span class="rpg-stamp farm-op-prio ${pStampCls}"><span>${escapeHtml(pLabel)}</span></span>
                                 ${t.icon ? `<img src="${escapeHtml(t.icon)}" class="farm-op-avatar" width="48" height="48" loading="lazy" decoding="async" style="border-color: ${elemColor};" alt="${escapeHtml(t.name)}">` : ''}
                                 <span class="farm-op-energy" title="${isEn ? "Estimated energy cost" : "Custo estimado de energia"}">${energyIconHtml}<span>~${estEnergy}</span></span>
                             </div>
@@ -369,14 +385,13 @@ function formatFarmingNote(noteStr) {
                                         <strong>${escapeHtml(t.name)}</strong>
                                         <span class="rpg-stamp is-muted" style="border-color: ${elemColor}; color: ${elemColor};"><span>${escapeHtml(window.formatElementDisplayName ? window.formatElementDisplayName(t.element) : (t.element || (isEn ? "Element" : "Elemento")))}</span></span>
                                         <span class="farm-op-lvl-bar">
-                                            <span>${isEn ? "Lv." : "Nv."} ${t.level}/${t.max_level}</span>
+                                            <span>${isEn ? "Lv." : "Nv."} ${t.level}</span>
                                             <span class="farm-op-track"><span style="width:${pct}%; background:${elemColor};"></span></span>
-                                            <span>${pct}%</span>
                                         </span>
                                     </div>
                                     <div class="farm-op-badges">
                                         ${t.talent_priority ? `<span class="rpg-stamp is-accent"><span>${isEn ? "Prio:" : "Prio:"} ${escapeHtml(t.talent_priority)}</span></span>` : ''}
-                                        <span class="rpg-stamp ${t.level < t.max_level ? 'is-red' : 'is-green'}"><span>${t.level < t.max_level ? (isEn ? `ASC ${t.level}/${t.max_level}` : `ASC ${t.level}/${t.max_level}`) : (isEn ? `LV.${t.max_level} OK` : `NV.${t.max_level} OK`)}</span></span>
+                                        ${t.level < t.max_level ? `<span class="rpg-stamp is-red"><span>ASC ${t.level}/${t.max_level}</span></span>` : ""}
                                         <span class="rpg-stamp" style="border-color: ${gColor}; color: ${gColor};"><span>${escapeHtml(t.grade)} · ${t.score.toFixed(1)}%</span></span>
                                     </div>
                                 </div>
@@ -1276,13 +1291,13 @@ function formatFarmingNote(noteStr) {
         body.innerHTML = `
             <div style="display: flex; flex-direction: column; gap: 14px; padding: 10px 0;">
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
-                    <div class="skeleton-box" style="height: 100px; border-radius: 10px;"></div>
-                    <div class="skeleton-box" style="height: 100px; border-radius: 10px;"></div>
+                    <div class="skeleton-box" style="height: 100px; "></div>
+                    <div class="skeleton-box" style="height: 100px; "></div>
                 </div>
                 ${Array(4).fill(0).map(() => `
-                    <div class="skeleton-row" style="height: 64px; border-radius: 8px; justify-content: space-between; padding: 10px 14px;">
+                    <div class="skeleton-row" style="height: 64px; justify-content: space-between; padding: 10px 14px;">
                         <div style="display: flex; align-items: center; gap: 12px; width: 60%;">
-                            <div class="skeleton-box" style="width: 44px; height: 44px; border-radius: 8px;"></div>
+                            <div class="skeleton-box" style="width: 44px; height: 44px; "></div>
                             <div style="display: flex; flex-direction: column; gap: 6px; width: 70%;">
                                 <div class="skeleton-line" style="width: 60%; height: 14px;"></div>
                                 <div class="skeleton-line" style="width: 85%; height: 10px;"></div>
@@ -1490,16 +1505,16 @@ function formatFarmingNote(noteStr) {
         body.innerHTML = `
             <div style="display: flex; flex-direction: column; gap: 14px; padding: 10px 0;">
                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
-                    <div class="skeleton-box" style="height: 70px; border-radius: 10px;"></div>
-                    <div class="skeleton-box" style="height: 70px; border-radius: 10px;"></div>
-                    <div class="skeleton-box" style="height: 70px; border-radius: 10px;"></div>
+                    <div class="skeleton-box" style="height: 70px; "></div>
+                    <div class="skeleton-box" style="height: 70px; "></div>
+                    <div class="skeleton-box" style="height: 70px; "></div>
                 </div>
                 ${Array(3).fill(0).map(() => `
-                    <div class="skeleton-row" style="height: 78px; border-radius: 12px; padding: 12px; gap: 14px;">
-                        <div class="skeleton-box" style="width: 54px; height: 54px; border-radius: 10px;"></div>
+                    <div class="skeleton-row" style="height: 78px; padding: 12px; gap: 14px;">
+                        <div class="skeleton-box" style="width: 54px; height: 54px; "></div>
                         <div style="display: flex; gap: 10px; flex: 1;">
-                            <div class="skeleton-box" style="width: 140px; height: 54px; border-radius: 10px;"></div>
-                            <div class="skeleton-box" style="width: 140px; height: 54px; border-radius: 10px;"></div>
+                            <div class="skeleton-box" style="width: 140px; height: 54px; "></div>
+                            <div class="skeleton-box" style="width: 140px; height: 54px; "></div>
                         </div>
                     </div>
                 `).join('')}
@@ -1738,7 +1753,7 @@ function formatFarmingNote(noteStr) {
                     btnRedeemAllCodes.done();
                 }
             } catch (e) {
-                showToast("Erro ao resgatar lote de códigos.");
+                showToast("Erro ao resgatar lote de códigos.", "error");
             } finally {
                 btnRedeemAllCodes.disabled = false;
                 btnRedeemAllCodes.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Resgatar Todos os Códigos`;
@@ -2199,13 +2214,13 @@ window.loadAccountGapsAnalysis = async function(gameId) {
 
     bodyEl.innerHTML = `
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-bottom: 20px;">
-            <div class="skeleton-box" style="height: 120px; border-radius: 16px;"></div>
-            <div class="skeleton-box" style="height: 120px; border-radius: 16px;"></div>
+            <div class="skeleton-box" style="height: 120px; "></div>
+            <div class="skeleton-box" style="height: 120px; "></div>
         </div>
         <div style="margin-bottom: 24px;">
             <div class="skeleton-line" style="width: 240px; height: 16px; margin-bottom: 12px;"></div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px;">
-                ${[1, 2, 3, 4].map(() => `<div class="skeleton-box" style="height: 140px; border-radius: 12px;"></div>`).join("")}
+                ${[1, 2, 3, 4].map(() => `<div class="skeleton-box" style="height: 140px; "></div>`).join("")}
             </div>
         </div>
     `;
@@ -2233,6 +2248,9 @@ window.loadAccountGapsAnalysis = async function(gameId) {
         `;
     }
 };
+
+// Status em que a conta está coberta: aparece em cinza, sem selo
+const _isCovered = (status) => ["Forte", "Excelente", "Suficiente"].includes(status);
 
 window.renderAccountGapsResult = function(data) {
     const bodyEl = document.getElementById("tab-gaps-content-body");
@@ -2311,15 +2329,15 @@ window.renderAccountGapsResult = function(data) {
             : `<span style="color: #fca5a5; font-size: 11px; font-style: italic;">${isEn ? "None identified" : "Nenhum identificado"}</span>`;
 
         html += `
-            <div class="gaps-rpg-card" style="background: #14161A; border: 1px solid #2B303B; border-top: 2px solid ${arch.status_color || 'var(--game-accent, #38D6FF)'}; border-radius: 0; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; font-variant-numeric: tabular-nums;">
+            <div class="gaps-rpg-card" style="background: #14161A; border: 1px solid #2B303B; border-top: 2px solid ${_isCovered(arch.status) ? '#2B303B' : arch.status_color}; border-radius: 0; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; font-variant-numeric: tabular-nums;">
                 <div>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <span style="font-size: 13px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
-                            <i class="fa-solid ${arch.icon || 'fa-star'}" style="color: ${arch.status_color || 'var(--game-accent, #38D6FF)'};"></i> ${escapeHtml(tText(arch.title))}
+                            <i class="fa-solid ${arch.icon || 'fa-star'}" style="color: ${_isCovered(arch.status) ? '#9BA1AE' : arch.status_color};"></i> ${escapeHtml(tText(arch.title))}
                         </span>
-                        <span style="background: ${arch.status_color}22; color: ${arch.status_color}; border: 1px solid ${arch.status_color}; padding: 2px 7px; border-radius: 0; font-size: 11px; font-weight: 800;">
+                        ${_isCovered(arch.status) ? `<span class="gaps-arch-count">${arch.owned_count}/${arch.target_count}</span>` : `<span style="background: ${arch.status_color}22; color: ${arch.status_color}; border: 1px solid ${arch.status_color}; padding: 2px 7px; border-radius: 0; font-size: 11px; font-weight: 800;">
                             ${escapeHtml(tText(arch.status))} (${arch.owned_count}/${arch.target_count})
-                        </span>
+                        </span>`}
                     </div>
                     <p style="margin: 0 0 10px 0; font-size: 11px; color: var(--text-muted); line-height: 1.3;">${escapeHtml(tText(arch.description))}</p>
                 </div>
@@ -2351,7 +2369,7 @@ window.renderAccountGapsResult = function(data) {
                         <strong>${escapeHtml(formatElementDisplayName(el.element))}</strong>
                     </div>
                     <div class="gaps-elem-count">${el.built_count}<span>/${el.count}</span></div>
-                    <span class="rpg-stamp ${isGap ? 'is-amber' : (el.status === 'Forte' ? 'is-green' : 'is-muted')}"><span>${isGap ? (isEn ? "GAP" : "LACUNA") : escapeHtml(tText(el.status))}</span></span>
+                    ${isGap ? `<span class="rpg-stamp is-red"><span>${isEn ? "Uncovered" : "Descoberto"}</span></span>` : (!_isCovered(el.status) ? `<span class="rpg-stamp is-amber"><span>${isEn ? "Weak" : "Fraco"}</span></span>` : "")}
                 </div>
             `;
         });
@@ -2544,16 +2562,16 @@ window.loadMorningBriefing = async function() {
 
     // Estado Carregando com Skeletons de altura idêntica aos cards finais
     gridEl.innerHTML = Array(3).fill(0).map(() => `
-        <div class="skeleton-box" style="height: 140px; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(255,255,255,0.06);">
+        <div class="skeleton-box" style="height: 140px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(255,255,255,0.06);">
             <div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                     <div class="skeleton-line" style="width: 45%; height: 14px;"></div>
-                    <div class="skeleton-line" style="width: 20%; height: 12px; border-radius: 8px;"></div>
+                    <div class="skeleton-line" style="width: 20%; height: 12px; "></div>
                 </div>
                 <div class="skeleton-line" style="width: 85%; height: 12px; margin-bottom: 6px;"></div>
                 <div class="skeleton-line" style="width: 60%; height: 12px;"></div>
             </div>
-            <div class="skeleton-line" style="width: 100%; height: 28px; border-radius: 6px; margin-top: 8px;"></div>
+            <div class="skeleton-line" style="width: 100%; height: 28px; margin-top: 8px;"></div>
         </div>
     `).join('');
 
@@ -2721,7 +2739,7 @@ window.sendMorningBriefingNow = async function() {
         }
     } catch (err) {
         console.error("Erro ao enviar Morning Briefing:", err);
-        if (typeof showToast === "function") showToast("Erro ao enviar webhook: " + err.message);
+        if (typeof showToast === "function") showToast("Erro ao enviar webhook: " + err.message, "error");
     } finally {
         if (btn) {
             btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Enviar p/ Discord & Telegram`;
@@ -2759,17 +2777,17 @@ window.loadCraftRecommendations = async function(gameId) {
     bodyEl.innerHTML = `
         <div style="background: var(--rpg-surface-2); border: 1px solid var(--rpg-border); border-radius: 0; padding: 18px; margin-bottom: 20px;">
             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
-                <div class="skeleton-box" style="width: 36px; height: 36px; border-radius: 10px;"></div>
+                <div class="skeleton-box" style="width: 36px; height: 36px; "></div>
                 <div>
                     <div class="skeleton-line" style="width: 180px; height: 16px; margin-bottom: 6px;"></div>
                     <div class="skeleton-line" style="width: 280px; height: 11px;"></div>
                 </div>
             </div>
-            <div class="skeleton-box" style="height: 38px; border-radius: 8px;"></div>
+            <div class="skeleton-box" style="height: 38px; "></div>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px;">
             ${[1, 2, 3].map(() => `
-                <div class="skeleton-box" style="height: 220px; border-radius: 14px;"></div>
+                <div class="skeleton-box" style="height: 220px; "></div>
             `).join("")}
         </div>
     `;

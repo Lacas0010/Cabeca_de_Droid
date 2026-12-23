@@ -12,7 +12,7 @@ Data: 2026-12-23 · Branch `audit/fixes-2026-12` (`1cd0a9d`) · Nenhum arquivo d
 
 Branch `ux/overhaul-2026-12`. O hash de cada bloco entra no commit do bloco seguinte.
 
-- [ ] **X1** Cabeçalho único, orçamento de dourado e escala tipográfica (UX-11, UX-01, UX-02)
+- [x] **X1** Cabeçalho único, orçamento de dourado e escala tipográfica (UX-11, UX-01, UX-02) · `ceea4cb`
 - [ ] **X2** Só a exceção ganha selo e carregando não é zero (UX-05, UX-08)
 - [ ] **X3** Início por jogo e HUD vivo (UX-12, UX-19)
 - [ ] **X4** Filtros em uma linha e card com peça fraca (UX-03, UX-04)

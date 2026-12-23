@@ -1288,6 +1288,7 @@ window.runGachaSimulation = async function() {
                 char_name: charName
             })
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         
         const resultsBox = document.getElementById("tab-gacha-results-box");
@@ -1392,7 +1393,7 @@ window.runGachaSimulation = async function() {
         }
     } catch (err) {
         console.error(err);
-        if (typeof showToast === "function") showToast("Erro ao executar simulação de Gacha.");
+        if (typeof showToast === "function") showToast(window.t("gacha_sim_error"), "error", { label: window.t("btn_try_again"), onClick: () => window.runGachaSimulation() });
     } finally {
         if (runBtn) {
             runBtn.innerHTML = `<i class="fa-solid fa-dice"></i> ${typeof window.t === "function" ? window.t("gacha_btn_monte_carlo", "Simular (10 mil)") : "Simular (10 mil)"}`;
@@ -2028,7 +2029,7 @@ window.runGachaForecastCalculation = async function() {
 
     } catch (err) {
         console.error("Erro no Gacha Forecast:", err);
-        if (typeof showToast === "function") showToast("Erro ao calcular o Gacha Forecast: " + err.message);
+        if (typeof showToast === "function") showToast(window.t("forecast_error"), "error", { label: window.t("btn_try_again"), onClick: () => window.runGachaForecastCalculation() });
     } finally {
         if (runBtn) {
             runBtn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> ${typeof window.t === "function" ? window.t("forecast_btn_calc", "Calcular Projeção") : "Calcular Projeção"}`;
@@ -2189,7 +2190,7 @@ window.saveCurrentGachaGoal = async function() {
         }
     } catch (e) {
         console.error("Erro ao salvar meta:", e);
-        if (typeof showToast === "function") showToast("Erro ao salvar a meta no banco de dados.");
+        if (typeof showToast === "function") showToast("Erro ao salvar a meta no banco de dados.", "error");
         if (saveBtn) {
 
     saveBtn.innerHTML = isEn ? `<i class="fa-solid fa-bookmark"></i> Save This Banner Goal` : `<i class="fa-solid fa-bookmark"></i> Salvar Esta Meta de Banner`;
@@ -2335,19 +2336,19 @@ window.loadGachaGoals = async function(gameFilter = "all") {
     if (!grid) return;
 
     grid.innerHTML = [1, 2].map(() => `
-        <div class="skeleton-box" style="height: 270px; border-radius: 14px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="skeleton-box" style="height: 270px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
             <div>
                 <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 14px;">
-                    <div class="skeleton-box" style="width: 42px; height: 42px; border-radius: 10px;"></div>
+                    <div class="skeleton-box" style="width: 42px; height: 42px; "></div>
                     <div style="flex: 1;">
                         <div class="skeleton-line" style="width: 70px; height: 10px; margin-bottom: 6px;"></div>
                         <div class="skeleton-line" style="width: 130px; height: 16px;"></div>
                     </div>
                 </div>
-                <div class="skeleton-box" style="height: 50px; border-radius: 8px; margin-bottom: 12px;"></div>
-                <div class="skeleton-box" style="height: 60px; border-radius: 8px;"></div>
+                <div class="skeleton-box" style="height: 50px; margin-bottom: 12px;"></div>
+                <div class="skeleton-box" style="height: 60px; "></div>
             </div>
-            <div class="skeleton-box" style="height: 30px; border-radius: 6px;"></div>
+            <div class="skeleton-box" style="height: 30px; "></div>
         </div>
     `).join("");
 
@@ -2577,12 +2578,12 @@ window.loadLuckDashboard = async function(gameId) {
             <div class="skeleton-luck-hero">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div class="skeleton-line" style="width: 140px; height: 14px;"></div>
-                    <div class="skeleton-box" style="width: 20px; height: 20px; border-radius: 50%;"></div>
+                    <div class="skeleton-box" style="width: 20px; height: 20px; "></div>
                 </div>
                 <div class="luck-gauge-box">
                     <div class="skeleton-line" style="width: 90px; height: 44px; margin-bottom: 8px;"></div>
                     <div class="skeleton-line" style="width: 110px; height: 16px; margin-bottom: 8px;"></div>
-                    <div class="skeleton-box" style="width: 80px; height: 22px; border-radius: 12px;"></div>
+                    <div class="skeleton-box" style="width: 80px; height: 22px; "></div>
                 </div>
                 <div style="display: flex; justify-content: center;">
                     <div class="skeleton-line" style="width: 180px; height: 12px;"></div>
@@ -2593,19 +2594,19 @@ window.loadLuckDashboard = async function(gameId) {
             <div class="skeleton-luck-hero">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div class="skeleton-line" style="width: 160px; height: 14px;"></div>
-                    <div class="skeleton-box" style="width: 50px; height: 18px; border-radius: 10px;"></div>
+                    <div class="skeleton-box" style="width: 50px; height: 18px; "></div>
                 </div>
                 <div style="display: flex; gap: 12px; align-items: center; padding: 12px 0;">
-                    <div class="skeleton-box" style="width: 56px; height: 56px; border-radius: 10px;"></div>
+                    <div class="skeleton-box" style="width: 56px; height: 56px; "></div>
                     <div style="flex: 1;">
                         <div class="skeleton-line" style="width: 70%; height: 15px; margin-bottom: 6px;"></div>
                         <div class="skeleton-line" style="width: 45%; height: 12px;"></div>
                     </div>
                 </div>
                 <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                    <div class="skeleton-box" style="width: 80px; height: 22px; border-radius: 6px;"></div>
-                    <div class="skeleton-box" style="width: 90px; height: 22px; border-radius: 6px;"></div>
-                    <div class="skeleton-box" style="width: 75px; height: 22px; border-radius: 6px;"></div>
+                    <div class="skeleton-box" style="width: 80px; height: 22px; "></div>
+                    <div class="skeleton-box" style="width: 90px; height: 22px; "></div>
+                    <div class="skeleton-box" style="width: 75px; height: 22px; "></div>
                 </div>
             </div>
 
@@ -2613,19 +2614,19 @@ window.loadLuckDashboard = async function(gameId) {
             <div class="skeleton-luck-hero">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div class="skeleton-line" style="width: 160px; height: 14px;"></div>
-                    <div class="skeleton-box" style="width: 50px; height: 18px; border-radius: 10px;"></div>
+                    <div class="skeleton-box" style="width: 50px; height: 18px; "></div>
                 </div>
                 <div style="display: flex; gap: 12px; align-items: center; padding: 12px 0;">
-                    <div class="skeleton-box" style="width: 56px; height: 56px; border-radius: 10px;"></div>
+                    <div class="skeleton-box" style="width: 56px; height: 56px; "></div>
                     <div style="flex: 1;">
                         <div class="skeleton-line" style="width: 70%; height: 15px; margin-bottom: 6px;"></div>
                         <div class="skeleton-line" style="width: 45%; height: 12px;"></div>
                     </div>
                 </div>
                 <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                    <div class="skeleton-box" style="width: 80px; height: 22px; border-radius: 6px;"></div>
-                    <div class="skeleton-box" style="width: 90px; height: 22px; border-radius: 6px;"></div>
-                    <div class="skeleton-box" style="width: 75px; height: 22px; border-radius: 6px;"></div>
+                    <div class="skeleton-box" style="width: 80px; height: 22px; "></div>
+                    <div class="skeleton-box" style="width: 90px; height: 22px; "></div>
+                    <div class="skeleton-box" style="width: 75px; height: 22px; "></div>
                 </div>
             </div>
         </div>

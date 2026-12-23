@@ -17,8 +17,8 @@
 <link href="css/gacha.css?v=4.12" rel="stylesheet"/>
 <link href="css/endgame_strategy.css?v=4.6" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.9" rel="stylesheet"/>
-<link href="style.css?v=44.0" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=6.0" rel="stylesheet"/>
+<link href="style.css?v=44.1" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=6.1" rel="stylesheet"/>
 <link href="css/rpg_motion.css?v=2.9" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
@@ -625,7 +625,7 @@
 <div class="control-panel">
 <div class="control-panel-right">
 <div class="roster-results-counter" data-game="zzz" id="roster-counter-zzz">
-<span class="counter-label" data-i18n="counter_showing">Exibindo</span> <strong class="counter-num">0</strong>/<span class="counter-total">0</span>
+<span class="counter-label" data-i18n="counter_showing">Exibindo</span> <strong class="counter-num"><span class="skeleton-value"></span></strong>/<span class="counter-total">—</span>
 </div>
 <div class="search-box">
 <sakuga-input class="search-input" data-game="zzz" data-i18n-placeholder="search_agent_placeholder" label="Buscar agente" placeholder="Buscar agente..." type="search"></sakuga-input>
@@ -878,7 +878,7 @@
 <div class="control-panel">
 <div class="control-panel-right">
 <div class="roster-results-counter" data-game="genshin" id="roster-counter-genshin">
-<span class="counter-label" data-i18n="counter_showing">Exibindo</span> <strong class="counter-num">0</strong>/<span class="counter-total">0</span>
+<span class="counter-label" data-i18n="counter_showing">Exibindo</span> <strong class="counter-num"><span class="skeleton-value"></span></strong>/<span class="counter-total">—</span>
 </div>
 <div class="search-box">
 <sakuga-input class="search-input" data-game="genshin" data-i18n-placeholder="search_char_placeholder" label="Buscar personagem" placeholder="Buscar personagem..." type="search"></sakuga-input>
@@ -1128,7 +1128,7 @@
 <div class="control-panel">
 <div class="control-panel-right">
 <div class="roster-results-counter" data-game="hsr" id="roster-counter-hsr">
-<span class="counter-label" data-i18n="counter_showing">Exibindo</span> <strong class="counter-num">0</strong>/<span class="counter-total">0</span>
+<span class="counter-label" data-i18n="counter_showing">Exibindo</span> <strong class="counter-num"><span class="skeleton-value"></span></strong>/<span class="counter-total">—</span>
 </div>
 <div class="search-box">
 <sakuga-input class="search-input" data-game="hsr" data-i18n-placeholder="search_char_placeholder" label="Buscar personagem" placeholder="Buscar personagem..." type="search"></sakuga-input>
@@ -1365,29 +1365,29 @@
 <div class="tracker-global-kpi-cells tracker-kpi-grid-5">
 <div class="rpg-telemetry-cell is-accent">
 <span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_total_pulls">Tiros &amp; Moedas</span>
-<strong class="rpg-telemetry-val" id="tracker-stat-total-pulls">0</strong>
+<strong class="rpg-telemetry-val" id="tracker-stat-total-pulls"><span class="skeleton-value"></span></strong>
 </div>
 <div class="rpg-telemetry-cell is-gold">
 <span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_5stars">5★ Obtidos</span>
-<strong class="rpg-telemetry-val" id="tracker-stat-total-fives" style="color: #F5B82E;">0</strong>
+<strong class="rpg-telemetry-val" id="tracker-stat-total-fives" style="color: #F5B82E;"><span class="skeleton-value"></span></strong>
 </div>
 <div class="rpg-telemetry-cell is-cyan">
 <span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_avg_pity">Média Pity 5★</span>
-<strong class="rpg-telemetry-val" id="tracker-stat-avg-pity" style="color: #38BDF8;">--</strong>
+<strong class="rpg-telemetry-val" id="tracker-stat-avg-pity" style="color: #38BDF8;"><span class="skeleton-value"></span></strong>
 <span class="tracker-kpi-sub-pill" id="tracker-stat-pity-pct"></span>
 </div>
 <div class="rpg-telemetry-cell is-green">
 <span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_winrate">Taxa 50/50 &amp; Streak</span>
-<strong class="rpg-telemetry-val" id="tracker-stat-winrate">--</strong>
+<strong class="rpg-telemetry-val" id="tracker-stat-winrate"><span class="skeleton-value"></span></strong>
 <span class="tracker-kpi-sub-pill" id="tracker-stat-streak"></span>
 </div>
 <div class="rpg-telemetry-cell is-amber">
 <span class="rpg-telemetry-lbl" data-i18n="tracker_kpi_status">Status Principal</span>
-<strong class="rpg-telemetry-val" id="tracker-stat-main-status">--</strong>
+<strong class="rpg-telemetry-val" id="tracker-stat-main-status"><span class="skeleton-value"></span></strong>
 <span class="tracker-kpi-sub-pill" id="tracker-stat-cr-pill"></span>
 </div>
 </div>
-<span class="rpg-stamp is-cyan" id="tracker-luck-badge"><span data-i18n="tracker_no_data">Sem dados</span></span>
+<span class="rpg-stamp is-cyan" hidden="" id="tracker-luck-badge"></span>
 </div>
 <!-- Grade Dinâmica de Banners (clicáveis para filtrar histórico abaixo) -->
 <div class="tracker-banners-grid" id="tracker-banners-container"></div>
@@ -2006,7 +2006,7 @@
 <!-- Card de Gauge/Chance de Sucesso -->
 <div class="gacha-result-gauge-card">
 <div data-i18n="gacha_sim_gauge_title" class="gacha-gauge-kicker">Chance de Alcançar a Meta</div>
-<div class="gacha-gauge-val success-high" id="tab-gacha-chance-lbl">0.0%</div>
+<div class="gacha-gauge-val" id="tab-gacha-chance-lbl">—</div>
 <div id="tab-gacha-target-summary" class="gacha-gauge-summary">
 <span data-i18n="gacha_sim_calc_hint">Simule para calcular a probabilidade real</span>
 </div>
@@ -2015,11 +2015,11 @@
 <div class="gacha-kpi-grid-2">
 <div class="rpg-telemetry-cell is-accent">
 <div class="rpg-telemetry-lbl" data-i18n="gacha_avg_pulls_lbl">Média de Invocações Gastas</div>
-<div class="rpg-telemetry-val" id="tab-gacha-avg-lbl">N/A</div>
+<div class="rpg-telemetry-val" id="tab-gacha-avg-lbl">—</div>
 </div>
 <div class="rpg-telemetry-cell is-gold">
 <div class="rpg-telemetry-lbl" data-i18n="gacha_est_gems_lbl">Custo Estimado em Gemas</div>
-<div class="rpg-telemetry-val" id="tab-gacha-gems-spent-lbl">N/A</div>
+<div class="rpg-telemetry-val" id="tab-gacha-gems-spent-lbl">—</div>
 </div>
 </div>
 <!-- Percentis Monte Carlo (P25 / P50 / P75 / P90) -->
@@ -4053,6 +4053,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=72.0" type="module"></script>
+<script src="js/app.js?v=72.1" type="module"></script>
 </body>
 </html>

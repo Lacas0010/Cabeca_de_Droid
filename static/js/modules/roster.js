@@ -729,17 +729,17 @@ async function _loadRosterImpl(gameId) {
     if (currentRosterViewMode === "list") {
         gallery.classList.add("list-view");
         gallery.innerHTML = Array(8).fill(0).map(() => `
-            <div class="skeleton-row" style="height: 76px; padding: 10px 18px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+            <div class="skeleton-row" style="height: 76px; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
                 <div style="display: flex; align-items: center; gap: 14px; flex: 1.2;">
-                    <div class="skeleton-box" style="width: 48px; height: 48px; border-radius: 10px;"></div>
+                    <div class="skeleton-box" style="width: 48px; height: 48px; "></div>
                     <div style="display: flex; flex-direction: column; gap: 6px; width: 60%;">
                         <div class="skeleton-line" style="width: 70%; height: 14px;"></div>
                         <div class="skeleton-line" style="width: 40%; height: 10px;"></div>
                     </div>
                 </div>
-                <div class="skeleton-box" style="width: 140px; height: 38px; border-radius: 8px;"></div>
-                <div class="skeleton-box" style="width: 120px; height: 28px; border-radius: 6px;"></div>
-                <div class="skeleton-box" style="width: 70px; height: 28px; border-radius: 6px;"></div>
+                <div class="skeleton-box" style="width: 140px; height: 38px; "></div>
+                <div class="skeleton-box" style="width: 120px; height: 28px; "></div>
+                <div class="skeleton-box" style="width: 70px; height: 28px; "></div>
             </div>
         `).join('');
     } else {
