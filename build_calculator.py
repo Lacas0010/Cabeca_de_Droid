@@ -1447,6 +1447,30 @@ STAT_NAME_MAP = {
     "maestria de anomalia": "anomaly_mastery",
     "maest. anomalia": "anomaly_mastery",
     "maest anomalia": "anomaly_mastery",
+    # Formas curtas do HoYoLAB e dos guias
+    "vida maxima": "hp_flat",
+    "vida max": "hp_flat",
+    "max hp": "hp_flat",
+    "pv maximos": "hp_flat",
+    "eff res": "res",
+    "eff. res": "res",
+    "effect resistance": "res",
+    "eff hit rate": "ehr",
+    "ap": "anomaly_prof",
+    "am": "anomaly_mastery",
+    "proficiencia anomala": "anomaly_prof",
+    "anomalia profiency": "anomaly_prof",
+    "flat atk": "atk_flat",
+    "atk flat": "atk_flat",
+    "atq flat": "atk_flat",
+    "flat hp": "hp_flat",
+    "hp flat": "hp_flat",
+    "pv flat": "hp_flat",
+    "vida flat": "hp_flat",
+    "flat def": "def_flat",
+    "def flat": "def_flat",
+    "flat pen": "pen_flat",
+    "flat perfuracao": "pen_flat",
 }
 
 _unaccented_map = {}
@@ -1522,6 +1546,8 @@ def normalize_stat_name(raw_name: str, has_percent: bool = False) -> str:
             return "hp_pct"
         if mapped == "def_flat":
             return "def_pct"
+        if mapped == "pen_flat":
+            return "pen_pct"
 
     return mapped
 
@@ -1600,16 +1626,17 @@ def sanitize_substats(raw_tokens: list, game_id: str) -> list:
 
             norm = normalize_stat_name(st)
             # Em guias de build, mencoes genéricas como "ATK", "HP", "DEF" representam os percentuais %
-            if norm == "atk_flat":
-                norm = "atk_pct"
-            elif norm == "hp_flat":
-                norm = "hp_pct"
-            elif norm == "def_flat":
-                norm = "def_pct"
+            if "flat" not in st.lower():
+                norm = {"atk_flat": "atk_pct", "hp_flat": "hp_pct", "def_flat": "def_pct"}.get(norm, norm)
 
-            if norm in VALID_SUBSTATS and norm not in seen:
-                seen.add(norm)
-                cleaned.append(norm)
+            # "CRIT" sozinho no guia vale para os dois substats
+            keys = ["crit_rate", "crit_dmg"] if norm == "crit" else [norm]
+            for key in keys:
+                if key not in VALID_SUBSTATS:
+                    logger.warning("[GUIA] Status não reconhecido em %s: %r", game_id, st)
+                elif key not in seen:
+                    seen.add(key)
+                    cleaned.append(key)
 
     return cleaned[:5]
 

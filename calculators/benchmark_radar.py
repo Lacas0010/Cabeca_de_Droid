@@ -290,6 +290,10 @@ _RE_LEAD_VALUE_CHUNK = re.compile(
 )
 
 
+# Folga para percentuais já arredondados na origem
+PERCENT_TOLERANCE = 0.1
+
+
 def _strip_accents(text: str) -> str:
     if not text:
         return ""
@@ -1066,12 +1070,14 @@ def build_radar_benchmark_payload(
         raw_ratio_pct = (actual_num / eff_min) * 100.0 if eff_min > 0 else 100.0
         # Trata operador '<=' / '<' (raro, ex.: builds de baixa velocidade proposital)
         is_upper_limit = spec["operator"] in ("<=", "<")
+        # O HoYoLAB arredonda percentuais para 0,1 (119,4% é a corda de ERR que fecha 119,44%)
+        tolerance = PERCENT_TOLERANCE if is_pct else 0.0
         if is_upper_limit:
             reached = actual_num <= eff_min if spec["operator"] == "<=" else actual_num < eff_min
             ratio_pct = 100.0 if reached else max(0.0, (eff_min / actual_num) * 100.0)
         else:
-            reached = actual_num >= eff_min
-            ratio_pct = raw_ratio_pct
+            reached = actual_num + tolerance >= eff_min
+            ratio_pct = max(100.0, raw_ratio_pct) if reached else raw_ratio_pct
 
         diff_num = actual_num - eff_min
         diff_display = _format_diff_display(diff_num, is_pct, eff_min)

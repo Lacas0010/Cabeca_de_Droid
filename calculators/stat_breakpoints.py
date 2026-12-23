@@ -9,7 +9,8 @@ import os
 import unicodedata
 from typing import Any, Dict, Optional, Tuple
 
-from calculators.benchmark_radar import parse_stat_number
+from calculators.benchmark_radar import PERCENT_TOLERANCE, parse_stat_number
+from calculators.stat_reader import read_final_stats
 from core.paths import get_data_path, get_resource_path
 
 _BENCHMARKS_CACHE: Optional[Dict[str, Any]] = None
@@ -125,81 +126,15 @@ def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict) -> dic
     breakpoints = []
     benchmarks, profile, guide_target = _get_dynamic_char_context(game_id, char_name)
 
-    stats_norm: Dict[str, Any] = {}
-    for sk, sv in (stats or {}).items():
-        if sv is None:
-            continue
-        nk = _norm_key(sk)
-        if nk and nk not in stats_norm:
-            stats_norm[nk] = sv
-
-    def _parse_val(k_list, default=0.0):
-        for k in k_list:
-            raw_val = None
-            if k in (stats or {}) and stats[k] is not None:
-                raw_val = stats[k]
-            else:
-                nk = _norm_key(k)
-                if nk in stats_norm:
-                    raw_val = stats_norm[nk]
-            if raw_val is not None:
-                parsed = parse_stat_number(raw_val)
-                if parsed is not None:
-                    return float(parsed)
-        return default
-
-    speed = _parse_val(["speed", "spd", "vel", "velocidade"])
-    ehr = _parse_val([
-        "ehr",
-        "effect_hit_rate",
-        "effect hit rate",
-        "taxa_acerto_efeito",
-        "taxa de acerto de efeito",
-        "acerto de efeito",
-        "efetividade de acerto",
-    ])
-    er = _parse_val([
-        "er",
-        "err",
-        "energy_recharge",
-        "energy recharge",
-        "recarga_energia",
-        "recarga de energia",
-        "recarga",
-        "regen energia",
-        "regeneracao de energia",
-        "taxa de regeneracao de energia",
-        "energia recarga",
-    ])
-    crit_rate = _parse_val([
-        "crit_rate",
-        "crit rate",
-        "crit_pct",
-        "taxa_critica",
-        "taxa critica",
-        "taxa_crit",
-        "taxa crit",
-    ])
-    crit_dmg = _parse_val([
-        "crit_dmg",
-        "crit dmg",
-        "crit damage",
-        "crit_dmg_pct",
-        "dano_critico",
-        "dano critico",
-        "dano_crit",
-        "dano crit",
-    ])
-    impact = _parse_val(["impact", "impacto"])
-    ap = _parse_val([
-        "anomaly_prof",
-        "anomaly_proficiency",
-        "anomaly proficiency",
-        "proficiencia_anomalia",
-        "proficiencia de anomalia",
-        "proficiencia em anomalia",
-        "ap",
-    ])
+    # Status que a tela não enviou fica None e não gera breakpoint
+    read = read_final_stats(stats, game_id)
+    speed = read.get("spd") or 0.0
+    ehr = read.get("ehr")
+    er = read.get("er")
+    crit_rate = read.get("crit_rate") or 0.0
+    crit_dmg = read.get("crit_dmg") or 0.0
+    impact = read.get("impact")
+    ap = read.get("anomaly_prof")
 
     speed_av = round(10000.0 / speed, 1) if speed > 0 else None
     cycles_summary = None
@@ -270,9 +205,9 @@ def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict) -> dic
 
         # Check EHR derivado de static_data/character_benchmarks.json e Caminho (Nihility)
         bm_ehr, _ = _extract_benchmark_target(benchmarks, ("acertodeefeito", "effecthit", "ehr"))
-        if ehr > 0 or bm_ehr is not None or "nihility" in path_lower:
+        if ehr is not None:
             target_ehr = bm_ehr if bm_ehr is not None else 67.0
-            is_ehr_ok = ehr >= target_ehr
+            is_ehr_ok = ehr + PERCENT_TOLERANCE >= target_ehr
             status_ehr = (
                 f"Cap fechado contra chefes Lv. 95 (meta: {target_ehr:.0f}%)"
                 if is_ehr_ok
@@ -297,9 +232,9 @@ def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict) -> dic
         # Recarga de Energia (ER) lida dinamicamente de character_benchmarks.json / guia do personagem
         bm_er, _ = _extract_benchmark_target(benchmarks, ("recargadeenergia", "energyrecharge", "recarga", "er"))
         # Sem meta de ER no guia ou nos benchmarks não há breakpoint a cobrar
-        if bm_er is not None:
+        if bm_er is not None and er is not None:
             target_er = bm_er
-            is_er_ok = er >= target_er
+            is_er_ok = er + PERCENT_TOLERANCE >= target_er
             status_er = (
                 f"Ult pronto por rotação de 20s (meta: {target_er:.0f}%)"
                 if is_er_ok
@@ -343,7 +278,7 @@ def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict) -> dic
     elif game_id == "zzz":
         spec_lower = str(profile.get("specialty") or "").lower()
         bm_ap, _ = _extract_benchmark_target(benchmarks, ("proficienciadeanomalia", "proficienciaemanomalia", "anomalyprof"))
-        if ap > 0 or bm_ap is not None or "anomaly" in spec_lower:
+        if ap is not None and (bm_ap is not None or "anomaly" in spec_lower):
             target_ap = bm_ap if bm_ap is not None else 300.0
             is_ap_ok = ap >= target_ap
             breakpoints.append(
@@ -364,7 +299,7 @@ def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict) -> dic
             )
 
         bm_imp, _ = _extract_benchmark_target(benchmarks, ("impacto", "impact"))
-        if impact > 0 or bm_imp is not None or "stun" in spec_lower:
+        if impact is not None and (bm_imp is not None or "stun" in spec_lower):
             target_imp = min(bm_imp, 140.0) if bm_imp is not None else 130.0
             is_imp_ok = impact >= target_imp
             breakpoints.append(

@@ -123,6 +123,7 @@ def _save_roster(
                     raw_md=_extract_character_md(markdown, label, c["name"]),
                     skills_json=json.dumps(c.get("skills", [])),
                     stats_json=json.dumps(c.get("stats", {})),
+                    base_stats_json=json.dumps(c.get("base_stats") or {}, ensure_ascii=False),
                     ranks_json=json.dumps(c.get("ranks", [])),
                     weapon_rarity=weapon.get("rarity"),
                     sets_json=json.dumps(c.get("sets", [])),
@@ -543,6 +544,17 @@ def sanitize_stat_name(stat_text: str) -> str:
             s = re.sub(rf"(?<![A-Za-zÀ-ÿ]){re.escape(k)}(?![A-Za-zÀ-ÿ])", v, s)
     s = _RE_DMG_BONUS_PT.sub(r"Dano \1", s)
     return s
+
+
+def extract_base_stats(props: Any) -> dict:
+    """Parte base (personagem + arma) de cada atributo, usada para aplicar bônus percentuais no Sandbox."""
+    base_stats = {}
+    for prop in props or []:
+        name = getattr(getattr(prop, "info", prop), "name", None) or getattr(prop, "property_name", None)
+        base = getattr(prop, "base", None) or getattr(prop, "value", None)
+        if name and isinstance(base, (str, int, float)) and str(base).strip("0.% "):
+            base_stats[sanitize_stat_name(name)] = str(base)
+    return base_stats
 
 
 def clean_hoyoverse_desc(text: str) -> str:
@@ -1394,6 +1406,7 @@ class HSRExtractor(BaseExtractor):
                         "ranks": ranks_json,
                         "ex_ranks": ex_ranks_json,
                         "stats": hsr_stats,
+                        "base_stats": extract_base_stats(props),
                     }
                 )
         except Exception as json_err:
@@ -1992,6 +2005,9 @@ class GenshinExtractor(BaseExtractor):
                             "constellations": constellations_json,
                             "ranks": constellations_json,
                             "stats": genshin_stats,
+                            "base_stats": extract_base_stats(
+                                getattr(char, "base_properties", None) or getattr(char, "selected_properties", None)
+                            ),
                         }
                     )
                 except Exception as c_json_err:
@@ -2410,6 +2426,7 @@ class ZZZExtractor(BaseExtractor):
                         "ranks": ranks_json,
                         "mindscapes": ranks_json,
                         "stats": zzz_stats,
+                        "base_stats": extract_base_stats(getattr(agent, "properties", None)),
                     }
                 )
         except Exception as json_err:

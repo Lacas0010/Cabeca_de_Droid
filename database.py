@@ -907,6 +907,11 @@ def _migrate_endgame_history(cursor: sqlite3.Cursor) -> None:
     )
 
 
+def _migrate_base_stats(cursor: sqlite3.Cursor) -> None:
+    """Parte base dos status (personagem + arma), usada pelo Sandbox para aplicar bônus percentuais."""
+    _ensure_table_columns(cursor, "characters", [("base_stats_json", "TEXT")])
+
+
 # Cada item roda uma única vez, na ordem, em transação própria. Mudança de schema entra como item novo no fim;
 # os anteriores não são editados, porque já rodaram nos bancos existentes.
 MIGRATIONS: List[Tuple[int, str, Callable[[sqlite3.Cursor], None]]] = [
@@ -914,6 +919,7 @@ MIGRATIONS: List[Tuple[int, str, Callable[[sqlite3.Cursor], None]]] = [
     (7, "registro de syncs", _migrate_sync_runs),
     (8, "chaves com game_id", _migrate_game_scoped_keys),
     (9, "histórico de endgame sem repetição", _migrate_endgame_history),
+    (10, "status base dos personagens", _migrate_base_stats),
 ]
 CURRENT_DB_VERSION = MIGRATIONS[-1][0]
 
@@ -1640,6 +1646,7 @@ def save_character(
     ex_ranks_json: Optional[str] = None,
     weapon_info_json: Optional[str] = None,
     sets_detail_json: Optional[str] = None,
+    base_stats_json: Optional[str] = None,
 ) -> None:
     """Salva ou atualiza as informações de um personagem no SQLite."""
     if weapon_rarity is None and weapon_name:
@@ -1656,8 +1663,9 @@ def save_character(
         INSERT OR REPLACE INTO characters (
             uid, game_id, name, level, rarity, rank_str, element, icon, gacha_art,
             weapon_name, weapon_level, weapon_rank, weapon_icon, raw_md, char_id, skills_json, stats_json, ranks_json,
-            weapon_rarity, sets_json, ex_ranks_json, weapon_info_json, sets_detail_json
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            weapon_rarity, sets_json, ex_ranks_json, weapon_info_json, sets_detail_json,
+            base_stats_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
             (
                 uid,
@@ -1683,6 +1691,7 @@ def save_character(
                 ex_ranks_json,
                 weapon_info_json,
                 sets_detail_json,
+                base_stats_json,
             ),
         )
 
@@ -1806,7 +1815,7 @@ def get_roster_data(game_id: str, uid: Optional[str] = None) -> List[Dict[str, A
             uid, game_id, name, level, rarity, rank_str, element, icon, gacha_art,
             weapon_name, weapon_level, weapon_rank, weapon_icon, char_id,
             skills_json, stats_json, ranks_json, weapon_rarity, sets_json, ex_ranks_json,
-            weapon_info_json, sets_detail_json, raw_md
+            weapon_info_json, sets_detail_json, base_stats_json, raw_md
         """
         if target_uid:
             cursor.execute(
@@ -1967,6 +1976,7 @@ def get_roster_data(game_id: str, uid: Optional[str] = None) -> List[Dict[str, A
                 "constellations": ranks_list,
                 "mindscapes": ranks_list,
                 "stats": stats_dict,
+                "base_stats": _safe_json_loads(r["base_stats_json"], dict, "characters.base_stats_json") or {},
                 "raw_md": r["raw_md"] if "raw_md" in r_keys else None,
             }
             roster.append(char_dict)

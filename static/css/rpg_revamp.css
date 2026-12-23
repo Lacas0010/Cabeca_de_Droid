@@ -3519,6 +3519,58 @@ html[data-motion="reduced"] *::after {
     padding: 24px;
 }
 
+#sandbox-build-changes:empty {
+    display: none;
+}
+
+.sandbox-sets,
+.sandbox-finals {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-label);
+    color: var(--text-secondary);
+}
+
+.sandbox-finals {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.sandbox-sets > li,
+.sandbox-finals > li {
+    padding: 4px 8px;
+    border-left: 3px solid #34D399;
+    background: var(--rpg-surface);
+}
+
+.sandbox-sets > li > b {
+    display: block;
+}
+
+.sandbox-finals > li {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.sandbox-sets > .is-lost,
+.sandbox-finals > .is-lost {
+    border-left-color: #F87171;
+}
+
+#sandbox-build-changes b {
+    color: var(--text-primary);
+}
+
+#sandbox-build-changes p {
+    margin: 0;
+    font-size: var(--fs-label);
+    color: var(--text-muted);
+}
+
 /* ==========================================================================
    MOBILE: SUB-ABAS EM UMA LINHA E ÁREA DE TOQUE DE 40px
    ========================================================================== */

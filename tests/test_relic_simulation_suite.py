@@ -9,10 +9,10 @@ from fastapi.testclient import TestClient
 import tests  # isola o banco real
 from server import app
 from schemas.simulation import RelicPieceModel, SimulateSwapRequest
+from calculators.stat_reader import parse_stat_line
 from services.simulation_service import (
     simulate_relic_swap,
     extract_stats_from_relic,
-    parse_stat_line,
     map_score_to_grade,
 )
 
@@ -24,20 +24,20 @@ class TestRelicSimulationSuite(unittest.TestCase):
 
     def test_parse_stat_line(self):
         """Valida a extração de chaves e valores numéricos a partir de linhas de atributos."""
-        k1, v1 = parse_stat_line("Taxa CRIT: 8.4%")
+        k1, v1, _ = parse_stat_line("Taxa CRIT: 8.4%")
         self.assertEqual(k1, "crit_rate")
         self.assertEqual(v1, 8.4)
 
-        k2, v2 = parse_stat_line("Dano CRIT: 16.2%")
+        k2, v2, _ = parse_stat_line("Dano CRIT: 16.2%")
         self.assertEqual(k2, "crit_dmg")
         self.assertEqual(v2, 16.2)
 
-        k3, v3 = parse_stat_line("VEL: 25")
-        self.assertEqual(k3, "speed")
+        k3, v3, _ = parse_stat_line("VEL: 25")
+        self.assertEqual(k3, "spd")
         self.assertEqual(v3, 25.0)
 
-        k4, v4 = parse_stat_line("Proficiência Anômala (AP): 30")
-        self.assertEqual(k4, "ap")
+        k4, v4, _ = parse_stat_line("Proficiência Anômala (AP): 30")
+        self.assertEqual(k4, "anomaly_prof")
         self.assertEqual(v4, 30.0)
 
     def test_extract_stats_from_relic(self):
@@ -48,7 +48,7 @@ class TestRelicSimulationSuite(unittest.TestCase):
         extracted = extract_stats_from_relic(main_stat, sub_stats)
         self.assertEqual(extracted.get("crit_rate"), 32.4)
         self.assertEqual(extracted.get("crit_dmg"), 12.0)
-        self.assertEqual(extracted.get("speed"), 4.0)
+        self.assertEqual(extracted.get("spd"), 4.0)
         self.assertEqual(extracted.get("atk_flat"), 35.0)
         self.assertEqual(extracted.get("hp_flat"), 120.0)
 

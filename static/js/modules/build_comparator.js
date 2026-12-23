@@ -1562,7 +1562,8 @@ window.openRelicSandboxModal = async function() {
                     name: r.name,
                     main_stat: r.main || r.main_stat || "",
                     sub_stats: r.sub || r.sub_stats || "",
-                    icon: r.icon || ""
+                    icon: r.icon || "",
+                    set_name: r.set_name || ""
                 });
             });
         });
@@ -1702,7 +1703,8 @@ window.executeRelicSwapSimulation = async function() {
             name: picked.name || "Peça do Inventário",
             main_stat: picked.main_stat,
             sub_stats: picked.sub_stats,
-            icon: picked.icon || ""
+            icon: picked.icon || "",
+            set_name: picked.set_name || ""
         };
     } else {
         const mainInput = document.getElementById("sandbox-custom-main");
@@ -1752,9 +1754,11 @@ window.executeRelicSwapSimulation = async function() {
                 name: r.name || "Relíquia",
                 main_stat: r.main || r.main_stat || "",
                 sub_stats: r.sub || r.sub_stats || "",
-                icon: r.icon || ""
+                icon: r.icon || "",
+                set_name: r.set_name || ""
             })),
-            current_stats: char.stats || {}
+            current_stats: char.stats || {},
+            base_stats: char.base_stats || {}
         };
 
         const res = await fetch("/api/relics/simulate-swap", {
@@ -1829,6 +1833,23 @@ window.executeRelicSwapSimulation = async function() {
                     `;
                 }).join("");
             }
+        }
+
+        // Conjuntos quebrados ou fechados e status finais projetados
+        const buildBox = document.getElementById("sandbox-build-changes");
+        if (buildBox) {
+            const isEn = window.isEnglish ? window.isEnglish() : window.currentLang === "en";
+            const sets = (data.set_changes || []).map(c => `
+                <li class="${c.change === "lost" ? "is-lost" : "is-gained"}">
+                    <b>${c.change === "lost" ? (isEn ? "Breaks" : "Quebra") : (isEn ? "Closes" : "Fecha")} ${c.pieces}p ${escapeHtml(c.set_name)}</b>
+                    <span>${escapeHtml(c.effect)}${c.counted ? "" : ` <em>${isEn ? "(not in the totals below)" : "(fora da soma abaixo)"}</em>`}</span>
+                </li>`).join("");
+            const finals = (data.final_stats || []).map(s => `
+                <li class="${s.after < s.before ? "is-lost" : "is-gained"}"><span>${escapeHtml(s.stat_name)}</span>
+                    <b>${s.before.toLocaleString()}${s.unit} → ${s.after.toLocaleString()}${s.unit}</b></li>`).join("");
+            const note = data.base_stats_estimated
+                ? `<p>${isEn ? "Base stats estimated from equipped pieces. Sync the account to use HoYoLAB values." : "Base estimada pelas peças equipadas. Sincronize a conta para usar a do HoYoLAB."}</p>` : "";
+            buildBox.innerHTML = `${sets ? `<ul class="sandbox-sets">${sets}</ul>` : ""}${finals ? `<ul class="sandbox-finals">${finals}</ul>` : ""}${finals ? note : ""}`;
         }
 
         // 4. Breakpoints & Speed Tuning
