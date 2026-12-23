@@ -2573,7 +2573,7 @@ html[data-motion="reduced"] *::after {
 
 .farm-domain-row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1.1fr) 104px minmax(0, 1.6fr);
+    grid-template-columns: auto minmax(0, 1.1fr) 132px minmax(0, 1.6fr);
     align-items: center;
     gap: 14px;
     min-height: 48px;

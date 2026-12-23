@@ -1,6 +1,5 @@
 """Serviço de planejamento diário de farm, materiais de ascensão e despacho de notificações."""
 
-import re
 import sys
 from typing import Any, Dict, List, Optional
 
@@ -20,6 +19,8 @@ def calculate_ascension_materials(
 
 ENDGAME_FOCUS = "__endgame__"
 ENDGAME_FOCUS_LIMIT = 12
+# Peça não tem quantidade que falta: duas corridas por personagem seguram a fila sem engolir a energia
+GEAR_RUNS_PER_CHARACTER = 2
 
 
 def get_endgame_focus_names(game_id: str, roster: List[Dict[str, Any]]) -> List[str]:
@@ -67,9 +68,9 @@ def _recommended_set(game_id: str, char_name: str, lang: str) -> str:
 
 
 def build_domain_plan(game_id: str, targets: List[Dict[str, Any]], lang: str = "pt") -> FarmDomainPlan:
-    """Agrupa as metas por domínio e distribui a energia de agora entre os que atendem mais gente."""
+    """Agrupa as metas por domínio, na prioridade dos alvos, e distribui a energia de agora pelo que falta em cada um."""
+    from calculators.farm_costs import VISIT_ENERGY, needs_gear
     from services.endgame_service import server_game_date
-    from services.translation_service import material_en
     from static_data_manager import static_data_manager
 
     is_en = lang == "en"
@@ -83,11 +84,11 @@ def build_domain_plan(game_id: str, targets: List[Dict[str, Any]], lang: str = "
     domains: Dict[tuple, FarmDomain] = {}
 
     def add(
-        kind: str, title: str, material: str, key: str, cost: int, target: Dict[str, Any], open_today: bool = True
+        kind: str, title: str, material: str, key: str, cost: int, target: Dict[str, Any], runs: int, open_today: bool = True
     ) -> None:
         task_id = f"domain:{kind}:{key or title}"
         domain = domains.setdefault(
-            (kind, title, material),
+            (kind, title, key),
             FarmDomain(
                 task_id=task_id,
                 completed=task_id in done,
@@ -98,32 +99,35 @@ def build_domain_plan(game_id: str, targets: List[Dict[str, Any]], lang: str = "
                 open_today=open_today,
             ),
         )
+        domain.runs_needed += runs
         grade = str(target.get("grade") or "")
         domain.beneficiaries.append(
             FarmBeneficiary(
-                name=target["name"], icon=target.get("icon") or "", grade="" if grade.upper() == "N/A" else grade
+                name=target["name"],
+                icon=target.get("icon") or "",
+                grade="" if grade.upper() == "N/A" else grade,
+                runs_needed=runs,
             )
         )
 
     for target in targets:
-        profile = static_data_manager.get_character_profile(game_id, target["name"]) or {}
-        if (target.get("items_needed") or {}).get("talent_upgrade_details"):
-            material = key = re.sub(r"\s*\(\d★\)$", "", profile.get("talent_tier4_name") or "")
-            if is_en and material:
-                material = material_en(game_id, material, profile.get("talent_tier4_icon", ""), "")
-            place = build_calculator.talent_farm_location(game_id, profile, lang)
+        needs = target.get("farm_needs") or []
+        profile = (static_data_manager.get_character_profile(game_id, target["name"]) or {}) if needs else {}
+        for need in needs:
+            place = build_calculator.farm_place(game_id, need, profile, lang)
             # O chip do ZZZ depende do elemento, não da especialidade: um local só para todos
             title = place.split(" (")[0] if game_id == "zzz" else place
-            open_today = bool(target.get("farmable_today", True))
-            if key:  # material não identificado fica fora do plano de energia
-                add("talent", title, material, key, cfg["talent_run_cost"], target, open_today)
-        if target.get("level", 1) < target.get("max_level", cfg["max_level"]):
-            boss = key = (profile.get("promotion_seal_name") if game_id == "zzz" else profile.get("boss_mat")) or ""
-            if is_en and boss:
-                boss = material_en(game_id, boss, profile.get("boss_mat_icon", ""), "")
-            if key:
-                add("boss", "Ascension Boss" if is_en else "Chefe de Ascensão", boss, key, cfg["boss_run_cost"], target)
-        elif str(target.get("grade") or "").upper() in ("A", "B", "C", "D"):
+            add(
+                "talent" if need["kind"] == "talent" else "boss",
+                title,
+                need["material_en" if is_en else "material"],
+                need["material"],
+                need["run_cost"],
+                target,
+                need["runs"],
+                need["open_today"],
+            )
+        if target.get("level", 1) >= target.get("max_level", cfg["max_level"]) and needs_gear(target.get("grade")):
             add(
                 "relic",
                 relic_place,
@@ -131,20 +135,27 @@ def build_domain_plan(game_id: str, targets: List[Dict[str, Any]], lang: str = "
                 _recommended_set(game_id, target["name"], "pt"),
                 cfg["relic_run_cost"],
                 target,
+                GEAR_RUNS_PER_CHARACTER,
             )
 
-    ordered = sorted(domains.values(), key=lambda d: (d.completed, not d.open_today, -len(d.beneficiaries), d.cost_per_run))
+    # `targets` já vem por prioridade e os domínios guardam a ordem de quem apareceu primeiro
+    ordered = sorted(domains.values(), key=lambda d: (d.completed, not d.open_today))
     energy = _current_energy(game_id, cfg["energy_name"])
     left = energy.current if energy else 0
-    # Uma corrida por domínio a cada volta: ninguém consome tudo antes dos demais (até 2 por personagem)
+    # Uma ida por domínio a cada volta: ninguém consome tudo antes dos demais nem passa do que falta
     open_domains = [d for d in ordered if d.open_today and not d.completed]
     progressed = True
     while progressed:
         progressed = False
         for domain in open_domains:
-            if domain.cost_per_run <= left and domain.runs < 2 * len(domain.beneficiaries):
-                domain.runs += 1
-                left -= domain.cost_per_run
+            runs = min(
+                max(1, VISIT_ENERGY // domain.cost_per_run),
+                left // domain.cost_per_run,
+                domain.runs_needed - domain.runs,
+            )
+            if runs > 0:
+                domain.runs += runs
+                left -= runs * domain.cost_per_run
                 progressed = True
     return FarmDomainPlan(energy=energy, leftover=left, domains=ordered)
 
@@ -171,6 +182,7 @@ def get_today_farming_plan(
         roster=roster,
         selected_chars=selected_list,
         lang=lang or "pt",
+        focus_names=get_endgame_focus_names(game_id, roster),
     )
     names = [n for n in plan.get("all_roster_names") or [] if not selected_list or n in set(selected_list)]
     plan["focus"] = FarmFocus(source=source, names=names).model_dump()
@@ -192,6 +204,7 @@ def generate_daily_farm_order_for_game(
         meta_data=meta_data,
         selected_chars=selected_list,
         lang=lang or "pt",
+        focus_names=get_endgame_focus_names(game_id, roster_data),
     )
 
 

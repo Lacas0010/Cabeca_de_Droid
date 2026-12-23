@@ -4,7 +4,7 @@
 
 // Importação ordenada dos módulos desacoplados
 import "./modules/html_safe.js?v=1.0";
-import "./modules/i18n.js?v=45.10";
+import "./modules/i18n.js?v=45.11";
 import "./modules/ui_motion.js?v=2.5";
 import "./modules/i18n_texts.js?v=1.1";
 import "./modules/chart_frame.js?v=1.0";
@@ -25,8 +25,8 @@ import "./modules/card_exporter.js?v=5.5";
 import "./modules/build_comparator.js?v=40.11";
 import "./modules/account_timeline.js?v=1.2";
 import "./modules/team_builder.js?v=1.2";
-import "./modules/farming.js?v=34.12";
-import "./modules/gear_queue.js?v=1.1";
+import "./modules/farming.js?v=34.13";
+import "./modules/gear_queue.js?v=1.2";
 import "./modules/updater_ui.js?v=3.0";
 import "./modules/quick_search.js?v=3.5";
 import "./modules/shortcuts.js?v=1.0";

@@ -201,3 +201,86 @@ def target_energy(game_id: str, ascension: Optional[Dict[str, Any]], talents: Li
             mats[row["id"]] = mats.get(row["id"], 0) + row["count"]
     coin = int((ascension or {}).get("currency_needed") or 0) + sum(t["currency_needed"] for t in talents)
     return progression.energy_plan(game_id, mats, int((ascension or {}).get("xp_needed") or 0), coin)
+
+
+# Energia que uma ida ao domínio costuma gastar: 4 ondas de Cálice, 2 domínios, 1 chefe
+VISIT_ENERGY = 40
+_FARM_KINDS = ("talent", "boss", "seal")
+_WEAK_GRADES = ("D", "C", "B", "A")
+_GRADE_ORDER = {grade: i for i, grade in enumerate(("D", "C", "B", "A", "S", "SS", "SSS"))}
+# Abaixo desta fração do nível máximo o personagem ainda não está em uso de verdade
+_INVESTED_LEVEL = 0.6
+
+
+def farm_run_cost(game_id: str, kind: str) -> int:
+    """Energia por corrida de um tipo de domínio; 0 quando o arquivo de custos não conhece o tipo."""
+    return int(((progression.load_progression(game_id).get("energy") or {}).get("run_cost") or {}).get(kind) or 0)
+
+
+def visit_runs(run_cost: int) -> int:
+    return max(1, VISIT_ENERGY // run_cost) if run_cost else 1
+
+
+def needs_gear(grade: Any) -> bool:
+    return str(grade or "").upper() in _WEAK_GRADES
+
+
+def farm_needs(
+    game_id: str,
+    entry: Optional[Dict[str, Any]],
+    ascension: Optional[Dict[str, Any]],
+    talents: List[Dict[str, Any]],
+    weekday: int,
+) -> List[Dict[str, Any]]:
+    """
+    O que falta farmar com energia, um item por fonte real (domínio, sombra ou chefe), com as corridas estimadas
+    pela quantidade que falta e pelo drop médio. Material sem registro não entra.
+    """
+    families = progression.character_materials(game_id, entry)
+    groups: Dict[tuple, Dict[str, Any]] = {}
+    for block in [ascension or {}, *talents]:
+        for row in block.get("materials") or []:
+            kind = row["kind"]
+            if kind not in _FARM_KINDS:
+                continue
+            domain = progression.domain_of(game_id, row["id"])
+            if domain:
+                top = domain["items"][-1]
+            else:
+                # Tiers do mesmo material caem juntos; chefe diferente é outro lugar
+                top = row["id"] if kind == "boss" else (families.get(kind) or [row["id"]])[-1]
+            info = progression.item_info(game_id, top)
+            group = groups.setdefault(
+                (kind, str(top)),
+                {
+                    "kind": kind,
+                    "material_id": str(top),
+                    "material": info.get("name") or row["name"],
+                    "material_en": info.get("name_en") or row["name_en"],
+                    "domain": domain.get("name") or "",
+                    "open_today": weekday in domain["days"] if domain else game_id != "genshin" or kind != "talent",
+                    "missing": {},
+                },
+            )
+            group["missing"][row["id"]] = group["missing"].get(row["id"], 0) + row["count"]
+    needs = []
+    for (kind, _top), group in groups.items():
+        part = progression.energy_plan(game_id, group["missing"])["parts"].get(kind)
+        if not part:
+            continue
+        group["missing"] = sum(group["missing"].values())
+        needs.append({**group, "runs": part["runs"], "run_cost": part["run_cost"]})
+    return needs
+
+
+def farm_sort_key(target: Dict[str, Any], focus: set) -> tuple:
+    """Endgame recente primeiro, depois quem está em uso; dentro disso, pior nota e maior déficit de energia."""
+    grade = str(target.get("grade") or "").upper()
+    in_use = grade in _GRADE_ORDER and target["level"] >= target["max_level"] * _INVESTED_LEVEL
+    return (
+        target["name"] not in focus,
+        not in_use,
+        _GRADE_ORDER.get(grade, len(_GRADE_ORDER)),
+        -int(target.get("energy_needed") or 0),
+        target["name"],
+    )

@@ -6,6 +6,7 @@ import re
 import unicodedata
 from typing import Any, Dict, List
 
+from calculators.grading import score_to_grade
 from core.messages import msg
 from core.paths import get_data_path, get_resource_path
 
@@ -1248,6 +1249,8 @@ def _craft_current_piece(relics: list, slot: Any, options: List[str], game_id: s
         return {
             "name": relic.get("name") or "",
             "icon": relic.get("icon") or "",
+            "slot": relic.get("slot") or "",
+            "subs": relic.get("sub") or relic.get("substats") or "",
             "main": main,
             "grade": str(relic.get("grade") or ""),
             "score": round(_safe_float(relic.get("score"), 0.0), 1),
@@ -1258,11 +1261,13 @@ def _craft_current_piece(relics: list, slot: Any, options: List[str], game_id: s
 
 def recommend_relic_crafting(game_id: str, roster: list, focus_names: list | None = None) -> dict:
     """
-    Analisa os personagens de maior prioridade do Roster e identifica as piores peças equipadas
-    (ou peças com atributos principais incorretos), recomendando os melhores alvos para uso
-    de Resina Automodeladora (HSR), Elixir Santificador (Genshin) ou Calibrador de Discos (ZZZ).
-    Com `focus_names` (personagens do endgame recente), eles vêm antes do resto do roster.
+    Ordena os alvos de Resina Automodeladora (HSR), Elixir Santificador (Genshin) ou Calibrador de Discos (ZZZ)
+    pelo ganho esperado: nota média de uma peça nova menos a nota da atual, com peso pela raridade do main.
+    `focus_names` (endgame recente) multiplica o ganho, sem excluir ninguém. Slot já resolvido fica de fora.
     """
+    import build_calculator as bc
+    from calculators import craft_value
+
     g = game_id.lower().strip()
     game_names = {"genshin": "Genshin Impact", "hsr": "Honkai: Star Rail", "zzz": "Zenless Zone Zero"}
 
@@ -1274,7 +1279,6 @@ def recommend_relic_crafting(game_id: str, roster: list, focus_names: list | Non
 
     item_icons = {"genshin": "fa-flask-round-potion", "hsr": "fa-cube", "zzz": "fa-compact-disc"}
 
-    # Ordena personagens por nível / raridade / prioridade de investimento
     top_candidates = []
     for item in roster or []:
         if isinstance(item, dict):
@@ -1285,9 +1289,10 @@ def recommend_relic_crafting(game_id: str, roster: list, focus_names: list | Non
             c_grade = str(item.get("overall_grade") or item.get("grade") or "")
             c_icon = item.get("icon")
             relics = item.get("relics") or []
-            if c_lvl >= 50 or c_rarity == 5:
+            if c_lvl >= 50:
                 top_candidates.append(
                     {
+                        "id": str(item.get("id") or ""),
                         "name": c_name,
                         "level": c_lvl,
                         "rarity": c_rarity,
@@ -1299,11 +1304,9 @@ def recommend_relic_crafting(game_id: str, roster: list, focus_names: list | Non
                     }
                 )
 
-    # Prioriza quem tem score baixo ou nota B/C/D mas é personagem forte
+    # Peça vazia em quem não usa nada não é alvo; sem ninguém equipado, vale a lista toda
+    top_candidates = [c for c in top_candidates if c["relics"]] or top_candidates
     focus = set(focus_names or [])
-    top_candidates.sort(
-        key=lambda x: (x["name"] in focus, bool(x["relics"]), x["rarity"], -x["score"]), reverse=True
-    )
 
     def _substat_label(stat_key: str) -> str:
         from calculators.benchmark_radar import _STAT_DISPLAY_META
@@ -1313,6 +1316,36 @@ def recommend_relic_crafting(game_id: str, roster: list, focus_names: list | Non
             label = "PV" if stat_key == "hp_pct" and g != "genshin" else _STAT_DISPLAY_META[flat_pair]["pt"]
             return f"{label}%"
         return (_STAT_DISPLAY_META.get(stat_key) or _STAT_DISPLAY_META.get(flat_pair) or {}).get("pt") or str(stat_key)
+
+    def _current_score(cand: dict, piece: dict) -> float:
+        """Nota da peça; o roster do banco vem sem nota e é medido aqui pela mesma régua da Galeria."""
+        if piece["score"] > 0:
+            return piece["score"]
+        subs = piece["subs"] if isinstance(piece["subs"], str) else ", ".join(
+            f"{x.get('name')}: {x.get('val')}" if isinstance(x, dict) else str(x) for x in piece["subs"] or []
+        )
+        return bc.score_relic(g, cand["id"] or cand["name"], piece["slot"], piece["main"], subs)[1]
+
+    def _slot_gain(cand: dict, slot: str, raw_main: str) -> dict:
+        """Ganho de fabricar o main do guia neste slot; `value` já traz raridade e foco."""
+        options = craft_main_options(raw_main) or [raw_main]
+        # "ATK%" e "PV%" do guia são sempre a versão percentual nos slots de main variável
+        main_key = bc.parse_main_stat(options[0])
+        slot_key = bc.normalize_slot_name(_craft_slot_key(slot, g), g)
+        weights = cand.setdefault("weights", bc.extract_weights_from_guide(g, cand["id"] or cand["name"]))
+        expected = craft_value.expected_piece_score(g, main_key, weights)
+        piece = _craft_current_piece(cand["relics"], slot, options, g)
+        # Slot vazio se resolve com qualquer drop: o ganho da Síntese é só o que o main certo acrescenta
+        current = max(0.0, expected - craft_value.MAIN_STAT_SHARE)
+        if piece:
+            current = piece["score"] = round(_current_score(cand, piece), 1)
+            piece["grade"] = piece["grade"] or score_to_grade(current)
+        gain = expected - current
+        solved = bool(piece and piece["main_ok"] and current > craft_value.GOOD_PIECE_SCORE)
+        value = 0.0 if solved else gain * craft_value.rarity_weight(g, slot_key, main_key)
+        if cand["name"] in focus and value > 0:
+            value *= craft_value.FOCUS_MULTIPLIER
+        return {"slot": slot, "main": raw_main, "piece": piece, "expected": expected, "gain": gain, "value": value}
 
     def _derive_dynamic_craft_cfg(cand: dict, game_key: str) -> dict:
         """Deriva alvo de síntese dinamicamente via guia consolidado e static_data/ (sem tabelas hardcoded)."""
@@ -1334,8 +1367,8 @@ def recommend_relic_crafting(game_id: str, roster: list, focus_names: list | Non
             },
             "zzz": {
                 "set": "Disco do guia",
-                "slot": "Disco 6",
-                "main": "Impacto",
+                "slot": "Disco 5",
+                "main": "Dano Elemental",
                 "substats": ["Taxa Crítica", "Dano Crítico", "ATQ%", "PEN"],
                 "icon": "fa-compact-disc",
             },
@@ -1358,36 +1391,10 @@ def recommend_relic_crafting(game_id: str, roster: list, focus_names: list | Non
 
         stats_map = parsed.get("stats") or {}
         if isinstance(stats_map, dict) and stats_map:
-            # Escolhe o slot de menor taxa natural de drop (Corda ERR > Cálice/Esfera/Disco 5 Elemental > Disco 6 > Corpo/Tiara CRIT > Pés/Areia)
             slot_items = [(str(k), str(v)) for k, v in stats_map.items() if v and "qualquer" not in str(v).lower()]
-
-            def _slot_craft_priority(item_pair: tuple[str, str]) -> int:
-                sk, sv = _norm_str(item_pair[0]), _norm_str(item_pair[1])
-                if ("corda" in sk or "rope" in sk) and any(t in sv for t in ("energia", "err", "recarga", "energy")):
-                    return 0
-                if any(s in sk for s in ("calice", "copo", "goblet", "esfera", "sphere", "disco5", "slot5")):
-                    return 1
-                if any(s in sk for s in ("disco6", "slot6")) and any(t in sv for t in ("impact", "energia", "err", "mastery", "anomalia")):
-                    return 2
-                if any(s in sk for s in ("corpo", "body", "tiara", "circlet", "disco4", "slot4")):
-                    return 3
-                if any(s in sk for s in ("areia", "sands", "bota", "pes", "feet")) and any(t in sv for t in ("vel", "spd", "recarga", "energia", "em", "proficiencia")):
-                    return 4
-                return 5
-
-            # Primeiro o slot com main errado; se todos batem com o guia, a peça de menor nota
-            def _slot_need(item_pair: tuple[str, str]) -> tuple:
-                piece = _craft_current_piece(cand["relics"], item_pair[0], craft_main_options(item_pair[1]), game_key)
-                if piece and piece["main_ok"]:
-                    return (1, piece["score"], _slot_craft_priority(item_pair))
-                return (0, _slot_craft_priority(item_pair), 0)
-
-            if slot_items:
-                slot_items.sort(key=_slot_need)
-                best_slot, best_main = slot_items[0]
-                cfg["guided"] = True
-                cfg["slot"] = best_slot
-                cfg["main"] = best_main
+            best = max((_slot_gain(cand, slot, main) for slot, main in slot_items), key=lambda row: row["value"], default=None)
+            if best:
+                cfg.update(best, guided=True)
 
         subs_raw = parsed.get("substats") or [_substat_label(k) for k in cand["substats_priority"]]
         if isinstance(subs_raw, str):
@@ -1403,14 +1410,18 @@ def recommend_relic_crafting(game_id: str, roster: list, focus_names: list | Non
 
     recommendations = []
     rank_counter = 1
-    # Sem guia só sobra um palpite genérico; esses entram apenas quando não há mais ninguém
-    configs = [(cand, _derive_dynamic_craft_cfg(cand, g)) for cand in top_candidates[:15]]
-    guided = [pair for pair in configs if pair[1].get("guided")] or configs
+    # Sem guia só sobra um palpite genérico; esses entram apenas quando não há guia de ninguém
+    configs = [(cand, _derive_dynamic_craft_cfg(cand, g)) for cand in top_candidates]
+    if any(cfg.get("guided") for _, cfg in configs):
+        configs = [pair for pair in configs if pair[1].get("guided") and pair[1]["value"] > 0]
+        configs.sort(key=lambda pair: (-pair[1]["value"], pair[0]["name"]))
 
-    for cand, cfg in guided:
+    for cand, cfg in configs[:5]:
         main_options = craft_main_options(cfg["main"]) or [cfg["main"]]
         main_label = " ou ".join(main_options)
-        piece = _craft_current_piece(cand["relics"], cfg["slot"], main_options, g)
+        piece = cfg.get("piece")
+        if piece:
+            piece = {k: v for k, v in piece.items() if k not in ("subs", "slot")}
 
         grade = "" if str(cand["grade"]).upper() == "N/A" else str(cand["grade"])
         has_score = cand["score"] > 0
@@ -1437,6 +1448,8 @@ def recommend_relic_crafting(game_id: str, roster: list, focus_names: list | Non
                 "current_piece": piece,
                 "current_piece_status": piece_status,
                 "current_piece_status_msg": status_msg,
+                "expected_score": round(cfg["expected"]) if cfg.get("guided") else None,
+                "score_gain": round(cfg["gain"]) if cfg.get("guided") else None,
                 "expected_gain": f"Fecha {main_label} em {cfg['slot']}",
                 "expected_gain_msg": msg("craft_gain", main=main_label, slot=cfg["slot"]),
                 "urgency": "MÁXIMA" if rank_counter <= 2 else "ALTA",
@@ -1444,11 +1457,19 @@ def recommend_relic_crafting(game_id: str, roster: list, focus_names: list | Non
             }
         )
         rank_counter += 1
-        if rank_counter > 5:
-            break
 
-    rare_slot = {"genshin": "Cálice de dano elemental", "hsr": "Corda de ERR", "zzz": "Disco 6 de Impacto"}
-    summary_tip = f"Guarde para **{rare_slot.get(g, 'slots de main stat raro')}** (drop natural de ~3–5%)."
+    # A dica descreve o primeiro alvo da lista, então nunca contradiz as recomendações
+    top = recommendations[0] if recommendations else None
+    summary_tip, tip_msg = "", None
+    if top and top["score_gain"] is not None:
+        params = {
+            "char": top["character_name"],
+            "main": top["recommended_main_stat"],
+            "slot": top["slot_name"],
+            "gain": top["score_gain"],
+        }
+        summary_tip = "Maior ganho: **{slot}** de {main} para {char}, cerca de +{gain} na nota da peça.".format(**params)
+        tip_msg = msg("craft_tip_best", **params)
 
     return {
         "game_id": g,
@@ -1458,6 +1479,6 @@ def recommend_relic_crafting(game_id: str, roster: list, focus_names: list | Non
         "crafting_item_icon": item_icons.get(g, "fa-wand-magic-sparkles"),
         "recommendations": recommendations,
         "summary_tip": summary_tip,
-        "summary_tip_msg": msg(f"craft_tip_{g}"),
+        "summary_tip_msg": tip_msg,
     }
 

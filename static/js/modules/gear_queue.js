@@ -130,13 +130,14 @@ window.loadTrashRelics = async (gameId, targetContainerId = "tab-trash-relics-bo
 // ==========================================================================
 // SÍNTESE
 // ==========================================================================
-function _currentPiece(gameId, piece) {
+function _currentPiece(gameId, piece, expected) {
     if (!piece) return `<span class="gear-row-why is-bad">${escapeHtml(window.t("craft_piece_empty"))}</span>`;
     const score = piece.grade && piece.grade !== "N/A" ? `${piece.grade} ${piece.score.toLocaleString(_say("pt-BR", "en-US"))}` : "";
     const why = window.t(piece.main_ok ? "craft_piece_low_score" : "craft_piece_wrong_main");
+    const gain = expected ? ` → ~${expected}` : "";
     return `
         <span class="gear-row-why ${piece.main_ok ? "" : "is-bad"}" title="${escapeHtml(gameName(piece.name))}">
-            <b>${escapeHtml(_stat(gameId, piece.main))}</b>${score ? ` · ${escapeHtml(score)}` : ""}<br>${escapeHtml(why)}
+            <b>${escapeHtml(_stat(gameId, piece.main))}</b>${score ? ` · ${escapeHtml(score)}${gain}` : ""}<br>${escapeHtml(why)}
         </span>`;
 }
 
@@ -151,7 +152,7 @@ function _craftRow(gameId, rec, shared) {
             </div>
             <span class="gear-row-target"><b>${escapeHtml(window.translateSlotText(rec.slot_name))}</b> ${escapeHtml(_stat(gameId, rec.recommended_main_stat))}</span>
             <span class="gear-row-stats">${_stats(gameId, own) || (shared.length ? "" : "—")}</span>
-            ${_currentPiece(gameId, rec.current_piece)}
+            ${_currentPiece(gameId, rec.current_piece, rec.expected_score)}
         </li>`;
 }
 
@@ -179,7 +180,7 @@ window.loadCraftRecommendations = async function(gameId) {
             </header>
             <div class="gear-craft-cols" aria-hidden="true">
                 <span>${_say("Personagem", "Character")}</span><span>${_say("Fabricar", "Craft")}</span>
-                <span>${shared.length ? _say("Mais", "Also") : "Substats"}</span><span>${_say("Peça atual", "Current piece")}</span>
+                <span>${shared.length ? _say("Mais", "Also") : "Substats"}</span><span>${_say("Peça atual → nota esperada", "Current piece → expected score")}</span>
             </div>
             <ol class="gear-queue" id="gear-craft-list">${recs.map((r) => _craftRow(gameId, r, shared)).join("")}</ol>`;
         window.UiMotion?.applyStagger?.(body, ".gear-row", 12);

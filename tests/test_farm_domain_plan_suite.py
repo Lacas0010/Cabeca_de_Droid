@@ -14,15 +14,24 @@ from services import endgame_service, farming_service
 
 
 def _target(name, **extra):
-    base = {"name": name, "icon": "", "grade": "S", "level": 80, "max_level": 80, "farmable_today": True, "items_needed": {}}
+    base = {"name": name, "icon": "", "grade": "S", "level": 80, "max_level": 80, "farm_needs": []}
     return {**base, **extra}
+
+
+def _need(kind="talent", material="Flecha", runs=10, run_cost=10, open_today=True):
+    return {
+        "kind": kind, "material_id": "1", "material": material, "material_en": material, "domain": "",
+        "open_today": open_today, "missing": 9, "runs": runs, "run_cost": run_cost,
+    }
+
+
+BOSS = [_need("boss", "Chifre", 5, 30)]
 
 
 class TestFarmDomainPlanSuite(unittest.TestCase):
     PROFILES = {
-        "Ana": {"path": "Caça", "talent_tier4_name": "Flecha (4★)"},
-        "Bia": {"path": "Caça", "talent_tier4_name": "Flecha (4★)"},
-        "Caio": {"boss_mat": "Chifre"},
+        "Ana": {"path": "Caça"},
+        "Bia": {"path": "Caça"},
     }
 
     def _plan(self, targets, notes, game="hsr", done=()):
@@ -36,9 +45,8 @@ class TestFarmDomainPlanSuite(unittest.TestCase):
             return farming_service.build_domain_plan(game, targets)
 
     def test_groups_by_domain_and_fits_runs_in_current_energy(self):
-        talents = {"talent_upgrade_details": [{"skill_name": "Básico"}]}
         plan = self._plan(
-            [_target("Ana", items_needed=talents), _target("Bia", items_needed=talents), _target("Caio", level=60)],
+            [_target("Ana", farm_needs=[_need()]), _target("Bia", farm_needs=[_need()]), _target("Caio", level=60, farm_needs=BOSS)],
             {"hsr": {"current_energy": 100, "max_energy": 300}},
         )
         first = plan.domains[0]
@@ -46,16 +54,27 @@ class TestFarmDomainPlanSuite(unittest.TestCase):
         self.assertEqual(first.material, "Flecha")
         self.assertEqual(sum(d.runs * d.cost_per_run for d in plan.domains) + plan.leftover, 100)
         self.assertTrue(all(d.runs >= 1 for d in plan.domains))
+        self.assertEqual((first.runs_needed, first.beneficiaries[0].runs_needed), (20, 10))
+        # Quem falta pouco não recebe corrida além do que falta
+        plan = self._plan([_target("Ana", farm_needs=[_need(runs=2)])], {"hsr": {"current_energy": 300, "max_energy": 300}})
+        self.assertEqual((plan.domains[0].runs, plan.leftover), (2, 280))
+
+    def test_different_shadows_never_share_a_row(self):
+        plan = self._plan(
+            [_target(n, level=60, farm_needs=[_need("boss", m, 4, 30)]) for n, m in (("Ana", "Chifre"), ("Bia", "Coroa"), ("Caio", "Chifre"))],
+            {},
+        )
+        self.assertEqual({d.material: [b.name for b in d.beneficiaries] for d in plan.domains}, {"Chifre": ["Ana", "Caio"], "Coroa": ["Bia"]})
+        self.assertEqual({d.title for d in plan.domains}, {"Sombra Estagnada"})
 
     def test_without_synced_energy_nothing_is_invented(self):
-        plan = self._plan([_target("Caio", level=60)], {})
+        plan = self._plan([_target("Caio", level=60, farm_needs=BOSS)], {})
         self.assertIsNone(plan.energy)
         self.assertEqual([d.runs for d in plan.domains], [0])
 
     def test_done_domain_goes_last_and_frees_the_energy(self):
         """UX-23: marcar como feito persiste por task_id e devolve a energia para os demais domínios."""
-        talents = {"talent_upgrade_details": [{"skill_name": "Básico"}]}
-        targets = [_target("Ana", items_needed=talents), _target("Bia", items_needed=talents), _target("Caio", level=60)]
+        targets = [_target("Ana", farm_needs=[_need()]), _target("Bia", farm_needs=[_need()]), _target("Caio", level=60, farm_needs=BOSS)]
         notes = {"hsr": {"current_energy": 60, "max_energy": 300}}
         task_id = self._plan(targets, notes).domains[0].task_id
         self.assertEqual(task_id, "domain:talent:Flecha")
@@ -73,9 +92,8 @@ class TestFarmDomainPlanSuite(unittest.TestCase):
         self.assertEqual((before, after), (date(2026, 12, 23), date(2026, 12, 24)))
 
     def test_closed_domain_gets_no_run(self):
-        talents = {"talent_upgrade_details": [{"skill_name": "Normal"}]}
         plan = self._plan(
-            [_target("Ana", items_needed=talents, farmable_today=False)],
+            [_target("Ana", farm_needs=[_need(open_today=False)])],
             {"genshin": {"current_energy": 200, "max_energy": 200}},
             game="genshin",
         )
@@ -111,7 +129,7 @@ class TestFarmDomainPlanSuite(unittest.TestCase):
     def test_craft_points_to_the_piece_with_wrong_main(self):
         relics = [
             {"slot": "Corpo", "main": "Taxa CRIT (32.4%)", "score": 20, "grade": "C"},
-            {"slot": "Pés", "main": "DEF (54%)", "score": 60, "grade": "S"},
+            {"slot": "Pés", "main": "DEF (54%)", "score": 10, "grade": "D"},
         ]
         guide = {"sets": ["Set X"], "stats": {"Corpo": "CRIT Rate", "Bota": "Speed > ATK%"}}
         roster = [{"name": "Ana", "level": 80, "rarity": 5, "relics": relics, "substats_priority": ["spd", "atk_pct"]}]
@@ -122,7 +140,7 @@ class TestFarmDomainPlanSuite(unittest.TestCase):
             rec = recommend_relic_crafting("hsr", roster)["recommendations"][0]
         self.assertEqual(rec["slot_name"], "Bota")
         self.assertFalse(rec["current_piece"]["main_ok"])
-        self.assertEqual(rec["current_piece"]["grade"], "S")
+        self.assertEqual(rec["current_piece"]["grade"], "D")
         self.assertEqual(rec["recommended_main_stat"], "Velocidade ou ATQ%")
         self.assertEqual(rec["recommended_substats"], ["VEL", "ATQ%"])
 

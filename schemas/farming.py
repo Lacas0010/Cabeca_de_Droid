@@ -24,6 +24,7 @@ class FarmBeneficiary(BaseModel):
     name: str = Field(description="Personagem que usa o drop deste domínio")
     icon: str = Field(default="", description="URL do retrato")
     grade: str = Field(default="", description="Nota atual da build; vazia quando não há nota")
+    runs_needed: int = Field(default=0, description="Corridas estimadas até fechar o que falta a este personagem")
 
 
 class FarmDomain(BaseModel):
@@ -35,6 +36,7 @@ class FarmDomain(BaseModel):
     open_today: bool = Field(default=True, description="Se o domínio está aberto hoje")
     cost_per_run: int = Field(description="Energia por corrida")
     runs: int = Field(default=0, description="Corridas que cabem na energia de agora")
+    runs_needed: int = Field(default=0, description="Corridas estimadas, pelo drop médio, até fechar o que falta a todos")
     beneficiaries: List[FarmBeneficiary] = Field(default_factory=list)
 
 

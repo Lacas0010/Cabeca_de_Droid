@@ -3050,12 +3050,18 @@ def _genshin_calendar(schedule: Dict[str, Any], lang: str) -> Dict[str, List[str
 
 
 def get_daily_farm_recommendations(
-    game_id: str, roster: list = None, day_of_week: int = None, selected_chars: list = None, lang: str = "pt"
+    game_id: str,
+    roster: list = None,
+    day_of_week: int = None,
+    selected_chars: list = None,
+    lang: str = "pt",
+    focus_names: list = None,
 ) -> dict:
     """
     Retorna o calendário de farm do dia atual e gera sugestões personalizadas de gasto de energia
     com base nos personagens selecionados da conta que possuem RV < S ou níveis pendentes.
     Inclui detalhamento completo de itens faltantes para Personagem, Talentos e Armas + Prioridades do Prydwen.
+    A ordem segue `farm_costs.farm_sort_key`: `focus_names` (endgame recente), pior nota e maior déficit.
     """
     from calculators import farm_costs, progression
 
@@ -3114,7 +3120,7 @@ def get_daily_farm_recommendations(
 
         talents = farm_costs.talent_details(game_id, char, talent_priority)
         weapon_block = farm_costs.weapon_details(game_id, weapon)
-        weak_build = grade in ["B", "C", "D", "A"]
+        weak_build = farm_costs.needs_gear(grade)
         if not (weak_build or level < max_level or talents or weapon_block):
             continue
 
@@ -3139,11 +3145,9 @@ def get_daily_farm_recommendations(
             "hsr": ("Relíquias", "Relics"),
             "zzz": ("Discos", "Drive Discs"),
         }.get(game_id, ("Relíquias", "Relics"))
-        talent_domain_open = True
-        if game_id == "genshin":
-            entry = progression.find_character(game_id, char_id, name, char.get("element", ""))
-            books = progression.character_materials(game_id, entry).get("talent") or []
-            talent_domain_open = day_of_week in progression.material_open_days(game_id, books)
+        entry = progression.find_character(game_id, char_id, name, char.get("element", ""))
+        needs = farm_costs.farm_needs(game_id, entry, ascension, talents, day_of_week)
+        weapon_mats = [m["id"] for m in (weapon_block or {}).get("materials") or [] if m["kind"] == "weapon"]
         energy = farm_costs.target_energy(game_id, ascension, talents)
 
         recommendations.append(
@@ -3159,8 +3163,12 @@ def get_daily_farm_recommendations(
                 "weapon_info": weapon,
                 "skills_info": char.get("skills") or [],
                 "talent_priority": talent_priority,
-                "talent_domain_open": talent_domain_open,
-                "farmable_today": talent_domain_open or level < max_level or bool(weapon_block),
+                # Cada porta tem sua agenda: chefe e EXP abrem sempre, livro e material de arma seguem a rotação
+                "talent_open_today": any(n["kind"] == "talent" and n["open_today"] for n in needs),
+                "world_open_today": level < max_level or any(n["kind"] != "talent" for n in needs),
+                "weapon_open_today": bool(weapon_mats)
+                and (game_id != "genshin" or day_of_week in progression.material_open_days(game_id, weapon_mats)),
+                "farm_needs": needs,
                 "reason": " | ".join(reason_parts),
                 "energy_needed": energy["total"],
                 "energy_breakdown": energy["parts"],
@@ -3176,6 +3184,9 @@ def get_daily_farm_recommendations(
                 "action": f"Evoluir Nível/{terms['talent_category']}/Arma de {name}",
             }
         )
+
+    focus = set(focus_names or [])
+    recommendations.sort(key=lambda target: farm_costs.farm_sort_key(target, focus))
 
     summary_totals = dict.fromkeys(
         ("currency", "xp_books", "talent_mats", "boss_mats", "weekly_boss_mats", "crowns", "ores"), 0
@@ -3216,7 +3227,7 @@ def get_daily_farm_recommendations(
                     "grade": c_grade,
                     "score": c_score,
                     "needs_ascension": c_lvl < max_level,
-                    "needs_relics": c_grade in ["B", "C", "D", "A"],
+                    "needs_relics": farm_costs.needs_gear(c_grade),
                 }
             )
 
@@ -3418,7 +3429,7 @@ def fetch_active_promo_codes(game_id: str) -> List[Dict[str, Any]]:
 # 6. GERADOR DE ORDEM DE SERVIÇO DIÁRIA
 # ==========================================
 def farm_energy_config(game_id: str, lang: str = "pt") -> Dict[str, Any]:
-    """Nome, teto e custo por corrida da energia de cada jogo."""
+    """Nome, teto e regeneração da energia. Só peças têm custo aqui; os demais vêm de `farm_costs.farm_run_cost`."""
     game_configs = {
         "genshin": {
             "energy_name": "Original Resin" if lang == "en" else "Resina Original",
@@ -3426,10 +3437,6 @@ def farm_energy_config(game_id: str, lang: str = "pt") -> Dict[str, Any]:
             "default_max": 200,
             "default_current": 160,
             "regen_minutes": 8,
-            "talent_run_cost": 20,
-            "talent_runs_default": 2,
-            "boss_run_cost": 40,
-            "weekly_boss_run_cost": 30,
             "relic_run_cost": 20,
             "relic_runs_default": 2,
             "currency_name": "Mora",
@@ -3441,10 +3448,6 @@ def farm_energy_config(game_id: str, lang: str = "pt") -> Dict[str, Any]:
             "default_max": 300,
             "default_current": 240,
             "regen_minutes": 6,
-            "talent_run_cost": 30,
-            "talent_runs_default": 2,
-            "boss_run_cost": 30,
-            "weekly_boss_run_cost": 30,
             "relic_run_cost": 40,
             "relic_runs_default": 1,
             "currency_name": "Credits" if lang == "en" else "Créditos",
@@ -3456,10 +3459,6 @@ def farm_energy_config(game_id: str, lang: str = "pt") -> Dict[str, Any]:
             "default_max": 240,
             "default_current": 240,
             "regen_minutes": 6,
-            "talent_run_cost": 40,
-            "talent_runs_default": 1,
-            "boss_run_cost": 40,
-            "weekly_boss_run_cost": 60,
             "relic_run_cost": 60,
             "relic_runs_default": 1,
             "currency_name": "Dennys",
@@ -3483,6 +3482,20 @@ def talent_farm_location(game_id: str, profile: Optional[Dict[str, Any]], lang: 
     return "Combat Simulation" if en else "Simulação de Combate"
 
 
+def farm_place(game_id: str, need: Dict[str, Any], profile: Optional[Dict[str, Any]], lang: str = "pt") -> str:
+    """Local de um item de `farm_costs.farm_needs`, no nome que o jogo usa."""
+    en = lang == "en"
+    if need["kind"] == "talent":
+        return ("" if en else need.get("domain")) or talent_farm_location(game_id, profile, lang)
+    if need["kind"] == "seal":
+        return "Combat Simulation" if en else "Simulação de Combate"
+    return {
+        "genshin": ("Chefe de Ascensão", "Ascension Boss"),
+        "hsr": ("Sombra Estagnada", "Stagnant Shadow"),
+        "zzz": ("Chefe da Passiva Principal", "Core Skill Boss"),
+    }[game_id][en]
+
+
 def generate_daily_farm_order(
     game_id: str,
     roster: Optional[List[Dict[str, Any]]] = None,
@@ -3492,6 +3505,7 @@ def generate_daily_farm_order(
     weekday: Optional[int] = None,
     selected_chars: Optional[List[str]] = None,
     lang: str = "pt",
+    focus_names: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """
     Gera a 'Ordem de Serviço do Dia' inteligente e otimizada.
@@ -3503,7 +3517,7 @@ def generate_daily_farm_order(
         g = "genshin"
 
     from services.endgame_service import server_game_date
-    from services.translation_service import material_en
+    from calculators import farm_costs
 
     now_dt = datetime.now()
     game_date = server_game_date()
@@ -3574,7 +3588,7 @@ def generate_daily_farm_order(
 
     # Consulta de recomendações de farm diárias
     recs_data = get_daily_farm_recommendations(
-        game_id=g, roster=roster, day_of_week=weekday, selected_chars=selected_chars
+        game_id=g, roster=roster, day_of_week=weekday, selected_chars=selected_chars, focus_names=focus_names
     )
     targets = recs_data.get("priority_targets", [])
 
@@ -3590,270 +3604,117 @@ def generate_daily_farm_order(
         return profile_cache[char_name_key]
 
     # Construção da lista de tarefas priorizadas
-    tasks = []
-    task_idx = 1
+    en = lang == "en"
+    tasks: List[Dict[str, Any]] = []
     accumulated_energy = 0
-    seen_task_signatures = set()
 
-    # PRIORIDADE 1: Livros de Talentos ABERTOS HOJE para personagens prioritários
-    for target in targets:
-        c_name = target.get("name")
-        c_grade = target.get("grade", "A")
-        items_needed = target.get("items_needed", {})
-        talents_list = items_needed.get("talent_upgrade_details", [])
-
-        # Verifica se tem talentos pendentes
-        if not talents_list:
-            continue
-
-        # Verifica dados estáticos de materiais de talento (Genshin, HSR e ZZZ)
-        profile = _get_cached_profile(c_name)
-        talent_mat_name = (
-            (profile.get("talent_book") or "")
-            if profile
-            else ""
+    def _add_task(sig: str, target: Dict[str, Any], runs: int, run_cost: int, **fields: Any) -> None:
+        nonlocal accumulated_energy
+        cost = runs * run_cost
+        accumulated_energy += cost
+        available = accumulated_energy <= current_energy
+        if available:
+            status, estimate = ("Ready to Execute", "Available Now") if en else ("Pronto para Executar", "Disponível Agora")
+        else:
+            wait_min = (accumulated_energy - current_energy) * cfg["regen_minutes"]
+            ready = (now_dt + timedelta(minutes=wait_min)).strftime("%H:%M")
+            status = "Waiting for Energy" if en else "Aguardando Energia"
+            estimate = f"{'Available at' if en else 'Disponível às'} {ready} (+{wait_min} min)"
+        grade = str(target.get("grade") or "")
+        tasks.append(
+            {
+                "id": sig,
+                "step": len(tasks) + 1,
+                "target_character": target.get("name"),
+                "character_icon": target.get("icon"),
+                "character_grade": "" if grade.upper() == "N/A" else grade,
+                "runs": runs,
+                "cost_energy": cost,
+                "energy_name": cfg["energy_name"],
+                "completed": sig in completed_task_ids,
+                "cumulative_energy": accumulated_energy,
+                "available_now": available,
+                "status_text": status,
+                "time_estimate": estimate,
+                **fields,
+            }
         )
-        if not talent_mat_name:
-            continue  # material não identificado fica fora do plano de energia
 
-        talent_mat_label = (profile or {}).get("talent_tier4_name") or talent_mat_name
-        if lang == "en" and talent_mat_label:
-            talent_mat_label = material_en(
-                g, talent_mat_label, (profile or {}).get("talent_tier4_icon", ""), "talent materials"
+    def _runs_left(total: int) -> str:
+        if en:
+            return f" About {total} run{'s' if total > 1 else ''} to finish."
+        return f" Falta{'m' if total > 1 else ''} cerca de {total} corrida{'s' if total > 1 else ''}."
+
+    # PRIORIDADE 1: material de talento com domínio aberto hoje; PRIORIDADE 2: chefe ou selo que falta
+    for kinds, limit in ((("talent",), 3), (("boss", "seal"), 5)):
+        for target, need in ((t, n) for t in targets for n in t["farm_needs"] if n["kind"] in kinds):
+            if len(tasks) >= limit:
+                break
+            if not need["open_today"]:
+                continue
+            c_name, material = target["name"], need["material_en" if en else "material"]
+            runs = min(need["runs"], farm_costs.visit_runs(need["run_cost"]))
+            place = farm_place(g, need, _get_cached_profile(c_name), lang)
+            grade = str(target.get("grade") or "")
+            grade_text = "" if grade.upper() in ("", "N/A", "NONE") else f" ({'Grade' if en else 'Nota'} {grade})"
+            is_talent = need["kind"] == "talent"
+            if is_talent:
+                label = "Talent Books" if en else "Livros de Talento"
+                badge = "Open Today" if en else "Aberto Hoje"
+            else:
+                label = place
+                badge = "Pending Upgrade" if en else "Evolução Pendente"
+            _add_task(
+                f"{'talent' if is_talent else 'boss'}_{c_name}_{need['material']}",
+                target,
+                runs,
+                need["run_cost"],
+                type="talent_domain" if is_talent else "boss",
+                type_label=label,
+                type_icon="fa-book-open" if is_talent else "fa-skull",
+                material_name=material,
+                location=place if is_talent else f"{place} ({material})",
+                runs_needed=need["runs"],
+                priority_badge=badge,
+                badge_color="#10b981" if is_talent else "#f59e0b",
+                description=f"{runs}x {place} {'for' if en else 'para'} {material} — {c_name}{grade_text}."
+                + _runs_left(need["runs"]),
             )
-        grade_label = "" if str(c_grade).upper() in ("", "N/A", "NONE") else c_grade
 
-        is_farmable_today = target.get("farmable_today", True)
-        if g == "genshin" and not is_farmable_today:
-            # Em Genshin, pula se o domínio NÃO estiver aberto hoje (a não ser que seja domingo)
-            continue
-
-        sig = f"talent_{c_name}_{talent_mat_name}"
-        if sig in seen_task_signatures:
-            continue
-        seen_task_signatures.add(sig)
-
-        runs = cfg["talent_runs_default"]
-        cost = runs * cfg["talent_run_cost"]
-        location = talent_farm_location(g, profile, lang)
-
-        if lang == "en":
-            t_label = "Talent Books"
-            p_badge = "Open Today"
-            desc_text = f"{runs}x {location}"
-            desc_text += f" for {talent_mat_label}" if talent_mat_label else ""
-            desc_text += f" — {c_name} (Grade {grade_label})." if grade_label else f" — {c_name}."
-        else:
-            t_label = "Livros de Talento"
-            p_badge = "Aberto Hoje"
-            desc_text = f"{runs}x {location}"
-            desc_text += f" para {talent_mat_label}" if talent_mat_label else ""
-            desc_text += f" — {c_name} (Nota {grade_label})." if grade_label else f" — {c_name}."
-
-        task_item = {
-            "id": sig,
-            "step": task_idx,
-            "type": "talent_domain",
-            "type_label": t_label,
-            "type_icon": "fa-book-open",
-            "target_character": c_name,
-            "character_icon": target.get("icon"),
-            "character_grade": "" if str(c_grade).upper() == "N/A" else c_grade,
-            "material_name": talent_mat_label or ("Talent materials" if lang == "en" else "Materiais de talento"),
-            "location": location,
-            "runs": runs,
-            "cost_energy": cost,
-            "energy_name": cfg["energy_name"],
-            "priority_badge": p_badge,
-            "badge_color": "#10b981",
-            "description": desc_text,
-            "completed": sig in completed_task_ids,
-        }
-
-        # Cálculo de tempo até disponibilidade de energia
-        accumulated_energy += cost
-        task_item["cumulative_energy"] = accumulated_energy
-        if accumulated_energy <= current_energy:
-            task_item["available_now"] = True
-            task_item["status_text"] = "Ready to Execute" if lang == "en" else "Pronto para Executar"
-            task_item["time_estimate"] = "Available Now" if lang == "en" else "Disponível Agora"
-        else:
-            deficit = accumulated_energy - current_energy
-            wait_min = deficit * cfg["regen_minutes"]
-            ready_dt = now_dt + timedelta(minutes=wait_min)
-            task_item["available_now"] = False
-            task_item["status_text"] = "Waiting for Energy" if lang == "en" else "Aguardando Energia"
-            time_prefix = "Available at" if lang == "en" else "Disponível às"
-            task_item["time_estimate"] = f"{time_prefix} {ready_dt.strftime('%H:%M')} (+{wait_min} min)"
-
-        tasks.append(task_item)
-        task_idx += 1
-        if len(tasks) >= 3:
-            break
-
-    # PRIORIDADE 2: Materiais de Chefe de Ascensão (se personagem estiver abaixo do nível máximo)
+    # PRIORIDADE 3: peças, só para quem tem nota baixa
+    domain_label = {
+        "genshin": ("Domínio de Artefatos", "Artifact Domain"),
+        "hsr": ("Caverna da Corrosão", "Cavern of Corrosion"),
+        "zzz": ("Limpeza de Rotina", "Routine Cleanup"),
+    }[g][en]
     for target in targets:
-        c_name = target.get("name")
-        c_lvl = target.get("level", 1)
-        c_max = target.get("max_level", cfg["max_level"])
-        c_grade = target.get("grade", "A")
-
-        if c_lvl >= c_max:
-            continue
-
-        profile = _get_cached_profile(c_name)
-        boss_name = (
-            (profile.get("promotion_seal_name") if g == "zzz" else profile.get("boss_mat")) or ""
-            if profile
-            else ""
-        )
-        if not boss_name:
-            continue
-        boss_label = boss_name
-        if lang == "en":
-            boss_label = material_en(
-                g, boss_name, (profile or {}).get("boss_mat_icon", ""), ""
-            )
-
-        sig = f"boss_{c_name}_{boss_name}"
-        if sig in seen_task_signatures:
-            continue
-        seen_task_signatures.add(sig)
-
-        runs = 1
-        cost = runs * cfg["boss_run_cost"]
-
-        if lang == "en":
-            location = f"Ascension Boss ({boss_label})" if boss_label else "Ascension Boss"
-            if profile and profile.get("region"):
-                location = f"{profile['region']} Boss ({boss_label})"
-            t_label = "Ascension Boss"
-            p_badge = "Pending Ascension"
-            desc_text = f"{location} — {c_name} Lv. {c_lvl} -> {c_max}."
-        else:
-            location = f"Chefe de Ascensão ({boss_name})"
-            if profile and profile.get("region"):
-                location = f"Chefe de {profile['region']} ({boss_name})"
-            t_label = "Chefe de Ascensão"
-            p_badge = "Ascensão Pendente"
-            desc_text = f"{location} — {c_name} Nv. {c_lvl} -> {c_max}."
-
-        task_item = {
-            "id": sig,
-            "step": task_idx,
-            "type": "boss",
-            "type_label": t_label,
-            "type_icon": "fa-skull",
-            "target_character": c_name,
-            "character_icon": target.get("icon"),
-            "character_grade": "" if str(c_grade).upper() == "N/A" else c_grade,
-            "material_name": boss_label or "Boss material",
-            "location": location,
-            "runs": runs,
-            "cost_energy": cost,
-            "energy_name": cfg["energy_name"],
-            "priority_badge": p_badge,
-            "badge_color": "#f59e0b",
-            "description": desc_text,
-            "completed": sig in completed_task_ids,
-        }
-
-        accumulated_energy += cost
-        task_item["cumulative_energy"] = accumulated_energy
-        if accumulated_energy <= current_energy:
-            task_item["available_now"] = True
-            task_item["status_text"] = "Ready to Execute" if lang == "en" else "Pronto para Executar"
-            task_item["time_estimate"] = "Available Now" if lang == "en" else "Disponível Agora"
-        else:
-            deficit = accumulated_energy - current_energy
-            wait_min = deficit * cfg["regen_minutes"]
-            ready_dt = now_dt + timedelta(minutes=wait_min)
-            task_item["available_now"] = False
-            task_item["status_text"] = "Waiting for Energy" if lang == "en" else "Aguardando Energia"
-            time_prefix = "Available at" if lang == "en" else "Disponível às"
-            task_item["time_estimate"] = f"{time_prefix} {ready_dt.strftime('%H:%M')} (+{wait_min} min)"
-
-        tasks.append(task_item)
-        task_idx += 1
-        if len(tasks) >= 5:
-            break
-
-    # PRIORIDADE 3: Otimização de Relíquias / Artefatos / Discos (Min-Maxing)
-    for target in targets:
-        c_name = target.get("name")
-        c_grade = target.get("grade", "A")
-
-        sig = f"relic_{c_name}_meta"
-        if sig in seen_task_signatures:
-            continue
-        seen_task_signatures.add(sig)
-
-        runs = cfg["relic_runs_default"]
-        cost = runs * cfg["relic_run_cost"]
-
-        if lang == "en":
-            domain_label = (
-                "Artifact Domain" if g == "genshin" else ("Cavern of Corrosion" if g == "hsr" else "Routine Cleanup")
-            )
-            p_badge = "Build Farm"
-            mat_name = f"Recommended Sets for {c_name}"
-            loc_name = f"Recommended {domain_label}"
-            desc_text = f"Run {runs}x {domain_label} for better pieces on {c_name}."
-        else:
-            domain_label = (
-                "Domínio de Artefatos"
-                if g == "genshin"
-                else ("Caverna da Corrosão" if g == "hsr" else "Limpeza de Rotina")
-            )
-            p_badge = "Farm de Peças"
-            mat_name = f"Sets Recomendados para {c_name}"
-            loc_name = f"{domain_label} Recomendado"
-            desc_text = f"{runs}x {domain_label} — farmar peças melhores para {c_name}."
-
-        task_item = {
-            "id": sig,
-            "step": task_idx,
-            "type": "relic_domain",
-            "type_label": domain_label,
-            "type_icon": "fa-gem",
-            "target_character": c_name,
-            "character_icon": target.get("icon"),
-            "character_grade": "" if str(c_grade).upper() == "N/A" else c_grade,
-            "material_name": mat_name,
-            "location": loc_name,
-            "runs": runs,
-            "cost_energy": cost,
-            "energy_name": cfg["energy_name"],
-            "priority_badge": p_badge,
-            "badge_color": "#ec4899",
-            "description": desc_text,
-            "completed": sig in completed_task_ids,
-        }
-
-        accumulated_energy += cost
-        task_item["cumulative_energy"] = accumulated_energy
-        if accumulated_energy <= current_energy:
-            task_item["available_now"] = True
-            task_item["status_text"] = "Ready to Execute" if lang == "en" else "Pronto para Executar"
-            task_item["time_estimate"] = "Available Now" if lang == "en" else "Disponível Agora"
-        else:
-            deficit = accumulated_energy - current_energy
-            wait_min = deficit * cfg["regen_minutes"]
-            ready_dt = now_dt + timedelta(minutes=wait_min)
-            task_item["available_now"] = False
-            task_item["status_text"] = "Waiting for Energy" if lang == "en" else "Aguardando Energia"
-            time_prefix = "Available at" if lang == "en" else "Disponível às"
-            task_item["time_estimate"] = f"{time_prefix} {ready_dt.strftime('%H:%M')} (+{wait_min} min)"
-
-        tasks.append(task_item)
-        task_idx += 1
         if len(tasks) >= 6:
             break
+        if not farm_costs.needs_gear(target.get("grade")):
+            continue
+        c_name, runs = target["name"], cfg["relic_runs_default"]
+        _add_task(
+            f"relic_{c_name}_meta",
+            target,
+            runs,
+            cfg["relic_run_cost"],
+            type="relic_domain",
+            type_label=domain_label,
+            type_icon="fa-gem",
+            material_name=f"Recommended Sets for {c_name}" if en else f"Sets Recomendados para {c_name}",
+            location=f"Recommended {domain_label}" if en else f"{domain_label} Recomendado",
+            runs_needed=None,
+            priority_badge="Build Farm" if en else "Farm de Peças",
+            badge_color="#ec4899",
+            description=f"Run {runs}x {domain_label} for better pieces on {c_name}."
+            if en
+            else f"{runs}x {domain_label} — farmar peças melhores para {c_name}.",
+        )
 
     # Se a lista de tarefas estiver vazia (ex: conta recém-criada ou todos maximizados), cria uma tarefa de Linhas Ley/Cálice Dourado
     if not tasks:
         sig = f"calyx_currency_{g}"
-        cost = cfg["talent_run_cost"] * 2
+        cost = farm_costs.farm_run_cost(g, "coin") * 2
         tasks.append(
             {
                 "id": sig,

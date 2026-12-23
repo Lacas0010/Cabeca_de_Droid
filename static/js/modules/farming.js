@@ -24,8 +24,10 @@ function _renderDomainRow(domain) {
             ${b.icon ? `<img src="${escapeHtml(b.icon)}" width="28" height="28" loading="lazy" decoding="async" alt="">` : ""}
             <span>${escapeHtml(formatCharacterName(b.name))}</span>
         </span>`).join("");
+    // Peças não têm quantidade que falta; nos materiais o total vem do drop médio
+    const total = domain.kind !== "relic" && domain.runs_needed ? ` ${_say("de", "of")} ~${domain.runs_needed}` : "";
     const spend = domain.runs
-        ? `<b>${domain.runs}×</b> ${domain.runs * domain.cost_per_run}`
+        ? `<b>${domain.runs}×</b>${total} · ${domain.runs * domain.cost_per_run}`
         : (domain.open_today ? `${domain.cost_per_run} ${_say("cada", "each")}` : _say("fechado hoje", "closed today"));
     return `
         <li class="farm-domain-row ${domain.completed ? "is-done" : (domain.runs ? "is-fit" : "")} ${domain.open_today ? "" : "is-closed"}" data-domain-task="${escapeHtml(domain.task_id)}">
@@ -165,8 +167,8 @@ function _setupFarmList(list, isEn, gameId, plan) {
         const groups = new Map();
         rows.forEach(row => groups.set(row.dataset.prio, [...(groups.get(row.dataset.prio) || []), row]));
         const prioNames = isEn
-            ? { P1: "Level up today", P2: "Talents or level", P3: "Gear only" }
-            : { P1: "Subir de nível hoje", P2: "Talentos ou nível", P3: "Só peças" };
+            ? { P1: "Level up", P2: "Talents", P3: "Weapon or gear" }
+            : { P1: "Subir de nível", P2: "Talentos", P3: "Arma ou peças" };
         const nodes = [];
         let left = limit;
         groups.forEach((members, title) => {
@@ -355,7 +357,7 @@ function formatFarmingDay(dayStr) {
 
             let displayTargets = targets;
             if (gameId === "genshin" && isFarmableOnly) {
-                displayTargets = targets.filter(t => t.farmable_today !== false);
+                displayTargets = targets.filter(t => t.talent_open_today || t.world_open_today || t.weapon_open_today);
                 data.domain_plan.domains = data.domain_plan.domains.filter(d => d.open_today);
             }
 
@@ -379,9 +381,8 @@ function formatFarmingDay(dayStr) {
             } else {
                 html += _renderFarmListToolbar(gameId, data.domain_plan);
                 const priorityOf = (t) => {
-                    const lacksLevel = t.level < t.max_level;
-                    if (lacksLevel && t.farmable_today !== false) return 1;
-                    return lacksLevel || t.items_needed?.talent_upgrade_details?.length ? 2 : 3;
+                    if (t.level < t.max_level) return 1;
+                    return t.items_needed?.talent_upgrade_details?.length ? 2 : 3;
                 };
                 [...displayTargets].sort((a, b) => priorityOf(a) - priorityOf(b)).forEach(t => {
                     const gradeColors = { SSS: "#F5B82E", SS: "#ec4899", S: "#22C55E", A: "#38BDF8", B: "#9BA1AE", C: "#68707E", D: "#EF4444" };
@@ -462,7 +463,7 @@ function formatFarmingDay(dayStr) {
 
                     // 2. Talentos / Habilidades
                     if (t.items_needed && t.items_needed.talent_upgrade_details && t.items_needed.talent_upgrade_details.length > 0) {
-                        const isTalentOpen = t.talent_domain_open !== false;
+                        const isTalentOpen = t.talent_open_today !== false;
                         html += `
                             <div style="background:#0D0E11; padding:10px 12px; border:1px solid #2B303B; border-radius:0; border-left:3px solid #38bdf8;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">

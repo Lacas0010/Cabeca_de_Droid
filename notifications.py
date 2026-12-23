@@ -441,7 +441,8 @@ $toast = [Windows.UI.Notifications.ToastNotification]::new($doc)
         - Dica de ouro de síntese de relíquias
         """
         import database
-        from build_calculator import generate_daily_farm_order, recommend_relic_crafting
+        from build_calculator import generate_daily_farm_order
+        from services.farming_service import get_craft_recommendations, get_endgame_focus_names
 
         now_dt = datetime.datetime.now()
         date_str = now_dt.strftime("%d/%m/%Y")
@@ -487,7 +488,9 @@ $toast = [Windows.UI.Notifications.ToastNotification]::new($doc)
                 display_curr = int(curr_energy)
                 energy_label = f"{display_curr}/{max_energy}"
 
-            farm_order = generate_daily_farm_order(g, current_energy=display_curr, roster=roster, lang=lang)
+            farm_order = generate_daily_farm_order(
+                g, current_energy=display_curr, roster=roster, lang=lang, focus_names=get_endgame_focus_names(g, roster)
+            )
             default_top_task = "Free farm / Golden Calyx" if lang == "en" else "Farm livre / Cálice Dourado"
             default_domain_type = "Free" if lang == "en" else "Livre"
             top_task = farm_order["tasks"][0]["description"] if farm_order["tasks"] else default_top_task
@@ -522,7 +525,7 @@ $toast = [Windows.UI.Notifications.ToastNotification]::new($doc)
             )
 
         # 3. Dica de Síntese
-        craft_hsr = recommend_relic_crafting("hsr", database.get_roster_data("hsr"))
+        craft_hsr = get_craft_recommendations("hsr", database.get_roster_data("hsr"))
         top_craft = craft_hsr["recommendations"][0] if craft_hsr.get("recommendations") else None
 
         # 4. Formatações para Envio
