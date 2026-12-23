@@ -2496,6 +2496,12 @@ async def redeem_promo_code(cookies: dict, game_id: str, code: str, uid: str) ->
                 "status": "cooldown",
                 "message": "A HoYoLAB solicitou aguardar (cooldown). Tente novamente em instantes.",
             }
+        except genshin.InvalidCookies:
+            return {
+                "code": code,
+                "status": "auth_error",
+                "message": "O HoYoLAB recusou o login para resgate. Renove os cookies incluindo cookie_token_v2.",
+            }
         except genshin.GenshinException as ge:
             return {"code": code, "status": "error", "message": str(ge)}
         except Exception as e:

@@ -13,11 +13,26 @@ from core.linked_accounts import game_id_from_biz, select_linked_account
 from notifications import notifier
 
 
+# Linha de sync_runs do resgate automático (as outras são de jogos)
+PROMO_CODES_RUN_ID = "promo_codes"
+
+
 def _get_active_cookies() -> Dict[str, Any]:
     server_mod = sys.modules.get("server")
     if server_mod and hasattr(server_mod, "get_cookies"):
         return server_mod.get_cookies()
     return get_cookies()
+
+
+def _record_redeem_run(result: str, message: str = "") -> None:
+    """Registra o resultado do resgate automático; a falha de login gera um único alerta até voltar a funcionar."""
+    from services.sync_service import dispatch_sync_alerts
+
+    try:
+        database.record_sync_run(PROMO_CODES_RUN_ID, result, message)
+        dispatch_sync_alerts(get_config())
+    except Exception as err:
+        print(f"[AUTO-CODES] Falha ao registrar o resultado do resgate: {err}")
 
 
 async def perform_auto_promo_code_redeem() -> Dict[str, Any]:
@@ -34,6 +49,7 @@ async def perform_auto_promo_code_redeem() -> Dict[str, Any]:
         return {"status": "error", "error": str(e)}
 
     all_redeemed_results = {}
+    login_accepted = False
 
     for acc in accounts:
         uid = str(acc.uid)
@@ -62,6 +78,14 @@ async def perform_auto_promo_code_redeem() -> Dict[str, Any]:
             st = res.get("status", "error")
             msg = res.get("message", "")
 
+            if st == "auth_error":
+                # Os cookies são os mesmos para todas as contas: os outros códigos falhariam do mesmo jeito
+                print(f"[AUTO-CODES] [ERROR] {msg}")
+                _record_redeem_run("ERROR", msg)
+                return {"status": "auth_error", "error": msg, "redeemed": all_redeemed_results}
+            if st in ("success", "claimed", "invalid"):
+                login_accepted = True
+
             database.save_code_redemption(game_key, uid, code, st, msg)
 
             if st == "success":
@@ -83,6 +107,8 @@ async def perform_auto_promo_code_redeem() -> Dict[str, Any]:
             except Exception as notif_err:
                 print(f"[AUTO-CODES] Erro ao disparar notificação de novos códigos: {notif_err}")
 
+    if login_accepted:
+        _record_redeem_run("SUCCESS")
     return {"status": "success", "redeemed": all_redeemed_results}
 
 
@@ -119,6 +145,8 @@ async def redeem_promo_codes_for_game(game_id: str, code: Optional[str] = None) 
         results.append(res)
         st = res.get("status", "error")
         msg = res.get("message", "")
+        if st == "auth_error":
+            break
         database.save_code_redemption(game_id, uid, c, st, msg)
         if st == "success":
             newly_claimed.append({"code": c, "message": msg})

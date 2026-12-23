@@ -395,8 +395,12 @@ $toast = [Windows.UI.Notifications.ToastNotification]::new($doc)
                 "inline": True,
             },
         ]
+        title = f"⚠️ Sync {'parcial' if partial else 'falhou'}: {game_id.upper()}"
+        if game_id == "promo_codes":
+            title = "⚠️ Resgate automático de códigos parado"
+            fields[1]["name"] = "Último resgate aceito"
         self.send_notification(
-            title=f"⚠️ Sync {'parcial' if partial else 'falhou'}: {game_id.upper()}",
+            title=title,
             message=str(run.get("message") or "Veja os logs do servidor."),
             config=config,
             color=0xF59E0B if partial else 0xEF4444,
