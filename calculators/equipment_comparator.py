@@ -555,6 +555,19 @@ def evaluate_build_comparison(
         p_ent_obj = {"id": p_set["id"]} if p_set["id"] else None
         return _items_match(g, "sets", p_set["clean"], target_raw, p_ent_obj, target_ent)
 
+    def _combo_complete(target_raw: str) -> bool:
+        """'A 2p + B 2p' exige os dois lados, cada um com um conjunto ativo diferente."""
+        free = [ps for ps in player_sets_parsed if ps["pieces"] >= 2]
+        parts = [sub.strip() for sub in target_raw.split("+") if sub.strip()]
+        # Lados fora do catálogo ("2p de ATQ%") ficam por último e aceitam qualquer conjunto que sobrar
+        for sub in sorted(parts, key=lambda p: resolve_equipment_entry(g, "sets", p) is None):
+            known = resolve_equipment_entry(g, "sets", sub)
+            hit = next((ps for ps in free if not known or _player_matches_set(ps, sub, known)), None)
+            if hit is None:
+                return False
+            free.remove(hit)
+        return bool(parts)
+
     set_tier = 0
     set_score = 0
     has_bis_relic = False
@@ -570,7 +583,7 @@ def evaluate_build_comparison(
             is_bis_combo_2p = "+" in bis_relic_raw
             for ps in player_sets_parsed:
                 if _player_matches_set(ps, bis_relic_raw, bis_relic_ent):
-                    if ps["pieces"] >= 4 or (is_bis_combo_2p and ps["pieces"] >= 2):
+                    if _combo_complete(bis_relic_raw) if is_bis_combo_2p else ps["pieces"] >= 4:
                         has_bis_relic = True
                     if ps["pieces"] >= 2:
                         has_rec_relic = True

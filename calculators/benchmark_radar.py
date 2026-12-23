@@ -527,6 +527,10 @@ def parse_benchmark_spec(stat_key: str, raw_expr: str, game_id: str = "") -> Dic
         m_ooc = _RE_OUT_OF_COMBAT_SEG.search(working) or _RE_PRE_COMBAT_PREFIX.search(working)
         if m_ooc:
             target_min = float(m_ooc.group(1))
+            # "120% - 150%+ (before combat)": o número junto ao parêntese é o teto da faixa
+            for m_span in _RE_RANGE.finditer(working):
+                if m_span.start(2) == m_ooc.start(1) and float(m_span.group(1)) < target_min:
+                    target_min, target_ideal = float(m_span.group(1)), target_min
             tags.append("pre_combat")
         elif _RE_IN_COMBAT_ONLY.search(working) and not _RE_PRE_COMBAT_TAG.search(working):
             # Ex.: "79.4% (with Signature W-Engine), 100% in Combat" -> prioriza o valor fora de combate antes da vírgula
@@ -1061,7 +1065,8 @@ def build_radar_benchmark_payload(
         # Calcula aderência em % (100% = meta exata atingida; teto visual no radar = 120%)
         raw_ratio_pct = (actual_num / eff_min) * 100.0 if eff_min > 0 else 100.0
         # Trata operador '<=' / '<' (raro, ex.: builds de baixa velocidade proposital)
-        if spec["operator"] in ("<=", "<"):
+        is_upper_limit = spec["operator"] in ("<=", "<")
+        if is_upper_limit:
             reached = actual_num <= eff_min if spec["operator"] == "<=" else actual_num < eff_min
             ratio_pct = 100.0 if reached else max(0.0, (eff_min / actual_num) * 100.0)
         else:
@@ -1094,13 +1099,20 @@ def build_radar_benchmark_payload(
             status = "ok"
             weight_ratio = 1.0
             met_count += 1
-        elif spec["has_base_option"] and stat_key == "spd" and actual_num >= 90.0:
+        elif is_upper_limit and spec["has_base_option"] and actual_num <= eff_min:
+            # "Base ou <95": a VEL base é o próprio limite
+            status = "ok"
+            weight_ratio = 1.0
+            met_count += 1
+            base_spd_satisfied = True
+        elif spec["has_base_option"] and stat_key == "spd" and actual_num >= 90.0 and not is_upper_limit:
             # Ex.: Evanescia ("Base SPD or 134") com 115 SPD satisfaz 100% do ramo VEL Base!
             status = "ok"
             weight_ratio = 1.0
             met_count += 1
             base_spd_satisfied = True
-        elif spec["is_optional"]:
+        elif spec["is_optional"] or (stat_key == "spd" and "relative" in spec["tags"]):
+            # "1-2 VEL abaixo do carry / 160+": o ramo relativo depende do time e não dá para reprovar aqui
             status = "flex"
             weight_ratio = 1.0
             flex_count += 1

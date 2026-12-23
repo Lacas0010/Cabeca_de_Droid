@@ -296,35 +296,36 @@ def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict) -> dic
     elif game_id == "genshin":
         # Recarga de Energia (ER) lida dinamicamente de character_benchmarks.json / guia do personagem
         bm_er, _ = _extract_benchmark_target(benchmarks, ("recargadeenergia", "energyrecharge", "recarga", "er"))
-        target_er = bm_er if bm_er is not None else 160.0
-
-        is_er_ok = er >= target_er
-        status_er = (
-            f"Ult pronto por rotação de 20s (meta: {target_er:.0f}%)"
-            if is_er_ok
-            else f"ER curto para fechar a rotação (meta: {target_er:.0f}%)"
-        )
-        breakpoints.append(
-            {
-                "stat": "Recarga de Energia (ER)",
-                "current": f"{er:.1f}%",
-                "status": status_er,
-                "next_goal": f"+{max(0.0, target_er - er):.1f}% ER"
-                if not is_er_ok
-                else "ER fechado",
-                "is_reached": is_er_ok,
-                "tier_progress": min(100.0, round((er / target_er) * 100.0, 1)) if target_er > 0 else 100.0,
-                "category": "energy",
-                "speed_tuning_tip": "Falta de ER estende a rotação e derruba mais DPS que perder rolls de CRIT.",
-            }
-        )
+        # Sem meta de ER no guia ou nos benchmarks não há breakpoint a cobrar
+        if bm_er is not None:
+            target_er = bm_er
+            is_er_ok = er >= target_er
+            status_er = (
+                f"Ult pronto por rotação de 20s (meta: {target_er:.0f}%)"
+                if is_er_ok
+                else f"ER curto para fechar a rotação (meta: {target_er:.0f}%)"
+            )
+            breakpoints.append(
+                {
+                    "stat": "Recarga de Energia (ER)",
+                    "current": f"{er:.1f}%",
+                    "status": status_er,
+                    "next_goal": f"+{max(0.0, target_er - er):.1f}% ER"
+                    if not is_er_ok
+                    else "ER fechado",
+                    "is_reached": is_er_ok,
+                    "tier_progress": min(100.0, round((er / target_er) * 100.0, 1)) if target_er > 0 else 100.0,
+                    "category": "energy",
+                    "speed_tuning_tip": "Falta de ER estende a rotação e derruba mais DPS que perder rolls de CRIT.",
+                }
+            )
 
         # Checagem de Favonius baseada dinamicamente nas armas recomendadas do guia ou suporte de alta ER (>=180%)
         guide_weapons_str = " ".join(
             str(w).lower() for w in ((guide_target.get("weapons") or []) + (guide_target.get("all_weapons") or []))
         )
         recommends_favonius = "favonius" in guide_weapons_str
-        is_high_er_support = target_er >= 180.0 and _extract_benchmark_target(benchmarks, ("danocrit", "critdmg"))[0] is None
+        is_high_er_support = (bm_er or 0.0) >= 180.0 and _extract_benchmark_target(benchmarks, ("danocrit", "critdmg"))[0] is None
         if 0 < crit_rate < 40.0 and (recommends_favonius or is_high_er_support):
             breakpoints.append(
                 {
