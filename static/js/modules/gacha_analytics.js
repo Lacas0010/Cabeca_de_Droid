@@ -258,41 +258,47 @@ function _renderPityTimelineSvg(analytics) {
         return;
     }
 
-    const W = 760, H = 220, padL = 48, padR = 16, padT = 18, padB = 28;
-    const cw = W - padL - padR;
-    const ch = H - padT - padB;
-    const cap = Math.max(80, Number(analytics.hard_pity_cap || 90));
-    const soft = Number(analytics.soft_pity_start || 74);
-    const xAt = (i) => pts.length === 1 ? padL + cw / 2 : padL + (i / (pts.length - 1)) * cw;
-    const yAt = (v) => padT + ch - (Math.min(cap, Math.max(0, v)) / cap) * ch;
+    window.ChartFrame.draw(host, (W, H) => {
+        const padL = 58, padR = 34, padT = 14, padB = 26;
+        const cw = W - padL - padR;
+        const ch = H - padT - padB;
+        const cap = Math.max(80, Number(analytics.hard_pity_cap || 90));
+        const soft = Number(analytics.soft_pity_start || 74);
+        const xAt = (i) => pts.length === 1 ? padL + cw / 2 : padL + (i / (pts.length - 1)) * cw;
+        const yAt = (v) => padT + ch - (Math.min(cap, Math.max(0, v)) / cap) * ch;
 
-    const ySoft = yAt(soft);
-    const maPath = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(pt.moving_avg_5).toFixed(1)}`).join(" ");
-    const pityLine = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(pt.pity).toFixed(1)}`).join(" ");
-    const colorOf = (o) => o === "win" || o === "capturing_radiance" ? "#22C55E" : o === "loss" ? "#EF4444" : o === "guaranteed" ? "#38BDF8" : "#9BA1AE";
+        const ySoft = yAt(soft);
+        const maPath = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(pt.moving_avg_5).toFixed(1)}`).join(" ");
+        const pityLine = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(pt.pity).toFixed(1)}`).join(" ");
+        const colorOf = (o) => o === "win" || o === "capturing_radiance" ? "#22C55E" : o === "loss" ? "#EF4444" : o === "guaranteed" ? "#38BDF8" : "#9BA1AE";
 
-    const dots = pts.map((pt, i) => {
-        const cx = xAt(i).toFixed(1);
-        const cy = yAt(pt.pity).toFixed(1);
-        const col = colorOf(pt.outcome);
-        return `<circle class="ga-pt-dot" cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="#0D0E11" stroke-width="1.5" data-idx="${i}" style="cursor:pointer;"/>`;
-    }).join("");
+        const dots = pts.map((pt, i) => {
+            const cx = xAt(i).toFixed(1);
+            const cy = yAt(pt.pity).toFixed(1);
+            const col = colorOf(pt.outcome);
+            return `<circle class="ga-pt-dot" cx="${cx}" cy="${cy}" r="4" fill="${col}" stroke="#0D0E11" stroke-width="1.5" data-idx="${i}" style="cursor:pointer;"/>`;
+        }).join("");
 
-    host.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" class="tracker-svg-chart" role="img" aria-label="5-star pity timeline">
-            <rect x="${padL}" y="${padT}" width="${cw}" height="${Math.max(0, ySoft - padT).toFixed(1)}" fill="rgba(239,68,68,0.08)"/>
-            <line x1="${padL}" y1="${ySoft.toFixed(1)}" x2="${W - padR}" y2="${ySoft.toFixed(1)}" stroke="#F59E0B" stroke-dasharray="5,4" stroke-width="1"/>
-            <text x="${padL - 6}" y="${(ySoft + 3).toFixed(1)}" text-anchor="end" fill="#F59E0B" font-size="9" font-weight="700">SOFT ${soft}</text>
-            <line x1="${padL}" y1="${padT + ch}" x2="${W - padR}" y2="${padT + ch}" stroke="#2B303B"/>
-            <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" fill="#68707E" font-size="9">${cap}</text>
-            <text x="${padL - 6}" y="${padT + ch}" text-anchor="end" fill="#68707E" font-size="9">0</text>
-            <path d="${pityLine}" fill="none" stroke="rgba(242,244,248,0.32)" stroke-width="1.5"/>
-            <path d="${maPath}" fill="none" stroke="var(--game-accent, #F5B82E)" stroke-width="2.4"/>
-            ${dots}
-        </svg>
-    `;
+        const last = pts.length - 1;
+        const labels = window.ChartFrame.ticks(pts.length, cw).map(i =>
+            `<text x="${xAt(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${escapeHtml(window.ChartFrame.month(pts[i].time))}</text>`).join("");
 
-    host.querySelectorAll(".ga-pt-dot").forEach(dot => {
+        return `
+            <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="5-star pity timeline">
+                <rect x="${padL}" y="${padT}" width="${cw}" height="${Math.max(0, ySoft - padT).toFixed(1)}" fill="rgba(239,68,68,0.08)"/>
+                <line x1="${padL}" y1="${ySoft.toFixed(1)}" x2="${W - padR}" y2="${ySoft.toFixed(1)}" stroke="#F59E0B" stroke-dasharray="5,4" stroke-width="1"/>
+                <text x="${padL - 6}" y="${(ySoft + 3).toFixed(1)}" text-anchor="end" fill="#F59E0B">SOFT ${soft}</text>
+                <line x1="${padL}" y1="${padT + ch}" x2="${W - padR}" y2="${padT + ch}" stroke="#2B303B"/>
+                <text x="${padL - 6}" y="${padT + 4}" text-anchor="end">${cap}</text>
+                <text x="${padL - 6}" y="${padT + ch}" text-anchor="end">0</text>
+                <path d="${pityLine}" fill="none" stroke="rgba(242,244,248,0.32)" stroke-width="1.5"/>
+                <path d="${maPath}" fill="none" stroke="var(--game-accent, #F5B82E)" stroke-width="2"/>
+                ${dots}
+                ${labels}
+                <text class="chart-last" x="${(xAt(last) + 8).toFixed(1)}" y="${(yAt(pts[last].pity) + 4).toFixed(1)}">${pts[last].pity}</text>
+            </svg>
+        `;
+    }, () => host.querySelectorAll(".ga-pt-dot").forEach(dot => {
         dot.addEventListener("mousemove", evt => {
             const pt = pts[Number(dot.dataset.idx)];
             if (!pt) return;
@@ -308,7 +314,7 @@ function _renderPityTimelineSvg(analytics) {
             `);
         });
         dot.addEventListener("mouseleave", _gaHideTip);
-    });
+    }));
 }
 
 function _renderLuckRadarAndTable(bench) {
@@ -334,7 +340,7 @@ function _renderLuckRadarAndTable(bench) {
             const [lx, ly] = pt(i, 121);
             return `
                 <line x1="${cx}" y1="${cy}" x2="${ox.toFixed(1)}" y2="${oy.toFixed(1)}" stroke="#2B303B" stroke-width="1"/>
-                <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" fill="#CBD5E1" font-size="9.5" font-weight="700">${escapeHtml(en ? a.label_en : a.label_pt)}</text>
+                <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" fill="#CBD5E1" font-size="11">${escapeHtml(en ? a.label_en : a.label_pt)}</text>
             `;
         }).join("");
         radarHost.innerHTML = `
@@ -512,22 +518,19 @@ function _renderHeatmapAndWeekdays(days, weekdays) {
     }
 
     if (wkHost && weekdays.length) {
-        const W = 280, H = 160, padL = 28, padB = 24, cw = W - padL - 10, ch = H - padB - 18;
         const maxP = Math.max(1, ...weekdays.map(w => w.pulls || 0));
-        const bw = (cw - 6 * 6) / 7;
-        const bars = weekdays.map((w, i) => {
-            const h = (w.pulls / maxP) * ch;
-            const x = padL + i * (bw + 6);
-            const y = 14 + (ch - h);
-            return `
-                <g><title>${escapeHtml(en ? w.label_en : w.label_pt)}: ${w.pulls} pulls (${w.five_star_rate}% 5★)</title>
-                    <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" fill="var(--game-accent, #38BDF8)" opacity="${w.pulls ? 0.88 : 0.2}"/>
-                    ${w.pulls > 0 ? `<text x="${(x + bw / 2).toFixed(1)}" y="${Math.max(11, y - 3).toFixed(1)}" text-anchor="middle" fill="#9BA1AE" font-size="8.5" font-weight="700">${w.pulls}</text>` : ""}
-                    <text x="${(x + bw / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="#9BA1AE" font-size="9">${escapeHtml(en ? w.label_en : w.label_pt)}</text>
-                </g>
-            `;
-        }).join("");
-        wkHost.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="tracker-svg-chart">${bars}</svg>`;
+        window.ChartFrame.draw(wkHost, (W, H) => {
+            const slot = W / 7, bw = Math.min(64, slot - 8), ch = H - 44;
+            return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="${en ? "Pulls by weekday" : "Tiros por dia da semana"}">${weekdays.map((w, i) => {
+                const label = escapeHtml(en ? w.label_en : w.label_pt);
+                const h = Math.max(2, ((w.pulls || 0) / maxP) * ch);
+                const x = i * slot + (slot - bw) / 2, y = 18 + ch - h, mid = (x + bw / 2).toFixed(1);
+                return `<g><title>${label}: ${w.pulls} pulls (${w.five_star_rate}% 5★)</title>
+                    <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${w.pulls === maxP ? "var(--game-accent)" : "#3C4352"}"/>
+                    ${w.pulls > 0 ? `<text x="${mid}" y="${(y - 5).toFixed(1)}" text-anchor="middle">${w.pulls}</text>` : ""}
+                    <text x="${mid}" y="${H - 7}" text-anchor="middle">${label}</text></g>`;
+            }).join("")}</svg>`;
+        });
     }
 }
 
@@ -543,24 +546,21 @@ function _renderEconomyAndFourStars(months, fs, totalCb) {
         if (!recent.length) {
             ecoHost.innerHTML = `<div class="tracker-chart-empty">${en ? "No monthly data." : "Sem dados mensais."}</div>`;
         } else {
-            const W = 460, H = 175, padL = 28, padR = 10, padT = 16, padB = 26, cw = W - padL - padR, ch = H - padT - padB;
             const maxP = Math.max(1, ...recent.map(m => m.pulls));
-            const bw = Math.max(10, (cw - 6 * (recent.length - 1)) / recent.length);
-            const bars = recent.map((m, i) => {
-                const h = (m.pulls / maxP) * ch;
-                const hCb = (m.cashback_pulls / maxP) * ch;
-                const x = padL + i * (bw + 6);
-                const y = padT + (ch - h);
-                return `
-                    <g>
-                        <title>${escapeHtml(m.month)} · ${m.pulls} pulls (${(m.currency_spent || 0).toLocaleString()}) · +${m.cashback_pulls} cashback</title>
-                        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" fill="#242832" stroke="#3C4352"/>
-                        ${m.cashback_pulls > 0 ? `<rect x="${x.toFixed(1)}" y="${(padT + ch - hCb).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, hCb).toFixed(1)}" fill="#22C55E" opacity="0.88"/>` : ""}
-                        <text x="${(x + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#9BA1AE" font-size="8.5">${escapeHtml(m.month.slice(2))}</text>
-                    </g>
-                `;
-            }).join("");
-            ecoHost.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="tracker-svg-chart">${bars}</svg>`;
+            window.ChartFrame.draw(ecoHost, (W, H) => {
+                const slot = W / recent.length, bw = Math.min(56, slot - 6), ch = H - 44;
+                const step = Math.ceil(44 / slot);
+                return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="${en ? "Pulls by month" : "Tiros por mês"}">${recent.map((m, i) => {
+                    const h = Math.max(2, (m.pulls / maxP) * ch), hCb = Math.max(2, (m.cashback_pulls / maxP) * ch);
+                    const x = i * slot + (slot - bw) / 2, base = 18 + ch, mid = (x + bw / 2).toFixed(1);
+                    const [yy, mm] = m.month.slice(2).split("-");
+                    return `<g><title>${escapeHtml(m.month)} · ${m.pulls} pulls (${(m.currency_spent || 0).toLocaleString()}) · +${m.cashback_pulls} cashback</title>
+                        <rect x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="#3C4352"/>
+                        ${m.cashback_pulls > 0 ? `<rect x="${x.toFixed(1)}" y="${(base - hCb).toFixed(1)}" width="${bw.toFixed(1)}" height="${hCb.toFixed(1)}" fill="#22C55E"/>` : ""}
+                        ${slot >= 30 ? `<text x="${mid}" y="${(base - h - 5).toFixed(1)}" text-anchor="middle">${m.pulls}</text>` : ""}
+                        ${i % step === 0 ? `<text x="${mid}" y="${H - 7}" text-anchor="middle">${mm}/${yy}</text>` : ""}</g>`;
+                }).join("")}</svg>`;
+            });
         }
     }
 

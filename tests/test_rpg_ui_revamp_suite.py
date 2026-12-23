@@ -14,7 +14,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
     """Testes de contrato e regressão do revamp UI/UX RPG Fosco de Alto Contraste."""
 
     # Arquivos já migrados para a escala --fs-*
-    TYPE_SCALE_FILES = ("style.css", "css/rpg_revamp.css", "css/rpg_motion.css", "js/modules/stage_header.js")
+    TYPE_SCALE_FILES = ("style.css", "css/rpg_revamp.css", "css/rpg_motion.css", "css/endgame_strategy.css",
+                        "js/modules/stage_header.js")
 
     @staticmethod
     def _own_sources():
@@ -245,8 +246,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
 
-        self.assertIn("css/rpg_motion.css?v=2.11", html)
-        self.assertIn("css/rpg_revamp.css?v=6.4", html)
+        self.assertIn("css/rpg_motion.css?v=2.12", html)
+        self.assertIn("css/rpg_revamp.css?v=6.5", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -303,6 +304,24 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             self.assertIn(token, js)
         roster_js = (ROOT_DIR / "static" / "js" / "modules" / "roster.js").read_text(encoding="utf-8")
         self.assertIn("skillsFold.open = skillsMissing.length > 0", roster_js)
+
+    def test_endgame_builds_teams_on_one_screen_with_readable_charts(self):
+        """UX-10/14/06: Montar times substitui Planejador e Team Matcher; gráficos não esticam o texto."""
+        soup = BeautifulSoup((STATIC_DIR / "index.html").read_text(encoding="utf-8"), "html.parser")
+        subs = [el["data-stage-sub"] for el in soup.select('[data-stage-tabs="endgame"] [data-stage-sub]')]
+        self.assertEqual(subs, ["current", "tools", "analytics"])
+        tools_js = (MODULES_DIR / "endgame_tools.js").read_text(encoding="utf-8")
+        for token in ("eg_draft_", "/api/endgame/team-match/", "egt-lock-tag", "data-egt-pair", "data-av-side"):
+            self.assertIn(token, tools_js)
+        # O nome antigo segue válido para links e buscas salvas
+        self.assertIn('subtab === "team_matcher" ? "tools"', (MODULES_DIR / "endgame.js").read_text(encoding="utf-8"))
+        frame_js = (MODULES_DIR / "chart_frame.js").read_text(encoding="utf-8")
+        self.assertIn("ResizeObserver", frame_js)
+        self.assertRegex(frame_js, r"HEIGHT\s*[:=]\s*220")
+        for name in ("endgame_analytics.js", "gacha_analytics.js"):
+            js = (MODULES_DIR / name).read_text(encoding="utf-8")
+            self.assertIn("ChartFrame.draw", js)
+            self.assertNotIn('preserveAspectRatio="none"', js)
 
     def test_fullscreen_inspector_diagonal_splash_strip(self):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
@@ -372,8 +391,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
 
         # 03 Endgame / 04 Gacha Tracker / Canvas 2D Build Card
         endgame_js = (MODULES_DIR / "endgame.js").read_text(encoding="utf-8")
-        self.assertIn("matcher-rank-stamp", endgame_js)
-        self.assertIn("matcher-compat-track", endgame_js)
+        self.assertIn("endgame-char-mini", endgame_js)
+        self.assertNotIn("Nv. 80", endgame_js)
 
         tracker_js = (MODULES_DIR / "gacha_tracker.js").read_text(encoding="utf-8")
         self.assertIn("tracker-soft-pity-marker", tracker_js)
@@ -394,7 +413,6 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         endgame_js = (MODULES_DIR / "endgame.js").read_text(encoding="utf-8")
         self.assertIn("rpg-stage-hero", endgame_js)
         self.assertIn("rpg-vs-card", endgame_js)
-        self.assertIn("rpg-squad-rank-col", endgame_js)
 
         # 04 Gacha: Percentis + Verdict Stamp + Collapsible Log + Soft Pity Zone
         self.assertIsNotNone(soup.find(id="tab-gacha-percentiles-strip"))
@@ -514,7 +532,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             "build_comparator.js": 225,
             "card_exporter.js": 2,
             "config_manager.js": 2,
-            "endgame.js": 24,
+            "endgame.js": 10,
             "endgame_analytics.js": 3,
             "endgame_tools.js": 2,
             "farming.js": 287,

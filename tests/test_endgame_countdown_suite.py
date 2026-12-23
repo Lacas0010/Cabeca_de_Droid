@@ -191,7 +191,7 @@ class TestEndgameCountdownSuite(unittest.TestCase):
             "function formatEndgameCountdown",
             "function renderEndgameModeIcon",
             "function renderEndgameResetStrip",
-            "function renderModeResetChip",
+            "endgame-top-cd endgame-countdown-value",
             "function tickEndgameCountdowns",
             "if (document.hidden) return;",
             'document.addEventListener("visibilitychange"',
@@ -202,7 +202,6 @@ class TestEndgameCountdownSuite(unittest.TestCase):
 
         self.assertIn(".endgame-reset-strip", endgame_css)
         self.assertIn(".endgame-reset-card", endgame_css)
-        self.assertIn(".endgame-metric-chip.reset-countdown", endgame_css)
         self.assertIn(".endgame-mode-icon-wrap", endgame_css)
         self.assertIn(".endgame-mode-icon-img", endgame_css)
         self.assertIn("@media (max-width: 768px)", endgame_css)

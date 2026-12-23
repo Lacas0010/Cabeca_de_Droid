@@ -431,7 +431,6 @@
 
 .skill-progress-bar,
 .tracker-pity-fill,
-.matcher-compat-fill,
 .rpg-anim-bar {
     will-change: transform, clip-path;
     animation: rpgClipRevealRight 260ms var(--motion-ease-out) both;

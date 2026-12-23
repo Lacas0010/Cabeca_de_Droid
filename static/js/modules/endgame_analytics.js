@@ -202,13 +202,35 @@ function _pickCycleMetric(timeline, preferred) {
     return "stars";
 }
 
-function _buildCycleEvolutionSvg(timeline, metric, en) {
+const _egaMetricUnit = (metric, en) => ({ cycles: en ? "cycles" : "ciclos", av: "AV", stars: "★", score: "pts" }[metric] || "");
+const _egaMetricText = (v, metric) => (metric === "score" ? Number(v).toLocaleString(window.isEn ? "en-US" : "pt-BR") : String(v));
+
+/** Menos de 4 ciclos (ou modos misturados) não formam curva: uma linha por modo, "11 → 9 ciclos". */
+function _cycleSummaryLine(points, metric, en) {
+    const byMode = new Map();
+    points.forEach(p => byMode.set(p.mode_id, [...(byMode.get(p.mode_id) || []), p]));
+    return `<div class="ega-cycle-line">${[...byMode].map(([modeId, list]) => {
+        const last = list.slice(-6);
+        const values = last.map((p, i) => `<${i === last.length - 1 ? "b" : "span"} title="${escapeHtml(window.ChartFrame.date(p.start_time || p.synced_at))}">${_egaMetricText(p[metric], metric)}</${i === last.length - 1 ? "b" : "span"}>`).join(" → ");
+        return `<span class="ega-cycle-item"><small>${escapeHtml(_egaModeLabel(modeId, en))}</small>${values} ${_egaMetricUnit(metric, en)}</span>`;
+    }).join("")}</div>`;
+}
+
+function _paintCycleEvolution(host, timeline, metric, en) {
     const pts = (timeline || []).filter(p => p && p[metric] !== null && p[metric] !== undefined);
     if (!pts.length) {
-        return `<div class="ega-empty-mini">${en ? "Archive more cycles by syncing each season." : "Sincronize mais ciclos para gerar a curva temporal."}</div>`;
+        host.innerHTML = `<div class="ega-empty-mini">${en ? "Archive more cycles by syncing each season." : "Sincronize mais ciclos para gerar a curva temporal."}</div>`;
+        return;
     }
-    const W = 820, H = 220;
-    const padL = 56, padR = 26, padT = 22, padB = 38;
+    if (pts.length < 4 || new Set(pts.map(p => p.mode_id)).size > 1) {
+        host.innerHTML = _cycleSummaryLine(pts, metric, en);
+        return;
+    }
+    window.ChartFrame.draw(host, (W, H) => _buildCycleEvolutionSvg(pts, metric, en, W, H), () => _bindCycleDots(host));
+}
+
+function _buildCycleEvolutionSvg(pts, metric, en, W, H) {
+    const padL = metric === "score" ? 58 : 34, padR = 58, padT = 16, padB = 28;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const vals = pts.map(p => Number(p[metric]));
@@ -217,56 +239,30 @@ function _buildCycleEvolutionSvg(timeline, metric, en) {
     const spread = Math.max(1, maxRaw - minRaw);
     const yMin = metric === "cycles" || metric === "stars" ? 0 : Math.max(0, minRaw - spread * 0.15);
     const yMax = maxRaw + (maxRaw === minRaw ? Math.max(1, maxRaw * 0.2) : spread * 0.18);
-    const denom = Math.max(0.001, yMax - yMin);
-
-    const xAt = (i) => (pts.length === 1 ? padL + plotW / 2 : padL + (i / (pts.length - 1)) * plotW);
-    const yAt = (v) => padT + plotH - ((v - yMin) / denom) * plotH;
-
-    const lowerIsBetter = metric === "cycles" || metric === "av";
-    const strokeCol = lowerIsBetter ? "#38D6FF" : "var(--game-accent, #F5B82E)";
-
-    const gridSteps = [0, 0.25, 0.5, 0.75, 1];
-    const gridSvg = gridSteps.map(frac => {
+    const xAt = (i) => padL + (i / (pts.length - 1)) * plotW;
+    const yAt = (v) => padT + plotH - ((v - yMin) / Math.max(0.001, yMax - yMin)) * plotH;
+    const grid = [0, 0.5, 1].map(frac => {
         const val = yMin + (yMax - yMin) * frac;
-        const yy = yAt(val);
-        const lbl = metric === "score" ? Math.round(val).toLocaleString("pt-BR") : (Number.isInteger(val) ? String(val) : val.toFixed(1));
-        return `
-            <line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#242832" stroke-width="1" />
-            <text x="${padL - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#9BA1AE" font-size="11" class="ega-svg-num">${lbl}</text>
-        `;
+        const y = yAt(val).toFixed(1);
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#242832"/><text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end">${_egaMetricText(Math.round(val), metric)}</text>`;
     }).join("");
-
-    const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(Number(p[metric])).toFixed(1)}`).join(" ");
-    const areaD = pts.length > 1
-        ? `${pathD} L${xAt(pts.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)} L${xAt(0).toFixed(1)},${(padT + plotH).toFixed(1)} Z`
-        : "";
-
-    const dotsSvg = pts.map((p, i) => {
-        const cx = xAt(i).toFixed(1);
-        const cy = yAt(Number(p[metric])).toFixed(1);
-        const xLbl = escapeHtml(String(p.schedule_id || p.season_name || `#${i + 1}`).slice(0, 10));
-        const valStr = metric === "score" ? Number(p[metric]).toLocaleString("pt-BR") : String(p[metric]);
-        const tipPayload = escapeHtml(JSON.stringify({
-            title: `${_egaModeLabel(p.mode_id, en)} · ${p.season_name || p.schedule_id}`,
-            date: String(p.start_time || p.synced_at || "").slice(0, 10),
-            val: `${valStr} ${metric === "cycles" ? (en ? "cycles" : "ciclos") : metric === "av" ? "AV" : metric === "stars" ? "★" : "pts"}`,
-            cost: p.team_cost_avg !== null && p.team_cost_avg !== undefined ? `${p.team_cost_avg}-COST` : "",
+    const path = pts.map((p, i) => `${i ? "L" : "M"}${xAt(i).toFixed(1)},${yAt(vals[i]).toFixed(1)}`).join(" ");
+    const labels = window.ChartFrame.ticks(pts.length, plotW).map(i =>
+        `<text x="${xAt(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${escapeHtml(window.ChartFrame.date(pts[i].start_time || pts[i].synced_at))}</text>`).join("");
+    const dots = pts.map((p, i) => {
+        const tip = escapeHtml(JSON.stringify({
+            title: `${_egaModeLabel(p.mode_id, en)} · ${window.formatEndgameStage?.(p.season_name) || p.season_name || ""}`,
+            date: window.ChartFrame.date(p.start_time || p.synced_at),
+            val: `${_egaMetricText(p[metric], metric)} ${_egaMetricUnit(metric, en)}`,
+            cost: p.team_cost_avg !== null && p.team_cost_avg !== undefined ? `${p.team_cost_avg}-COST` : ""
         }));
-        const showTick = pts.length <= 10 || i === 0 || i === pts.length - 1 || i % Math.ceil(pts.length / 6) === 0;
-        return `
-            ${showTick ? `<text x="${cx}" y="${H - 12}" text-anchor="middle" fill="#9BA1AE" font-size="10.5" class="ega-svg-num">${xLbl}</text>` : ""}
-            <circle class="ega-chart-dot" cx="${cx}" cy="${cy}" r="6" fill="#0D0E11" stroke="${strokeCol}" stroke-width="2.5" data-tip="${tipPayload}" />
-        `;
+        return `<circle class="ega-chart-dot" cx="${xAt(i).toFixed(1)}" cy="${yAt(vals[i]).toFixed(1)}" r="4.5" fill="#0D0E11" stroke="var(--game-accent)" stroke-width="2" data-tip="${tip}"/>`;
     }).join("");
-
-    return `
-        <svg class="ega-evolution-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${en ? "Cycle Evolution" : "Evolução por Ciclo"}">
-            ${gridSvg}
-            ${areaD ? `<path d="${areaD}" fill="${strokeCol}" fill-opacity="0.10" />` : ""}
-            ${pts.length > 1 ? `<path d="${pathD}" fill="none" stroke="${strokeCol}" stroke-width="2.6" stroke-linejoin="round" />` : ""}
-            ${dotsSvg}
-        </svg>
-    `;
+    const last = pts.length - 1;
+    return `<svg class="chart-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${en ? "Cycle evolution" : "Evolução por ciclo"}">
+        ${grid}<path d="${path}" fill="none" stroke="var(--game-accent)" stroke-width="2" stroke-linejoin="round"/>${dots}${labels}
+        <text class="chart-last" x="${(xAt(last) + 10).toFixed(1)}" y="${(yAt(vals[last]) + 4).toFixed(1)}">${_egaMetricText(vals[last], metric)}</text>
+    </svg>`;
 }
 
 function _formatDiffChip(diff, en) {
@@ -464,9 +460,7 @@ function renderEndgameAnalytics(gameId, data, target) {
                     <h3><i class="fa-solid fa-chart-line"></i> ${en ? "Cycle Evolution" : "Evolução por Ciclo"}</h3>
                     <div class="ega-metric-switch">${metricPillsHtml}</div>
                 </header>
-                <div class="ega-chart-wrap">
-                    ${_buildCycleEvolutionSvg(timeline, activeMetric, en)}
-                </div>
+                <div class="ega-chart-wrap" data-ega-evolution></div>
             </section>
 
             <div class="ega-two-col">
@@ -524,7 +518,11 @@ function renderEndgameAnalytics(gameId, data, target) {
             _egaInspectChar(gameId, btn.getAttribute("data-inspect-char"));
         });
     });
-    target.querySelectorAll(".ega-chart-dot").forEach(dot => {
+    _paintCycleEvolution(target.querySelector("[data-ega-evolution]"), timeline, activeMetric, en);
+}
+
+function _bindCycleDots(host) {
+    host.querySelectorAll(".ega-chart-dot").forEach(dot => {
         dot.addEventListener("mouseenter", (evt) => {
             try {
                 const info = JSON.parse(dot.getAttribute("data-tip") || "{}");

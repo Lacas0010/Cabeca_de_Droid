@@ -15,11 +15,11 @@
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
 <link href="css/help_security.css?v=3.8" rel="stylesheet"/>
 <link href="css/gacha.css?v=4.12" rel="stylesheet"/>
-<link href="css/endgame_strategy.css?v=4.7" rel="stylesheet"/>
+<link href="css/endgame_strategy.css?v=4.8" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.9" rel="stylesheet"/>
-<link href="style.css?v=44.4" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=6.4" rel="stylesheet"/>
-<link href="css/rpg_motion.css?v=2.11" rel="stylesheet"/>
+<link href="style.css?v=44.5" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=6.5" rel="stylesheet"/>
+<link href="css/rpg_motion.css?v=2.12" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
 (function(){
@@ -230,9 +230,8 @@
 </div>
 <div aria-label="Endgame" class="hud-subbar-tabs" data-stage-tabs="endgame" role="group" hidden="">
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="current" variant="secondary"><span data-i18n="subnav_eg_current">Ciclo Atual</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="tools" variant="secondary"><span data-i18n="subnav_eg_tools">Montar times</span></sakuga-button>
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="analytics" variant="secondary"><span data-i18n="subnav_eg_analytics">Analytics</span></sakuga-button>
-<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="tools" variant="secondary"><span data-i18n="subnav_eg_tools">Planejador</span></sakuga-button>
-<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="team_matcher" variant="secondary"><span data-i18n="subnav_eg_matcher">Team Matcher</span></sakuga-button>
 </div>
 <div aria-label="Gacha" class="hud-subbar-tabs" data-stage-tabs="gacha" id="gacha-subnav-tabs" role="group" hidden="">
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="tracker" variant="secondary"><span data-i18n="gacha_subnav_tracker">Histórico</span></sakuga-button>
@@ -1349,7 +1348,7 @@
 <div class="tracker-chart-box ga-section-box">
 <div class="tracker-chart-head">
 <span class="ga-head-title-wrap"><span data-i18n="ga_pity_timeline_title">Evolução do Pity 5★ &amp; Média Móvel (5)</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_pity" label="Sobre Evolução do Pity 5★" text="Pity exato de cada 5★ (cor por resultado: win, loss, garantido, etc.) e média móvel dos últimos 5 drops comparada à linha de soft pity.">?</sakuga-tooltip></span>
-<span class="tracker-chart-hint">Win · Loss · Garant. · MA5</span>
+<span class="ga-line-legend"><i class="is-win"></i><span data-i18n="ga_leg_win">Ganhou 50/50</span><i class="is-loss"></i><span data-i18n="ga_leg_loss">Perdeu</span><i class="is-guar"></i><span data-i18n="ga_leg_guar">Garantido</span><i class="is-avg"></i><span data-i18n="ga_leg_avg">Média de 5</span></span>
 </div>
 <div id="ga-pity-timeline-svg"></div>
 </div>
@@ -3823,6 +3822,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=72.4" type="module"></script>
+<script src="js/app.js?v=72.5" type="module"></script>
 </body>
 </html>

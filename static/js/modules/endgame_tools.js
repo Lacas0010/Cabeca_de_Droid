@@ -1,13 +1,13 @@
 // ==========================================================================
 // Módulo: endgame_tools.js
 // Cabeça de Droid - Vanilla ES6 Module (v1.0)
-// Planejador Anti-Conflito (Draft de Lados) + Simulador AV / Speed Tuning (HSR)
+// Montar times: lados, times do guia, roster livre e simulador de AV do lado (HSR)
 // ==========================================================================
 
 window._endgameToolsState = {
-    hsr: { sidesCount: 2, draft: [[], [], []], activeSide: 0, search: "", avCycles: 1, avSlots: [], avResult: null },
-    genshin: { sidesCount: 2, draft: [[], []], activeSide: 0, search: "", avCycles: 1, avSlots: [], avResult: null },
-    zzz: { sidesCount: 2, draft: [[], []], activeSide: 0, search: "", avCycles: 1, avSlots: [], avResult: null },
+    hsr: { modeId: "", sidesCount: 2, draft: [[], [], []], activeSide: 0, search: "", avOpen: false, avSide: 0, avSource: "", avCycles: 1, avSlots: [], avResult: null },
+    genshin: { modeId: "", sidesCount: 2, draft: [[], [], []], activeSide: 0, search: "", avOpen: false, avSide: 0, avSource: "", avCycles: 1, avSlots: [], avResult: null },
+    zzz: { modeId: "", sidesCount: 2, draft: [[], [], []], activeSide: 0, search: "", avOpen: false, avSide: 0, avSource: "", avCycles: 1, avSlots: [], avResult: null },
 };
 
 const _AV_LANE_COLORS = ["#F5B82E", "#38D6FF", "#34D399", "#F472B6"];
@@ -45,15 +45,6 @@ function _egtGradeFromScore(sc) {
     if (sc >= 30) return "B";
     if (sc >= 15) return "C";
     return "D";
-}
-
-function _egtGradeClass(grade) {
-    const g = String(grade || "").toUpperCase();
-    if (g === "SSS" || g === "SS") return "is-top";
-    if (g === "S") return "is-s";
-    if (g === "A") return "is-a";
-    if (g === "B") return "is-b";
-    return "is-low";
 }
 
 function _egtReadStat(charObj, fragments) {
@@ -127,49 +118,9 @@ function _egtSideAlerts(gameId, sideChars, en) {
     return alerts.slice(0, 4);
 }
 
-function _egtGetActiveCycleElems(gameId) {
-    const cachedEg = window.cachedEndgameData && window.cachedEndgameData[gameId];
-    const elems = new Set();
-    if (cachedEg && Array.isArray(cachedEg.modes)) {
-        cachedEg.modes.forEach(m => {
-            (m.teams || []).forEach(t => {
-                (t.characters || []).forEach(c => {
-                    if (c.element && c.element !== "bangboo") elems.add(String(c.element).toLowerCase());
-                });
-            });
-        });
-    }
-    return elems;
-}
-
-function _egtEnsureDefaultAvSlots(gameId) {
-    const st = window._endgameToolsState[gameId];
-    if (gameId !== "hsr") return;
-    if (st.avSlots && st.avSlots.length > 0) return;
-    const roster = (window.globalRoster && window.globalRoster.hsr) || [];
-    const draft0 = st.draft[0] || [];
-    const source = draft0.length
-        ? draft0.map(nm => roster.find(r => r.name === nm)).filter(Boolean)
-        : roster.slice(0, 4);
-    st.avSlots = source.slice(0, 4).map((c) => {
-        const spd = _egtReadStat(c, ["vel", "spd", "speed"]);
-        return {
-            name: c.name,
-            icon_url: _egtProxy(c.icon || "", 64),
-            base_spd: spd > 0 ? Number(spd.toFixed(1)) : 134.0,
-            vonwacq: false,
-            eagle_4pc: false,
-            ddd_level: 0,
-            spd_buff_pct: 0,
-            spd_buff_flat: 0,
-            ult_every: 3,
-        };
-    });
-}
-
 function _egtBuildAvTimelineSvg(result, en) {
     if (!result || !Array.isArray(result.timeline) || !result.timeline.length) {
-        return `<div class="ega-empty-mini">${en ? "Click Simulate AV to build the timeline." : "Clique em Simular AV para gerar a linha do tempo."}</div>`;
+        return `<div class="ega-empty-mini">${en ? "Simulating…" : "Simulando…"}</div>`;
     }
     const maxAv = Math.max(150, Number(result.max_av || 250));
     const actors = result.characters || [];
@@ -282,340 +233,403 @@ window.simulateEndgameAv = async function(gameId = "hsr") {
     }
 };
 
+const _egtSuggestions = { hsr: null, genshin: null, zzz: null };
+
+function _egtName(name) {
+    return typeof window.formatCharacterName === "function" ? window.formatCharacterName(name) : name;
+}
+
+function _egtRoster(gameId) {
+    return (window.globalRoster && window.globalRoster[gameId]) || [];
+}
+
+/** O guia pode usar o nome em inglês; o ícone é o mesmo do roster. */
+function _egtFindRoster(gameId, member) {
+    const name = String(member?.name || "").toLowerCase();
+    const roster = _egtRoster(gameId);
+    return roster.find(c => String(c.name || "").toLowerCase() === name)
+        || (member?.icon ? roster.find(c => c.icon === member.icon) : null) || null;
+}
+
+/** Modos do ciclo: os salvos (com times) completados pelo calendário de resets. */
+function _egtModes(gameId) {
+    const cached = (window.cachedEndgameData && window.cachedEndgameData[gameId]) || {};
+    const saved = cached.modes || [];
+    const extra = (cached.reset_schedules || []).filter(s => !saved.some(m => m.id === s.id));
+    return [...saved, ...extra].filter(m => m && m.id);
+}
+
+const _egtDraftPrefix = (gameId, modeId) => `eg_draft_${gameId}_${modeId}_`;
+const _egtDraftKey = (gameId, mode) => _egtDraftPrefix(gameId, mode.id) + (String(mode.reset_at || "").slice(0, 10) || "atual");
+
+function _egtLoadDraft(gameId, mode) {
+    const st = window._endgameToolsState[gameId];
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(_egtDraftKey(gameId, mode)) || "null"); } catch (_) { /* rascunho ilegível: começa vazio */ }
+    st.modeId = mode.id;
+    st.sidesCount = [2, 3].includes(saved?.sidesCount) ? saved.sidesCount : ((mode.teams || []).length === 3 ? 3 : 2);
+    st.draft = Array.from({ length: 3 }, (_, i) => (Array.isArray(saved?.draft?.[i]) ? saved.draft[i].filter(n => typeof n === "string") : []));
+    st.activeSide = _egtNextOpenSide(gameId, 0);
+    st.avOpen = false;
+    st.avSource = "";
+}
+
+/** Um rascunho por jogo e modo: o do ciclo anterior sai quando o novo é salvo. */
+function _egtSaveDraft(gameId) {
+    const st = window._endgameToolsState[gameId];
+    const mode = _egtModes(gameId).find(m => m.id === st.modeId);
+    if (!mode) return;
+    try {
+        const key = _egtDraftKey(gameId, mode);
+        Object.keys(localStorage)
+            .filter(k => k.startsWith(_egtDraftPrefix(gameId, mode.id)) && k !== key)
+            .forEach(k => localStorage.removeItem(k));
+        localStorage.setItem(key, JSON.stringify({ sidesCount: st.sidesCount, draft: st.draft }));
+    } catch (_) { /* sem armazenamento local: o rascunho vale só para esta sessão */ }
+}
+
+function _egtNextOpenSide(gameId, from) {
+    const st = window._endgameToolsState[gameId];
+    const max = _egtMaxPerSide(gameId);
+    for (let i = 0; i < st.sidesCount; i++) {
+        const side = (from + i) % st.sidesCount;
+        if ((st.draft[side] || []).length < max) return side;
+    }
+    return Math.min(from, st.sidesCount - 1);
+}
+
+function _egtAllocated(gameId) {
+    const st = window._endgameToolsState[gameId];
+    const map = {};
+    st.draft.slice(0, st.sidesCount).forEach((names, side) => names.forEach(n => { map[String(n).toLowerCase()] = side; }));
+    return map;
+}
+
+/** Quem entra no lado ativo: membros livres e, no lugar dos que faltam, o primeiro substituto livre. */
+function _egtResolveTeam(gameId, team) {
+    const st = window._endgameToolsState[gameId];
+    const allocated = _egtAllocated(gameId);
+    const taken = (name) => allocated[String(name).toLowerCase()] !== undefined && allocated[String(name).toLowerCase()] !== st.activeSide;
+    const names = [];
+    const members = (team.members || []).map(m => {
+        const own = m.is_owned ? _egtFindRoster(gameId, m) : null;
+        const free = own && !taken(own.name) && !names.includes(own.name);
+        const pick = free ? own : (m.substitutes || []).map(s => _egtFindRoster(gameId, s)).find(c => c && !taken(c.name) && !names.includes(c.name));
+        if (pick) names.push(pick.name);
+        return { member: m, pick: pick || null, isSub: Boolean(pick) && pick !== own, usedBy: own && !free ? allocated[String(own.name).toLowerCase()] : null };
+    });
+    return { names: names.slice(0, _egtMaxPerSide(gameId)), members };
+}
+
+async function _egtFetchSuggestions(gameId) {
+    const lang = _egtEn() ? "en" : "pt";
+    if (_egtSuggestions[gameId]?.lang === lang) return;
+    _egtSuggestions[gameId] = { lang, data: null, error: false };
+    try {
+        const res = await fetch(`/api/endgame/team-match/${gameId}?min_match=0&lang=${lang}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        _egtSuggestions[gameId] = { lang, data: await res.json(), error: false };
+    } catch (err) {
+        console.error(`Erro ao buscar times do guia (${gameId}):`, err);
+        _egtSuggestions[gameId] = { lang, data: null, error: true };
+    }
+    window.renderEndgameTools(gameId);
+}
+
+const _egtModeKey = (name) => String(window.formatEndgameModeName?.(name) || name || "").replace(/\s*\(.*?\)/g, "").trim().toLowerCase();
+
+function _egtSuggestionsHtml(gameId, mode, en) {
+    const state = _egtSuggestions[gameId];
+    if (state?.error) {
+        return `<div class="ega-empty-mini">${en ? "Could not load guide teams." : "Não deu para carregar os times do guia."} <button type="button" class="ega-mini-chip" data-egt-retry>${window.t("btn_try_again")}</button></div>`;
+    }
+    if (!state?.data) return Array(4).fill('<div class="skeleton-box egt-sug-sk"></div>').join("");
+    const st = window._endgameToolsState[gameId];
+    const wanted = _egtModeKey(mode?.name);
+    const rows = (state.data.teams || []).map((team, idx) => ({ team, idx, own: _egtModeKey(team.mode) === wanted, ..._egtResolveTeam(gameId, team) }))
+        .sort((a, b) => Number(b.own) - Number(a.own) || b.names.length - a.names.length || b.team.match_percentage - a.team.match_percentage);
+    if (!rows.length) return `<div class="ega-empty-mini">${en ? "No guide teams for this game yet." : "Ainda não há times do guia para este jogo."}</div>`;
+    const fb = _egtFb(gameId);
+    return rows.map(({ team, idx, own, names, members }) => {
+        const pct = Math.round(Number(team.match_percentage) || 0);
+        const missing = members.filter(m => !m.pick).length;
+        const conflict = members.find(m => m.usedBy !== null);
+        const note = missing
+            ? `${en ? "missing" : "falta"}${!en && missing > 1 ? "m" : ""} ${missing}`
+            : (conflict ? `${_egtName(conflict.pick.name)} ${en ? "in for" : "no lugar de"} ${_egtName(conflict.member.name)}` : "");
+        const faces = members.map(({ member, pick, isSub }) => {
+            const src = _egtProxy(pick?.icon || member.icon || "", 64) || fb;
+            const tip = pick ? (isSub ? `${_egtName(pick.name)} (${en ? "for" : "por"} ${_egtName(member.name)})` : _egtName(pick.name)) : `${_egtName(member.name)} · ${en ? "not owned" : "não possui"}`;
+            return `<img class="${pick ? (isSub ? "is-sub" : "") : "is-missing"}" src="${escapeHtml(src)}" alt="${escapeHtml(tip)}" title="${escapeHtml(tip)}" width="32" height="32" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';">`;
+        }).join("");
+        const meta = [own ? "" : window.formatEndgameModeName?.(team.mode), team.avg_performance, team.usage_rate ? `${en ? "use" : "uso"} ${team.usage_rate}` : ""].filter(Boolean).join(" · ");
+        return `<button type="button" class="egt-sug" data-egt-sug="${idx}" ${names.length ? "" : "disabled"} title="${escapeHtml(team.synergy_notes || "")}">
+            <span class="egt-sug-pct ${pct === 100 ? "is-ready" : ""}">${pct}%</span>
+            <span class="egt-sug-body"><strong>${escapeHtml(team.team_name)}</strong><small>${escapeHtml(meta)}</small>${note ? `<small class="egt-sug-note">${escapeHtml(note)}</small>` : ""}</span>
+            <span class="egt-sug-faces">${faces}</span>
+            <span class="egt-sug-use">${en ? "Side" : "Lado"} ${st.activeSide + 1} <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
+        </button>`;
+    }).join("");
+}
+
+function _egtPairingHtml(gameId, en) {
+    const rp = _egtSuggestions[gameId]?.data?.recommended_pairing;
+    if (!rp || !rp.conflict_free) return "";
+    return `<button type="button" class="egt-pair" data-egt-pair>
+        <span>${en ? "Conflict-free pair" : "Par sem conflito"}</span><strong>${escapeHtml(rp.side_1_name)}</strong><i>+</i><strong>${escapeHtml(rp.side_2_name)}</strong>
+    </button>`;
+}
+
+function _egtSideHtml(gameId, side, en) {
+    const st = window._endgameToolsState[gameId];
+    const roster = _egtRoster(gameId);
+    const max = _egtMaxPerSide(gameId);
+    const fb = _egtFb(gameId);
+    const names = st.draft[side] || [];
+    const chars = names.map(n => roster.find(r => r.name === n) || { name: n });
+    const cost = chars.reduce((acc, c) => acc + _egtFindCharCost(gameId, c), 0);
+    const scores = chars.map(c => Number(c.overall_score || 0)).filter(v => v > 0);
+    const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+    const grade = _egtGradeFromScore(avg);
+    const alerts = _egtSideAlerts(gameId, chars, en);
+    const slots = Array.from({ length: max }, (_, i) => {
+        const c = chars[i];
+        if (!c) return `<div class="egt-draft-slot empty" aria-hidden="true">+</div>`;
+        const nm = _egtName(c.name);
+        return `<button type="button" class="egt-draft-slot filled" data-remove-side="${side}" data-remove-name="${escapeHtml(c.name)}" title="${en ? "Remove" : "Remover"} ${escapeHtml(nm)}">
+            <img src="${escapeHtml(_egtProxy(c.icon || "", 120) || fb)}" alt="" width="64" height="64" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';">
+            <span class="egt-slot-name">${escapeHtml(nm)}</span>
+            ${c.overall_grade && c.overall_grade !== "N/A" ? `<span class="egt-slot-rv">${escapeHtml(c.overall_grade)}</span>` : ""}
+            <span class="egt-slot-remove" aria-hidden="true">×</span>
+        </button>`;
+    }).join("");
+    const badges = chars.length
+        ? `<span class="egt-side-cost">${cost}-cost</span>${avg ? `<span class="egt-side-rv">${grade} · ${avg.toFixed(0)}%</span>` : ""}`
+        : "";
+    const foot = [
+        ...alerts.map(a => `<span class="egt-alert-chip">${escapeHtml(a)}</span>`),
+        chars.length === max && !alerts.length ? `<span class="egt-ok-tag">${en ? "Breakpoints ok" : "Breakpoints ok"}</span>` : "",
+        gameId === "hsr" && chars.length ? `<button type="button" class="ega-mini-chip egt-av-open" data-av-side="${side}">${en ? "Simulate AV" : "Simular AV"}</button>` : ""
+    ].join("");
+    return `<article class="egt-side-card ${st.activeSide === side ? "is-active" : ""}" data-select-side="${side}">
+        <header class="egt-side-head">
+            <button type="button" class="egt-side-idx" aria-pressed="${st.activeSide === side}">${en ? "Side" : "Lado"} ${side + 1}</button>
+            <span class="egt-side-count">${chars.length}/${max}</span>${badges}
+        </header>
+        <div class="egt-slots-grid slots-${max}">${slots}</div>
+        ${foot ? `<footer class="egt-side-foot">${foot}</footer>` : ""}
+    </article>`;
+}
+
+function _egtAvPanelHtml(gameId, en) {
+    const st = window._endgameToolsState[gameId];
+    const roster = _egtRoster(gameId);
+    const controls = (st.avSlots || []).map((s, idx) => `
+        <div class="egt-av-row" data-av-idx="${idx}">
+            <div class="egt-av-actor">
+                <span class="egt-av-dot" style="background:${_AV_LANE_COLORS[idx % _AV_LANE_COLORS.length]}"></span>
+                <strong>${escapeHtml(_egtName(s.name))}</strong>
+            </div>
+            <label class="egt-av-field"><span>${en ? "SPD" : "VEL"}</span><input type="number" step="0.1" min="50" max="400" value="${escapeHtml(s.base_spd)}" data-av-field="base_spd" /></label>
+            <label class="egt-av-field"><span>+%</span><input type="number" step="1" min="-50" max="200" value="${s.spd_buff_pct}" data-av-field="spd_buff_pct" /></label>
+            <label class="egt-av-field"><span>+Flat</span><input type="number" step="1" min="-50" max="200" value="${escapeHtml(s.spd_buff_flat)}" data-av-field="spd_buff_flat" /></label>
+            <label class="egt-av-toggle"><input type="checkbox" ${s.vonwacq ? "checked" : ""} data-av-field="vonwacq" /><span>Vonwacq</span></label>
+            <label class="egt-av-toggle"><input type="checkbox" ${s.eagle_4pc ? "checked" : ""} data-av-field="eagle_4pc" /><span>${en ? "Eagle 4pc" : "Águia 4p"}</span></label>
+            <label class="egt-av-field"><span>DDD</span>
+                <select data-av-field="ddd_level">
+                    ${[0, 1, 2, 3, 4, 5].map(lv => `<option value="${lv}" ${Number(s.ddd_level) === lv ? "selected" : ""}>${lv === 0 ? "Off" : `S${lv}`}</option>`).join("")}
+                </select>
+            </label>
+        </div>
+    `).join("");
+    const summary = (st.avResult?.characters || []).map((c, idx) => `
+        <div class="egt-bp-card">
+            <span class="egt-av-dot" style="background:${_AV_LANE_COLORS[idx % _AV_LANE_COLORS.length]}"></span>
+            <strong>${escapeHtml(_egtName(c.actor))}</strong>
+            <span>${c.effective_spd} ${en ? "SPD" : "VEL"} · ${c.base_av} AV</span>
+            <span>C0 <b>${c.actions_cycle_0}</b> · C1 <b>${c.actions_cycle_1}</b>${st.avCycles >= 2 ? ` · C2 <b>${c.actions_cycle_2}</b>` : ""}</span>
+            <span class="egt-bp-alert ${c.needed_spd_delta !== null && c.needed_spd_delta <= 8 ? "is-close" : ""}">${escapeHtml(c.breakpoint_alert)}</span>
+        </div>
+    `).join("");
+    return `<section class="egt-av-panel" aria-label="Action Value">
+        <header class="egt-av-head">
+            <h3>AV · ${en ? "Side" : "Lado"} ${st.avSide + 1}</h3>
+            <div class="egt-av-actions">
+                ${[0, 1, 2].map(n => `<button type="button" class="ega-mini-chip ${st.avCycles === n ? "active" : ""}" data-av-cycles="${n}">${n === 0 ? (en ? "Cycle 0" : "Ciclo 0") : (en ? `Cycles 0–${n}` : `Ciclos 0–${n}`)}</button>`).join("")}
+                <button type="button" class="ega-mini-chip" data-av-close>${en ? "Close" : "Fechar"}</button>
+            </div>
+        </header>
+        <div class="egt-av-timeline-wrap">${_egtBuildAvTimelineSvg(st.avResult, en)}</div>
+        ${summary ? `<div class="egt-bp-grid">${summary}</div>` : ""}
+        <div class="egt-av-controls">${controls}</div>
+    </section>`;
+}
+
+/** Copia as VEL do lado para o simulador; ajustes manuais valem enquanto o lado não muda. */
+function _egtOpenAv(gameId, side) {
+    const st = window._endgameToolsState[gameId];
+    const names = (st.draft[side] || []).slice(0, 4);
+    const source = `${side}:${names.join("|")}`;
+    st.avOpen = names.length > 0;
+    st.avSide = side;
+    if (!st.avOpen || st.avSource === source) return;
+    st.avSource = source;
+    st.avResult = null;
+    st.avSlots = names.map(nm => {
+        const c = _egtRoster(gameId).find(r => r.name === nm);
+        const spd = c ? _egtReadStat(c, ["vel", "spd", "speed"]) : 0;
+        return {
+            name: nm, icon_url: _egtProxy(c?.icon || "", 64), base_spd: spd > 0 ? Number(spd.toFixed(1)) : 134.0,
+            vonwacq: false, eagle_4pc: false, ddd_level: 0, spd_buff_pct: 0, spd_buff_flat: 0, ult_every: 3
+        };
+    });
+    window.simulateEndgameAv(gameId);
+}
+
 window.renderEndgameTools = function(gameId, targetEl) {
     const target = targetEl || document.getElementById(`endgame-tools-root-${gameId}`);
     if (!target) return;
     const en = _egtEn();
     const st = window._endgameToolsState[gameId];
-    const roster = (window.globalRoster && window.globalRoster[gameId]) || [];
-    const maxPerSide = _egtMaxPerSide(gameId);
+    const modes = _egtModes(gameId);
+    const mode = modes.find(m => m.id === st.modeId)
+        || modes[Math.min(window.activeEndgameModeIdx?.[gameId] || 0, Math.max(0, modes.length - 1))]
+        || { id: "livre", name: "" };
+    if (st.modeId !== mode.id) _egtLoadDraft(gameId, mode);
+    _egtFetchSuggestions(gameId);
+
+    const render = () => window.renderEndgameTools(gameId, target);
+    const commit = () => {
+        _egtSaveDraft(gameId);
+        if (st.avOpen) _egtOpenAv(gameId, st.avSide);
+        render();
+    };
+    const max = _egtMaxPerSide(gameId);
+    const allocated = _egtAllocated(gameId);
     const fb = _egtFb(gameId);
-    const activeElems = _egtGetActiveCycleElems(gameId);
-
-    // Garante tamanho do draft conforme sidesCount
-    while (st.draft.length < st.sidesCount) st.draft.push([]);
-    const visibleDraft = st.draft.slice(0, st.sidesCount);
-    if (st.activeSide >= st.sidesCount) st.activeSide = 0;
-
-    // Mapa personagem -> índice do lado onde está alocado (trava anti-conflito)
-    const allocatedMap = {};
-    visibleDraft.forEach((arr, sIdx) => {
-        arr.forEach(nm => {
-            allocatedMap[String(nm).toLowerCase()] = sIdx;
-        });
-    });
-
-    const sidesHtml = visibleDraft.map((names, sIdx) => {
-        const sideChars = names.map(nm => roster.find(r => r.name === nm)).filter(Boolean);
-        const totalCost = sideChars.reduce((acc, c) => acc + _egtFindCharCost(gameId, c), 0);
-        const rvList = sideChars.map(c => Number(c.overall_score || 0)).filter(v => v > 0);
-        const avgRv = rvList.length ? (rvList.reduce((a, b) => a + b, 0) / rvList.length) : 0;
-        const avgGrade = avgRv > 0 ? _egtGradeFromScore(avgRv) : "N/A";
-        const alerts = _egtSideAlerts(gameId, sideChars, en);
-        const sideElems = [...new Set(sideChars.map(c => String(c.element || "").toLowerCase()).filter(Boolean))];
-        const elemMatchCnt = sideElems.filter(e => activeElems.has(e)).length;
-
-        const slotsHtml = [];
-        for (let i = 0; i < maxPerSide; i++) {
-            const c = sideChars[i];
-            if (c) {
-                const av = _egtProxy(c.icon || "", 80) || fb;
-                const nm = typeof window.formatCharacterName === "function" ? window.formatCharacterName(c.name) : c.name;
-                slotsHtml.push(`
-                    <div class="egt-draft-slot filled">
-                        <img src="${escapeHtml(av)}" alt="${escapeHtml(nm)}" width="42" height="42" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';" />
-                        <span class="egt-slot-name">${escapeHtml(nm)}</span>
-                        <span class="egt-slot-rv">${escapeHtml(c.overall_grade || "N/A")}</span>
-                        <button type="button" class="egt-slot-remove" data-remove-side="${sIdx}" data-remove-name="${escapeHtml(c.name)}" title="${en ? "Remove" : "Remover"}">×</button>
-                    </div>
-                `);
-            } else {
-                slotsHtml.push(`<div class="egt-draft-slot empty"><i class="fa-solid fa-plus"></i><span>${en ? "Empty" : "Vazio"}</span></div>`);
-            }
-        }
-
-        return `
-            <article class="egt-side-card ${st.activeSide === sIdx ? "is-active" : ""}" data-select-side="${sIdx}">
-                <div class="egt-side-head">
-                    <div class="egt-side-title">
-                        <span class="egt-side-idx">${en ? "SIDE" : "LADO"} ${sIdx + 1}</span>
-                        <span class="egt-side-count">${sideChars.length}/${maxPerSide}</span>
-                    </div>
-                    <div class="egt-side-badges">
-                        <span class="eg-cost-badge">${totalCost}-COST</span>
-                        <span class="ega-rv-badge ${_egtGradeClass(avgGrade)}">${escapeHtml(avgGrade)}${avgRv > 0 ? ` · ${avgRv.toFixed(0)}%` : ""}</span>
-                    </div>
-                </div>
-                <div class="egt-slots-grid slots-${maxPerSide}">${slotsHtml.join("")}</div>
-                <div class="egt-side-foot">
-                    ${activeElems.size ? `<span class="egt-cov-tag">${en ? "Cycle Elem:" : "Cob. Elem:"} ${elemMatchCnt}/${sideElems.length || 1}</span>` : ""}
-                    ${alerts.length ? `<div class="egt-alerts">${alerts.map(a => `<span class="egt-alert-chip"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(a)}</span>`).join("")}</div>` : `<span class="egt-ok-tag"><i class="fa-solid fa-check"></i> ${en ? "Breakpoints ok" : "Breakpoints ok"}</span>`}
-                </div>
-            </article>
-        `;
-    }).join("");
-
     const q = String(st.search || "").toLowerCase().trim();
-    const filteredRoster = roster.filter(c => {
-        if (!q) return true;
-        return String(c.name || "").toLowerCase().includes(q) || String(c.element || "").toLowerCase().includes(q);
-    });
-
-    const pickerHtml = filteredRoster.length
-        ? filteredRoster.map(c => {
-            const lockedSide = allocatedMap[String(c.name || "").toLowerCase()];
-            const isLocked = lockedSide !== undefined;
-            const av = _egtProxy(c.icon || "", 64) || fb;
-            const nm = typeof window.formatCharacterName === "function" ? window.formatCharacterName(c.name) : c.name;
-            return `
-                <button type="button" class="egt-pick-card ${isLocked ? "is-locked" : ""}" data-pick-name="${escapeHtml(c.name)}" ${isLocked ? "disabled" : ""}>
-                    <img src="${escapeHtml(av)}" alt="${escapeHtml(nm)}" width="34" height="34" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';" />
-                    <span class="egt-pick-name">${escapeHtml(nm)}</span>
-                    ${isLocked
-                        ? `<span class="egt-lock-tag">${en ? "S" : "L"}${lockedSide + 1}</span>`
-                        : `<span class="egt-pick-rv">${escapeHtml(c.overall_grade || "")}</span>`
-                    }
-                </button>
-            `;
-        }).join("")
-        : `<div class="ega-empty-mini">${en ? "Sync your roster to unlock the planner." : "Sincronize seu roster para usar o planejador."}</div>`;
-
-    let avSectionHtml = "";
-    if (gameId === "hsr") {
-        _egtEnsureDefaultAvSlots(gameId);
-        const avControls = (st.avSlots || []).map((s, idx) => `
-            <div class="egt-av-row" data-av-idx="${idx}">
-                <div class="egt-av-actor">
-                    <span class="egt-av-dot" style="background:${_AV_LANE_COLORS[idx % _AV_LANE_COLORS.length]}"></span>
-                    <select class="egt-av-select" data-av-field="name">
-                        ${roster.map(r => `<option value="${escapeHtml(r.name)}" ${r.name === s.name ? "selected" : ""}>${escapeHtml(r.name)}</option>`).join("")}
-                    </select>
-                </div>
-                <label class="egt-av-field"><span>VEL</span><input type="number" step="0.1" min="50" max="400" value="${escapeHtml(s.base_spd)}" data-av-field="base_spd" /></label>
-                <label class="egt-av-field"><span>+%</span><input type="number" step="1" min="-50" max="200" value="${s.spd_buff_pct}" data-av-field="spd_buff_pct" /></label>
-                <label class="egt-av-field"><span>+Flat</span><input type="number" step="1" min="-50" max="200" value="${escapeHtml(s.spd_buff_flat)}" data-av-field="spd_buff_flat" /></label>
-                <label class="egt-av-toggle"><input type="checkbox" ${s.vonwacq ? "checked" : ""} data-av-field="vonwacq" /><span>Vonwacq</span></label>
-                <label class="egt-av-toggle"><input type="checkbox" ${s.eagle_4pc ? "checked" : ""} data-av-field="eagle_4pc" /><span>${en ? "Eagle 4pc" : "Águia 4p"}</span></label>
-                <label class="egt-av-field"><span>DDD</span>
-                    <select data-av-field="ddd_level">
-                        ${[0, 1, 2, 3, 4, 5].map(lv => `<option value="${lv}" ${Number(s.ddd_level) === lv ? "selected" : ""}>${lv === 0 ? "Off" : `S${lv}`}</option>`).join("")}
-                    </select>
-                </label>
-            </div>
-        `).join("");
-
-        const avSummaryRows = st.avResult && Array.isArray(st.avResult.characters)
-            ? st.avResult.characters.map((c, idx) => `
-                <div class="egt-bp-card">
-                    <span class="egt-av-dot" style="background:${_AV_LANE_COLORS[idx % _AV_LANE_COLORS.length]}"></span>
-                    <div class="egt-bp-body">
-                        <div class="egt-bp-top">
-                            <strong>${escapeHtml(c.actor)}</strong>
-                            <span>${c.effective_spd} VEL (${c.base_av} AV)</span>
-                        </div>
-                        <div class="egt-bp-meta">
-                            <span>C0: <b>${c.actions_cycle_0}</b></span>
-                            <span>C1: <b>${c.actions_cycle_1}</b></span>
-                            ${st.avCycles >= 2 ? `<span>C2: <b>${c.actions_cycle_2}</b></span>` : ""}
-                            <span class="egt-bp-alert ${c.needed_spd_delta !== null && c.needed_spd_delta <= 8 ? "is-close" : ""}">${escapeHtml(c.breakpoint_alert)}</span>
-                        </div>
-                    </div>
-                </div>
-            `).join("")
-            : "";
-
-        avSectionHtml = `
-            <section class="ega-panel egt-av-panel">
-                <header class="ega-panel-head">
-                    <h3><i class="fa-solid fa-gauge-high"></i> ${en ? "Action Value & Speed Tuning (HSR)" : "Simulador de Action Value & Speed Tuning (HSR)"}</h3>
-                    <div class="egt-av-actions">
-                        <button type="button" class="ega-mini-chip" data-av-import="0">${en ? "Import Side 1" : "Puxar Lado 1"}</button>
-                        <button type="button" class="ega-mini-chip" data-av-import="1">${en ? "Import Side 2" : "Puxar Lado 2"}</button>
-                        <select id="egt-av-cycles-${gameId}" class="team-matcher-select">
-                            <option value="0" ${st.avCycles === 0 ? "selected" : ""}>${en ? "Cycle 0 (150 AV)" : "Ciclo 0 (150 AV)"}</option>
-                            <option value="1" ${st.avCycles === 1 ? "selected" : ""}>${en ? "Cycles 0–1 (250 AV)" : "Ciclos 0–1 (250 AV)"}</option>
-                            <option value="2" ${st.avCycles === 2 ? "selected" : ""}>${en ? "Cycles 0–2 (350 AV)" : "Ciclos 0–2 (350 AV)"}</option>
-                        </select>
-                        <button type="button" class="egt-sim-btn" id="egt-run-av-${gameId}"><i class="fa-solid fa-play"></i> ${en ? "Simulate AV" : "Simular AV"}</button>
-                    </div>
-                </header>
-                <div class="egt-av-controls">${avControls}</div>
-                <div class="egt-av-timeline-wrap">${_egtBuildAvTimelineSvg(st.avResult, en)}</div>
-                ${avSummaryRows ? `<div class="egt-bp-grid">${avSummaryRows}</div>` : ""}
-            </section>
-        `;
-    }
+    const roster = _egtRoster(gameId)
+        .filter(c => !q || `${c.name || ""} ${_egtName(c.name || "")} ${c.element || ""}`.toLowerCase().includes(q))
+        .sort((a, b) => (b.overall_score ?? 0) - (a.overall_score ?? 0));
+    const freeCount = _egtRoster(gameId).length - Object.keys(allocated).length;
+    const picker = roster.map(c => {
+        const side = allocated[String(c.name || "").toLowerCase()];
+        const locked = side !== undefined;
+        return `<button type="button" class="egt-pick-card ${locked ? "is-locked" : ""}" data-pick-name="${escapeHtml(c.name)}" ${locked ? "disabled" : ""} title="${escapeHtml(_egtName(c.name))}">
+            <img src="${escapeHtml(_egtProxy(c.icon || "", 80) || fb)}" alt="" width="44" height="44" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';">
+            <span class="egt-pick-name">${escapeHtml(_egtName(c.name))}</span>
+            ${locked ? `<span class="egt-lock-tag">${en ? "Side" : "Lado"} ${side + 1}</span>` : ""}
+        </button>`;
+    }).join("") || `<div class="ega-empty-mini">${q ? (en ? "Nobody matches this search." : "Ninguém bate com essa busca.") : (en ? "Sync your roster to pick characters." : "Sincronize o roster para escolher personagens.")}</div>`;
+    const hasTeams = (mode.teams || []).length > 0;
+    const hasDraft = st.draft.some(d => d.length);
 
     target.innerHTML = `
-        <div class="ega-shell">
-            <section class="ega-panel">
-                <header class="ega-panel-head">
-                    <h3><i class="fa-solid fa-shield-halved"></i> ${en ? "Conflict-Free Draft Planner" : "Draft de Lados Anti-Conflito"}</h3>
-                    <div class="egt-draft-actions">
-                        ${gameId === "hsr" ? `
-                            <button type="button" class="ega-mini-chip ${st.sidesCount === 2 ? "active" : ""}" data-sides-cnt="2">2 ${en ? "Sides" : "Lados"}</button>
-                            <button type="button" class="ega-mini-chip ${st.sidesCount === 3 ? "active" : ""}" data-sides-cnt="3">3 ${en ? "Sides" : "Lados"}</button>
-                        ` : ""}
-                        <button type="button" class="ega-mini-chip" id="egt-import-current-${gameId}"><i class="fa-solid fa-download"></i> ${en ? "Import Current Cycle" : "Importar Times do Ciclo Atual"}</button>
-                        <button type="button" class="ega-mini-chip" id="egt-clear-draft-${gameId}"><i class="fa-solid fa-trash-can"></i> ${en ? "Clear" : "Limpar"}</button>
-                    </div>
-                </header>
-                <div class="egt-sides-grid sides-${st.sidesCount}">${sidesHtml}</div>
-                <div class="egt-picker-bar">
-                    <span class="egt-picker-hint">${en ? `Adding to Side ${st.activeSide + 1}` : `Alocando no Lado ${st.activeSide + 1}`}</span>
-                    <input type="search" class="egt-search-input" id="egt-search-${gameId}" placeholder="${en ? "Filter roster..." : "Filtrar por nome ou elemento..."}" value="${escapeHtml(st.search)}" />
+        <div class="egt-builder">
+            <div class="egt-bar">
+                <div class="egt-bar-group">${modes.map(m => `<button type="button" class="ega-filter-chip ${m.id === mode.id ? "active" : ""}" data-egt-mode="${escapeHtml(m.id)}">${escapeHtml(window.formatEndgameModeName?.(m.name) || m.name)}</button>`).join("")}</div>
+                <div class="egt-bar-group">
+                    ${[2, 3].map(n => `<button type="button" class="ega-mini-chip ${st.sidesCount === n ? "active" : ""}" data-sides-cnt="${n}">${n} ${en ? "sides" : "lados"}</button>`).join("")}
+                    ${hasTeams ? `<button type="button" class="ega-mini-chip" data-egt-import>${en ? "Copy cycle teams" : "Copiar times do ciclo"}</button>` : ""}
+                    ${hasDraft ? `<button type="button" class="ega-mini-chip" data-egt-clear>${en ? "Clear" : "Limpar"}</button>` : ""}
                 </div>
-                <div class="egt-picker-grid">${pickerHtml}</div>
-            </section>
-            ${avSectionHtml}
+            </div>
+            <div class="egt-sides">
+                ${Array.from({ length: st.sidesCount }, (_, i) => _egtSideHtml(gameId, i, en)).join("")}
+                ${st.avOpen && gameId === "hsr" ? _egtAvPanelHtml(gameId, en) : ""}
+            </div>
+            <div class="egt-side-panel">
+                <h3>${en ? `Guide teams for Side ${st.activeSide + 1}` : `Times do guia para o Lado ${st.activeSide + 1}`}</h3>
+                ${_egtPairingHtml(gameId, en)}
+                <div class="egt-sug-list">${_egtSuggestionsHtml(gameId, mode, en)}</div>
+                <div class="egt-picker-bar">
+                    <h3>${en ? `Free roster (${freeCount})` : `Roster livre (${freeCount})`}</h3>
+                    <input type="search" class="egt-search-input" id="egt-search-${gameId}" aria-label="${en ? "Filter roster" : "Filtrar roster"}" placeholder="${en ? "Name or element" : "Nome ou elemento"}" value="${escapeHtml(st.search)}" />
+                </div>
+                <div class="egt-picker-grid">${picker}</div>
+            </div>
         </div>
     `;
 
-    // Bindings Draft
-    target.querySelectorAll("[data-select-side]").forEach(card => {
-        card.addEventListener("click", (e) => {
-            if (e.target.closest(".egt-slot-remove")) return;
-            st.activeSide = parseInt(card.getAttribute("data-select-side"), 10);
-            renderEndgameTools(gameId, target);
-        });
+    const on = (selector, handler, type = "click") => target.querySelectorAll(selector).forEach(el => el.addEventListener(type, (e) => handler(el, e)));
+    on("[data-egt-mode]", el => {
+        const next = modes.find(m => m.id === el.dataset.egtMode);
+        if (next && next.id !== st.modeId) { _egtLoadDraft(gameId, next); render(); }
     });
-    target.querySelectorAll(".egt-slot-remove").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const sIdx = parseInt(btn.getAttribute("data-remove-side"), 10);
-            const nm = btn.getAttribute("data-remove-name");
-            st.draft[sIdx] = (st.draft[sIdx] || []).filter(x => x !== nm);
-            renderEndgameTools(gameId, target);
-        });
+    on("[data-sides-cnt]", el => {
+        st.sidesCount = Number(el.dataset.sidesCnt);
+        st.activeSide = _egtNextOpenSide(gameId, Math.min(st.activeSide, st.sidesCount - 1));
+        if (st.avSide >= st.sidesCount) st.avOpen = false;
+        commit();
     });
-    target.querySelectorAll(".egt-pick-card:not([disabled])").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const nm = btn.getAttribute("data-pick-name");
-            const curArr = st.draft[st.activeSide] || [];
-            if (curArr.length >= maxPerSide) {
-                if (typeof window.showToast === "function") {
-                    window.showToast(en ? `Side ${st.activeSide + 1} is full.` : `Lado ${st.activeSide + 1} completo.`, "warning");
-                }
-                return;
-            }
-            curArr.push(nm);
-            st.draft[st.activeSide] = curArr;
-            renderEndgameTools(gameId, target);
-        });
+    on("[data-egt-retry]", () => { _egtSuggestions[gameId] = null; render(); });
+    on("[data-egt-clear]", () => { st.draft = [[], [], []]; st.activeSide = 0; st.avOpen = false; commit(); });
+    on("[data-select-side]", (el, e) => {
+        if (e.target.closest("[data-remove-name], [data-av-side]")) return;
+        st.activeSide = Number(el.dataset.selectSide);
+        if (st.avOpen) _egtOpenAv(gameId, st.activeSide);
+        render();
     });
-    target.querySelectorAll("[data-sides-cnt]").forEach(btn => {
-        btn.addEventListener("click", () => {
-            st.sidesCount = parseInt(btn.getAttribute("data-sides-cnt"), 10);
-            renderEndgameTools(gameId, target);
-        });
+    on("[data-remove-name]", el => {
+        const side = Number(el.dataset.removeSide);
+        st.draft[side] = st.draft[side].filter(x => x !== el.dataset.removeName);
+        st.activeSide = side;
+        commit();
     });
-    const searchEl = target.querySelector(`#egt-search-${gameId}`);
-    if (searchEl) {
-        searchEl.addEventListener("input", () => {
-            st.search = searchEl.value;
-            renderEndgameTools(gameId, target);
-            const ref = target.querySelector(`#egt-search-${gameId}`);
-            if (ref) {
-                ref.focus();
-                ref.setSelectionRange(ref.value.length, ref.value.length);
-            }
-        });
-    }
-    const importBtn = target.querySelector(`#egt-import-current-${gameId}`);
-    if (importBtn) {
-        importBtn.addEventListener("click", () => {
-            const cachedEg = window.cachedEndgameData && window.cachedEndgameData[gameId];
-            const modes = (cachedEg && cachedEg.modes) || [];
-            if (!modes.length) return;
-            const modeIdx = Math.min(window.activeEndgameModeIdx?.[gameId] || 0, modes.length - 1);
-            const teams = modes[modeIdx]?.teams || [];
-            const used = new Set();
-            st.draft = Array.from({ length: st.sidesCount }, (_, idx) => {
-                const t = teams[idx];
-                if (!t) return [];
-                const picked = [];
-                (t.characters || []).forEach(ch => {
-                    const nm = ch.name;
-                    if (!nm || String(ch.element || "").toLowerCase() === "bangboo") return;
-                    const key = String(nm).toLowerCase();
-                    if (used.has(key) || picked.length >= maxPerSide) return;
-                    const matchR = roster.find(r => String(r.name || "").toLowerCase() === key);
-                    const finalName = matchR ? matchR.name : nm;
-                    used.add(key);
-                    picked.push(finalName);
-                });
-                return picked;
-            });
-            renderEndgameTools(gameId, target);
-        });
-    }
-    const clearBtn = target.querySelector(`#egt-clear-draft-${gameId}`);
-    if (clearBtn) {
-        clearBtn.addEventListener("click", () => {
-            st.draft = Array.from({ length: st.sidesCount }, () => []);
-            renderEndgameTools(gameId, target);
-        });
-    }
-
-    // Bindings Simulador AV (HSR)
-    if (gameId === "hsr") {
-        target.querySelectorAll(".egt-av-row").forEach(row => {
-            const idx = parseInt(row.getAttribute("data-av-idx"), 10);
-            const slot = st.avSlots[idx];
-            if (!slot) return;
-            row.querySelectorAll("[data-av-field]").forEach(inp => {
-                inp.addEventListener("change", () => {
-                    const field = inp.getAttribute("data-av-field");
-                    if (field === "vonwacq" || field === "eagle_4pc") {
-                        slot[field] = Boolean(inp.checked);
-                    } else if (field === "name") {
-                        slot.name = inp.value;
-                        const rc = roster.find(r => r.name === inp.value);
-                        if (rc) {
-                            const spd = _egtReadStat(rc, ["vel", "spd", "speed"]);
-                            slot.base_spd = spd > 0 ? Number(spd.toFixed(1)) : 134.0;
-                            slot.icon_url = _egtProxy(rc.icon || "", 64);
-                            renderEndgameTools(gameId, target);
-                        }
-                    } else {
-                        slot[field] = Number(inp.value || 0);
-                    }
-                });
-            });
-        });
-        target.querySelectorAll("[data-av-import]").forEach(btn => {
-            btn.addEventListener("click", () => {
-                const sIdx = parseInt(btn.getAttribute("data-av-import"), 10);
-                const sideNames = st.draft[sIdx] || [];
-                if (!sideNames.length) return;
-                st.avSlots = sideNames.slice(0, 4).map(nm => {
-                    const rc = roster.find(r => r.name === nm);
-                    const spd = rc ? _egtReadStat(rc, ["vel", "spd", "speed"]) : 134.0;
-                    return {
-                        name: nm,
-                        icon_url: rc ? _egtProxy(rc.icon || "", 64) : "",
-                        base_spd: spd > 0 ? Number(spd.toFixed(1)) : 134.0,
-                        vonwacq: false,
-                        eagle_4pc: false,
-                        ddd_level: 0,
-                        spd_buff_pct: 0,
-                        spd_buff_flat: 0,
-                        ult_every: 3,
-                    };
-                });
-                window.simulateEndgameAv("hsr");
-            });
-        });
-        const cycSel = target.querySelector(`#egt-av-cycles-${gameId}`);
-        if (cycSel) {
-            cycSel.addEventListener("change", () => {
-                st.avCycles = parseInt(cycSel.value, 10);
-                window.simulateEndgameAv("hsr");
-            });
+    on(".egt-pick-card:not([disabled])", el => {
+        const side = st.draft[st.activeSide];
+        if (side.length >= max) {
+            window.showToast?.(en ? `Side ${st.activeSide + 1} is full.` : `Lado ${st.activeSide + 1} completo.`, "warning");
+            return;
         }
-        const runBtn = target.querySelector(`#egt-run-av-${gameId}`);
-        if (runBtn) {
-            runBtn.addEventListener("click", () => window.simulateEndgameAv("hsr"));
-        }
-    }
+        side.push(el.dataset.pickName);
+        if (side.length === max) st.activeSide = _egtNextOpenSide(gameId, st.activeSide);
+        commit();
+    });
+    on("[data-egt-sug]", el => {
+        const team = _egtSuggestions[gameId].data.teams[Number(el.dataset.egtSug)];
+        st.draft[st.activeSide] = _egtResolveTeam(gameId, team).names;
+        st.activeSide = _egtNextOpenSide(gameId, st.activeSide);
+        commit();
+    });
+    on("[data-egt-pair]", () => {
+        const { teams, recommended_pairing: rp } = _egtSuggestions[gameId].data;
+        st.draft = [[], [], []];
+        [rp.side_1_team_id, rp.side_2_team_id].forEach((id, side) => {
+            st.activeSide = side;
+            const team = teams.find(x => x.team_id === id);
+            if (team) st.draft[side] = _egtResolveTeam(gameId, team).names;
+        });
+        st.activeSide = _egtNextOpenSide(gameId, 0);
+        commit();
+    });
+    on("[data-egt-import]", () => {
+        const used = new Set();
+        st.draft = Array.from({ length: 3 }, (_, i) => {
+            if (i >= st.sidesCount) return [];
+            return (mode.teams[i]?.characters || [])
+                .filter(ch => ch.name && String(ch.element || "").toLowerCase() !== "bangboo")
+                .map(ch => _egtFindRoster(gameId, ch)?.name || ch.name)
+                .filter(nm => !used.has(nm) && used.add(nm))
+                .slice(0, max);
+        });
+        st.activeSide = _egtNextOpenSide(gameId, 0);
+        commit();
+    });
+    on("[data-av-side]", el => { st.activeSide = Number(el.dataset.avSide); _egtOpenAv(gameId, st.activeSide); render(); });
+    on("[data-av-close]", () => { st.avOpen = false; render(); });
+    on("[data-av-cycles]", el => { st.avCycles = Number(el.dataset.avCycles); window.simulateEndgameAv(gameId); });
+    on("[data-av-field]", el => {
+        const slot = st.avSlots[Number(el.closest("[data-av-idx]").dataset.avIdx)];
+        if (!slot) return;
+        slot[el.dataset.avField] = el.type === "checkbox" ? el.checked : Number(el.value || 0);
+        window.simulateEndgameAv(gameId);
+    }, "change");
+    on(`#egt-search-${gameId}`, el => {
+        st.search = el.value;
+        render();
+        const again = target.querySelector(`#egt-search-${gameId}`);
+        again?.focus();
+        again?.setSelectionRange(again.value.length, again.value.length);
+    }, "input");
 };
