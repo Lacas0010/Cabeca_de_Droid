@@ -56,15 +56,6 @@ function setupInspectorTabs() {
 // ==========================================================================
 // GRÁFICO RADAR: MINHA BUILD VS. BENCHMARK META (SVG INTERATIVO)
 // ==========================================================================
-function _escapeRadarHtml(val) {
-    return String(val ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
-
 function _getRadarStatusColor(status) {
     if (status === "ok") return "var(--radar-status-ok, #10b981)";
     if (status === "close") return "var(--radar-status-warn, #fbbf24)";
@@ -90,7 +81,7 @@ function _renderRadarTagChips(tags, t) {
     const seen = new Set();
     return tags
         .filter(tag => tagMap[tag] && !seen.has(tag) && seen.add(tag))
-        .map(tag => `<span class="meta-radar-tag tag-${_escapeRadarHtml(tag)}">${_escapeRadarHtml(tagMap[tag])}</span>`)
+        .map(tag => `<span class="meta-radar-tag tag-${escapeHtml(tag)}">${escapeHtml(tagMap[tag])}</span>`)
         .join("");
 }
 
@@ -149,7 +140,7 @@ function renderMetaRadarChart(metaRadar, gameId) {
     const setReadout = (axis) => {
         if (!readoutEl) return;
         if (!axis) {
-            readoutEl.innerHTML = `<span><i class="fa-solid fa-crosshairs" style="color:#38bdf8; margin-right:5px;"></i>${_escapeRadarHtml(defaultHint)}</span>`;
+            readoutEl.innerHTML = `<span><i class="fa-solid fa-crosshairs" style="color:#38bdf8; margin-right:5px;"></i>${escapeHtml(defaultHint)}</span>`;
             return;
         }
         const lbl = isEn ? (axis.label_en || axis.label_pt) : (axis.label_pt || axis.label_en);
@@ -158,12 +149,12 @@ function renderMetaRadarChart(metaRadar, gameId) {
         const col = _getRadarStatusColor(axis.status);
         const diffTxt = axis.diff_display ? axis.diff_display : "";
         const noteHtml = axis.tooltip_note
-            ? `<span style="width:100%; font-size:10px; color:var(--text-muted); line-height:1.35;">${_escapeRadarHtml(axis.tooltip_note)}</span>`
+            ? `<span style="width:100%; font-size:10px; color:var(--text-muted); line-height:1.35;">${escapeHtml(axis.tooltip_note)}</span>`
             : "";
         readoutEl.innerHTML = `
-            <strong style="color:${col};">${_escapeRadarHtml(lbl)}</strong>
-            <span>${_escapeRadarHtml(actualDisp)} / ${_escapeRadarHtml(targetDisp)}</span>
-            ${diffTxt ? `<span style="color:${col}; font-weight:700;">${_escapeRadarHtml(diffTxt)}</span>` : ""}
+            <strong style="color:${col};">${escapeHtml(lbl)}</strong>
+            <span>${escapeHtml(actualDisp)} / ${escapeHtml(targetDisp)}</span>
+            ${diffTxt ? `<span style="color:${col}; font-weight:700;">${escapeHtml(diffTxt)}</span>` : ""}
             ${noteHtml}
         `;
     };
@@ -238,8 +229,8 @@ function renderMetaRadarChart(metaRadar, gameId) {
             const valStr = _formatRadarActualValue(ax, isEn);
             return `
                 <g class="meta-radar-label-group" data-radar-idx="${i}">
-                    <text class="meta-radar-axis-label" data-radar-idx="${i}" x="${lx.toFixed(1)}" y="${(ly + dyName).toFixed(1)}" text-anchor="${anchor}">${_escapeRadarHtml(shortLbl)}</text>
-                    <text class="meta-radar-axis-pct" data-radar-idx="${i}" x="${lx.toFixed(1)}" y="${(ly + dyName + 12).toFixed(1)}" text-anchor="${anchor}" fill="${col}">${_escapeRadarHtml(valStr)}</text>
+                    <text class="meta-radar-axis-label" data-radar-idx="${i}" x="${lx.toFixed(1)}" y="${(ly + dyName).toFixed(1)}" text-anchor="${anchor}">${escapeHtml(shortLbl)}</text>
+                    <text class="meta-radar-axis-pct" data-radar-idx="${i}" x="${lx.toFixed(1)}" y="${(ly + dyName + 12).toFixed(1)}" text-anchor="${anchor}" fill="${col}">${escapeHtml(valStr)}</text>
                 </g>
             `;
         }).join("");
@@ -249,7 +240,7 @@ function renderMetaRadarChart(metaRadar, gameId) {
         const metaTagY = cy - (1.00 / maxScale) * maxR + 15;
 
         svgWrap.innerHTML = `
-            <svg class="meta-radar-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${_escapeRadarHtml(t("radar_meta_title", "Radar Meta"))}">
+            <svg class="meta-radar-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("radar_meta_title", "Radar Meta"))}">
                 <defs>
                     <radialGradient id="insRadarPlayerGrad" cx="50%" cy="50%" r="60%">
                         <stop offset="0%" style="stop-color:${gradColor}; stop-opacity:0.42;"></stop>
@@ -278,8 +269,8 @@ function renderMetaRadarChart(metaRadar, gameId) {
                     return `
                         <div class="meta-radar-gauge-item" data-radar-idx="${i}">
                             <div class="meta-radar-gauge-head">
-                                <span>${_escapeRadarHtml(lbl)}</span>
-                                <span style="color:${col};">${_escapeRadarHtml(actualDisp)} / ${_escapeRadarHtml(targetDisp)}</span>
+                                <span>${escapeHtml(lbl)}</span>
+                                <span style="color:${col};">${escapeHtml(actualDisp)} / ${escapeHtml(targetDisp)}</span>
                             </div>
                             <div class="meta-radar-gauge-bar">
                                 <div class="meta-radar-gauge-fill" style="width:${barPct.toFixed(1)}%; background:${col};"></div>
@@ -365,19 +356,19 @@ function renderMetaRadarChart(metaRadar, gameId) {
             return true;
         });
         const tagsHtml = _renderRadarTagChips(visibleTags, t);
-        const titleAttr = ax.tooltip_note ? ` title="${_escapeRadarHtml(ax.tooltip_note)}"` : "";
+        const titleAttr = ax.tooltip_note ? ` title="${escapeHtml(ax.tooltip_note)}"` : "";
 
         return `
             <div class="meta-radar-row${isBaselineRow ? " is-baseline-row" : ""}" data-axis-idx="${idx}" data-radar-idx="${plotIdx}"${titleAttr}>
                 <div class="meta-radar-row-top">
                     <span class="meta-radar-row-name">
-                        <span class="meta-radar-status-dot status-${_escapeRadarHtml(ax.status)}"></span>
-                        ${_escapeRadarHtml(lbl)}
+                        <span class="meta-radar-status-dot status-${escapeHtml(ax.status)}"></span>
+                        ${escapeHtml(lbl)}
                     </span>
                     <span class="meta-radar-row-values">
-                        <span class="meta-radar-val-actual" style="color:${col};">${_escapeRadarHtml(actualDisp)}</span>
+                        <span class="meta-radar-val-actual" style="color:${col};">${escapeHtml(actualDisp)}</span>
                         <span class="meta-radar-val-sep">/</span>
-                        <span class="meta-radar-val-target">${_escapeRadarHtml(targetDisp)}</span>
+                        <span class="meta-radar-val-target">${escapeHtml(targetDisp)}</span>
                     </span>
                 </div>
                 <div class="meta-radar-row-bottom">
@@ -387,7 +378,7 @@ function renderMetaRadarChart(metaRadar, gameId) {
                     </div>
                     <div class="meta-radar-tags-wrap">
                         ${tagsHtml}
-                        <span class="comparison-badge ${badgeClass}"><i class="fa-solid ${badgeIcon}"></i> ${_escapeRadarHtml(badgeText)}</span>
+                        <span class="comparison-badge ${badgeClass}"><i class="fa-solid ${badgeIcon}"></i> ${escapeHtml(badgeText)}</span>
                     </div>
                 </div>
             </div>
@@ -400,12 +391,12 @@ function renderMetaRadarChart(metaRadar, gameId) {
             flexNotesEl.style.display = "flex";
             const hdr = t("radar_flex_header", isEn ? "Flexible / Contextual Rules:" : "Regras Flexíveis / Contextuais:");
             flexNotesEl.innerHTML = `
-                <span style="font-weight:600; color:var(--text-muted);">${_escapeRadarHtml(hdr)}</span>
+                <span style="font-weight:600; color:var(--text-muted);">${escapeHtml(hdr)}</span>
                 ${flexNotes.map(fn => {
                     const lbl = isEn ? (fn.label_en || fn.label_pt) : (fn.label_pt || fn.label_en);
                     const tgt = isEn ? (fn.target_display_en || fn.target_display) : (fn.target_display_pt || fn.target_display);
-                    const actualPart = fn.actual_display ? `${_escapeRadarHtml(fn.actual_display)} <span style="opacity:0.7;">•</span> ` : "";
-                    return `<span class="meta-radar-flex-chip"><i class="fa-solid fa-sliders"></i><strong>${_escapeRadarHtml(lbl)}:</strong> ${actualPart}${_escapeRadarHtml(tgt)}</span>`;
+                    const actualPart = fn.actual_display ? `${escapeHtml(fn.actual_display)} <span style="opacity:0.7;">•</span> ` : "";
+                    return `<span class="meta-radar-flex-chip"><i class="fa-solid fa-sliders"></i><strong>${escapeHtml(lbl)}:</strong> ${actualPart}${escapeHtml(tgt)}</span>`;
                 }).join("")}
             `;
         } else {
@@ -686,13 +677,13 @@ async function loadBuildComparison() {
         } else if (weaponMatchTier === 3) {
             weaponBadgeHtml = `<span class="comparison-badge warning"><i class="fa-solid fa-triangle-exclamation"></i> ${t("comp_badge_alt", "Alternativa")}</span>`;
             feedbackBullets.push(isEn 
-                ? `<strong>Weapon:</strong> Viable alternative. BiS: <em>${displayTargetWeapon || 'BiS weapon'}</em>.`
-                : `<strong>Arma:</strong> Alternativa viável. BiS: <em>${displayTargetWeapon || 'arma BiS'}</em>.`);
+                ? `<strong>Weapon:</strong> Viable alternative. BiS: <em>${escapeHtml(displayTargetWeapon || 'BiS weapon')}</em>.`
+                : `<strong>Arma:</strong> Alternativa viável. BiS: <em>${escapeHtml(displayTargetWeapon || 'arma BiS')}</em>.`);
         } else {
             weaponBadgeHtml = `<span class="comparison-badge mismatch"><i class="fa-solid fa-xmark"></i> ${t("comp_badge_sub", "Subótimo")}</span>`;
             feedbackBullets.push(isEn 
-                ? `<strong>Weapon:</strong> Off-meta. Target: <em>${displayTargetWeapon || 'recommended weapon'}</em>.`
-                : `<strong>Arma:</strong> Fora do meta. Alvo: <em>${displayTargetWeapon || 'arma recomendada'}</em>.`);
+                ? `<strong>Weapon:</strong> Off-meta. Target: <em>${escapeHtml(displayTargetWeapon || 'recommended weapon')}</em>.`
+                : `<strong>Arma:</strong> Fora do meta. Alvo: <em>${escapeHtml(displayTargetWeapon || 'arma recomendada')}</em>.`);
         }
         scoreTotal += weaponScore;
         
@@ -702,12 +693,12 @@ async function loadBuildComparison() {
                 <td class="comparison-row-title"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right: 6px; opacity: 0.7;"></i> ${t("comp_weapon", "Arma / Cone")}</td>
                 <td>
                     <div style="display: flex; flex-direction: column; gap: 3px;">
-                        <span style="font-weight: 600; color: var(--text-primary);">${rawPlayerWeapon}</span>
+                        <span style="font-weight: 600; color: var(--text-primary);">${escapeHtml(rawPlayerWeapon)}</span>
                         ${weaponBadgeHtml}
                     </div>
                 </td>
                 <td class="comparison-val-target">
-                    <strong style="color: var(--text-primary);">${displayTargetWeapon}</strong>
+                    <strong style="color: var(--text-primary);">${escapeHtml(displayTargetWeapon)}</strong>
                     ${recommendedWeapons.length > 1 ? `<div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">+ ${recommendedWeapons.length - 1} ${isEn ? "viable options" : "opções viáveis"}</div>` : ''}
                 </td>
             </tr>
@@ -730,7 +721,7 @@ async function loadBuildComparison() {
             ? (isEn ? setEval.bis_planar_en : setEval.bis_planar_pt)
             : "";
         const targetSetsStr = bisPlanarDisplay && bisPlanarDisplay !== bisSetDisplay
-            ? `${bisSetDisplay} <span style="opacity:0.6;">+</span> ${bisPlanarDisplay}`
+            ? `${bisSetDisplay} <span style="opacity:0.6;">+</span> ${escapeHtml(bisPlanarDisplay)}`
             : bisSetDisplay;
         
         let setMatchTier = 0; // 0: None, 1: 4p Bis, 2: 2p+2p / Sub, 3: Active
@@ -761,7 +752,7 @@ async function loadBuildComparison() {
             const bisBadgeLbl = (setEval && setEval.has_bis_planar && bisPlanarDisplay)
                 ? (isEn ? "4p + Planar BIS" : "4p + Planar BIS")
                 : t("comp_badge_set_bis", "4p BIS Ideal");
-            setBadgeHtml = `<span class="comparison-badge match"><i class="fa-solid fa-circle-check"></i> ${bisBadgeLbl}</span>`;
+            setBadgeHtml = `<span class="comparison-badge match"><i class="fa-solid fa-circle-check"></i> ${escapeHtml(bisBadgeLbl)}</span>`;
             feedbackBullets.push(isEn 
                 ? `<strong>Set:</strong> <span style="color: #10b981;">BiS 4p</span> active.`
                 : `<strong>Conjunto:</strong> <span style="color: #10b981;">Set BiS</span> ativo.`);
@@ -773,8 +764,8 @@ async function loadBuildComparison() {
         } else if (setMatchTier === 3) {
             setBadgeHtml = `<span class="comparison-badge warning"><i class="fa-solid fa-triangle-exclamation"></i> ${t("comp_badge_set_alt", "Alternativo")}</span>`;
             feedbackBullets.push(isEn 
-                ? `<strong>Set:</strong> Alternative active. BiS: <em>${bisSetDisplay || 'meta 4p'}</em>.`
-                : `<strong>Conjunto:</strong> Alternativo ativo. BiS: <em>${bisSetDisplay || 'set 4p BiS'}</em>.`);
+                ? `<strong>Set:</strong> Alternative active. BiS: <em>${escapeHtml(bisSetDisplay || 'meta 4p')}</em>.`
+                : `<strong>Conjunto:</strong> Alternativo ativo. BiS: <em>${escapeHtml(bisSetDisplay || 'set 4p BiS')}</em>.`);
         } else {
             setBadgeHtml = `<span class="comparison-badge mismatch"><i class="fa-solid fa-xmark"></i> ${t("comp_badge_set_inc", "Incompleto")}</span>`;
             feedbackBullets.push(isEn 
@@ -837,10 +828,10 @@ async function loadBuildComparison() {
                     }
                     html += `
                         <tr>
-                            <td class="comparison-row-title">• ${sl.slot}</td>
+                            <td class="comparison-row-title">• ${escapeHtml(sl.slot)}</td>
                             <td class="${statClass}">
                                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                                    <span>${playerVal}</span>
+                                    <span>${escapeHtml(playerVal)}</span>
                                     ${slotBadgeHtml}
                                 </div>
                             </td>
@@ -885,7 +876,7 @@ async function loadBuildComparison() {
                             const slotLabel = isWildcardTarget && (!firstOptNorm || firstOptNorm === "anything" || options.length === 1)
                                 ? t("comp_badge_slot_flex", "Flexível")
                                 : t("comp_badge_slot_ideal", "Ideal");
-                            slotBadgeHtml = `<span class="comparison-badge match" style="margin-left: 6px;"><i class="fa-solid fa-check"></i> ${slotLabel}</span>`;
+                            slotBadgeHtml = `<span class="comparison-badge match" style="margin-left: 6px;"><i class="fa-solid fa-check"></i> ${escapeHtml(slotLabel)}</span>`;
                         } else if (isAnyMatch) {
                             scoreTotal += pointsPerSlot * 0.75;
                             statClass = "comparison-warning";
@@ -908,7 +899,7 @@ async function loadBuildComparison() {
                             <td class="comparison-row-title">• ${key}</td>
                             <td class="${statClass}">
                                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                                    <span>${playerVal}</span>
+                                    <span>${escapeHtml(playerVal)}</span>
                                     ${slotBadgeHtml}
                                 </div>
                             </td>
@@ -921,7 +912,7 @@ async function loadBuildComparison() {
             if (slotIssues.length === 0) {
                 feedbackBullets.push(isEn ? `<strong>Main Stats:</strong> <span style="color: #10b981;">All slots</span> match.` : `<strong>Main Stats:</strong> <span style="color: #10b981;">Todos os slots</span> certos.`);
             } else {
-                feedbackBullets.push(isEn ? `<strong>Main Stats:</strong> Replace: <em>${slotIssues.join(", ")}</em>.` : `<strong>Main Stats:</strong> Trocar: <em>${slotIssues.join(", ")}</em>.`);
+                feedbackBullets.push(isEn ? `<strong>Main Stats:</strong> Replace: <em>${slotIssues.map(escapeHtml).join(", ")}</em>.` : `<strong>Main Stats:</strong> Trocar: <em>${slotIssues.map(escapeHtml).join(", ")}</em>.`);
             }
         }
         
@@ -952,8 +943,8 @@ async function loadBuildComparison() {
                 });
                 feedbackBullets.push(
                     isEn
-                        ? `<strong>Radar:</strong> Needs more: <em>${lagNames.join(", ")}</em>.`
-                        : `<strong>Radar:</strong> Subir: <em>${lagNames.join(", ")}</em>.`
+                        ? `<strong>Radar:</strong> Needs more: <em>${lagNames.map(escapeHtml).join(", ")}</em>.`
+                        : `<strong>Radar:</strong> Subir: <em>${lagNames.map(escapeHtml).join(", ")}</em>.`
                 );
             }
         } else {
@@ -1095,7 +1086,7 @@ window.generateAndOpenDiffCardModal = async function() {
         }
     } catch (err) {
         console.error("Erro ao gerar card:", err);
-        container.innerHTML = `<p style="color: #ef4444; padding: 20px;"><i class="fa-solid fa-triangle-exclamation"></i> Ocorreu um erro ao gerar o card da comparação: ${err.message}</p>`;
+        container.innerHTML = `<p style="color: #ef4444; padding: 20px;"><i class="fa-solid fa-triangle-exclamation"></i> Ocorreu um erro ao gerar o card da comparação: ${escapeHtml(err.message)}</p>`;
     }
 };
 
@@ -1553,12 +1544,12 @@ window.loadSnapshotCharacters = async (detailsEl) => {
         }
         grid.innerHTML = chars.map(c => `
             <div style="background: #1E2127; border: 1px solid #2A2E37; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; gap: 10px;">
-                <img src="${c.icon || '/assets/logo.png'}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid ${c.rarity >= 5 ? '#f59e0b' : '#a855f7'};" onerror="this.src='/assets/logo.png'">
+                <img src="${escapeHtml(c.icon || '/assets/logo.png')}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid ${c.rarity >= 5 ? '#f59e0b' : '#a855f7'};" onerror="this.src='/assets/logo.png'">
                 <div style="overflow: hidden; flex: 1; min-width: 0;">
-                    <strong style="display: block; font-size: 12px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.name}</strong>
+                    <strong style="display: block; font-size: 12px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(c.name)}</strong>
                     <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-secondary); margin-top: 2px;">
-                        <span>Nv. ${c.level} • ${c.rank_str || 'E0/C0'}</span>
-                        <span style="color: #10b981; font-weight: 700;">${c.score || 0}% (${c.grade || 'D'})</span>
+                        <span>Nv. ${c.level} • ${escapeHtml(c.rank_str || 'E0/C0')}</span>
+                        <span style="color: #10b981; font-weight: 700;">${c.score || 0}% (${escapeHtml(c.grade || 'D')})</span>
                     </div>
                 </div>
             </div>
@@ -1748,10 +1739,10 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                             <span style="font-size: 11px; font-weight: 800; background: ${isLatest ? 'var(--game-accent, #F5B82E)' : '#1B1E24'}; color: ${isLatest ? 'var(--game-accent-fg, #0D0E11)' : '#F2F4F8'}; border: 1px solid ${isLatest ? 'var(--game-accent, #F5B82E)' : '#2B303B'}; padding: 3px 10px; border-radius: 0;">
                                                 Snapshot #${snapshotNum} ${isLatest ? ' (Mais Recente)' : ''}
                                             </span>
-                                            <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> ${item.created_at}</span>
+                                            <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> ${escapeHtml(item.created_at)}</span>
                                         </div>
                                         <h3 style="margin: 8px 0 0 0; color: var(--text-primary); font-size: 17px; font-weight: 700;">
-                                            Progresso da Conta <span style="font-size: 13px; color: var(--text-secondary); font-weight: 400;">(UID: ${item.uid})</span>
+                                            Progresso da Conta <span style="font-size: 13px; color: var(--text-secondary); font-weight: 400;">(UID: ${escapeHtml(item.uid)})</span>
                                         </h3>
                                     </div>
 
@@ -1786,17 +1777,17 @@ window.loadAccountHistory = async (gameId = "hsr") => {
 
                                         <div class="timeline-diff-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px;">
                                             ${diffs.map((d, dIdx) => {
-                                                const dJson = JSON.stringify(d).replace(/"/g, '&quot;');
+                                                const dJson = JSON.stringifyescapeHtml(d);
                                                 return `
                                                     <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: #14161A; border: 1px solid ${d.is_new ? '#F5B82E' : '#2B303B'}; border-radius: 0; padding: 12px; display: flex; gap: 12px; align-items: center;">
                                                         <div style="position: relative; flex-shrink: 0;">
-                                                            <img src="${d.icon || '/assets/logo.png'}" width="46" height="46" loading="lazy" decoding="async" style="width: 46px; height: 46px; border-radius: 0; object-fit: cover; border: 2px solid ${d.is_new ? '#F5B82E' : 'var(--game-accent, #38D6FF)'}; background: #0D0E11;" onerror="this.src='/assets/logo.png'">
+                                                            <img src="${escapeHtml(d.icon || '/assets/logo.png')}" width="46" height="46" loading="lazy" decoding="async" style="width: 46px; height: 46px; border-radius: 0; object-fit: cover; border: 2px solid ${d.is_new ? '#F5B82E' : 'var(--game-accent, #38D6FF)'}; background: #0D0E11;" onerror="this.src='/assets/logo.png'">
                                                             ${d.is_new ? `<span style="position: absolute; bottom: -4px; right: -4px; background: #F5B82E; color: #0D0E11; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 0;">NEW</span>` : ''}
                                                         </div>
 
                                                         <div style="flex: 1; min-width: 0;">
                                                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                                                <strong style="display: block; font-size: 13px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${d.name}</strong>
+                                                                <strong style="display: block; font-size: 13px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(d.name)}</strong>
                                                             </div>
 
                                                             <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
@@ -1879,7 +1870,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                             <h3 style="margin: 0; font-size: 15px; color: var(--game-accent, #F5B82E); display: flex; align-items: center; gap: 8px; word-break: break-word;">
                                 <i class="fa-solid fa-code-compare"></i> BASE // COMPARADO (Snapshot #${cData.snap_a.id} ➔ #${cData.snap_b.id})
                             </h3>
-                            <span style="font-size: 11px; color: var(--text-muted); display: block;">${cData.snap_a.created_at} ➔ ${cData.snap_b.created_at}</span>
+                            <span style="font-size: 11px; color: var(--text-muted); display: block;">${escapeHtml(cData.snap_a.created_at)} ➔ ${escapeHtml(cData.snap_b.created_at)}</span>
                         </div>
 
                         <!-- KPIs Comparativos -->
@@ -1908,15 +1899,15 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                         </div>
                         <div class="timeline-diff-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px;">
                             ${cDiffs.map(d => {
-                                const dJson = JSON.stringify(d).replace(/"/g, '&quot;');
+                                const dJson = JSON.stringifyescapeHtml(d);
                                 const scoreD = d.diffs ? d.diffs.score_diff : 0;
                                 const lvlD = d.diffs ? d.diffs.level_diff : 0;
                                 const rankChg = d.diffs ? d.diffs.rank_changed : false;
                                 return `
                                     <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: #1B1E24; border: 1px solid ${d.is_new ? '#F5B82E' : (d.is_modified ? 'var(--game-accent, #38D6FF)' : '#2B303B')}; border-radius: 0; padding: 12px; display: flex; gap: 12px; align-items: center;">
-                                        <img src="${d.icon || '/assets/logo.png'}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 0; object-fit: cover; border: 2px solid ${d.is_new ? '#F5B82E' : 'var(--game-accent, #38D6FF)'}; background: #0D0E11;" onerror="this.src='/assets/logo.png'">
+                                        <img src="${escapeHtml(d.icon || '/assets/logo.png')}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 0; object-fit: cover; border: 2px solid ${d.is_new ? '#F5B82E' : 'var(--game-accent, #38D6FF)'}; background: #0D0E11;" onerror="this.src='/assets/logo.png'">
                                         <div style="flex: 1; min-width: 0;">
-                                            <strong style="display: block; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${d.name}</strong>
+                                            <strong style="display: block; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(d.name)}</strong>
                                             <div style="display: flex; gap: 6px; font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
                                                 <span>Nv. ${(d.target || d.base || {}).level || '?'}</span>
                                                 <span>•</span>
@@ -2056,13 +2047,13 @@ window.loadPromoCodes = async (gameId = "hsr") => {
                             <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                                 <div>
                                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                        <code style="font-size: 16px; font-weight: 700; color: #f59e0b; background: rgba(245, 158, 11, 0.1); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3);">${c.code}</code>
+                                        <code style="font-size: 16px; font-weight: 700; color: #f59e0b; background: rgba(245, 158, 11, 0.1); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3);">${escapeHtml(c.code)}</code>
                                         ${badgeHtml}
                                     </div>
-                                    <span style="display: block; font-size: 12px; color: var(--text-secondary); margin-top: 6px;"> ${window.t ? window.t("codes_rewards_label") : "Recompensas:"} ${c.rewards}</span>
-                                    <span style="display: block; font-size: 10px; color: #10b981; margin-top: 2px;">• ${c.status}</span>
+                                    <span style="display: block; font-size: 12px; color: var(--text-secondary); margin-top: 6px;"> ${window.t ? window.t("codes_rewards_label") : "Recompensas:"} ${escapeHtml(c.rewards)}</span>
+                                    <span style="display: block; font-size: 10px; color: #10b981; margin-top: 2px;">• ${escapeHtml(c.status)}</span>
                                 </div>
-                                <sakuga-button variant="${isClaimed ? 'secondary' : 'primary'}" class="btn-redeem-single sk-xs ${isClaimed ? '' : 'sk-accent-amber'}" data-game="${gameId}" data-code="${c.code}">
+                                <sakuga-button variant="${isClaimed ? 'secondary' : 'primary'}" class="btn-redeem-single sk-xs ${isClaimed ? '' : 'sk-accent-amber'}" data-game="${gameId}" data-code="${escapeHtml(c.code)}">
                                     <i class="fa-solid fa-gift"></i> ${isClaimed ? (window.t ? window.t('codes_btn_redeem_again') : 'Resgatar Novamente') : (window.t ? window.t('codes_btn_redeem') : 'Resgatar Este')}
                                 </sakuga-button>
                             </div>
@@ -2084,11 +2075,11 @@ window.loadPromoCodes = async (gameId = "hsr") => {
                             return `
                                 <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(255,255,255,0.02); border-radius: 6px; border-left: 3px solid ${isOk ? '#10b981' : '#ef4444'}; font-size: 12px; flex-wrap: wrap; gap: 6px;">
                                     <div style="display: flex; align-items: center; gap: 8px;">
-                                        <strong style="color: #fff; font-family: monospace;">${h.code}</strong>
-                                        <span style="color: var(--text-muted); font-size: 11px;">(UID: ${h.uid})</span>
+                                        <strong style="color: #fff; font-family: monospace;">${escapeHtml(h.code)}</strong>
+                                        <span style="color: var(--text-muted); font-size: 11px;">(UID: ${escapeHtml(h.uid)})</span>
                                     </div>
                                     <div style="display: flex; align-items: center; gap: 10px;">
-                                        <span style="color: ${isOk ? '#34d399' : '#f87171'}; font-size: 11px;">${h.message}</span>
+                                        <span style="color: ${isOk ? '#34d399' : '#f87171'}; font-size: 11px;">${escapeHtml(h.message)}</span>
                                         <span style="color: var(--text-muted); font-size: 10px;">${h.redeemed_at.replace('T', ' ').substring(0, 19)}</span>
                                     </div>
                                 </div>
@@ -2118,7 +2109,7 @@ window.loadPromoCodes = async (gameId = "hsr") => {
                     if (resData.results && resData.results.length) {
                         const item = resData.results[0];
                         if (r.ok && typeof btn.done === "function") btn.done();
-                        statusBox.innerHTML = `<div style="padding: 10px; border-radius: 6px; background: rgba(16,185,129,0.1); border: 1px solid #10b981; color: #4ade80;">${item.message}</div>`;
+                        statusBox.innerHTML = `<div style="padding: 10px; border-radius: 6px; background: rgba(16,185,129,0.1); border: 1px solid #10b981; color: #4ade80;">${escapeHtml(item.message)}</div>`;
                         // Recarrega lista para atualizar badges
                         setTimeout(() => window.loadPromoCodes(game), 1500);
                     }
@@ -2179,7 +2170,7 @@ window.loadAppConfiguration = async () => {
         const statusEl = document.getElementById("cfg-auto-sync-status");
         if (statusEl) {
             const lastDate = data.last_auto_sync_date;
-            statusEl.innerHTML = `<i class="fa-solid fa-circle-info" style="color: #38bdf8;"></i> Agendado diariamente para o horário <strong>${data.auto_sync_time || "04:00"}</strong>. ${lastDate ? `Última atualização executada em: <strong>${lastDate}</strong>.` : 'Ainda não executado hoje.'}`;
+            statusEl.innerHTML = `<i class="fa-solid fa-circle-info" style="color: #38bdf8;"></i> Agendado diariamente para o horário <strong>${escapeHtml(data.auto_sync_time || "04:00")}</strong>. ${lastDate ? `Última atualização executada em: <strong>${escapeHtml(lastDate)}</strong>.` : 'Ainda não executado hoje.'}`;
         }
 
         // Carregamento das Notificações Proativas
@@ -2311,7 +2302,7 @@ window.openRelicSandboxModal = async function() {
 
     const subtitleEl = document.getElementById("sandbox-char-subtitle");
     if (subtitleEl) {
-        subtitleEl.innerHTML = isEn ? `Simulating for <strong>${char.name}</strong> (${gameId.toUpperCase()} • Lv. ${char.level || 80}) — Test relic swaps without spending in-game resources.` : `Simulando para <strong>${char.name}</strong> (${gameId.toUpperCase()} • Nv. ${char.level || 80}) — Teste substituições de relíquias sem gastar recursos in-game.`;
+        subtitleEl.innerHTML = isEn ? `Simulating for <strong>${escapeHtml(char.name)}</strong> (${gameId.toUpperCase()} • Lv. ${char.level || 80}) — Test relic swaps without spending in-game resources.` : `Simulando para <strong>${escapeHtml(char.name)}</strong> (${gameId.toUpperCase()} • Nv. ${char.level || 80}) — Teste substituições de relíquias sem gastar recursos in-game.`;
     }
 
     // Popula o seletor de Slots
@@ -2424,9 +2415,9 @@ window.onSandboxSlotChanged = function() {
 
     if (currentRelic) {
         currentBox.innerHTML = `
-            <div style="font-weight: 700; color: #fff; font-size: 13px;">${currentRelic.name || 'Peça Atual'}</div>
-            <div style="color: #fbbf24; font-size: 11px; margin-top: 2px;">Main: <strong>${currentRelic.main || currentRelic.main_stat || 'N/A'}</strong></div>
-            <div style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">${isEn ? "Substats:" : "Substatus:"} ${currentRelic.sub || currentRelic.sub_stats || (isEn ? "None" : "Nenhum")}</div>
+            <div style="font-weight: 700; color: #fff; font-size: 13px;">${escapeHtml(currentRelic.name || 'Peça Atual')}</div>
+            <div style="color: #fbbf24; font-size: 11px; margin-top: 2px;">Main: <strong>${escapeHtml(currentRelic.main || currentRelic.main_stat || 'N/A')}</strong></div>
+            <div style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">${isEn ? "Substats:" : "Substatus:"} ${escapeHtml(currentRelic.sub || currentRelic.sub_stats || (isEn ? "None" : "Nenhum"))}</div>
         `;
     } else {
         currentBox.innerHTML = `<span style="color: #64748b; font-style: italic;">${isEn ? "No relic currently equipped in this slot." : "Nenhuma relíquia equipada neste slot atualmente."}</span>`;
@@ -2442,7 +2433,7 @@ window.onSandboxSlotChanged = function() {
         );
 
         if (matchingPieces.length === 0) {
-            invSelect.innerHTML = `<option value="">${isEn ? `No other piece found for ${selectedSlot}` : `Nenhuma outra peça encontrada para ${selectedSlot}`}</option>`;
+            invSelect.innerHTML = `<option value="">${isEn ? `No other piece found for ${escapeHtml(selectedSlot)}` : `Nenhuma outra peça encontrada para ${escapeHtml(selectedSlot)}`}</option>`;
         } else {
             matchingPieces.forEach((p, idx) => {
                 const opt = document.createElement("option");
@@ -2616,8 +2607,8 @@ window.executeRelicSwapSimulation = async function() {
                     const bg = isZero ? "rgba(255,255,255,0.05)" : (isPositive ? "rgba(52, 211, 153, 0.15)" : "rgba(239, 68, 68, 0.15)");
                     return `
                         <div style="background: ${bg}; border: 1px solid ${color}40; padding: 3px 8px; border-radius: 6px; font-size: 11px; color: #fff; display: inline-flex; align-items: center; gap: 4px;">
-                            <span>${d.stat_name}:</span>
-                            <strong style="color: ${color};">${d.formatted_diff}</strong>
+                            <span>${escapeHtml(d.stat_name)}:</span>
+                            <strong style="color: ${color};">${escapeHtml(d.formatted_diff)}</strong>
                         </div>
                     `;
                 }).join("");

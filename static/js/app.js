@@ -3,6 +3,7 @@
 // ==========================================================================
 
 // Importação ordenada dos módulos desacoplados
+import "./modules/html_safe.js?v=1.0";
 import "./modules/i18n.js?v=44.3";
 import "./modules/ui_motion.js?v=2.1";
 import "./modules/api_client.js?v=32.0";

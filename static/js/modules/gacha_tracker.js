@@ -29,14 +29,6 @@ function _isEn() {
     return Boolean(window.isEn);
 }
 
-function _escHtml(str) {
-    return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-}
-
 function _isLocalhostClient() {
     const h = (window.location.hostname || "").toLowerCase();
     return h === "127.0.0.1" || h === "localhost" || h === "::1" || h === "[::1]";
@@ -302,7 +294,7 @@ window.loadGachaTracker = async function(gameId) {
             if (uids.length > 1) {
                 uidSel.style.display = "";
                 uidSel.innerHTML = uids.map(u =>
-                    `<option value="${_escHtml(u.uid)}" ${u.uid === data.uid ? "selected" : ""}>UID ${_escHtml(u.uid)} (${u.total_pulls})</option>`
+                    `<option value="${escapeHtml(u.uid)}" ${u.uid === data.uid ? "selected" : ""}>UID ${escapeHtml(u.uid)} (${u.total_pulls})</option>`
                 ).join("");
             } else {
                 uidSel.style.display = "none";
@@ -380,7 +372,7 @@ window.loadGachaTracker = async function(gameId) {
         const luckBadgeEl = document.getElementById("tracker-luck-badge");
         if (luckBadgeEl) {
             const label = data.pity_luck ? (en ? data.pity_luck.label_en : data.pity_luck.label_pt) : (data.overall_luck_rating || (en ? "No data" : "Sem dados"));
-            luckBadgeEl.innerHTML = `<i class="fa-solid fa-clover" style="color: #34d399;"></i> ${_escHtml(label)}`;
+            luckBadgeEl.innerHTML = `<i class="fa-solid fa-clover" style="color: #34d399;"></i> ${escapeHtml(label)}`;
         }
 
         // Banner Pity Cards (banner iniciante concluído vira chip compacto CONCLUÍDO)
@@ -398,9 +390,9 @@ window.loadGachaTracker = async function(gameId) {
                 const f5Txt = f5 ? ` · ${f5.name} (P${f5.pity})` : "";
                 return `<div class="tracker-beginner-done-chip" onclick="window.selectBannerCardFilter('beginner')" role="button" tabindex="0">
                     <i class="fa-solid fa-circle-check" style="color:#34D399;"></i>
-                    <span>${_escHtml(b.display_name)}</span>
+                    <span>${escapeHtml(b.display_name)}</span>
                     <span class="rpg-stamp is-green">${en ? "COMPLETED" : "CONCLUÍDO"}</span>
-                    <small>${b.total_pulls} ${en ? "pulls" : "tiros"}${_escHtml(f5Txt)}</small>
+                    <small>${b.total_pulls} ${en ? "pulls" : "tiros"}${escapeHtml(f5Txt)}</small>
                 </div>`;
             }).join("");
             bannersContainer.innerHTML = cardsHtml;
@@ -542,13 +534,13 @@ function renderBannerCardHtml(gameId, banner, isFiltered = false) {
             const pityTierCls = pVal <= 40 ? "pity-tier-early" : (pVal >= softStart ? "pity-tier-hard" : "pity-tier-mid");
             const winColor = f.is_win_5050 ? "#34d399" : "#f87171";
             const imgTag = f.icon
-                ? `<img src="${_escHtml(f.icon)}" alt="${_escHtml(f.name)}" width="32" height="32" loading="lazy" decoding="async" onerror="this.src='${_buildInlineSvgFallback(f.item_type, 5)}'">`
+                ? `<img src="${escapeHtml(f.icon)}" alt="${escapeHtml(f.name)}" width="32" height="32" loading="lazy" decoding="async" onerror="this.src='${_buildInlineSvgFallback(f.item_type, 5)}'">`
                 : `<i class="fa-solid fa-star" style="color: #F5B82E; font-size: 13px;"></i>`;
             return `
-                <div class="tracker-recent-row tracker-recent-chip ${pityTierCls}" title="${_escHtml(f.name)} · Pity ${f.pity}">
+                <div class="tracker-recent-row tracker-recent-chip ${pityTierCls}" title="${escapeHtml(f.name)} · Pity ${f.pity}">
                     <div class="tracker-item-avatar-box rarity-5">${imgTag}</div>
                     <div class="tracker-recent-meta">
-                        <strong class="tracker-recent-name">${_escHtml(f.name)}</strong>
+                        <strong class="tracker-recent-name">${escapeHtml(f.name)}</strong>
                         <div class="tracker-recent-tags">
                             <span class="tracker-pity-tag ${pityTierCls}">P${f.pity}</span>
                             ${["character", "weapon", "collab_character", "collab_weapon"].includes(cat) ? `<span class="tracker-wl-tag" style="color:${winColor};">${f.is_win_5050 ? "W" : "L"}</span>` : ""}
@@ -562,10 +554,10 @@ function renderBannerCardHtml(gameId, banner, isFiltered = false) {
         <div class="tracker-banner-card tracker-pity-gauge-card ${customCardClass} ${isFiltered ? "is-filtered" : ""}" data-banner-cat="${cat}" onclick="window.selectBannerCardFilter('${cat}')" role="button" tabindex="0">
             <div class="tracker-gauge-head">
                 <span class="tracker-gauge-title">
-                    <i class="fa-solid ${iconClass}" style="color: ${iconColor};"></i> ${_escHtml(banner.display_name)}
+                    <i class="fa-solid ${iconClass}" style="color: ${iconColor};"></i> ${escapeHtml(banner.display_name)}
                 </span>
                 <span class="tracker-status-stamp rpg-stamp" style="background: ${badgeBg}; border-color: ${badgeBorder}; color: ${badgeColor};">
-                    <span>${badgeText}</span>
+                    <span>${escapeHtml(badgeText)}</span>
                 </span>
             </div>
 
@@ -589,7 +581,7 @@ function renderBannerCardHtml(gameId, banner, isFiltered = false) {
                         <span class="tracker-soft-tag">SOFT ${softStart}+</span>
                     </div>
                 </div>
-                <span class="tracker-soft-caption">${softText}</span>
+                <span class="tracker-soft-caption">${escapeHtml(softText)}</span>
             </div>
             ${crHtml}
             <div class="tracker-recents-wrap">
@@ -635,10 +627,10 @@ function renderPityHistogramSvg(bins, gameId) {
         const fill = lo >= 74 ? "#EF4444" : (lo >= 61 ? "#F59E0B" : (lo <= 40 ? "#22C55E" : "var(--game-accent, #38BDF8)"));
         return `
             <g class="svg-bar-grp">
-                <title>Pity ${_escHtml(b.label)}: ${val}</title>
+                <title>Pity ${escapeHtml(b.label)}: ${escapeHtml(val)}</title>
                 <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" fill="${fill}" opacity="${val ? 0.92 : 0.2}"/>
-                ${val > 0 ? `<text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(12, y - 4).toFixed(1)}" text-anchor="middle" fill="#F2F4F8" font-size="10" font-weight="700">${val}</text>` : ""}
-                <text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#9BA1AE" font-size="9.5">${_escHtml(b.label)}</text>
+                ${val > 0 ? `<text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(12, y - 4).toFixed(1)}" text-anchor="middle" fill="#F2F4F8" font-size="10" font-weight="700">${escapeHtml(val)}</text>` : ""}
+                <text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#9BA1AE" font-size="9.5">${escapeHtml(b.label)}</text>
             </g>
         `;
     }).join("");
@@ -686,12 +678,12 @@ function renderMonthlyTimelineSvg(months) {
         const lbl = String(m.month || "").slice(2);
         return `
             <g class="svg-bar-grp">
-                <title>${_escHtml(m.month)} — Total: ${tot} · 4★: ${f4} · 5★: ${f5}</title>
+                <title>${escapeHtml(m.month)} — Total: ${tot} · 4★: ${f4} · 5★: ${f5}</title>
                 <rect x="${x.toFixed(1)}" y="${yTot.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, hTot).toFixed(1)}" fill="#242832" stroke="#3C4352" stroke-width="0.5"/>
                 ${f4 > 0 ? `<rect x="${x.toFixed(1)}" y="${y4.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h4).toFixed(1)}" fill="#A855F7" opacity="0.85"/>` : ""}
                 ${f5 > 0 ? `<rect x="${x.toFixed(1)}" y="${y5.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h5).toFixed(1)}" fill="#F5B82E"/>` : ""}
                 <text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(11, yTot - 3).toFixed(1)}" text-anchor="middle" fill="#9BA1AE" font-size="8.5">${tot}</text>
-                <text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#9BA1AE" font-size="8.5">${_escHtml(lbl)}</text>
+                <text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#9BA1AE" font-size="8.5">${escapeHtml(lbl)}</text>
             </g>
         `;
     }).join("");
@@ -897,28 +889,28 @@ function renderHistoryRowHtml(gid, pull) {
     const fbSvg = _buildInlineSvgFallback(pull.item_type, pull.rarity);
     const imgSrc = pull.icon_url || fbSvg;
     const isChar = pull.item_type === "character";
-    const clickAttr = isChar ? `onclick="window.openGachaCharacterInInspector('${gid}', '${_escHtml(pull.name).replace(/'/g, "\\'")}')"` : "";
+    const clickAttr = isChar ? `onclick="window.openGachaCharacterInInspector('${gid}', ${jsArg(pull.name)})"` : "";
     return `
         <tr class="tracker-history-row ${isChar ? "is-clickable" : ""}" ${clickAttr}>
             <td class="tracker-history-cell" style="text-align:center; color:#68707E; font-variant-numeric:tabular-nums;">${pull.pull_index || "—"}</td>
-            <td class="tracker-history-cell" style="white-space:nowrap; font-size:11px; color:#9BA1AE; font-variant-numeric:tabular-nums;">${_escHtml(pull.time || "--")}</td>
+            <td class="tracker-history-cell" style="white-space:nowrap; font-size:11px; color:#9BA1AE; font-variant-numeric:tabular-nums;">${escapeHtml(pull.time || "--")}</td>
             <td class="tracker-history-cell">
                 <div class="tracker-row-item">
                     <div class="tracker-item-avatar-box ${meta.cls}">
-                        <img src="${_escHtml(imgSrc)}" alt="${_escHtml(pull.name)}" width="30" height="30" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fbSvg}'">
+                        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(pull.name)}" width="30" height="30" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fbSvg}'">
                     </div>
                     <div>
-                        <strong style="color:${meta.color}; font-size:13px;">${_escHtml(pull.name)}</strong>
+                        <strong style="color:${meta.color}; font-size:13px;">${escapeHtml(pull.name)}</strong>
                         <span class="tracker-row-stars" style="color:${meta.color};">${"★".repeat(pull.rarity || 3)}</span>
                     </div>
                 </div>
             </td>
             <td class="tracker-history-cell">
-                <span style="font-size:12px; color:#F2F4F8; font-weight:600;">${typeLbl}</span>
-                <span style="font-size:10px; color:#9BA1AE; display:block;">${_bannerShortLabel(pull.banner_category)}</span>
+                <span style="font-size:12px; color:#F2F4F8; font-weight:600;">${escapeHtml(typeLbl)}</span>
+                <span style="font-size:10px; color:#9BA1AE; display:block;">${escapeHtml(_bannerShortLabel(pull.banner_category))}</span>
             </td>
             <td class="tracker-history-cell" style="text-align:center;">
-                <span class="tracker-pity-tag ${pityCls}">P${pVal}</span>
+                <span class="tracker-pity-tag ${pityCls}">P${escapeHtml(pVal)}</span>
             </td>
             <td class="tracker-history-cell" style="text-align:center;">${_outcomeBadgeHtml(pull.outcome)}</td>
         </tr>
@@ -934,20 +926,20 @@ function renderPullGridCardHtml(gid, pull) {
     const fbSvg = _buildInlineSvgFallback(pull.item_type, pull.rarity);
     const artSrc = pull.splash_url || pull.icon_url || fbSvg;
     const isChar = pull.item_type === "character";
-    const clickAttr = isChar ? `onclick="window.openGachaCharacterInInspector('${gid}', '${_escHtml(pull.name).replace(/'/g, "\\'")}')"` : "";
+    const clickAttr = isChar ? `onclick="window.openGachaCharacterInInspector('${gid}', ${jsArg(pull.name)})"` : "";
     const dateShort = String(pull.time || "").split(" ")[0];
     return `
-        <article class="tracker-pull-card ${meta.cls} ${isChar ? "is-clickable" : ""}" ${clickAttr} title="${_escHtml(pull.name)} · Pity ${pVal}">
+        <article class="tracker-pull-card ${meta.cls} ${isChar ? "is-clickable" : ""}" ${clickAttr} title="${escapeHtml(pull.name)} · Pity ${escapeHtml(pVal)}">
             <div class="tracker-pull-card-art">
-                <img src="${_escHtml(artSrc)}" alt="${_escHtml(pull.name)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${_escHtml(pull.icon_url || fbSvg)}'">
-                <span class="tracker-pull-card-pity tracker-pity-tag ${pityCls}">P${pVal}</span>
+                <img src="${escapeHtml(artSrc)}" alt="${escapeHtml(pull.name)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${escapeHtml(pull.icon_url || fbSvg)}'">
+                <span class="tracker-pull-card-pity tracker-pity-tag ${pityCls}">P${escapeHtml(pVal)}</span>
                 ${pull.outcome && pull.outcome !== "none" ? `<div class="tracker-pull-card-outcome">${_outcomeBadgeHtml(pull.outcome)}</div>` : ""}
             </div>
             <div class="tracker-pull-card-foot">
-                <strong class="tracker-pull-card-name" style="color:${meta.color};">${_escHtml(pull.name)}</strong>
+                <strong class="tracker-pull-card-name" style="color:${meta.color};">${escapeHtml(pull.name)}</strong>
                 <div class="tracker-pull-card-meta">
-                    <span>${_escHtml(meta.label)} · ${_bannerShortLabel(pull.banner_category)}</span>
-                    <span>${_escHtml(dateShort)}</span>
+                    <span>${escapeHtml(meta.label)} · ${escapeHtml(_bannerShortLabel(pull.banner_category))}</span>
+                    <span>${escapeHtml(dateShort)}</span>
                 </div>
             </div>
         </article>
@@ -1212,7 +1204,7 @@ window.previewGachaImportFile = async function(file) {
         const box = document.getElementById("gacha-import-preview-box");
         const info = document.getElementById("gacha-import-preview-info");
         if (info) {
-            info.innerHTML = `<strong>${_escHtml(file.name)}</strong> · <span>${_escHtml(fmt)}</span> · <span>${count.toLocaleString()} ${_isEn() ? "entries" : "registros"}</span>${extraNote ? `<div class="ga-muted" style="margin-top:4px;">${_escHtml(extraNote)}</div>` : ""}`;
+            info.innerHTML = `<strong>${escapeHtml(file.name)}</strong> · <span>${escapeHtml(fmt)}</span> · <span>${count.toLocaleString()} ${_isEn() ? "entries" : "registros"}</span>${extraNote ? `<div class="ga-muted" style="margin-top:4px;">${escapeHtml(extraNote)}</div>` : ""}`;
         }
         if (box) box.style.display = "";
     } catch (err) {
@@ -1378,13 +1370,13 @@ window.loadGachaCollection = async function(gameId) {
             return `
                 <article class="tracker-pull-card ${meta.cls}">
                     <div class="tracker-pull-card-art">
-                        <img src="${_escHtml(imgSrc)}" alt="${_escHtml(it.item_name)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${_escHtml(it.icon_url || fbSvg)}'">
-                        <span class="gacha-col-count-badge">${_escHtml(it.rank_label)}</span>
+                        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.item_name)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${escapeHtml(it.icon_url || fbSvg)}'">
+                        <span class="gacha-col-count-badge">${escapeHtml(it.rank_label)}</span>
                     </div>
                     <div class="tracker-pull-card-foot">
-                        <strong class="tracker-pull-card-name" style="color:${meta.color};">${_escHtml(it.item_name)}</strong>
+                        <strong class="tracker-pull-card-name" style="color:${meta.color};">${escapeHtml(it.item_name)}</strong>
                         <div class="tracker-pull-card-meta">
-                            <span>${meta.label}</span>
+                            <span>${escapeHtml(meta.label)}</span>
                             <span>×${it.count}</span>
                         </div>
                     </div>

@@ -799,10 +799,10 @@ async function _loadRosterImpl(gameId) {
                     <div style="width: 56px; height: 56px; border-radius: 4px; background: var(--game-accent-soft); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--game-accent); font-size: 24px;">
                         <i class="fa-solid fa-users"></i>
                     </div>
-                    <h3 style="color: var(--text-primary); font-size: 18px; font-weight: 700; margin-bottom: 8px;">${emptyTitle}</h3>
-                    <p style="color: var(--text-secondary); font-size: 13px; max-width: 480px; margin: 0 auto 20px auto; line-height: 1.5;">${emptyDesc}</p>
+                    <h3 style="color: var(--text-primary); font-size: 18px; font-weight: 700; margin-bottom: 8px;">${escapeHtml(emptyTitle)}</h3>
+                    <p style="color: var(--text-secondary); font-size: 13px; max-width: 480px; margin: 0 auto 20px auto; line-height: 1.5;">${escapeHtml(emptyDesc)}</p>
                     <sakuga-button class="sk-sm" onclick="const btn = document.querySelector('.sync-game-btn[data-game=\\'${gameId}\\']'); if (btn) btn.click(); else window.loadRoster('${gameId}');">
-                        <i class="fa-solid fa-arrows-rotate"></i> ${emptyBtnText}
+                        <i class="fa-solid fa-arrows-rotate"></i> ${escapeHtml(emptyBtnText)}
                     </sakuga-button>
                 </div>
             `;
@@ -856,9 +856,9 @@ async function _loadRosterImpl(gameId) {
                 });
                 const currentVal = planarSelect.value || "all";
                 const allLabel = isEn ? "All Planar Ornaments" : "Todos os Ornamentos Planares";
-                let optsHtml = `<option value="all">${allLabel}</option>`;
+                let optsHtml = `<option value="all">${escapeHtml(allLabel)}</option>`;
                 Array.from(setsSet).sort().forEach(setName => {
-                    optsHtml += `<option value="${setName}">${setName}</option>`;
+                    optsHtml += `<option value="${escapeHtml(setName)}">${escapeHtml(setName)}</option>`;
                 });
                 planarSelect.innerHTML = optsHtml;
                 if (setsSet.has(currentVal)) planarSelect.value = currentVal;
@@ -1139,9 +1139,9 @@ async function _loadRosterImpl(gameId) {
                 const clearText = window.t ? window.t("btn_clear_filters", "Limpar Filtros") : "Limpar Filtros";
                 gallery.innerHTML = `
                     <div class="empty-gallery" style="grid-column: 1 / -1; padding: 40px 0; text-align: center;">
-                        <p style="color: var(--text-secondary); margin-bottom: 14px;">${noMatchText}</p>
+                        <p style="color: var(--text-secondary); margin-bottom: 14px;">${escapeHtml(noMatchText)}</p>
                         <sakuga-button class="sk-sm" onclick="window.clearRosterFilters('${gameId}')">
-                            <i class="fa-solid fa-filter-circle-xmark"></i> ${clearText}
+                            <i class="fa-solid fa-filter-circle-xmark"></i> ${escapeHtml(clearText)}
                         </sakuga-button>
                     </div>
                 `;
@@ -1174,7 +1174,7 @@ async function _loadRosterImpl(gameId) {
 
                 const formattedName = typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name;
                 const affEid = window.getUnlockedAffinitiveEidolon ? window.getUnlockedAffinitiveEidolon(char) : null;
-                const affTitleAttr = affEid ? String(affEid.name || "Affinitive Eidolon").replace(/"/g, "&quot;") : "";
+                const affTitleAttr = affEid ? escapeHtml(affEid.name || "Affinitive Eidolon") : "";
 
                 let pathOrWeaponLabel = "";
                 let rawPathOrWeapon = "";
@@ -1199,7 +1199,7 @@ async function _loadRosterImpl(gameId) {
                     const listRoleBadgeHtml = (rawPathOrWeapon || pathOrWeaponLabel)
                         ? (typeof renderRoleIconBadge === "function"
                             ? renderRoleIconBadge(gameId, rawPathOrWeapon, pathOrWeaponLabel, { size: 14, className: "char-role-pill", title: pathOrWeaponLabel })
-                            : `<span class="char-role-pill">${pathOrWeaponLabel}</span>`)
+                            : `<span class="char-role-pill">${escapeHtml(pathOrWeaponLabel)}</span>`)
                         : "";
 
                     const rarityLabel = isFiveStar ? (gameId === 'zzz' ? 'Rank S' : '5★') : (gameId === 'zzz' ? 'Rank A' : '4★');
@@ -1222,22 +1222,22 @@ async function _loadRosterImpl(gameId) {
                         <!-- Coluna 1: Personagem -->
                         <div class="char-list-col-main">
                             <div class="char-list-avatar-wrap">
-                                <img class="char-list-avatar" src="${avatarSrc}" width="48" height="48" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultFallback}';" alt="${char.name}">
-                                <div class="char-list-rank-chip">${char.rank_str || 'C0'}</div>
+                                <img class="char-list-avatar" src="${escapeHtml(avatarSrc)}" width="48" height="48" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultFallback}';" alt="${escapeHtml(char.name)}">
+                                <div class="char-list-rank-chip">${escapeHtml(char.rank_str || 'C0')}</div>
                             </div>
                             <div class="char-list-info">
                                 <div class="char-list-title-row">
-                                    <span class="char-list-name" title="${formattedName}">${formattedName}</span>
+                                    <span class="char-list-name" title="${escapeHtml(formattedName)}">${escapeHtml(formattedName)}</span>
                                     <span class="char-list-elem-tag">
                                         <img src="${getElementIconUrl(gameId, char.element || elemKey)}" width="14" height="14" loading="lazy" decoding="async" onerror="this.style.display='none';" alt="">
-                                        ${elemDisplayName}
+                                        ${escapeHtml(elemDisplayName)}
                                     </span>
-                                    <span class="char-list-rarity-badge ${isFiveStar ? 'five-star' : 'four-star'}">${rarityLabel}</span>
+                                    <span class="char-list-rarity-badge ${isFiveStar ? 'five-star' : 'four-star'}">${escapeHtml(rarityLabel)}</span>
                                     ${affEid ? `<span class="char-list-affinitive-pill" title="Affinitive Eidolon: ${affTitleAttr}">✦ Affinitive</span>` : ''}
                                     ${teamPos !== -1 ? `<span class="char-list-badge-team"><i class="fa-solid fa-users"></i> #${teamPos + 1}</span>` : ''}
                                 </div>
                                 <div class="char-list-details-row">
-                                    <span class="char-list-badge-lvl">${lvlLabel} ${char.level}</span>
+                                    <span class="char-list-badge-lvl">${escapeHtml(lvlLabel)} ${char.level}</span>
                                     ${listRoleBadgeHtml}
                                 </div>
                             </div>
@@ -1248,10 +1248,10 @@ async function _loadRosterImpl(gameId) {
                             ${weaponData ? `
                                 <div class="char-list-weapon-wrap">
                                     <div class="char-list-weapon-icon-box ${weaponData.rarityClass}">
-                                        <img src="${weaponData.iconSrc}" width="38" height="38" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='/assets/chat_icon.png';" alt="${weaponData.name}">
+                                        <img src="${escapeHtml(weaponData.iconSrc)}" width="38" height="38" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='/assets/chat_icon.png';" alt="${escapeHtml(weaponData.name)}">
                                     </div>
                                     <div class="char-list-weapon-text">
-                                        <div class="char-list-weapon-name" title="${weaponData.name}">${weaponData.name}</div>
+                                        <div class="char-list-weapon-name" title="${escapeHtml(weaponData.name)}">${escapeHtml(weaponData.name)}</div>
                                         <div class="char-list-weapon-detail">${weaponData.detailStr || (isEn ? 'Equipped' : 'Equipada')}</div>
                                     </div>
                                 </div>
@@ -1267,12 +1267,12 @@ async function _loadRosterImpl(gameId) {
                         <div class="char-list-col-relics" title="${relicPiecesData.totalEquipped}/${relicPiecesData.maxSlots} ${isEn ? 'pieces equipped' : 'peças equipadas'}">
                             <div class="char-relics-strip">
                                 ${relicPiecesData.pieces.map((p, pIdx) => p.isEquipped ? `
-                                    <div class="char-relic-piece-box ${p.rarityClass} ${p.gradeClass}" title="${p.tooltip}">
-                                        <img src="${p.iconSrc}" width="34" height="34" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='/assets/chat_icon.png';" alt="${p.name}">
-                                        ${p.grade && p.grade !== 'N/A' ? `<span class="piece-corner-grade piece-grade-${p.grade.toLowerCase()}">${p.grade}</span>` : ''}
+                                    <div class="char-relic-piece-box ${p.rarityClass} ${p.gradeClass}" title="${escapeHtml(p.tooltip)}">
+                                        <img src="${escapeHtml(p.iconSrc)}" width="34" height="34" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='/assets/chat_icon.png';" alt="${escapeHtml(p.name)}">
+                                        ${p.grade && p.grade !== 'N/A' ? `<span class="piece-corner-grade piece-grade-${p.grade.toLowerCase()}">${escapeHtml(p.grade)}</span>` : ''}
                                     </div>
                                 ` : `
-                                    <div class="char-relic-piece-box slot-empty" title="${p.tooltip}">
+                                    <div class="char-relic-piece-box slot-empty" title="${escapeHtml(p.tooltip)}">
                                         <span class="slot-empty-num">${p.slotNum || (pIdx + 1)}</span>
                                     </div>
                                 `).join('')}
@@ -1284,8 +1284,8 @@ async function _loadRosterImpl(gameId) {
                             <div class="char-sets-tags">
                                 ${setsData.sets && setsData.sets.length > 0 ? `
                                     ${setsData.sets.map(s => `
-                                        <span class="char-set-tag" title="${s}">
-                                            <i class="fa-solid fa-wand-magic-sparkles"></i> ${s}
+                                        <span class="char-set-tag" title="${escapeHtml(s)}">
+                                            <i class="fa-solid fa-wand-magic-sparkles"></i> ${escapeHtml(s)}
                                         </span>
                                     `).join('')}
                                 ` : `
@@ -1306,7 +1306,7 @@ async function _loadRosterImpl(gameId) {
                         <div class="char-list-col-actions">
                             <div class="char-list-grade-wrap">
                                 <span class="char-grade-badge ${gradeBadgeClass}">
-                                    ${rawGrade}
+                                    ${escapeHtml(rawGrade)}
                                 </span>
                                 ${gradeScore !== null ? `<span class="char-list-score-sub">${gradeScore} pts</span>` : ''}
                             </div>
@@ -1320,25 +1320,25 @@ async function _loadRosterImpl(gameId) {
                     const gridRoleBadgeHtml = (rawPathOrWeapon || pathOrWeaponLabel)
                         ? (typeof renderRoleIconBadge === "function"
                             ? renderRoleIconBadge(gameId, rawPathOrWeapon, pathOrWeaponLabel, { size: 12, className: "char-role-chip", title: pathOrWeaponLabel })
-                            : `<span class="char-role-chip">${pathOrWeaponLabel}</span>`)
+                            : `<span class="char-role-chip">${escapeHtml(pathOrWeaponLabel)}</span>`)
                         : "";
                     card.className = `char-card ${elemClass}${inTeamClass}`;
                     card.innerHTML = `
                         <div class="char-avatar-container">
                             ${teamPos !== -1 ? `<div class="gallery-team-badge"><i class="fa-solid fa-users"></i> #${teamPos + 1}</div>` : ''}
-                            ${char.overall_grade ? `<div class="char-grade-badge badge-${char.overall_grade.toLowerCase()}">${char.overall_grade}</div>` : ''}
-                            <img class="char-avatar" src="${avatarSrc}" width="68" height="68" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultFallback}';" alt="${char.name}">
-                            <div class="char-rank-badge">${char.rank_str || 'C0'}</div>
+                            ${char.overall_grade ? `<div class="char-grade-badge badge-${char.overall_grade.toLowerCase()}">${escapeHtml(char.overall_grade)}</div>` : ''}
+                            <img class="char-avatar" src="${escapeHtml(avatarSrc)}" width="68" height="68" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultFallback}';" alt="${escapeHtml(char.name)}">
+                            <div class="char-rank-badge">${escapeHtml(char.rank_str || 'C0')}</div>
                             ${affEid ? `<div class="char-affinitive-badge" title="Affinitive Eidolon: ${affTitleAttr}">✦ AE</div>` : ''}
                         </div>
 
                         <div class="char-info">
-                            <div class="char-name" title="${formattedName}">
+                            <div class="char-name" title="${escapeHtml(formattedName)}">
                                 <img src="${getElementIconUrl(gameId, char.element || elemKey)}" class="element-icon-inline" width="16" height="16" loading="lazy" decoding="async" onerror="this.style.display='none';" alt="">
-                                ${formattedName}
+                                ${escapeHtml(formattedName)}
                             </div>
                             <div class="char-meta-row">
-                                <span class="char-lvl">${lvlLabel} ${char.level}</span>
+                                <span class="char-lvl">${escapeHtml(lvlLabel)} ${char.level}</span>
                                 ${gridRoleBadgeHtml}
                             </div>
                         </div>
@@ -1595,10 +1595,10 @@ async function _loadRosterImpl(gameId) {
                 <div style="width: 50px; height: 50px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px; color: #ef4444; font-size: 22px;">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
-                <h4 style="color: var(--text-primary); font-size: 16px; font-weight: 700; margin-bottom: 6px;">${errorTitle}</h4>
-                <p style="color: var(--text-secondary); font-size: 13px; max-width: 460px; margin: 0 auto 18px auto; line-height: 1.4;">${errorDesc}</p>
+                <h4 style="color: var(--text-primary); font-size: 16px; font-weight: 700; margin-bottom: 6px;">${escapeHtml(errorTitle)}</h4>
+                <p style="color: var(--text-secondary); font-size: 13px; max-width: 460px; margin: 0 auto 18px auto; line-height: 1.4;">${escapeHtml(errorDesc)}</p>
                 <sakuga-button class="sk-sm sk-accent-danger" onclick="window.loadRoster('${gameId}')">
-                    <i class="fa-solid fa-rotate-right"></i> ${retryText}
+                    <i class="fa-solid fa-rotate-right"></i> ${escapeHtml(retryText)}
                 </sakuga-button>
             </div>
         `;
@@ -1635,16 +1635,6 @@ function cleanHoyoverseText(str) {
     clean = clean.replace(/[ \t]+/g, " ");
     clean = clean.replace(/\n\s*\n\s*\n+/g, "\n\n");
     return clean.trim();
-}
-
-function escapeHtml(str) {
-    if (!str) return "";
-    return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
 }
 
 let hoyoTooltipInitialized = false;
@@ -1998,7 +1988,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
     
     const elemKey = (char.element || "").toLowerCase();
     const displayElem = formatElementDisplayName(char.element);
-    const elemChipHtml = `<span class="ins-meta-chip ins-chip-elem" title="${displayElem}"><img src="${getElementIconUrl(gameId, char.element || elemKey)}" class="element-icon-inline" width="14" height="14" loading="lazy" decoding="async" onerror="this.style.display='none';" alt=""><span>${displayElem.toUpperCase()}</span></span>`;
+    const elemChipHtml = `<span class="ins-meta-chip ins-chip-elem" title="${escapeHtml(displayElem)}"><img src="${getElementIconUrl(gameId, char.element || elemKey)}" class="element-icon-inline" width="14" height="14" loading="lazy" decoding="async" onerror="this.style.display='none';" alt=""><span>${displayElem.toUpperCase()}</span></span>`;
 
     let pathVal = "";
     let pathDisplay = "";
@@ -2019,11 +2009,11 @@ async function inspectCharacter(gameId, char, opts = {}) {
             : `<span class="ins-meta-chip ins-chip-role">${String(pathDisplay || pathVal).toUpperCase()}</span>`)
         : "";
     const insAffEid = window.getUnlockedAffinitiveEidolon ? window.getUnlockedAffinitiveEidolon(char) : null;
-    const insAffHtml = insAffEid ? `<span class="ins-affinitive-pill" title="Affinitive Eidolon: ${String(insAffEid.name || "").replace(/"/g, "&quot;")}">✦ Affinitive</span>` : "";
+    const insAffHtml = insAffEid ? `<span class="ins-affinitive-pill" title="Affinitive Eidolon: ${escapeHtml(insAffEid.name || "")}">✦ Affinitive</span>` : "";
     const insMetaEl = document.getElementById("ins-meta");
     if (insMetaEl) {
         insMetaEl.classList.add("ins-meta-chips");
-        insMetaEl.innerHTML = `<span class="ins-meta-chip ins-chip-rank">${char.rank_str || "C0"}</span>${insAffHtml}${elemChipHtml}${roleChipHtml}<span class="ins-meta-chip ins-chip-level">${isEn ? "Lv." : "Nv."} ${char.level}</span>`;
+        insMetaEl.innerHTML = `<span class="ins-meta-chip ins-chip-rank">${escapeHtml(char.rank_str || "C0")}</span>${insAffHtml}${elemChipHtml}${roleChipHtml}<span class="ins-meta-chip ins-chip-level">${isEn ? "Lv." : "Nv."} ${char.level}</span>`;
     }
     
     // Configura e limpa o card do Otimizador IA
@@ -2065,7 +2055,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
         } catch (optErr) {
             console.error("Erro ao rodar otimizador IA:", optErr);
             aiLoading.style.display = "none";
-            aiSuggestions.innerHTML = `<li>Erro ao contactar API: ${optErr.message}</li>`;
+            aiSuggestions.innerHTML = `<li>Erro ao contactar API: ${escapeHtml(optErr.message)}</li>`;
             aiSuggestions.style.display = "block";
         } finally {
             btnOptimize.disabled = false;
@@ -2119,8 +2109,8 @@ async function inspectCharacter(gameId, char, opts = {}) {
                     </div>
                     <div style="display: flex; flex-direction: column; gap: 4px; padding-left: 4px;">
                         <div>• <strong>XP necessária:</strong> ${mData.xp_needed.toLocaleString()} (~${mData.xp_books_purple} livros roxos)</div>
-                        <div>• <strong>${mData.currency_name}:</strong> ${mData.currency_needed.toLocaleString()}</div>
-                        ${mData.boss_items_needed > 0 ? `<div>• <strong>${mData.boss_item_name}:</strong> ${mData.boss_items_needed} unidades</div>` : ''}
+                        <div>• <strong>${escapeHtml(mData.currency_name)}:</strong> ${mData.currency_needed.toLocaleString()}</div>
+                        ${mData.boss_items_needed > 0 ? `<div>• <strong>${escapeHtml(mData.boss_item_name)}:</strong> ${mData.boss_items_needed} unidades</div>` : ''}
                     </div>
                 `;
             } else {
@@ -2128,7 +2118,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
             }
         } catch (err) {
             ascResults.style.display = "block";
-            ascResults.innerHTML = `<span style="color: var(--color-danger);">Erro: ${err.message}</span>`;
+            ascResults.innerHTML = `<span style="color: var(--color-danger);">Erro: ${escapeHtml(err.message)}</span>`;
         }
         btnCalculateAsc.disabled = false;
         btnCalculateAsc.innerText = isEn ? "Calculate" : "Calcular";
@@ -2275,7 +2265,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
         const unlockedExList = charExRanks.filter(er => er && er.is_unlocked);
         const insMetaEl = document.getElementById("ins-meta");
         if (insMetaEl && unlockedExList.length > 0 && !insMetaEl.querySelector(".ins-affinitive-pill")) {
-            const firstAffName = String(unlockedExList[0].name || "Affinitive Eidolon").replace(/"/g, "&quot;");
+            const firstAffName = escapeHtml(unlockedExList[0].name || "Affinitive Eidolon");
             const firstSpaceIdx = insMetaEl.innerHTML.indexOf(" • ");
             if (firstSpaceIdx !== -1) {
                 insMetaEl.innerHTML = insMetaEl.innerHTML.slice(0, firstSpaceIdx)
@@ -2318,7 +2308,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                     iconSrc = gameId === 'zzz' ? `/assets/mindscapes/zzz/m${posNum}.png` : defaultElemIcon;
                 }
                 const rankFallbackIcon = gameId === 'zzz' ? `/assets/mindscapes/zzz/m${posNum}.png` : defaultElemIcon;
-                const iconHtml = `<img src="${iconSrc}" class="rank-icon-img" alt="${rkName}" width="36" height="36" loading="lazy" decoding="async" onerror="if(!this.dataset.retried && !this.src.includes('/assets/elements/') && !this.src.includes('/assets/mindscapes/')){this.dataset.retried='1'; const orig=this.src; setTimeout(()=>{ this.src = orig + (orig.includes('?') ? '&retry=1' : '?retry=1'); }, 400);} else { this.onerror=null; this.src='${rankFallbackIcon}'; }">`;
+                const iconHtml = `<img src="${escapeHtml(iconSrc)}" class="rank-icon-img" alt="${escapeHtml(rkName)}" width="36" height="36" loading="lazy" decoding="async" onerror="if(!this.dataset.retried && !this.src.includes('/assets/elements/') && !this.src.includes('/assets/mindscapes/')){this.dataset.retried='1'; const orig=this.src; setTimeout(()=>{ this.src = orig + (orig.includes('?') ? '&retry=1' : '?retry=1'); }, 400);} else { this.onerror=null; this.src='${rankFallbackIcon}'; }">`;
 
                 nodeCard.innerHTML = `
                     <div class="rank-icon-frame">
@@ -2326,7 +2316,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                     </div>
                     <div class="rank-node-details">
                         <span class="rank-node-pos">${rankPrefix}${posNum}</span>
-                        <span class="rank-node-name" title="${rkName}">${rkName}</span>
+                        <span class="rank-node-name" title="${escapeHtml(rkName)}">${escapeHtml(rkName)}</span>
                         <span class="rank-status-pill ${isUnlocked ? 'rank-status-pill--active' : 'rank-status-pill--locked'}">
                             ${isUnlocked ? `<i class="fa-solid fa-circle-check"></i> ${isEn ? "Active" : "Ativo"}` : `<i class="fa-solid fa-lock"></i> ${isEn ? "Locked" : "Bloqueado"}`}
                         </span>
@@ -2356,7 +2346,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                     affCard.setAttribute('data-tooltip-desc', cleanDesc || (isEn ? 'No additional details provided.' : 'Nenhum detalhe adicional informado.'));
                     affCard.title = cleanDesc ? `Affinitive Eidolon • ${erName} (${statusText})\n\n${cleanDesc}` : `Affinitive Eidolon • ${erName} (${statusText})`;
 
-                    const iconHtml = `<img src="${iconSrc}" class="rank-icon-img" alt="${erName}" width="40" height="40" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultElemIcon}';">`;
+                    const iconHtml = `<img src="${escapeHtml(iconSrc)}" class="rank-icon-img" alt="${escapeHtml(erName)}" width="40" height="40" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultElemIcon}';">`;
                     affCard.innerHTML = `
                         <div class="rank-icon-frame rank-icon-frame--affinitive">
                             ${iconHtml}
@@ -2365,11 +2355,11 @@ async function inspectCharacter(gameId, char, opts = {}) {
                             <div class="rank-affinitive-header-row">
                                 <span class="rank-node-pos rank-node-pos--affinitive">✦ AFFINITIVE EIDOLON</span>
                                 <span class="rank-status-pill ${isUnlocked ? 'rank-status-pill--affinitive-active' : 'rank-status-pill--locked'}">
-                                    ${isUnlocked ? `<i class="fa-solid fa-circle-check"></i> ${statusText}` : `<i class="fa-solid fa-lock"></i> ${statusText}`}
+                                    ${isUnlocked ? `<i class="fa-solid fa-circle-check"></i> ${escapeHtml(statusText)}` : `<i class="fa-solid fa-lock"></i> ${escapeHtml(statusText)}`}
                                 </span>
                             </div>
-                            <span class="rank-node-name rank-node-name--affinitive" title="${erName}">${erName}</span>
-                            ${cleanDesc ? `<span class="rank-affinitive-desc-preview">${cleanDesc}</span>` : ''}
+                            <span class="rank-node-name rank-node-name--affinitive" title="${escapeHtml(erName)}">${escapeHtml(erName)}</span>
+                            ${cleanDesc ? `<span class="rank-affinitive-desc-preview">${escapeHtml(cleanDesc)}</span>` : ''}
                         </div>
                     `;
                     ranksGridEl.appendChild(affCard);
@@ -2456,7 +2446,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                     }
 
                     const iconHtml = skIconSrc
-                        ? `<img src="${skIconSrc}" class="skill-icon-img" alt="${sk.name}" width="32" height="32" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><i class="fa-solid fa-wand-magic-sparkles" style="display:none; color: #c084fc; font-size: 16px;"></i>`
+                        ? `<img src="${escapeHtml(skIconSrc)}" class="skill-icon-img" alt="${escapeHtml(sk.name)}" width="32" height="32" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><i class="fa-solid fa-wand-magic-sparkles" style="display:none; color: #c084fc; font-size: 16px;"></i>`
                         : `<i class="fa-solid fa-wand-magic-sparkles" style="color: #c084fc; font-size: 16px;"></i>`;
 
                     skCard.innerHTML = `
@@ -2465,8 +2455,8 @@ async function inspectCharacter(gameId, char, opts = {}) {
                         </div>
                         <div class="skill-info">
                             <div class="skill-header-row">
-                                <span class="skill-name" title="${sk.name}">${sk.name}</span>
-                                <span class="skill-type-tag">${skType}</span>
+                                <span class="skill-name" title="${escapeHtml(sk.name)}">${escapeHtml(sk.name)}</span>
+                                <span class="skill-type-tag">${escapeHtml(skType)}</span>
                             </div>
                             <div class="skill-level-row">
                                 <span class="skill-level-badge ${isBoosted ? 'skill-level--boosted' : ''}">
@@ -2741,7 +2731,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                         <div style="display: flex; align-items: flex-start; gap: 6px; color: ${color}; font-size: 11px; margin-bottom: 4px;">
                             <span style="font-size: 11px; margin-top: 1px;">${icon}</span>
                             <div>
-                                <strong style="color: var(--text-primary); font-size: 11px;">${item.stat}:</strong> ${item.message}
+                                <strong style="color: var(--text-primary); font-size: 11px;">${escapeHtml(item.stat)}:</strong> ${escapeHtml(item.message)}
                             </div>
                         </div>
                     `;
@@ -2764,25 +2754,25 @@ async function inspectCharacter(gameId, char, opts = {}) {
                     
                     const tuningHtml = b.speed_tuning_tip ? `
                         <div style="font-size: 11px; color: #cbd5e1; background: #0D0E11; border: 1px solid #2B303B; border-left: 2px solid var(--char-element-accent, var(--game-accent, #38D6FF)); padding: 6px 8px; border-radius: 0; margin-top: 6px; line-height: 1.4;">
-                            <i class="fa-solid fa-lightbulb" style="color: #F5B82E; margin-right: 4px;"></i><strong>${isEn ? "Tactical Sync:" : "Sincronia Tática:"}</strong> ${b.speed_tuning_tip}
+                            <i class="fa-solid fa-lightbulb" style="color: #F5B82E; margin-right: 4px;"></i><strong>${isEn ? "Tactical Sync:" : "Sincronia Tática:"}</strong> ${escapeHtml(b.speed_tuning_tip)}
                         </div>
                     ` : "";
 
                     return `
                         <div class="bp-rpg-card" style="padding: 10px 12px; background: #1B1E24; border-radius: 0; border: 1px solid #2B303B; border-left: 3px solid ${barColor}; font-variant-numeric: tabular-nums;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                <span style="font-weight: 700; color: #F2F4F8; font-size: 12px;">${b.stat}</span>
+                                <span style="font-weight: 700; color: #F2F4F8; font-size: 12px;">${escapeHtml(b.stat)}</span>
                                 <span style="font-size: 12.5px; font-weight: 800; color: ${barColor}; font-variant-numeric: tabular-nums;">${b.current}</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: ${statusColor}; margin-bottom: 6px;">
                                 <span>${statusIcon}</span>
-                                <span>${b.status}</span>
+                                <span>${escapeHtml(b.status)}</span>
                             </div>
                             <div style="width: 100%; height: 6px; background: #0D0E11; border: 1px solid #2B303B; border-radius: 0; overflow: hidden; margin-bottom: 6px;">
                                 <div class="rpg-anim-bar" style="width: 100%; height: 100%; background: ${barColor}; transform-origin: left center; transform: scaleX(${(barWidth / 100).toFixed(4)}); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);"></div>
                             </div>
                             <div style="font-size: 11px; color: #9BA1AE; display: flex; justify-content: space-between;">
-                                <span><i class="fa-solid fa-bullseye" style="margin-right: 4px; color: #F5B82E;"></i>${b.next_goal}</span>
+                                <span><i class="fa-solid fa-bullseye" style="margin-right: 4px; color: #F5B82E;"></i>${escapeHtml(b.next_goal)}</span>
                             </div>
                             ${tuningHtml}
                         </div>
@@ -2826,7 +2816,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                 </div>
             </div>
             <div class="overall-badge ${gradeClass}">
-                ${badgeContent}
+                ${escapeHtml(badgeContent)}
             </div>
         `;
         piecesList.appendChild(banner);
@@ -2855,7 +2845,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                 
                 const iconHtml = `
                     <div style="width: 38px; height: 38px; border-radius: 0; background: #0D0E11; border: 1px solid #2B303B; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; overflow: hidden; position: relative;">
-                        <img class="relic-piece-icon" src="${rawIcon}" width="38" height="38" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" style="width: 100%; height: 100%; object-fit: cover;" alt="${piece.slot || ''}">
+                        <img class="relic-piece-icon" src="${escapeHtml(rawIcon)}" width="38" height="38" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" style="width: 100%; height: 100%; object-fit: cover;" alt="${escapeHtml(piece.slot || '')}">
                         <div style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 16px;">${slotIconHtml}</div>
                     </div>
                 `;
@@ -2878,14 +2868,14 @@ async function inspectCharacter(gameId, char, opts = {}) {
                         const procTier = Math.min(5, procs);
                         const procTitle = `+${procs} proc${procs > 1 ? "s" : ""}${item.exact === false ? (isEn ? " (estimated)" : " (estimado)") : ""}`;
                         const procBadge = procs >= 1
-                            ? `<span class="sub-proc-badge sub-proc-${procTier}" title="${procTitle}">+${procs}</span>`
+                            ? `<span class="sub-proc-badge sub-proc-${procTier}" title="${escapeHtml(procTitle)}">+${procs}</span>`
                             : "";
                         subsHtml += `
                             <div class="sub-item">
-                                <span class="sub-label">${cleanName}</span>
+                                <span class="sub-label">${escapeHtml(cleanName)}</span>
                                 <span class="sub-val-group">
                                     ${procBadge}
-                                    <span class="sub-value">${val}</span>
+                                    <span class="sub-value">${escapeHtml(val)}</span>
                                 </span>
                             </div>
                         `;
@@ -2915,14 +2905,14 @@ async function inspectCharacter(gameId, char, opts = {}) {
                             if (value) {
                                 subsHtml += `
                                     <div class="sub-item">
-                                        <span class="sub-label">${name}</span>
-                                        <span class="sub-value">${value}</span>
+                                        <span class="sub-label">${escapeHtml(name)}</span>
+                                        <span class="sub-value">${escapeHtml(value)}</span>
                                     </div>
                                 `;
                             } else {
                                 subsHtml += `
                                     <div class="sub-item">
-                                        <span class="sub-label">${name}</span>
+                                        <span class="sub-label">${escapeHtml(name)}</span>
                                     </div>
                                 `;
                             }
@@ -2938,7 +2928,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                 row.setAttribute("data-relic-grade", String(pGrade || "na").toLowerCase());
                 let gradeHtml = "";
                 if (pGrade && pGrade !== "N/A") {
-                    gradeHtml = `<span class="badge-relic badge-relic-${pGrade.toLowerCase()}">${pGrade}</span><span style="font-size: 10px; color: var(--text-secondary); margin-left: 6px; font-weight: 500;">Score: ${pScore}</span>`;
+                    gradeHtml = `<span class="badge-relic badge-relic-${pGrade.toLowerCase()}">${escapeHtml(pGrade)}</span><span style="font-size: 10px; color: var(--text-secondary); margin-left: 6px; font-weight: 500;">Score: ${pScore}</span>`;
                 }
                 
                 const cleanMain = sanitizeStatName(piece.main);
@@ -2947,14 +2937,14 @@ async function inspectCharacter(gameId, char, opts = {}) {
                     <div class="relic-piece-details" style="flex: 1;">
                         <div class="relic-piece-title" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 4px;">
                             <div>
-                                <span class="piece-slot" style="font-weight: 600; color: var(--text-muted); margin-right: 4px;">[${piece.slot}]</span>
-                                <span class="piece-name" style="font-weight: 500;">${piece.name}</span>
+                                <span class="piece-slot" style="font-weight: 600; color: var(--text-muted); margin-right: 4px;">[${escapeHtml(piece.slot)}]</span>
+                                <span class="piece-name" style="font-weight: 500;">${escapeHtml(piece.name)}</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 4px;">
                                 ${gradeHtml}
                             </div>
                         </div>
-                        <div class="piece-main" style="font-size: 11px; color: var(--text-secondary); margin-bottom: 6px;">${isEn ? "Main:" : "Principal:"} <span class="main-stat-pill">${cleanMain}</span></div>
+                        <div class="piece-main" style="font-size: 11px; color: var(--text-secondary); margin-bottom: 6px;">${isEn ? "Main:" : "Principal:"} <span class="main-stat-pill">${escapeHtml(cleanMain)}</span></div>
                         <div class="piece-subs">${subsHtml}</div>
                     </div>
                 `;
@@ -3043,7 +3033,6 @@ window.addEventListener("app:languageChanged", () => {
 // Exposição explícita para compatibilidade com handlers inline HTML e outros módulos
 if (typeof btnCloseInspector !== 'undefined') window.btnCloseInspector = btnCloseInspector;
 if (typeof cleanHoyoverseText !== 'undefined') window.cleanHoyoverseText = cleanHoyoverseText;
-if (typeof escapeHtml !== 'undefined') window.escapeHtml = escapeHtml;
 if (typeof hoyoTooltipInitialized !== 'undefined') window.hoyoTooltipInitialized = hoyoTooltipInitialized;
 if (typeof inspectCharacter !== 'undefined') window.inspectCharacter = inspectCharacter;
 if (typeof navigateInspectorChar !== 'undefined') window.navigateInspectorChar = navigateInspectorChar;

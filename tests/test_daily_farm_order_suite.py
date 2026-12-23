@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 import server
 import database
+from services import roster_service
 from build_calculator import generate_daily_farm_order, get_daily_farm_recommendations
 from static_data_manager import static_data_manager
 
@@ -186,6 +187,16 @@ class TestDailyFarmOrderSuite(unittest.TestCase):
                 self.assertIn("grade", first_c)
 
     def test_rest_api_farming_today_selected_chars_filtering(self):
+        roster = [
+            {"name": "Furina", "level": 80, "rarity": 5, "element": "Hydro", "weapon_type": "Sword", "skills": []},
+            {"name": "Nahida", "level": 70, "rarity": 5, "element": "Dendro", "weapon_type": "Catalyst", "skills": []},
+        ]
+        roster_service._ROSTER_CACHE.clear()
+        self.addCleanup(roster_service._ROSTER_CACHE.clear)
+        stub = patch("database.get_roster_data", return_value=roster)
+        stub.start()
+        self.addCleanup(stub.stop)
+
         # 1. Test com __none__
         res_none = self.client.get("/api/farming/today/genshin?selected_chars=__none__")
         self.assertEqual(res_none.status_code, 200)

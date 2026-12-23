@@ -18,14 +18,6 @@ function _egaEn() {
     return Boolean(window.isEn);
 }
 
-function _egaEsc(str) {
-    return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-}
-
 function _egaFallbackIcon(gameId) {
     return `/assets/${gameId || "hsr"}_icon.png`;
 }
@@ -189,7 +181,7 @@ window.loadEndgameAnalytics = async function(gameId, opts = {}) {
             <div class="endgame-empty-state">
                 <i class="fa-solid fa-triangle-exclamation" style="color: #f87171;"></i>
                 <p>${en ? "Failed to load endgame analytics." : "Falha ao carregar analytics de endgame."}</p>
-                <span>${_egaEsc(err?.message || "")}</span>
+                <span>${escapeHtml(err?.message || "")}</span>
             </div>
         `;
     }
@@ -252,9 +244,9 @@ function _buildCycleEvolutionSvg(timeline, metric, en) {
     const dotsSvg = pts.map((p, i) => {
         const cx = xAt(i).toFixed(1);
         const cy = yAt(Number(p[metric])).toFixed(1);
-        const xLbl = _egaEsc(String(p.schedule_id || p.season_name || `#${i + 1}`).slice(0, 10));
+        const xLbl = escapeHtml(String(p.schedule_id || p.season_name || `#${i + 1}`).slice(0, 10));
         const valStr = metric === "score" ? Number(p[metric]).toLocaleString("pt-BR") : String(p[metric]);
-        const tipPayload = _egaEsc(JSON.stringify({
+        const tipPayload = escapeHtml(JSON.stringify({
             title: `${_egaModeLabel(p.mode_id, en)} · ${p.season_name || p.schedule_id}`,
             date: String(p.start_time || p.synced_at || "").slice(0, 10),
             val: `${valStr} ${metric === "cycles" ? (en ? "cycles" : "ciclos") : metric === "av" ? "AV" : metric === "stars" ? "★" : "pts"}`,
@@ -322,7 +314,7 @@ function renderEndgameAnalytics(gameId, data, target) {
 
     const modePillsHtml = _egaGameModes(gameId).map(mid => `
         <button type="button" class="ega-filter-chip ${st.modeId === mid ? "active" : ""}" data-ega-mode="${mid}">
-            ${_egaEsc(_egaModeLabel(mid, en))}
+            ${escapeHtml(_egaModeLabel(mid, en))}
         </button>
     `).join("");
 
@@ -353,20 +345,20 @@ function renderEndgameAnalytics(gameId, data, target) {
                 ? `${m.avg_cycles} ${en ? "cyc" : "ciclos"}`
                 : (m.avg_score !== null && m.avg_score !== undefined ? `${Math.round(m.avg_score).toLocaleString("pt-BR")} pts` : (m.avg_av ? `${m.avg_av} AV` : "—"));
             return `
-                <button type="button" class="ega-mvp-card" data-inspect-char="${_egaEsc(m.name)}">
+                <button type="button" class="ega-mvp-card" data-inspect-char="${escapeHtml(m.name)}">
                     <span class="ega-mvp-rank">#${idx + 1}</span>
-                    <img class="ega-mvp-avatar" src="${avatar}" alt="${_egaEsc(cName)}" width="44" height="44" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';" />
+                    <img class="ega-mvp-avatar" src="${escapeHtml(avatar)}" alt="${escapeHtml(cName)}" width="44" height="44" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';" />
                     <div class="ega-mvp-body">
                         <div class="ega-mvp-top">
-                            <span class="ega-mvp-name">${_egaEsc(cName)}</span>
-                            <span class="ega-rv-badge ${_egaGradeClass(m.rv_grade)}">${_egaEsc(m.rv_grade || "N/A")}</span>
+                            <span class="ega-mvp-name">${escapeHtml(cName)}</span>
+                            <span class="ega-rv-badge ${_egaGradeClass(m.rv_grade)}">${escapeHtml(m.rv_grade || "N/A")}</span>
                         </div>
                         <div class="ega-usage-track">
                             <div class="ega-usage-fill" style="transform: scaleX(${Math.min(1, (Number(m.usage_rate_pct) || 0) / 100).toFixed(3)})"></div>
                         </div>
                         <div class="ega-mvp-meta">
                             <span>${m.usage_rate_pct}% (${m.appearances}×)</span>
-                            <span>${_egaEsc(perf)}</span>
+                            <span>${escapeHtml(perf)}</span>
                         </div>
                     </div>
                 </button>
@@ -379,7 +371,7 @@ function renderEndgameAnalytics(gameId, data, target) {
             const members = (core.members || []).map(cm => {
                 const av = _egaProxy(cm.icon_url, 64) || fb;
                 const nm = typeof window.formatCharacterName === "function" ? window.formatCharacterName(cm.name) : cm.name;
-                return `<span class="ega-core-member" title="${_egaEsc(nm)}"><img src="${av}" alt="${_egaEsc(nm)}" width="30" height="30" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';" /></span>`;
+                return `<span class="ega-core-member" title="${escapeHtml(nm)}"><img src="${escapeHtml(av)}" alt="${escapeHtml(nm)}" width="30" height="30" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';" /></span>`;
             }).join("");
             const names = (core.members || []).map(cm => typeof window.formatCharacterName === "function" ? window.formatCharacterName(cm.name) : cm.name).join(" + ");
             const perf = core.avg_cycles !== null && core.avg_cycles !== undefined
@@ -387,10 +379,10 @@ function renderEndgameAnalytics(gameId, data, target) {
                 : (core.avg_score !== null && core.avg_score !== undefined ? `${Math.round(core.avg_score).toLocaleString("pt-BR")} pts` : "—");
             return `
                 <div class="ega-core-card">
-                    <div class="ega-core-avatars">${members}</div>
+                    <div class="ega-core-avatars">${escapeHtml(members)}</div>
                     <div class="ega-core-info">
-                        <span class="ega-core-names">${_egaEsc(names)}</span>
-                        <span class="ega-core-meta">${core.size}-core · ${core.appearances}× · ${_egaEsc(perf)}</span>
+                        <span class="ega-core-names">${escapeHtml(names)}</span>
+                        <span class="ega-core-meta">${core.size}-core · ${core.appearances}× · ${escapeHtml(perf)}</span>
                     </div>
                 </div>
             `;
@@ -402,13 +394,13 @@ function renderEndgameAnalytics(gameId, data, target) {
             const av = _egaProxy(b.icon_url, 64) || fb;
             const nm = typeof window.formatCharacterName === "function" ? window.formatCharacterName(b.name) : b.name;
             return `
-                <button type="button" class="ega-bench-row" data-inspect-char="${_egaEsc(b.name)}">
-                    <img src="${av}" alt="${_egaEsc(nm)}" width="34" height="34" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';" />
+                <button type="button" class="ega-bench-row" data-inspect-char="${escapeHtml(b.name)}">
+                    <img src="${escapeHtml(av)}" alt="${escapeHtml(nm)}" width="34" height="34" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';" />
                     <div class="ega-bench-info">
-                        <span class="ega-bench-name">${_egaEsc(nm)} ${b.rank_str ? `<small>${_egaEsc(b.rank_str)}</small>` : ""}</span>
-                        <span class="ega-bench-reason">${_egaEsc(b.reason || "")}</span>
+                        <span class="ega-bench-name">${escapeHtml(nm)} ${b.rank_str ? `<small>${escapeHtml(b.rank_str)}</small>` : ""}</span>
+                        <span class="ega-bench-reason">${escapeHtml(b.reason || "")}</span>
                     </div>
-                    <span class="ega-rv-badge ${_egaGradeClass(b.rv_grade)}">${_egaEsc(b.rv_grade)}</span>
+                    <span class="ega-rv-badge ${_egaGradeClass(b.rv_grade)}">${escapeHtml(b.rv_grade)}</span>
                 </button>
             `;
         }).join("")
@@ -424,13 +416,13 @@ function renderEndgameAnalytics(gameId, data, target) {
                 <div class="ega-boss-card">
                     <span class="ega-boss-thumb">
                         ${bIcon
-                            ? `<img src="${bIcon}" alt="${_egaEsc(boss.name)}" width="34" height="34" loading="lazy" decoding="async" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid fa-skull" style="display:none;"></i>`
+                            ? `<img src="${escapeHtml(bIcon)}" alt="${escapeHtml(boss.name)}" width="34" height="34" loading="lazy" decoding="async" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid fa-skull" style="display:none;"></i>`
                             : `<i class="fa-solid fa-skull"></i>`
                         }
                     </span>
                     <div class="ega-boss-info">
-                        <span class="ega-boss-title">${_egaEsc(boss.name)}</span>
-                        <span class="ega-boss-sub">${boss.appearances}× · ${_egaEsc(perf)}</span>
+                        <span class="ega-boss-title">${escapeHtml(boss.name)}</span>
+                        <span class="ega-boss-sub">${boss.appearances}× · ${escapeHtml(perf)}</span>
                     </div>
                 </div>
             `;
@@ -463,7 +455,7 @@ function renderEndgameAnalytics(gameId, data, target) {
                 </div>
                 <div class="ega-kpi-card">
                     <span class="ega-kpi-lbl">${en ? "Avg Build RV" : "RV Médio"}</span>
-                    <strong class="ega-kpi-val">${summary.avg_rv_grade && summary.avg_rv_grade !== "N/A" ? `${summary.avg_rv_grade} · ${Number(summary.avg_rv_score || 0).toFixed(0)}%` : "—"}</strong>
+                    <strong class="ega-kpi-val">${summary.avg_rv_grade && summary.avg_rv_grade !== "N/A" ? `${escapeHtml(summary.avg_rv_grade)} · ${Number(summary.avg_rv_score || 0).toFixed(0)}%` : "—"}</strong>
                 </div>
             </div>
 
@@ -537,9 +529,9 @@ function renderEndgameAnalytics(gameId, data, target) {
             try {
                 const info = JSON.parse(dot.getAttribute("data-tip") || "{}");
                 _egaShowTip(evt, `
-                    <div class="eg-tip-title">${_egaEsc(info.title)}</div>
-                    <div class="eg-tip-row"><span>${_egaEsc(info.date)}</span><strong>${_egaEsc(info.val)}</strong></div>
-                    ${info.cost ? `<div class="eg-tip-sub">${_egaEsc(info.cost)}</div>` : ""}
+                    <div class="eg-tip-title">${escapeHtml(info.title)}</div>
+                    <div class="eg-tip-row"><span>${escapeHtml(info.date)}</span><strong>${escapeHtml(info.val)}</strong></div>
+                    ${info.cost ? `<div class="eg-tip-sub">${escapeHtml(info.cost)}</div>` : ""}
                 `);
             } catch (_) {}
         });

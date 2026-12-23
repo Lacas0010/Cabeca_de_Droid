@@ -34,7 +34,7 @@ function setupSyncControls() {
             setTimeout(() => {
                 syncAllBtn.disabled = false;
                 const label = window.t ? window.t("hud_btn_sync_short", "Sincronizar") : "Sincronizar";
-                syncAllBtn.innerHTML = `<i class="fa-solid fa-rotate"></i> <span class="btn-text" data-i18n="hud_btn_sync_short">${label}</span>`;
+                syncAllBtn.innerHTML = `<i class="fa-solid fa-rotate"></i> <span class="btn-text" data-i18n="hud_btn_sync_short">${escapeHtml(label)}</span>`;
                 if (typeof syncAllBtn.done === "function") syncAllBtn.done();
             }, 8000);
         });
@@ -142,15 +142,6 @@ function startPollingStatus(gameId) {
 // ==========================================================================
 let _lastDailyNotesPayload = null;
 
-function _escapeDnHtml(str) {
-    return String(str == null ? "" : str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
-
 function _parseNotesSeconds(notes) {
     if (!notes) return 0;
     const direct = Number(notes.recovery_seconds ?? notes.extra_info?.recovery_seconds);
@@ -233,12 +224,12 @@ function _formatKNumber(num) {
 }
 
 function _buildDnPill({ icon, label, value, tone = "neutral", tooltip = "" }) {
-    const safeTip = _escapeDnHtml(tooltip || `${label}: ${value}`);
+    const safeTip = escapeHtml(tooltip || `${label}: ${value}`);
     return `
         <span class="dn-pill dn-${tone}" title="${safeTip}">
             <i class="fa-solid ${icon} dn-pill-icon" aria-hidden="true"></i>
-            <span class="dn-pill-label">${_escapeDnHtml(label)}</span>
-            <strong class="dn-pill-val">${_escapeDnHtml(value)}</strong>
+            <span class="dn-pill-label">${escapeHtml(label)}</span>
+            <strong class="dn-pill-val">${escapeHtml(value)}</strong>
         </span>
     `;
 }
@@ -625,7 +616,7 @@ function updateEnergyCircle(gameId, current, max, remainText, fullAtText = "") {
     
     valEl.innerText = `${current}/${max}`;
     if (fullAtText) {
-        timeEl.innerHTML = `<span class="energy-time-main">${_escapeDnHtml(remainText)}</span><span class="energy-full-at"><i class="fa-regular fa-clock" aria-hidden="true"></i> ${_escapeDnHtml(fullAtText)}</span>`;
+        timeEl.innerHTML = `<span class="energy-time-main">${escapeHtml(remainText)}</span><span class="energy-full-at"><i class="fa-regular fa-clock" aria-hidden="true"></i> ${escapeHtml(fullAtText)}</span>`;
     } else {
         timeEl.textContent = remainText;
     }
@@ -675,7 +666,7 @@ function setupCheckinSystem() {
                             msg = msg.replace("Erro no check-in:", "Check-in error:");
                         }
                     }
-                    return `<li style="margin-bottom: 4px;">[${time}] <strong>${gameName}</strong>: <span style="color: ${statusColor}">${msg}</span></li>`;
+                    return `<li style="margin-bottom: 4px;">[${escapeHtml(time)}] <strong>${escapeHtml(gameName)}</strong>: <span style="color: ${statusColor}">${escapeHtml(msg)}</span></li>`;
                 }).join('');
             }
         } catch(e) {
@@ -826,7 +817,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     html += `
                         <div style="padding: 10px 14px; border-radius: 8px; background: ${wOk ? 'rgba(56,189,248,0.12)' : 'rgba(239,68,68,0.12)'}; border: 1px solid ${wOk ? '#38bdf8' : '#ef4444'}; color: ${wOk ? '#38bdf8' : '#f87171'}; display: flex; align-items: center; gap: 10px;">
                             <i class="fa-brands fa-windows" style="font-size: 16px;"></i>
-                            <div><strong>Windows Toast:</strong> ${r.windows_toast.message}</div>
+                            <div><strong>Windows Toast:</strong> ${escapeHtml(r.windows_toast.message)}</div>
                         </div>
                     `;
                 }
@@ -836,7 +827,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     html += `
                         <div style="padding: 10px 14px; border-radius: 8px; background: ${dOk ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)'}; border: 1px solid ${dOk ? '#10b981' : '#ef4444'}; color: ${dOk ? '#4ade80' : '#f87171'}; display: flex; align-items: center; gap: 10px;">
                             <i class="fa-brands fa-discord" style="font-size: 16px;"></i>
-                            <div><strong>Discord:</strong> ${r.discord.message}</div>
+                            <div><strong>Discord:</strong> ${escapeHtml(r.discord.message)}</div>
                         </div>
                     `;
                 }
@@ -846,7 +837,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     html += `
                         <div style="padding: 10px 14px; border-radius: 8px; background: ${tOk ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)'}; border: 1px solid ${tOk ? '#10b981' : '#ef4444'}; color: ${tOk ? '#4ade80' : '#f87171'}; display: flex; align-items: center; gap: 10px;">
                             <i class="fa-brands fa-telegram" style="font-size: 16px;"></i>
-                            <div><strong>Telegram:</strong> ${r.telegram.message}</div>
+                            <div><strong>Telegram:</strong> ${escapeHtml(r.telegram.message)}</div>
                         </div>
                     `;
                 }
@@ -882,7 +873,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     gTag.style.background = s.genshin.offline_ready ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)";
                     gTag.style.color = s.genshin.offline_ready ? "#34d399" : "#fbbf24";
 
-        gDesc.innerHTML = `<strong>${s.genshin.characters}</strong> ${isEn ? "characters indexed" : "personagens indexados"}.<br><span style="color:#64748b; font-size:10px;">${isEn ? "Source:" : "Origem:"} ${s.genshin.manifest?.source || (isEn ? "Local Seed" : "Seed Local")}</span>`;
+        gDesc.innerHTML = `<strong>${s.genshin.characters}</strong> ${isEn ? "characters indexed" : "personagens indexados"}.<br><span style="color:#64748b; font-size:10px;">${isEn ? "Source:" : "Origem:"} ${escapeHtml(s.genshin.manifest?.source || (isEn ? "Local Seed" : "Seed Local"))}</span>`;
                 }
 
                 // HSR
@@ -893,7 +884,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     hTag.style.background = s.hsr.offline_ready ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)";
                     hTag.style.color = s.hsr.offline_ready ? "#34d399" : "#fbbf24";
 
-        hDesc.innerHTML = `<strong>${s.hsr.characters}</strong> ${isEn ? "characters indexed" : "personagens indexados"}.<br><span style="color:#64748b; font-size:10px;">${isEn ? "Source:" : "Origem:"} ${s.hsr.manifest?.source || (isEn ? "Local Seed" : "Seed Local")}</span>`;
+        hDesc.innerHTML = `<strong>${s.hsr.characters}</strong> ${isEn ? "characters indexed" : "personagens indexados"}.<br><span style="color:#64748b; font-size:10px;">${isEn ? "Source:" : "Origem:"} ${escapeHtml(s.hsr.manifest?.source || (isEn ? "Local Seed" : "Seed Local"))}</span>`;
                 }
 
                 // ZZZ
@@ -904,7 +895,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     zTag.style.background = s.zzz.offline_ready ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)";
                     zTag.style.color = s.zzz.offline_ready ? "#34d399" : "#fbbf24";
 
-        zDesc.innerHTML = `<strong>${s.zzz.characters}</strong> ${isEn ? "agents indexed" : "agentes indexados"}.<br><span style="color:#64748b; font-size:10px;">${isEn ? "Source:" : "Origem:"} ${s.zzz.manifest?.source || (isEn ? "Local Seed" : "Seed Local")}</span>`;
+        zDesc.innerHTML = `<strong>${s.zzz.characters}</strong> ${isEn ? "agents indexed" : "agentes indexados"}.<br><span style="color:#64748b; font-size:10px;">${isEn ? "Source:" : "Origem:"} ${escapeHtml(s.zzz.manifest?.source || (isEn ? "Local Seed" : "Seed Local"))}</span>`;
                 }
             }
         } catch (err) {
@@ -940,7 +931,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (staticSyncResult) staticSyncResult.innerHTML = `<div style="padding: 10px; border-radius: 6px; background: rgba(16,185,129,0.12); border: 1px solid #10b981; color: #34d399;"><strong><i class="fa-solid fa-check"></i> ${isEn ? "Sync completed successfully!" : "Sincronização concluída com sucesso!"}</strong><ul style="margin: 6px 0 0 16px; font-size: 11px;">`;
                     let html = staticSyncResult ? staticSyncResult.innerHTML : "";
                     for (const [gid, info] of Object.entries(data.results || {})) {
-                        html += `<li><strong>${gid.toUpperCase()}:</strong> ${info.character_count} ${isEn ? "characters updated via" : "personagens atualizados via"} ${info.source || 'Seed'} (${info.status})</li>`;
+                        html += `<li><strong>${gid.toUpperCase()}:</strong> ${info.character_count} ${isEn ? "characters updated via" : "personagens atualizados via"} ${escapeHtml(info.source || 'Seed')} (${escapeHtml(info.status)})</li>`;
                     }
                     html += `</ul></div>`;
                     if (staticSyncResult) staticSyncResult.innerHTML = html;
@@ -950,7 +941,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 } else {
                     if (staticProg) staticProg.style.display = "none";
 
-        if (staticSyncResult) staticSyncResult.innerHTML = `<div style="padding: 10px; border-radius: 6px; background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #f87171;">${isEn ? `Sync error: ${data.detail || "Unknown error"}` : `Erro na sincronização: ${data.detail || "Falha desconhecida"}`}</div>`;
+        if (staticSyncResult) staticSyncResult.innerHTML = `<div style="padding: 10px; border-radius: 6px; background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #f87171;">${isEn ? `Sync error: ${escapeHtml(data.detail || "Unknown error")}` : `Erro na sincronização: ${escapeHtml(data.detail || "Falha desconhecida")}`}</div>`;
                 }
             } catch (err) {
                 console.error("Erro ao sincronizar dados estáticos:", err);

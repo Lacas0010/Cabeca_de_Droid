@@ -87,7 +87,7 @@ function formatFarmingNote(noteStr) {
                     const row = document.createElement("div");
                     row.style.display = "flex";
                     row.style.justifyContent = "space-between";
-                    row.innerHTML = `<span>${k}:</span> <strong style="color:#f59e0b;">${v}%</strong>`;
+                    row.innerHTML = `<span>${escapeHtml(k)}:</span> <strong style="color:#f59e0b;">${v}%</strong>`;
                     distList.appendChild(row);
                 }
             } catch (err) {
@@ -198,14 +198,14 @@ function formatFarmingNote(noteStr) {
                     </div>
                     <div class="farm-calendar-meta">
                         <div class="farm-calendar-head">
-                            <span class="rpg-stamp is-accent"><span><i class="fa-solid fa-calendar-day"></i> ${formatFarmingDay(cal.days)}</span></span>
+                            <span class="rpg-stamp is-accent"><span><i class="fa-solid fa-calendar-day"></i> ${escapeHtml(formatFarmingDay(cal.days))}</span></span>
                             <span class="rpg-stamp is-muted"><span>${isEn ? "MAX LV." : "NV. MÁX"} ${maxLvl}</span></span>
                         </div>
                         <div class="farm-calendar-lines">
             `;
             if (cal.talents) html += `<div><strong>${isEn ? "Talents / Mats:" : "Livros / Mat.:"}</strong> ${cal.talents.join(", ")}</div>`;
             if (cal.weapons) html += `<div><strong>${isEn ? "Weapons / Asc.:" : "Armas / Elev.:"}</strong> ${cal.weapons.join(", ")}</div>`;
-            if (cal.note) html += `<div class="is-note"><strong>${isEn ? "Note:" : "Nota:"}</strong> ${formatFarmingNote(cal.note)}</div>`;
+            if (cal.note) html += `<div class="is-note"><strong>${isEn ? "Note:" : "Nota:"}</strong> ${escapeHtml(formatFarmingNote(cal.note))}</div>`;
             html += `</div></div></div>`;
 
             // PAINEL / TRAY DE SELEÇÃO VISUAL DE PERSONAGENS ALVO
@@ -241,9 +241,9 @@ function formatFarmingNote(noteStr) {
                     const cIcon = charIconMap[cName] || '';
                     html += `
                         <div class="farm-target-chip">
-                            ${cIcon ? `<img src="${cIcon}" width="20" height="20" loading="lazy" decoding="async" onerror="this.src='/assets/logo.png'">` : `<i class="fa-solid fa-user" style="font-size:11px; color:#38bdf8;"></i>`}
-                            <span>${typeof formatCharacterName === 'function' ? formatCharacterName(cName) : cName}</span>
-                            <sakuga-button variant="secondary" class="btn-remove-chip sk-xs" aria-label="${isEn ? 'Remove focus' : 'Remover foco'}" onclick="window.quickRemoveFarmTarget('${gameId}', '${cName}', '${targetContainerId}')">✕</sakuga-button>
+                            ${cIcon ? `<img src="${escapeHtml(cIcon)}" width="20" height="20" loading="lazy" decoding="async" onerror="this.src='/assets/logo.png'">` : `<i class="fa-solid fa-user" style="font-size:11px; color:#38bdf8;"></i>`}
+                            <span>${escapeHtml(typeof formatCharacterName === 'function' ? formatCharacterName(cName) : cName)}</span>
+                            <sakuga-button variant="secondary" class="btn-remove-chip sk-xs" aria-label="${isEn ? 'Remove focus' : 'Remover foco'}" onclick="window.quickRemoveFarmTarget('${gameId}', ${jsArg(cName)}, '${targetContainerId}')">✕</sakuga-button>
                         </div>
                     `;
                 });
@@ -325,15 +325,15 @@ function formatFarmingNote(noteStr) {
                     html += `
                         <article class="rpg-op-row farm-op-row ${pCls}">
                             <div class="farm-op-side">
-                                <span class="rpg-stamp ${pStampCls}"><span>${pLabel}</span></span>
-                                ${t.icon ? `<img src="${t.icon}" class="farm-op-avatar" width="48" height="48" loading="lazy" decoding="async" style="border-color: ${elemTheme.color};" alt="${t.name}">` : ''}
+                                <span class="rpg-stamp ${pStampCls}"><span>${escapeHtml(pLabel)}</span></span>
+                                ${t.icon ? `<img src="${escapeHtml(t.icon)}" class="farm-op-avatar" width="48" height="48" loading="lazy" decoding="async" style="border-color: ${elemTheme.color};" alt="${escapeHtml(t.name)}">` : ''}
                                 <span class="farm-op-energy" title="${isEn ? "Estimated energy cost" : "Custo estimado de energia"}">${energyIconHtml}<span>~${estEnergy}</span></span>
                             </div>
                             <div class="farm-op-main">
                                 <div class="farm-op-head">
                                     <div class="farm-op-title-group">
-                                        <strong>${t.name}</strong>
-                                        <span class="rpg-stamp is-muted" style="border-color: ${elemTheme.color}; color: ${elemTheme.color};"><span>${window.formatElementDisplayName ? window.formatElementDisplayName(t.element) : (t.element || (isEn ? "Element" : "Elemento"))}</span></span>
+                                        <strong>${escapeHtml(t.name)}</strong>
+                                        <span class="rpg-stamp is-muted" style="border-color: ${elemTheme.color}; color: ${elemTheme.color};"><span>${escapeHtml(window.formatElementDisplayName ? window.formatElementDisplayName(t.element) : (t.element || (isEn ? "Element" : "Elemento")))}</span></span>
                                         <span class="farm-op-lvl-bar">
                                             <span>${isEn ? "Lv." : "Nv."} ${t.level}/${t.max_level}</span>
                                             <span class="farm-op-track"><span style="width:${pct}%; background:${elemTheme.color};"></span></span>
@@ -341,9 +341,9 @@ function formatFarmingNote(noteStr) {
                                         </span>
                                     </div>
                                     <div class="farm-op-badges">
-                                        ${t.talent_priority ? `<span class="rpg-stamp is-accent"><span>${isEn ? "Prio:" : "Prio:"} ${t.talent_priority}</span></span>` : ''}
+                                        ${t.talent_priority ? `<span class="rpg-stamp is-accent"><span>${isEn ? "Prio:" : "Prio:"} ${escapeHtml(t.talent_priority)}</span></span>` : ''}
                                         <span class="rpg-stamp ${t.level < t.max_level ? 'is-red' : 'is-green'}"><span>${t.level < t.max_level ? (isEn ? `ASC ${t.level}/${t.max_level}` : `ASC ${t.level}/${t.max_level}`) : (isEn ? `LV.${t.max_level} OK` : `NV.${t.max_level} OK`)}</span></span>
-                                        <span class="rpg-stamp" style="border-color: ${gColor}; color: ${gColor};"><span>${t.grade} · ${t.score.toFixed(1)}%</span></span>
+                                        <span class="rpg-stamp" style="border-color: ${gColor}; color: ${gColor};"><span>${escapeHtml(t.grade)} · ${t.score.toFixed(1)}%</span></span>
                                     </div>
                                 </div>
                                 <div class="farm-op-details">
@@ -504,15 +504,15 @@ function formatFarmingNote(noteStr) {
 
                     const finalIcons = Object.assign({}, defaultIconsByGame[gameIdStr] || defaultIconsByGame.genshin, ic);
 
-                    const moraIcon = `<img src="${finalIcons.mora}" width="18" height="18" loading="lazy" decoding="async" style="width:18px; height:18px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=' ';">`;
-                    const xpIcon = `<img src="${finalIcons.xp}" width="18" height="18" loading="lazy" decoding="async" style="width:18px; height:18px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=' ';">`;
-                    const talentIcon = `<img src="${finalIcons.talent_book}" width="18" height="18" loading="lazy" decoding="async" style="width:18px; height:18px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=' ';">`;
-                    const bossIcon = `<img src="${finalIcons.boss}" width="18" height="18" loading="lazy" decoding="async" style="width:18px; height:18px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=' ';">`;
+                    const moraIcon = `<img src="${escapeHtml(finalIcons.mora)}" width="18" height="18" loading="lazy" decoding="async" style="width:18px; height:18px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=' ';">`;
+                    const xpIcon = `<img src="${escapeHtml(finalIcons.xp)}" width="18" height="18" loading="lazy" decoding="async" style="width:18px; height:18px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=' ';">`;
+                    const talentIcon = `<img src="${escapeHtml(finalIcons.talent_book)}" width="18" height="18" loading="lazy" decoding="async" style="width:18px; height:18px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=' ';">`;
+                    const bossIcon = `<img src="${escapeHtml(finalIcons.boss)}" width="18" height="18" loading="lazy" decoding="async" style="width:18px; height:18px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=' ';">`;
 
                     // Helper para renderizar ícone com fallback seguro
                     const makeMatIcon = (src, fallbackSrc, size = 18) => {
                         const effectiveSrc = src || fallbackSrc;
-                        return `<img src="${effectiveSrc}" width="${size}" height="${size}" loading="lazy" decoding="async" style="width:${size}px; height:${size}px; vertical-align:middle; margin-right:4px; object-fit:contain; border-radius:0;" onerror="this.onerror=null; this.src='${fallbackSrc}';">`;
+                        return `<img src="${escapeHtml(effectiveSrc)}" width="${size}" height="${size}" loading="lazy" decoding="async" style="width:${size}px; height:${size}px; vertical-align:middle; margin-right:4px; object-fit:contain; border-radius:0;" onerror="this.onerror=null; this.src='${fallbackSrc}';">`;
                     };
 
                     // 1. Ascensão de Personagem
@@ -531,9 +531,9 @@ function formatFarmingNote(noteStr) {
                                     </span>
                                 </div>
                                 <div style="color:#cbd5e1; line-height:1.6; font-size:12px; display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:6px;">
-                                    <div>${xpIcon} <strong>${terms.xp_book_name}:</strong> ${asc.xp_needed.toLocaleString()} EXP (~${asc.xp_books_purple} ${isEn ? "Purples" : "un. Roxos"})</div>
-                                    <div>${moraIcon} <strong>${terms.currency_name}:</strong> ${asc.currency_needed.toLocaleString()}</div>
-                                    ${asc.boss_items_needed > 0 ? `<div>${bIconHtml} <strong>${asc.boss_item_name || terms.boss_mat}:</strong> ${asc.boss_items_needed} ${isEn ? "pcs." : "un."}</div>` : ''}
+                                    <div>${xpIcon} <strong>${escapeHtml(terms.xp_book_name)}:</strong> ${asc.xp_needed.toLocaleString()} EXP (~${asc.xp_books_purple} ${isEn ? "Purples" : "un. Roxos"})</div>
+                                    <div>${moraIcon} <strong>${escapeHtml(terms.currency_name)}:</strong> ${asc.currency_needed.toLocaleString()}</div>
+                                    ${asc.boss_items_needed > 0 ? `<div>${bIconHtml} <strong>${escapeHtml(asc.boss_item_name || terms.boss_mat)}:</strong> ${asc.boss_items_needed} ${isEn ? "pcs." : "un."}</div>` : ''}
                                     ${asc.local_specialty ? `<div>${specIconHtml} <strong>${asc.local_specialty}:</strong> ${isEn ? "Local Specialty" : "Especialidade Local"}</div>` : ''}
                                 </div>
                             </div>
@@ -559,27 +559,27 @@ function formatFarmingNote(noteStr) {
                         `;
                         t.items_needed.talent_upgrade_details.forEach(td => {
                             let matsList = [];
-                            if (td.green_books > 0) matsList.push(`${makeMatIcon(td.green_book_icon, finalIcons.talent_book)} ${td.green_books}x ${td.green_book_name || terms.green_book}`);
-                            if (td.blue_books > 0) matsList.push(`${makeMatIcon(td.blue_book_icon, finalIcons.talent_book)} ${td.blue_books}x ${td.blue_book_name || terms.blue_book}`);
-                            if (td.purple_books > 0) matsList.push(`${makeMatIcon(td.purple_book_icon, finalIcons.talent_book)} ${td.purple_books}x ${td.purple_book_name || terms.purple_book}`);
-                            if (td.enemy_tier1 > 0) matsList.push(`${makeMatIcon(td.enemy_t1_icon, finalIcons.boss)} ${td.enemy_tier1}x ${td.enemy_t1_name || terms.enemy_t1 || 'Drop Inimigo (1★)'}`);
-                            if (td.enemy_tier2 > 0) matsList.push(`${makeMatIcon(td.enemy_t2_icon, finalIcons.boss)} ${td.enemy_tier2}x ${td.enemy_t2_name || terms.enemy_t2 || 'Drop Inimigo (2★)'}`);
-                            if (td.enemy_tier3 > 0) matsList.push(`${makeMatIcon(td.enemy_t3_icon, finalIcons.boss)} ${td.enemy_tier3}x ${td.enemy_t3_name || terms.enemy_t3 || 'Drop Inimigo (3★)'}`);
-                            if (td.weekly_boss_mats > 0) matsList.push(`${makeMatIcon(td.weekly_boss_mat_icon, finalIcons.weekly_boss)} ${td.weekly_boss_mats}x ${td.weekly_boss_mat_name || terms.weekly_boss_mat}`);
-                            if (td.crowns_needed > 0) matsList.push(`${makeMatIcon(td.crown_icon, finalIcons.crown)} ${td.crowns_needed}x ${td.crown_mat_name || terms.crown_mat}`);
+                            if (td.green_books > 0) matsList.push(`${makeMatIcon(td.green_book_icon, finalIcons.talent_book)} ${td.green_books}x ${escapeHtml(td.green_book_name || terms.green_book)}`);
+                            if (td.blue_books > 0) matsList.push(`${makeMatIcon(td.blue_book_icon, finalIcons.talent_book)} ${td.blue_books}x ${escapeHtml(td.blue_book_name || terms.blue_book)}`);
+                            if (td.purple_books > 0) matsList.push(`${makeMatIcon(td.purple_book_icon, finalIcons.talent_book)} ${td.purple_books}x ${escapeHtml(td.purple_book_name || terms.purple_book)}`);
+                            if (td.enemy_tier1 > 0) matsList.push(`${makeMatIcon(td.enemy_t1_icon, finalIcons.boss)} ${td.enemy_tier1}x ${escapeHtml(td.enemy_t1_name || terms.enemy_t1 || 'Drop Inimigo (1★)')}`);
+                            if (td.enemy_tier2 > 0) matsList.push(`${makeMatIcon(td.enemy_t2_icon, finalIcons.boss)} ${td.enemy_tier2}x ${escapeHtml(td.enemy_t2_name || terms.enemy_t2 || 'Drop Inimigo (2★)')}`);
+                            if (td.enemy_tier3 > 0) matsList.push(`${makeMatIcon(td.enemy_t3_icon, finalIcons.boss)} ${td.enemy_tier3}x ${escapeHtml(td.enemy_t3_name || terms.enemy_t3 || 'Drop Inimigo (3★)')}`);
+                            if (td.weekly_boss_mats > 0) matsList.push(`${makeMatIcon(td.weekly_boss_mat_icon, finalIcons.weekly_boss)} ${td.weekly_boss_mats}x ${escapeHtml(td.weekly_boss_mat_name || terms.weekly_boss_mat)}`);
+                            if (td.crowns_needed > 0) matsList.push(`${makeMatIcon(td.crown_icon, finalIcons.crown)} ${td.crowns_needed}x ${escapeHtml(td.crown_mat_name || terms.crown_mat)}`);
 
-                            const skillIconHtml = td.skill_icon ? `<img src="${td.skill_icon}" width="20" height="20" loading="lazy" decoding="async" style="width:20px; height:20px; vertical-align:middle; margin-right:6px; object-fit:contain; border-radius:0; background:#14161A; border:1px solid #2B303B; padding:2px;">` : talentIcon;
+                            const skillIconHtml = td.skill_icon ? `<img src="${escapeHtml(td.skill_icon)}" width="20" height="20" loading="lazy" decoding="async" style="width:20px; height:20px; vertical-align:middle; margin-right:6px; object-fit:contain; border-radius:0; background:#14161A; border:1px solid #2B303B; padding:2px;">` : talentIcon;
 
                             html += `
                                 <div style="background:#14161A; padding:8px 12px; border-radius:0; border:1px solid #2B303B;">
                                     <div style="font-weight:700; color:#F2F4F8; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-                                        <span style="display:flex; align-items:center; gap:4px;">${skillIconHtml} ${td.skill_name}</span>
+                                        <span style="display:flex; align-items:center; gap:4px;">${skillIconHtml} ${escapeHtml(td.skill_name)}</span>
                                         <span style="font-size:11px; color:#38bdf8; background:#0D0E11; border:1px solid rgba(56,189,248,0.45); padding:2px 8px; border-radius:0; font-weight:700;">
                                             ${isEn ? "Lv." : "Nv."} ${td.current_level} ➔ ${isEn ? "Lv." : "Nv."} ${td.target_level}
                                         </span>
                                     </div>
                                     <div style="font-size:11px; color:#cbd5e1; margin-top:5px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-                                        <span>${moraIcon} <strong>${terms.currency_name}:</strong> ${td.currency_needed.toLocaleString()}</span>
+                                        <span>${moraIcon} <strong>${escapeHtml(terms.currency_name)}:</strong> ${td.currency_needed.toLocaleString()}</span>
                                         ${matsList.length > 0 ? `<span style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">${matsList.join(" • ")}</span>` : ''}
                                     </div>
                                 </div>
@@ -594,23 +594,23 @@ function formatFarmingNote(noteStr) {
                     // 3. Arma / W-Engine Equipado
                     if (t.items_needed && t.items_needed.weapon_upgrade_details) {
                         const wd = t.items_needed.weapon_upgrade_details;
-                        const wIconImg = wd.weapon_icon ? `<img src="${wd.weapon_icon}" width="24" height="24" loading="lazy" decoding="async" style="width:24px; height:24px; object-fit:contain; background:#14161A; border-radius:0; padding:2px; border:1px solid #2B303B;">` : '';
+                        const wIconImg = wd.weapon_icon ? `<img src="${escapeHtml(wd.weapon_icon)}" width="24" height="24" loading="lazy" decoding="async" style="width:24px; height:24px; object-fit:contain; background:#14161A; border-radius:0; padding:2px; border:1px solid #2B303B;">` : '';
 
                         let wMats = [];
-                        if (wd.ores_needed > 0) wMats.push(`<div>${makeMatIcon(wd.ore_icon, finalIcons.weapon_ore)} <strong>${wd.ore_name || terms.ore_name}:</strong> ~${wd.ores_needed} un.</div>`);
-                        if (wd.w_mat_green > 0) wMats.push(`<div>${makeMatIcon(wd.w_mat_green_icon, finalIcons.weapon_mat)} <strong>${wd.w_mat_green_name || terms.w_mat_green || (isEn ? 'Weapon Domain Mat. (2★)' : 'Mat. Domínio Arma (2★)')}:</strong> ${wd.w_mat_green} un.</div>`);
-                        if (wd.w_mat_blue > 0) wMats.push(`<div>${makeMatIcon(wd.w_mat_blue_icon, finalIcons.weapon_mat)} <strong>${wd.w_mat_blue_name || terms.w_mat_blue || (isEn ? 'Weapon Domain Mat. (3★)' : 'Mat. Domínio Arma (3★)')}:</strong> ${wd.w_mat_blue} un.</div>`);
-                        if (wd.w_mat_purple > 0) wMats.push(`<div>${makeMatIcon(wd.w_mat_purple_icon, finalIcons.weapon_mat)} <strong>${wd.w_mat_purple_name || terms.w_mat_purple || (isEn ? 'Weapon Domain Mat. (4★)' : 'Mat. Domínio Arma (4★)')}:</strong> ${wd.w_mat_purple} un.</div>`);
-                        if (wd.w_mat_gold > 0) wMats.push(`<div>${makeMatIcon(wd.w_mat_gold_icon, finalIcons.weapon_mat)} <strong>${wd.w_mat_gold_name || terms.w_mat_gold || (isEn ? 'Weapon Domain Mat. (5★)' : 'Mat. Domínio Arma (5★)')}:</strong> ${wd.w_mat_gold} un.</div>`);
-                        if (wd.w_enemy_t1 > 0) wMats.push(`<div>${makeMatIcon(wd.w_enemy_t1_icon, finalIcons.boss)} <strong>${wd.w_enemy_t1_name || terms.enemy_t1 || 'Drop Inimigo (1★)'}:</strong> ${wd.w_enemy_t1} un.</div>`);
-                        if (wd.w_enemy_t2 > 0) wMats.push(`<div>${makeMatIcon(wd.w_enemy_t2_icon, finalIcons.boss)} <strong>${wd.w_enemy_t2_name || terms.enemy_t2 || 'Drop Inimigo (2★)'}:</strong> ${wd.w_enemy_t2} un.</div>`);
-                        if (wd.w_enemy_t3 > 0) wMats.push(`<div>${makeMatIcon(wd.w_enemy_t3_icon, finalIcons.boss)} <strong>${wd.w_enemy_t3_name || terms.enemy_t3 || 'Drop Inimigo (3★)'}:</strong> ${wd.w_enemy_t3} un.</div>`);
-                        if (wd.currency_needed > 0) wMats.push(`<div>${moraIcon} <strong>${terms.currency_name}:</strong> ${wd.currency_needed.toLocaleString()}</div>`);
+                        if (wd.ores_needed > 0) wMats.push(`<div>${makeMatIcon(wd.ore_icon, finalIcons.weapon_ore)} <strong>${escapeHtml(wd.ore_name || terms.ore_name)}:</strong> ~${wd.ores_needed} un.</div>`);
+                        if (wd.w_mat_green > 0) wMats.push(`<div>${makeMatIcon(wd.w_mat_green_icon, finalIcons.weapon_mat)} <strong>${escapeHtml(wd.w_mat_green_name || terms.w_mat_green || (isEn ? 'Weapon Domain Mat. (2★)' : 'Mat. Domínio Arma (2★)'))}:</strong> ${wd.w_mat_green} un.</div>`);
+                        if (wd.w_mat_blue > 0) wMats.push(`<div>${makeMatIcon(wd.w_mat_blue_icon, finalIcons.weapon_mat)} <strong>${escapeHtml(wd.w_mat_blue_name || terms.w_mat_blue || (isEn ? 'Weapon Domain Mat. (3★)' : 'Mat. Domínio Arma (3★)'))}:</strong> ${wd.w_mat_blue} un.</div>`);
+                        if (wd.w_mat_purple > 0) wMats.push(`<div>${makeMatIcon(wd.w_mat_purple_icon, finalIcons.weapon_mat)} <strong>${escapeHtml(wd.w_mat_purple_name || terms.w_mat_purple || (isEn ? 'Weapon Domain Mat. (4★)' : 'Mat. Domínio Arma (4★)'))}:</strong> ${wd.w_mat_purple} un.</div>`);
+                        if (wd.w_mat_gold > 0) wMats.push(`<div>${makeMatIcon(wd.w_mat_gold_icon, finalIcons.weapon_mat)} <strong>${escapeHtml(wd.w_mat_gold_name || terms.w_mat_gold || (isEn ? 'Weapon Domain Mat. (5★)' : 'Mat. Domínio Arma (5★)'))}:</strong> ${wd.w_mat_gold} un.</div>`);
+                        if (wd.w_enemy_t1 > 0) wMats.push(`<div>${makeMatIcon(wd.w_enemy_t1_icon, finalIcons.boss)} <strong>${escapeHtml(wd.w_enemy_t1_name || terms.enemy_t1 || 'Drop Inimigo (1★)')}:</strong> ${wd.w_enemy_t1} un.</div>`);
+                        if (wd.w_enemy_t2 > 0) wMats.push(`<div>${makeMatIcon(wd.w_enemy_t2_icon, finalIcons.boss)} <strong>${escapeHtml(wd.w_enemy_t2_name || terms.enemy_t2 || 'Drop Inimigo (2★)')}:</strong> ${wd.w_enemy_t2} un.</div>`);
+                        if (wd.w_enemy_t3 > 0) wMats.push(`<div>${makeMatIcon(wd.w_enemy_t3_icon, finalIcons.boss)} <strong>${escapeHtml(wd.w_enemy_t3_name || terms.enemy_t3 || 'Drop Inimigo (3★)')}:</strong> ${wd.w_enemy_t3} un.</div>`);
+                        if (wd.currency_needed > 0) wMats.push(`<div>${moraIcon} <strong>${escapeHtml(terms.currency_name)}:</strong> ${wd.currency_needed.toLocaleString()}</div>`);
 
                         html += `
                             <div style="background:#0D0E11; padding:10px 12px; border:1px solid #2B303B; border-radius:0; border-left:3px solid #22C55E;">
                                 <strong style="color:#4ADE80; display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:13px;">
-                                    ${wIconImg} ${isEn ? "Equipped Weapon Ascension" : "Elevação da Arma Equipada"} (${wd.weapon_name}) - ${isEn ? "Lv." : "Nv."} ${wd.current_level} ➔ ${isEn ? "Lv." : "Nv."} ${wd.target_level}
+                                    ${wIconImg} ${isEn ? "Equipped Weapon Ascension" : "Elevação da Arma Equipada"} (${escapeHtml(wd.weapon_name)}) - ${isEn ? "Lv." : "Nv."} ${wd.current_level} ➔ ${isEn ? "Lv." : "Nv."} ${wd.target_level}
                                 </strong>
                                 <div style="color:#cbd5e1; line-height:1.6; font-size:12px; display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:6px;">
                                     ${wMats.join("")}
@@ -624,7 +624,7 @@ function formatFarmingNote(noteStr) {
                         html += `
                             <div style="background:#0D0E11; padding:8px 10px; border:1px solid #2B303B; border-radius:0; border-left:3px solid #F5B82E;">
                                 <strong style="color:#F5B82E; display:block; margin-bottom:2px;"> ${isEn ? (gameIdStr === "zzz" ? "Drive Discs & Equipment:" : "Relics & Equipment:") : (gameIdStr === "zzz" ? "Discos de Acionamento & Equipamentos:" : "Relíquias & Equipamentos:")}</strong>
-                                <div style="color:#cbd5e1;">${t.items_needed.relics}</div>
+                                <div style="color:#cbd5e1;">${escapeHtml(t.items_needed.relics)}</div>
                             </div>
                         `;
                     }
@@ -791,19 +791,19 @@ function formatFarmingNote(noteStr) {
             const gColor = gradeColors[c.grade] || "#94a3b8";
 
             html += `
-                <div class="farm-char-card ${isSelected ? 'selected' : ''} ${isFiveStar ? 'five-star' : 'four-star'}" data-char-name="${c.name.replace(/"/g, "&quot;")}" onclick="window.toggleFarmModalCharCard('${c.name.replace(/'/g, "\\'")}')">
+                <div class="farm-char-card ${isSelected ? 'selected' : ''} ${isFiveStar ? 'five-star' : 'four-star'}" data-char-name="${escapeHtml(c.name)}" onclick="window.toggleFarmModalCharCard(${jsArg(c.name)})">
                     <div class="card-check-badge">
                         <i class="fa-solid fa-check"></i>
                     </div>
                     <div class="avatar-wrapper">
-                        <img src="${c.icon || '/assets/logo.png'}" width="38" height="38" loading="lazy" decoding="async" onerror="this.src='/assets/logo.png'" style="width: 100%; height: 100%; object-fit: cover;">
+                        <img src="${escapeHtml(c.icon || '/assets/logo.png')}" width="38" height="38" loading="lazy" decoding="async" onerror="this.src='/assets/logo.png'" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>
                     <div style="font-weight: 700; color: #fff; font-size: 12px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;">
-                        ${typeof formatCharacterName === 'function' ? formatCharacterName(c.name) : c.name}
+                        ${escapeHtml(typeof formatCharacterName === 'function' ? formatCharacterName(c.name) : c.name)}
                     </div>
                     <div style="display: flex; gap: 4px; align-items: center; justify-content: center; flex-wrap: wrap;">
                         <span style="font-size: 9px; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.08); color: #cbd5e1;">${isEn ? 'Lv.' : 'Nv.'} ${c.level}</span>
-                        ${c.grade && c.grade !== 'N/A' ? `<span style="font-size: 9px; padding: 1px 5px; border-radius: 4px; background: ${gColor}22; color: ${gColor}; font-weight: 700; border: 1px solid ${gColor}44;">${c.grade}</span>` : ''}
+                        ${c.grade && c.grade !== 'N/A' ? `<span style="font-size: 9px; padding: 1px 5px; border-radius: 4px; background: ${gColor}22; color: ${gColor}; font-weight: 700; border: 1px solid ${gColor}44;">${escapeHtml(c.grade)}</span>` : ''}
                     </div>
                 </div>
             `;
@@ -1128,30 +1128,30 @@ function formatFarmingNote(noteStr) {
 
                         <!-- Avatar do Personagem ou Ícone -->
                         <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; position: relative;">
-                            ${t.character_icon ? `<img src="${t.character_icon}" width="38" height="38" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover;">` : `<i class="fa-solid ${t.type_icon || 'fa-seedling'}" style="color: #38bdf8; font-size: 16px;"></i>`}
-                            ${t.character_grade ? `<span style="position: absolute; bottom: 0; right: 0; font-size: 8px; font-weight: 800; background: rgba(0,0,0,0.8); color: #f59e0b; padding: 1px 3px; border-top-left-radius: 4px;">${t.character_grade}</span>` : ''}
+                            ${t.character_icon ? `<img src="${escapeHtml(t.character_icon)}" width="38" height="38" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover;">` : `<i class="fa-solid ${t.type_icon || 'fa-seedling'}" style="color: #38bdf8; font-size: 16px;"></i>`}
+                            ${t.character_grade ? `<span style="position: absolute; bottom: 0; right: 0; font-size: 8px; font-weight: 800; background: rgba(0,0,0,0.8); color: #f59e0b; padding: 1px 3px; border-top-left-radius: 4px;">${escapeHtml(t.character_grade)}</span>` : ''}
                         </div>
 
                         <!-- Detalhes do Passo -->
                         <div style="flex: 1; min-width: 0;">
                             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                                 <div style="display: flex; align-items: center; gap: 8px;">
-                                    <strong style="font-size: 13px; color: ${isDone ? '#94a3b8' : '#ffffff'}; ${isDone ? 'text-decoration: line-through;' : ''}">${stepWord} ${t.step}: ${t.target_character} • ${curTypeLabel}</strong>
-                                    <span style="font-size: 10px; background: ${badgeBg}; color: ${badgeColor}; padding: 1px 6px; border-radius: 4px; font-weight: 600;">${curPBadge}</span>
+                                    <strong style="font-size: 13px; color: ${isDone ? '#94a3b8' : '#ffffff'}; ${isDone ? 'text-decoration: line-through;' : ''}">${stepWord} ${t.step}: ${escapeHtml(t.target_character)} • ${escapeHtml(curTypeLabel)}</strong>
+                                    <span style="font-size: 10px; background: ${badgeBg}; color: ${badgeColor}; padding: 1px 6px; border-radius: 4px; font-weight: 600;">${escapeHtml(curPBadge)}</span>
                                 </div>
                                 <span style="font-size: 10px; background: ${statusBg}; color: ${statusColor}; padding: 2px 8px; border-radius: 10px; font-weight: 700;">
-                                    <i class="fa-solid ${isAvail ? 'fa-circle-check' : 'fa-clock'}"></i> ${curEstimate}
+                                    <i class="fa-solid ${isAvail ? 'fa-circle-check' : 'fa-clock'}"></i> ${escapeHtml(curEstimate)}
                                 </span>
                             </div>
 
                             <div style="font-size: 12px; color: #cbd5e1; margin-top: 4px;">
-                                <span style="color: #38bdf8; font-weight: 600;">${t.material_name}</span> • <span style="color: var(--text-muted);">${curLoc}</span>
+                                <span style="color: #38bdf8; font-weight: 600;">${escapeHtml(t.material_name)}</span> • <span style="color: var(--text-muted);">${escapeHtml(curLoc)}</span>
                             </div>
 
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: var(--text-muted); flex-wrap: wrap; gap: 6px;">
-                                <span>${curDesc}</span>
+                                <span>${escapeHtml(curDesc)}</span>
                                 <span style="color: #e2e8f0; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px;">
-                                    <i class="fa-solid fa-bolt" style="color: #38bdf8;"></i> ${costWord}: <strong>${t.cost_energy} ${curEnergyName}</strong> (${t.runs}x)
+                                    <i class="fa-solid fa-bolt" style="color: #38bdf8;"></i> ${costWord}: <strong>${t.cost_energy} ${escapeHtml(curEnergyName)}</strong> (${t.runs}x)
                                 </span>
                             </div>
                         </div>
@@ -1381,19 +1381,19 @@ function formatFarmingNote(noteStr) {
                     html += `<div style="display: flex; flex-direction: column; gap: 10px;">`;
                     coringaList.forEach(r => {
                         const cvBadge = r.crit_value 
-                            ? `<span style="padding: 2px 8px; border-radius: 0; background: rgba(245, 184, 46, 0.16); border: 1px solid #F5B82E; color: #F5B82E; font-weight: 800; font-size: 11px; font-variant-numeric: tabular-nums;">CV: ${r.crit_value}</span>` 
+                            ? `<span style="padding: 2px 8px; border-radius: 0; background: rgba(245, 184, 46, 0.16); border: 1px solid #F5B82E; color: #F5B82E; font-weight: 800; font-size: 11px; font-variant-numeric: tabular-nums;">CV: ${escapeHtml(r.crit_value)}</span>` 
                             : "";
                         const charBadge = r.character_name 
-                            ? `<span style="font-size: 11px; color: var(--game-accent, #38D6FF); background: var(--game-accent-soft, rgba(56, 214, 255, 0.12)); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.35)); padding: 2px 6px; border-radius: 0;"><i class="fa-solid fa-user-check" style="margin-right: 4px;"></i>${r.character_name}</span>`
+                            ? `<span style="font-size: 11px; color: var(--game-accent, #38D6FF); background: var(--game-accent-soft, rgba(56, 214, 255, 0.12)); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.35)); padding: 2px 6px; border-radius: 0;"><i class="fa-solid fa-user-check" style="margin-right: 4px;"></i>${escapeHtml(r.character_name)}</span>`
                             : "";
                         const iconImg = r.icon 
-                            ? `<img src="${r.icon}" width="36" height="36" loading="lazy" decoding="async" style="width: 36px; height: 36px; border-radius: 0; object-fit: cover; border: 1px solid rgba(245, 184, 46, 0.45); background: #0D0E11;" alt="${r.name}">` 
+                            ? `<img src="${escapeHtml(r.icon)}" width="36" height="36" loading="lazy" decoding="async" style="width: 36px; height: 36px; border-radius: 0; object-fit: cover; border: 1px solid rgba(245, 184, 46, 0.45); background: #0D0E11;" alt="${escapeHtml(r.name)}">` 
                             : `<div style="width: 36px; height: 36px; border-radius: 0; background: #0D0E11; border: 1px solid rgba(245, 184, 46, 0.45); display: flex; align-items: center; justify-content: center; color: #F5B82E;"><i class="fa-solid fa-shield-halved"></i></div>`;
 
                         // Grade compacta dos 4 substatus (alinhada ao #build-inspector)
                         const subGridHtml = (r.substats || []).slice(0, 4).map(s => {
                             const isHot = /crit|taxa|dano|vel|spd/i.test(s);
-                            return `<span class="op-substat-cell ${isHot ? 'is-hot' : ''}">${s}</span>`;
+                            return `<span class="op-substat-cell ${isHot ? 'is-hot' : ''}">${escapeHtml(s)}</span>`;
                         }).join("");
 
                         html += `
@@ -1402,21 +1402,21 @@ function formatFarmingNote(noteStr) {
                                 <div class="op-relic-body">
                                     <div class="op-relic-head">
                                         <div class="op-relic-title">
-                                            <strong>${r.name}</strong>
-                                            <span class="op-relic-slot">${r.slot}</span>
+                                            <strong>${escapeHtml(r.name)}</strong>
+                                            <span class="op-relic-slot">${escapeHtml(r.slot)}</span>
                                             ${charBadge}
                                         </div>
                                         <div class="op-relic-meta">
-                                            <span class="op-main-stat-pill is-gold">${r.main_stat}</span>
+                                            <span class="op-main-stat-pill is-gold">${escapeHtml(r.main_stat)}</span>
                                             ${cvBadge}
                                         </div>
                                     </div>
                                     <div class="op-substats-grid">${subGridHtml || `<span class="op-substat-cell">${isEn ? "None" : "Nenhum"}</span>`}</div>
-                                    <div class="op-verdict-line is-green"><i class="fa-solid fa-shield"></i> ${r.reason}</div>
+                                    <div class="op-verdict-line is-green"><i class="fa-solid fa-shield"></i> ${escapeHtml(r.reason)}</div>
                                 </div>
                                 <div class="op-verdict-col">
                                     <span class="rpg-stamp is-gold-solid"><span>${isEn ? "KEEP" : "MANTER"}</span></span>
-                                    <span class="rpg-stamp is-muted"><span>${r.coringa_tier}</span></span>
+                                    <span class="rpg-stamp is-muted"><span>${escapeHtml(r.coringa_tier)}</span></span>
                                 </div>
                             </div>
                         `;
@@ -1440,13 +1440,13 @@ function formatFarmingNote(noteStr) {
                     html += `<div style="display: flex; flex-direction: column; gap: 10px;">`;
                     trashList.forEach(r => {
                         const iconImg = r.icon 
-                            ? `<img src="${r.icon}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 0; object-fit: cover; border: 1px solid rgba(239, 68, 68, 0.4); background: #0D0E11;" alt="${r.name}">` 
+                            ? `<img src="${escapeHtml(r.icon)}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 0; object-fit: cover; border: 1px solid rgba(239, 68, 68, 0.4); background: #0D0E11;" alt="${escapeHtml(r.name)}">` 
                             : `<div style="width: 34px; height: 34px; border-radius: 0; background: #0D0E11; border: 1px solid rgba(239, 68, 68, 0.4); display: flex; align-items: center; justify-content: center; color: #f87171;"><i class="fa-solid fa-trash-can"></i></div>`;
                         const charBadge = r.character_name 
-                            ? `<span style="font-size: 11px; color: #9BA1AE; background: #1B1E24; border: 1px solid #2B303B; padding: 2px 6px; border-radius: 0;">Em: ${r.character_name}</span>`
+                            ? `<span style="font-size: 11px; color: #9BA1AE; background: #1B1E24; border: 1px solid #2B303B; padding: 2px 6px; border-radius: 0;">Em: ${escapeHtml(r.character_name)}</span>`
                             : "";
 
-                        const trashSubGrid = (r.substats || []).slice(0, 4).map(s => `<span class="op-substat-cell">${s}</span>`).join("");
+                        const trashSubGrid = (r.substats || []).slice(0, 4).map(s => `<span class="op-substat-cell">${escapeHtml(s)}</span>`).join("");
 
                         html += `
                             <div class="rpg-op-row trash-rpg-row is-trash">
@@ -1454,14 +1454,14 @@ function formatFarmingNote(noteStr) {
                                 <div class="op-relic-body">
                                     <div class="op-relic-head">
                                         <div class="op-relic-title">
-                                            <strong>${r.name}</strong>
-                                            <span class="op-relic-slot">${r.slot}</span>
+                                            <strong>${escapeHtml(r.name)}</strong>
+                                            <span class="op-relic-slot">${escapeHtml(r.slot)}</span>
                                             ${charBadge}
                                         </div>
-                                        <span class="op-main-stat-pill is-red">${r.main_stat}</span>
+                                        <span class="op-main-stat-pill is-red">${escapeHtml(r.main_stat)}</span>
                                     </div>
                                     <div class="op-substats-grid">${trashSubGrid || `<span class="op-substat-cell">${isEn ? "None" : "Nenhum"}</span>`}</div>
-                                    <div class="op-verdict-line is-amber"><i class="fa-solid fa-circle-exclamation"></i> ${r.reason}</div>
+                                    <div class="op-verdict-line is-amber"><i class="fa-solid fa-circle-exclamation"></i> ${escapeHtml(r.reason)}</div>
                                 </div>
                                 <div class="op-verdict-col">
                                     <span class="rpg-stamp is-red-solid"><span>${isEn ? "SALVAGE" : "DESCARTAR"}</span></span>
@@ -1610,19 +1610,19 @@ function formatFarmingNote(noteStr) {
                 } else {
                     chars.forEach(c => {
                         const iconSrc = c.icon || '';
-                        const safeName = String(c.name || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                        const iconHtml = iconSrc ? `<img src="${iconSrc}" alt="${safeName}" width="48" height="48" loading="lazy" decoding="async" style="border-color:${color};" onerror="this.style.display='none'">` : '';
+                        const safeName = escapeHtml(c.name);
+                        const iconHtml = iconSrc ? `<img src="${escapeHtml(iconSrc)}" alt="${safeName}" width="48" height="48" loading="lazy" decoding="async" style="border-color:${color};" onerror="this.style.display='none'">` : '';
                         const elemKey = (c.element || "").toLowerCase().trim();
                         const elemIcon = elemKey && typeof getElementIconUrl === "function"
                             ? `<img class="audit-char-elem" src="${getElementIconUrl(gameId, elemKey)}" alt="" width="14" height="14" loading="lazy" decoding="async" onerror="this.style.display='none'">`
                             : "";
                         html += `
-                            <div class="audit-char-chip" data-char-name="${safeName}" style="--tier-color:${color};" onclick="window.openAuditCharInspector && window.openAuditCharInspector('${gameId}', '${safeName}')" title="${safeName} · ${isEn ? 'Inspect Build' : 'Inspecionar Build'}">
+                            <div class="audit-char-chip" data-char-name="${safeName}" style="--tier-color:${color};" onclick="window.openAuditCharInspector && window.openAuditCharInspector('${gameId}', ${jsArg(c.name)})" title="${safeName} · ${isEn ? 'Inspect Build' : 'Inspecionar Build'}">
                                 <div class="audit-char-avatar-wrap">${iconHtml}${elemIcon}</div>
                                 <div class="audit-char-info">
-                                    <strong>${typeof formatCharacterName === 'function' ? formatCharacterName(c.name) : c.name}</strong>
+                                    <strong>${escapeHtml(typeof formatCharacterName === 'function' ? formatCharacterName(c.name) : c.name)}</strong>
                                     <div class="audit-char-meta">
-                                        ${isUnequipped ? `<span class="is-unequipped">${isEn ? "Unequipped" : "Sem Equipamento"}</span>` : `<span class="audit-char-rv" style="color:${color};">${c.score.toFixed(1)}%</span><span class="audit-char-grade">${c.grade}</span>`}
+                                        ${isUnequipped ? `<span class="is-unequipped">${isEn ? "Unequipped" : "Sem Equipamento"}</span>` : `<span class="audit-char-rv" style="color:${color};">${c.score.toFixed(1)}%</span><span class="audit-char-grade">${escapeHtml(c.grade)}</span>`}
                                     </div>
                                 </div>
                             </div>
@@ -1791,7 +1791,7 @@ function formatFarmingNote(noteStr) {
                     statusBox.innerHTML = `<div style="padding: 12px; border-radius: 8px; background: rgba(16,185,129,0.1); border: 1px solid #10b981; color: #4ade80;">
                         <strong>Resultados do Resgate (${gameId.toUpperCase()}):</strong>
                         <ul style="margin-left: 16px; margin-top: 6px;">
-                            ${data.results.map(r => `<li>${r.code}: ${r.message}</li>`).join('')}
+                            ${data.results.map(r => `<li>${escapeHtml(r.code)}: ${escapeHtml(r.message)}</li>`).join('')}
                         </ul>
                     </div>`;
                 }
@@ -1870,7 +1870,7 @@ window.openCharacterDiffModal = function(cData) {
             </div>
             <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); padding: 12px; border-radius: 10px; text-align: center;">
                 <span style="font-size: 11px; color: var(--text-secondary); display: block; font-weight: 600; text-transform: uppercase;">Constelação / Rank</span>
-                <strong style="font-size: 16px; color: #f59e0b;">${rankPrev !== rankCurr ? `${rankPrev} ➔ ${rankCurr}` : rankCurr}</strong>
+                <strong style="font-size: 16px; color: #f59e0b;">${rankPrev !== rankCurr ? `${escapeHtml(rankPrev)} ➔ ${escapeHtml(rankCurr)}` : rankCurr}</strong>
                 ${diffs.rank_changed ? `<span class="diff-badge-gain" style="display: inline-block; margin-top: 4px;">Evoluiu!</span>` : ''}
             </div>
             <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); padding: 12px; border-radius: 10px; text-align: center;">
@@ -1896,10 +1896,10 @@ window.openCharacterDiffModal = function(cData) {
                     <span style="font-size: 11px; color: #ef4444; display: block; margin-bottom: 6px; font-weight: 700;">SNAPSHOT ANTERIOR (BASE)</span>
                     ${wBase && wBase.name ? `
                         <div style="display: flex; align-items: center; gap: 10px;">
-                            <img src="${wBase.icon || '/assets/logo.png'}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,0.15);" onerror="this.src='/assets/logo.png'">
+                            <img src="${escapeHtml(wBase.icon || '/assets/logo.png')}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,0.15);" onerror="this.src='/assets/logo.png'">
                             <div>
-                                <strong style="font-size: 13px; color: var(--text-primary); display: block;">${wBase.name}</strong>
-                                <span style="font-size: 11px; color: var(--text-secondary);">Nv. ${wBase.level || 1} ${wBase.rank ? `• Refinamento R${wBase.rank}` : ''}</span>
+                                <strong style="font-size: 13px; color: var(--text-primary); display: block;">${escapeHtml(wBase.name)}</strong>
+                                <span style="font-size: 11px; color: var(--text-secondary);">Nv. ${wBase.level || 1} ${wBase.rank ? `• Refinamento R${escapeHtml(wBase.rank)}` : ''}</span>
                             </div>
                         </div>
                     ` : `<span style="font-size: 12px; color: var(--text-muted); font-style: italic;">${isEn ? "No weapon in previous snapshot" : "Nenhuma arma no snapshot anterior"}</span>`}
@@ -1911,10 +1911,10 @@ window.openCharacterDiffModal = function(cData) {
                     </div>
                     ${wTarget && wTarget.name ? `
                         <div style="display: flex; align-items: center; gap: 10px;">
-                            <img src="${wTarget.icon || '/assets/logo.png'}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 2px solid ${weaponSwapped ? '#ec4899' : '#10b981'}; box-shadow: 0 0 10px ${weaponSwapped ? 'rgba(236,72,153,0.3)' : 'rgba(16,185,129,0.3)'};" onerror="this.src='/assets/logo.png'">
+                            <img src="${escapeHtml(wTarget.icon || '/assets/logo.png')}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 2px solid ${weaponSwapped ? '#ec4899' : '#10b981'}; box-shadow: 0 0 10px ${weaponSwapped ? 'rgba(236,72,153,0.3)' : 'rgba(16,185,129,0.3)'};" onerror="this.src='/assets/logo.png'">
                             <div>
-                                <strong style="font-size: 13px; color: #fff; display: block;">${wTarget.name}</strong>
-                                <span style="font-size: 11px; color: #10b981; font-weight: 600;">Nv. ${wTarget.level || 1} ${wTarget.rank ? `• Refinamento R${wTarget.rank}` : ''}</span>
+                                <strong style="font-size: 13px; color: #fff; display: block;">${escapeHtml(wTarget.name)}</strong>
+                                <span style="font-size: 11px; color: #10b981; font-weight: 600;">Nv. ${wTarget.level || 1} ${wTarget.rank ? `• Refinamento R${escapeHtml(wTarget.rank)}` : ''}</span>
                             </div>
                         </div>
                     ` : `<span style="font-size: 12px; color: var(--text-muted); font-style: italic;">${isEn ? "No weapon recorded" : "Nenhuma arma registrada"}</span>`}
@@ -1945,8 +1945,8 @@ window.openCharacterDiffModal = function(cData) {
             html += `
                 <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        ${icon ? `<img src="${icon}" width="24" height="24" loading="lazy" decoding="async" style="width: 24px; height: 24px; border-radius: 50%;" onerror="this.style.display='none'">` : ''}
-                        <span style="font-size: 12px; color: var(--text-primary); font-weight: 500;">${sName}</span>
+                        ${icon ? `<img src="${escapeHtml(icon)}" width="24" height="24" loading="lazy" decoding="async" style="width: 24px; height: 24px; border-radius: 50%;" onerror="this.style.display='none'">` : ''}
+                        <span style="font-size: 12px; color: var(--text-primary); font-weight: 500;">${escapeHtml(sName)}</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 6px;">
                         <span style="font-size: 12px; color: var(--text-secondary);">${lvlB ? `Nv. ${lvlB} ➔ ` : ''}Nv. ${lvlT}</span>
@@ -1980,9 +1980,9 @@ window.openCharacterDiffModal = function(cData) {
                 const diffVal = (numT - numB).toFixed(1);
                 const isPct = valT.includes('%');
                 if (parseFloat(diffVal) > 0) {
-                    diffBadge = `<span class="diff-badge-gain">+${diffVal}${isPct ? '%' : ''}</span>`;
+                    diffBadge = `<span class="diff-badge-gain">+${escapeHtml(diffVal)}${isPct ? '%' : ''}</span>`;
                 } else if (parseFloat(diffVal) < 0) {
-                    diffBadge = `<span class="diff-badge-loss">${diffVal}${isPct ? '%' : ''}</span>`;
+                    diffBadge = `<span class="diff-badge-loss">${escapeHtml(diffVal)}${isPct ? '%' : ''}</span>`;
                 }
             } else if (valB === valT && valT !== 'N/A') {
                 diffBadge = `<span class="diff-badge-same">Inalterado</span>`;
@@ -2007,7 +2007,7 @@ window.openCharacterDiffModal = function(cData) {
                         <span style="font-size: 11px; color: var(--text-secondary); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${key}</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
-                        <span style="font-size: 12px; font-weight: 700; color: #fff;">${valB !== 'N/A' && valB !== valT ? `${valB} ➔ ` : ''}${valT}</span>
+                        <span style="font-size: 12px; font-weight: 700; color: #fff;">${valB !== 'N/A' && valB !== valT ? `${escapeHtml(valB)} ➔ ` : ''}${escapeHtml(valT)}</span>
                         ${diffBadge}
                     </div>
                 </div>
@@ -2063,7 +2063,7 @@ window.openCharacterDiffModal = function(cData) {
                 <div class="diff-relic-card ${cardStateClass}">
                     <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 8px;">
                         <span style="font-size: 12px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.5px;">
-                            <i class="fa-regular fa-square-minus" style="margin-right: 4px;"></i> ${slotName}
+                            <i class="fa-regular fa-square-minus" style="margin-right: 4px;"></i> ${escapeHtml(slotName)}
                         </span>
                         ${badgeHtml}
                     </div>
@@ -2077,10 +2077,10 @@ window.openCharacterDiffModal = function(cData) {
                                     <span><i class="fa-solid fa-clock-rotate-left"></i> Anterior (Base)</span>
                                 </div>
                                 <div class="diff-relic-item-header">
-                                    <img src="${rb.icon || '/assets/logo.png'}" width="42" height="42" loading="lazy" decoding="async" class="diff-relic-thumb" onerror="this.src='/assets/logo.png'">
+                                    <img src="${escapeHtml(rb.icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" class="diff-relic-thumb" onerror="this.src='/assets/logo.png'">
                                     <div>
-                                        <div class="diff-relic-name-text" style="color: var(--text-muted); text-decoration: line-through;">${nameB}</div>
-                                        <span class="diff-relic-mainstat-pill" style="opacity: 0.8;">${mainB || 'Sem Main'}</span>
+                                        <div class="diff-relic-name-text" style="color: var(--text-muted); text-decoration: line-through;">${escapeHtml(nameB)}</div>
+                                        <span class="diff-relic-mainstat-pill" style="opacity: 0.8;">${escapeHtml(mainB || 'Sem Main')}</span>
                                     </div>
                                 </div>
                                 ${subListB.length ? `
@@ -2102,10 +2102,10 @@ window.openCharacterDiffModal = function(cData) {
                                     <span><i class="fa-solid fa-sparkles"></i> Atual (Comparado)</span>
                                 </div>
                                 <div class="diff-relic-item-header">
-                                    <img src="${rt.icon || '/assets/logo.png'}" width="42" height="42" loading="lazy" decoding="async" class="diff-relic-thumb thumb-active" onerror="this.src='/assets/logo.png'">
+                                    <img src="${escapeHtml(rt.icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" class="diff-relic-thumb thumb-active" onerror="this.src='/assets/logo.png'">
                                     <div>
-                                        <div class="diff-relic-name-text">${nameT}</div>
-                                        <span class="diff-relic-mainstat-pill">${mainT}</span>
+                                        <div class="diff-relic-name-text">${escapeHtml(nameT)}</div>
+                                        <span class="diff-relic-mainstat-pill">${escapeHtml(mainT)}</span>
                                     </div>
                                 </div>
                                 ${subListT.length ? `
@@ -2125,10 +2125,10 @@ window.openCharacterDiffModal = function(cData) {
                             </div>
                             <div class="diff-relic-box box-atual">
                                 <div class="diff-relic-item-header">
-                                    <img src="${rt.icon || '/assets/logo.png'}" width="42" height="42" loading="lazy" decoding="async" class="diff-relic-thumb thumb-active" onerror="this.src='/assets/logo.png'">
+                                    <img src="${escapeHtml(rt.icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" class="diff-relic-thumb thumb-active" onerror="this.src='/assets/logo.png'">
                                     <div>
-                                        <div class="diff-relic-name-text">${nameT}</div>
-                                        <span class="diff-relic-mainstat-pill">${mainT}</span>
+                                        <div class="diff-relic-name-text">${escapeHtml(nameT)}</div>
+                                        <span class="diff-relic-mainstat-pill">${escapeHtml(mainT)}</span>
                                     </div>
                                 </div>
                                 ${subListT.length ? `
@@ -2141,10 +2141,10 @@ window.openCharacterDiffModal = function(cData) {
                     ` : `
                         <!-- ARTEFATO MANTIDO (EXIBE DETALHADO DO ATUAL) -->
                         <div style="display: flex; gap: 12px; align-items: flex-start; margin-top: 4px;">
-                            <img src="${rt.icon || rb.icon || '/assets/logo.png'}" width="42" height="42" loading="lazy" decoding="async" class="diff-relic-thumb" onerror="this.src='/assets/logo.png'">
+                            <img src="${escapeHtml(rt.icon || rb.icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" class="diff-relic-thumb" onerror="this.src='/assets/logo.png'">
                             <div style="flex: 1; min-width: 0;">
-                                <strong style="font-size: 13px; color: #fff; display: block;">${nameT || nameB}</strong>
-                                <span class="diff-relic-mainstat-pill" style="margin-top: 4px;">${mainT || mainB}</span>
+                                <strong style="font-size: 13px; color: #fff; display: block;">${escapeHtml(nameT || nameB)}</strong>
+                                <span class="diff-relic-mainstat-pill" style="margin-top: 4px;">${escapeHtml(mainT || mainB)}</span>
                                 ${subListT.length ? `
                                     <div class="diff-relic-substats-list" style="margin-top: 6px;">
                                         ${subListT.map(renderDiffSubstatPill).join('')}
@@ -2182,7 +2182,7 @@ function renderDiffSubstatPill(s) {
     const procHtml = procs >= 1
         ? `<span class="sub-proc-badge sub-proc-${Math.min(5, procs)}">+${procs}</span>`
         : '';
-    return `<span class="diff-substat-pill ${s?.isCrit ? 'is-crit' : ''}">${s?.text || ''}${procHtml}</span>`;
+    return `<span class="diff-substat-pill ${s?.isCrit ? 'is-crit' : ''}">${escapeHtml(s?.text || '')}${procHtml}</span>`;
 }
 
 function parseSubstats(subData, substatsDetail = null) {
@@ -2327,17 +2327,17 @@ window.renderAccountGapsResult = function(data) {
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-bottom: 20px; font-variant-numeric: tabular-nums;">
             <!-- CARD DE PONTUAÇÃO DE SAÚDE DA CONTA -->
             <div style="background: #14161A; border: 1px solid #2B303B; border-left: 4px solid ${color}; border-radius: 0; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); padding: 20px; display: flex; align-items: center; gap: 18px; position: relative; overflow: hidden; box-shadow: 4px 4px 0 rgba(0,0,0,0.45);">
-                <div style="position: absolute; right: -10px; bottom: -15px; font-size: 86px; color: ${color}12; pointer-events: none; font-weight: 900;">${grade}</div>
+                <div style="position: absolute; right: -10px; bottom: -15px; font-size: 86px; color: ${color}12; pointer-events: none; font-weight: 900;">${escapeHtml(grade)}</div>
                 <div style="width: 72px; height: 72px; border-radius: 0; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); border: 2px solid ${color}; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0D0E11; flex-shrink: 0;">
                     <span class="gaps-health-score-val" style="font-size: 24px; font-weight: 900; color: ${color}; line-height: 1;">${score}</span>
                     <span style="font-size: 9px; color: #9BA1AE; text-transform: uppercase; font-weight: 800; margin-top: 2px;">/100</span>
                 </div>
                 <div>
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                        <span style="background: ${color}22; color: ${color}; border: 1px solid ${color}; padding: 2px 8px; border-radius: 0; font-size: 11px; font-weight: 800;">RANK ${grade}</span>
+                        <span style="background: ${color}22; color: ${color}; border: 1px solid ${color}; padding: 2px 8px; border-radius: 0; font-size: 11px; font-weight: 800;">RANK ${escapeHtml(grade)}</span>
                         <h3 style="margin: 0; font-size: 16px; color: var(--text-primary); font-weight: 800;">Saúde da Conta</h3>
                     </div>
-                    <p style="margin: 0; font-size: 12px; color: var(--text-secondary); line-height: 1.4;">${label}</p>
+                    <p style="margin: 0; font-size: 12px; color: var(--text-secondary); line-height: 1.4;">${escapeHtml(label)}</p>
                 </div>
             </div>
 
@@ -2347,14 +2347,14 @@ window.renderAccountGapsResult = function(data) {
                     <div>
                         <span style="font-size: 11px; color: #9BA1AE; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">Prontidão de Endgame</span>
                         <h4 style="margin: 0; font-size: 17px; color: var(--game-accent, #38D6FF); display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-swords"></i> ${data.endgame_readiness?.status || '1/2 Equipes'}
+                            <i class="fa-solid fa-swords"></i> ${escapeHtml(data.endgame_readiness?.status || '1/2 Equipes')}
                         </h4>
                     </div>
                     <span style="background: var(--game-accent-soft, rgba(56, 214, 255, 0.14)); color: var(--game-accent, #38D6FF); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.4)); padding: 3px 10px; border-radius: 0; font-size: 11px; font-weight: 800;">
                         ${data.built_characters} / ${data.total_characters} Prontos
                     </span>
                 </div>
-                <p style="margin: 8px 0 0 0; font-size: 12px; color: var(--text-secondary); line-height: 1.4;">${data.endgame_readiness?.summary || ''}</p>
+                <p style="margin: 8px 0 0 0; font-size: 12px; color: var(--text-secondary); line-height: 1.4;">${escapeHtml(data.endgame_readiness?.summary || '')}</p>
             </div>
         </div>
     `;
@@ -2370,7 +2370,7 @@ window.renderAccountGapsResult = function(data) {
 
     (data.archetypes_summary || []).forEach(arch => {
         const charListHtml = (arch.owned_characters && arch.owned_characters.length > 0)
-            ? arch.owned_characters.map(c => `<span style="background: #1B1E24; border: 1px solid #2B303B; padding: 2px 7px; border-radius: 0; font-size: 11px; color: #F2F4F8;">${c}</span>`).join(" ")
+            ? arch.owned_characters.map(c => `<span style="background: #1B1E24; border: 1px solid #2B303B; padding: 2px 7px; border-radius: 0; font-size: 11px; color: #F2F4F8;">${escapeHtml(c)}</span>`).join(" ")
             : `<span style="color: #fca5a5; font-size: 11px; font-style: italic;">${isEn ? "None identified" : "Nenhum identificado"}</span>`;
 
         html += `
@@ -2378,13 +2378,13 @@ window.renderAccountGapsResult = function(data) {
                 <div>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <span style="font-size: 13px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
-                            <i class="fa-solid ${arch.icon || 'fa-star'}" style="color: ${arch.status_color || 'var(--game-accent, #38D6FF)'};"></i> ${arch.title}
+                            <i class="fa-solid ${arch.icon || 'fa-star'}" style="color: ${arch.status_color || 'var(--game-accent, #38D6FF)'};"></i> ${escapeHtml(arch.title)}
                         </span>
                         <span style="background: ${arch.status_color}22; color: ${arch.status_color}; border: 1px solid ${arch.status_color}; padding: 2px 7px; border-radius: 0; font-size: 10px; font-weight: 800;">
-                            ${arch.status} (${arch.owned_count}/${arch.target_count})
+                            ${escapeHtml(arch.status)} (${arch.owned_count}/${arch.target_count})
                         </span>
                     </div>
-                    <p style="margin: 0 0 10px 0; font-size: 11px; color: var(--text-muted); line-height: 1.3;">${arch.description}</p>
+                    <p style="margin: 0 0 10px 0; font-size: 11px; color: var(--text-muted); line-height: 1.3;">${escapeHtml(arch.description)}</p>
                 </div>
                 <div>
                     <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Possuídos na Função:</div>
@@ -2411,7 +2411,7 @@ window.renderAccountGapsResult = function(data) {
                 <div class="gaps-elem-cell ${stCls}">
                     <div class="gaps-elem-head">
                         <i class="fa-solid ${el.icon}" style="color: ${el.color}; font-size: 14px;"></i>
-                        <strong>${el.element}</strong>
+                        <strong>${escapeHtml(el.element)}</strong>
                     </div>
                     <div class="gaps-elem-count">${el.built_count}<span>/${el.count}</span></div>
                     <span class="rpg-stamp ${isGap ? 'is-amber' : (el.status === 'Forte' ? 'is-green' : 'is-muted')}"><span>${isGap ? (isEn ? "GAP" : "LACUNA") : el.status}</span></span>
@@ -2448,12 +2448,12 @@ window.renderAccountGapsResult = function(data) {
                 <div class="rpg-op-row" style="border-left-color: ${sevColor};">
                     <div class="op-relic-body">
                         <div class="op-relic-head">
-                            <strong>${gap.title}</strong>
-                            <span class="rpg-stamp is-red"><span>${gap.severity}${gap.badge ? ' · ' + gap.badge : ''}</span></span>
+                            <strong>${escapeHtml(gap.title)}</strong>
+                            <span class="rpg-stamp is-red"><span>${escapeHtml(gap.severity)}${gap.badge ? ' · ' + escapeHtml(gap.badge) : ''}</span></span>
                         </div>
-                        <p class="gaps-row-desc">${gap.description}</p>
+                        <p class="gaps-row-desc">${escapeHtml(gap.description)}</p>
                         <div class="gaps-impact-line">
-                            <span style="color:#FCA5A5;"><strong>${isEn ? "Impact:" : "Impacto:"}</strong> ${gap.endgame_impact}</span>
+                            <span style="color:#FCA5A5;"><strong>${isEn ? "Impact:" : "Impacto:"}</strong> ${escapeHtml(gap.endgame_impact)}</span>
                             ${recCharsHtml ? `<div class="gaps-targets-row">${recCharsHtml}</div>` : ""}
                         </div>
                     </div>
@@ -2474,7 +2474,7 @@ window.renderAccountGapsResult = function(data) {
                 <div class="gaps-op-stack">
         `;
         data.pull_recommendations.forEach(rec => {
-            const charTags = (rec.characters || []).map(c => `<span class="rpg-stamp is-gold"><span>${c}</span></span>`).join(" ");
+            const charTags = (rec.characters || []).map(c => `<span class="rpg-stamp is-gold"><span>${escapeHtml(c)}</span></span>`).join(" ");
             html += `
                 <div class="rpg-op-row is-gold">
                     <div class="farm-op-side">
@@ -2482,11 +2482,11 @@ window.renderAccountGapsResult = function(data) {
                     </div>
                     <div class="op-relic-body">
                         <div class="op-relic-head">
-                            <strong>${rec.archetype}</strong>
+                            <strong>${escapeHtml(rec.archetype)}</strong>
                             ${rec.impact_score ? `<span class="rpg-stamp is-green"><span>${rec.impact_score}</span></span>` : ""}
                         </div>
                         <div class="gaps-targets-row">${charTags}</div>
-                        <p class="gaps-row-desc">${rec.reason}</p>
+                        <p class="gaps-row-desc">${escapeHtml(rec.reason)}</p>
                     </div>
                 </div>
             `;
@@ -2564,7 +2564,7 @@ window.consultAiAccountGaps = async function(customQuestion) {
         if (reqBtn && typeof reqBtn.done === "function") reqBtn.done();
         if (topBtn && typeof topBtn.done === "function") topBtn.done();
         if (contentArea) {
-            const parsedMd = typeof marked !== "undefined" ? marked.parse(data.ai_response || "") : data.ai_response;
+            const parsedMd = renderMarkdown(data.ai_response);
             contentArea.innerHTML = `
                 <div class="ai-rendered-response" style="line-height: 1.6; color: #e2e8f0;">
                     ${parsedMd}
@@ -2576,7 +2576,7 @@ window.consultAiAccountGaps = async function(customQuestion) {
         if (contentArea) {
             contentArea.innerHTML = `
                 <div style="color: #fca5a5; padding: 10px 0;">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Não foi possível obter o parecer da IA: ${err.message}
+                    <i class="fa-solid fa-triangle-exclamation"></i> Não foi possível obter o parecer da IA: ${escapeHtml(err.message)}
                 </div>
             `;
         }
@@ -2692,18 +2692,18 @@ window.loadMorningBriefing = async function() {
                 <div class="briefing-rpg-card" style="background: #1B1E24; border: 1px solid #2B303B; border-left: 3px solid var(--game-accent, #38D6FF); border-radius: 0; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <span style="font-size: 13px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
-                            <span>${g.icon}</span> ${g.game_name}
+                            <span>${g.icon}</span> ${escapeHtml(g.game_name)}
                         </span>
                         <span style="background: var(--game-accent-soft, rgba(56, 214, 255, 0.14)); color: var(--game-accent, #38D6FF); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.35)); font-size: 10px; padding: 2px 7px; border-radius: 0; font-weight: 800; font-variant-numeric: tabular-nums;">
                             ${g.characters_count} chars
                         </span>
                     </div>
                     <div style="font-size: 12px; color: #cbd5e1; line-height: 1.4; margin-bottom: 10px;">
-                        <strong style="color: #fbbf24; font-size: 11px; text-transform: uppercase; display: block; margin-bottom: 2px;">${curDomainType}:</strong>
-                        ${curTopTask}
+                        <strong style="color: #fbbf24; font-size: 11px; text-transform: uppercase; display: block; margin-bottom: 2px;">${escapeHtml(curDomainType)}:</strong>
+                        ${escapeHtml(curTopTask)}
                     </div>
                     <sakuga-button onclick="document.querySelector('[data-tab=${g.game_id}]')?.click()" variant="secondary" class="sk-xs sk-block" style="width: 100%;">
-                        ${openGalleryText}
+                        ${escapeHtml(openGalleryText)}
                     </sakuga-button>
                 </div>
             `;
@@ -2713,7 +2713,7 @@ window.loadMorningBriefing = async function() {
         if (data.gacha_goals && data.gacha_goals.length > 0) {
             let goalsHtml = data.gacha_goals.map(gl => `
                 <div style="display: flex; justify-content: space-between; align-items: center; background: #0D0E11; border: 1px solid #2B303B; padding: 6px 8px; border-radius: 0; margin-bottom: 4px; font-size: 11px; font-variant-numeric: tabular-nums;">
-                    <strong style="color: #f8fafc;">${gl.character_name} (${gl.target_rank_str})</strong>
+                    <strong style="color: #f8fafc;">${escapeHtml(gl.character_name)} (${escapeHtml(gl.target_rank_str)})</strong>
                     <span style="color: ${gl.success_rate >= 75 ? '#34d399' : '#fbbf24'}; font-weight: 800;">${gl.success_rate}% (${gl.target_days}d)</span>
                 </div>
             `).join("");
@@ -2723,14 +2723,14 @@ window.loadMorningBriefing = async function() {
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                             <span style="font-size: 13px; font-weight: 800; color: var(--game-accent, #F5B82E); display: flex; align-items: center; gap: 6px;">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i> ${gachaTitle}
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> ${escapeHtml(gachaTitle)}
                             </span>
                             <span style="font-size: 10px; color: var(--text-muted); font-variant-numeric: tabular-nums;">Monte Carlo</span>
                         </div>
                         <div>${goalsHtml}</div>
                     </div>
                     <sakuga-button onclick="document.querySelector('[data-tab=gacha]')?.click()" variant="secondary" class="sk-xs sk-block" style="width: 100%; margin-top: 8px;">
-                        ${viewSimText}
+                        ${escapeHtml(viewSimText)}
                     </sakuga-button>
                 </div>
             `;
@@ -2780,17 +2780,17 @@ window.loadMorningBriefing = async function() {
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                             <span style="font-size: 13px; font-weight: 800; color: #fbbf24; display: flex; align-items: center; gap: 6px;">
-                                <i class="fa-solid fa-cube"></i> ${craftTitle}
+                                <i class="fa-solid fa-cube"></i> ${escapeHtml(craftTitle)}
                             </span>
-                            <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 10px; padding: 2px 7px; border-radius: 0; font-weight: 800; text-transform: uppercase;">${highPrioText}</span>
+                            <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 10px; padding: 2px 7px; border-radius: 0; font-weight: 800; text-transform: uppercase;">${escapeHtml(highPrioText)}</span>
                         </div>
                         <div style="font-size: 12px; color: #e2e8f0; line-height: 1.4;">
-                            ${craftVerb} <strong>${displaySlotName}</strong> (${displayMainStat}) ${forWord} <strong style="color: var(--game-accent, #38D6FF);">${tc.character_name}</strong>.
-                            <div style="color: #34d399; font-size: 11px; margin-top: 4px;"><strong>${gainText}</strong> ${displayGain}</div>
+                            ${craftVerb} <strong>${escapeHtml(displaySlotName)}</strong> (${escapeHtml(displayMainStat)}) ${forWord} <strong style="color: var(--game-accent, #38D6FF);">${escapeHtml(tc.character_name)}</strong>.
+                            <div style="color: #34d399; font-size: 11px; margin-top: 4px;"><strong>${escapeHtml(gainText)}</strong> ${escapeHtml(displayGain)}</div>
                         </div>
                     </div>
                     <sakuga-button onclick="document.querySelector('[data-tab=trash]')?.click(); window.switchTrashSubView('craft');" variant="secondary" class="sk-xs sk-block" style="width: 100%; margin-top: 8px;">
-                        ${viewCraftText}
+                        ${escapeHtml(viewCraftText)}
                     </sakuga-button>
                 </div>
             `;
@@ -2941,12 +2941,12 @@ window.loadCraftRecommendations = async function(gameId) {
                         <i class="fa-solid ${data.crafting_item_icon || 'fa-cube'}"></i>
                     </div>
                     <div>
-                        <h3 style="margin: 0; font-size: 16px; color: var(--text-primary); font-weight: 800;">${data.crafting_item_name}</h3>
+                        <h3 style="margin: 0; font-size: 16px; color: var(--text-primary); font-weight: 800;">${escapeHtml(data.crafting_item_name)}</h3>
                         <span style="font-size: 11px; color: var(--text-muted);">${isEn ? "Recommendations based on worst pieces of meta characters in your Roster" : "Recomendações baseadas nas piores peças dos personagens meta do seu Roster"}</span>
                     </div>
                 </div>
                 <div style="font-size: 12px; color: #cbd5e1; line-height: 1.5; background: #0D0E11; padding: 10px 12px; border-radius: 0; border: 1px solid #2B303B;">
-                    ${typeof marked !== "undefined" ? marked.parse(data.summary_tip || '') : data.summary_tip}
+                    ${renderMarkdown(data.summary_tip)}
                 </div>
             </div>
 
@@ -2955,24 +2955,24 @@ window.loadCraftRecommendations = async function(gameId) {
 
         const craftVerb = gameId === "genshin" ? (isEn ? "ELIXIR" : "ELIXIR") : (gameId === "hsr" ? (isEn ? "RESIN" : "RESINA") : (isEn ? "TUNING" : "SINTETIZAR"));
         (data.recommendations || []).forEach(rec => {
-            const substatsHtml = (rec.recommended_substats || []).slice(0, 4).map(s => `<span class="op-substat-cell is-hot">${s}</span>`).join("");
+            const substatsHtml = (rec.recommended_substats || []).slice(0, 4).map(s => `<span class="op-substat-cell is-hot">${escapeHtml(s)}</span>`).join("");
 
             html += `
                 <div class="rpg-op-row craft-rec-card is-gold">
                     <div class="farm-op-side">
                         <span class="rpg-stamp is-gold-solid"><span>#${rec.priority_rank}</span></span>
-                        ${rec.character_icon ? `<img src="${rec.character_icon}" class="farm-op-avatar" width="44" height="44" loading="lazy" decoding="async" style="border-color: #F5B82E;" alt="${rec.character_name}">` : ''}
+                        ${rec.character_icon ? `<img src="${escapeHtml(rec.character_icon)}" class="farm-op-avatar" width="44" height="44" loading="lazy" decoding="async" style="border-color: #F5B82E;" alt="${escapeHtml(rec.character_name)}">` : ''}
                     </div>
                     <div class="op-relic-body">
                         <div class="op-relic-head">
                             <div class="op-relic-title">
-                                <strong>${rec.character_name}</strong>
-                                <span class="op-relic-slot"><i class="fa-solid ${rec.slot_icon || 'fa-gem'}" style="color: #F5B82E;"></i> ${rec.target_set_name} · ${rec.slot_name}</span>
+                                <strong>${escapeHtml(rec.character_name)}</strong>
+                                <span class="op-relic-slot"><i class="fa-solid ${rec.slot_icon || 'fa-gem'}" style="color: #F5B82E;"></i> ${escapeHtml(rec.target_set_name)} · ${escapeHtml(rec.slot_name)}</span>
                             </div>
-                            <span class="op-main-stat-pill is-accent">${rec.recommended_main_stat}</span>
+                            <span class="op-main-stat-pill is-accent">${escapeHtml(rec.recommended_main_stat)}</span>
                         </div>
                         <div class="op-substats-grid">${substatsHtml}</div>
-                        <div class="op-verdict-line is-green"><i class="fa-solid fa-bolt"></i> ${rec.expected_gain} <span style="color:#9BA1AE;">— ${rec.current_piece_status}</span></div>
+                        <div class="op-verdict-line is-green"><i class="fa-solid fa-bolt"></i> ${escapeHtml(rec.expected_gain)} <span style="color:#9BA1AE;">— ${escapeHtml(rec.current_piece_status)}</span></div>
                     </div>
                     <div class="op-verdict-col">
                         <span class="rpg-stamp is-accent"><span>${craftVerb}</span></span>

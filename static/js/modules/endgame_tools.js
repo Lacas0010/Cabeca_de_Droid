@@ -16,14 +16,6 @@ function _egtEn() {
     return Boolean(window.isEn);
 }
 
-function _egtEsc(str) {
-    return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-}
-
 function _egtFb(gameId) {
     return `/assets/${gameId || "hsr"}_icon.png`;
 }
@@ -197,7 +189,7 @@ function _egtBuildAvTimelineSvg(result, en) {
         return `
             <rect x="${x1.toFixed(1)}" y="${padT}" width="${Math.max(0, x2 - x1).toFixed(1)}" height="${(actors.length * laneH).toFixed(1)}" fill="${fill}" />
             <line x1="${x2.toFixed(1)}" y1="${padT - 8}" x2="${x2.toFixed(1)}" y2="${(padT + actors.length * laneH + 6).toFixed(1)}" stroke="#3C4352" stroke-dasharray="5 4" stroke-width="1.5" />
-            <text x="${((x1 + x2) / 2).toFixed(1)}" y="20" text-anchor="middle" fill="#CBD5E1" font-size="11.5" font-weight="700">${lbl}</text>
+            <text x="${((x1 + x2) / 2).toFixed(1)}" y="20" text-anchor="middle" fill="#CBD5E1" font-size="11.5" font-weight="700">${escapeHtml(lbl)}</text>
         `;
     }).join("");
 
@@ -207,7 +199,7 @@ function _egtBuildAvTimelineSvg(result, en) {
         const nm = typeof window.formatCharacterName === "function" ? window.formatCharacterName(a.actor) : a.actor;
         return `
             <line x1="${padL}" y1="${cy}" x2="${W - padR}" y2="${cy}" stroke="#242832" stroke-width="1.5" />
-            <text x="${padL - 10}" y="${cy + 4}" text-anchor="end" fill="${col}" font-size="11.5" font-weight="800">${_egtEsc(nm.slice(0, 14))}</text>
+            <text x="${padL - 10}" y="${cy + 4}" text-anchor="end" fill="${col}" font-size="11.5" font-weight="800">${escapeHtml(nm.slice(0, 14))}</text>
         `;
     }).join("");
 
@@ -222,13 +214,13 @@ function _egtBuildAvTimelineSvg(result, en) {
         const cy = padT + ev.actor_index * laneH + laneH / 2;
         const col = _AV_LANE_COLORS[ev.actor_index % _AV_LANE_COLORS.length];
         const imgUrl = ev.icon_url ? _egtProxy(ev.icon_url, 64) : "";
-        const tip = _egtEsc(`${ev.actor} · #${ev.action_index} @ ${ev.av_timestamp} AV (${en ? "Cycle" : "Ciclo"} ${ev.cycle_number}${ev.advance_tags?.length ? " • " + ev.advance_tags.join(", ") : ""})`);
+        const tip = escapeHtml(`${ev.actor} · #${ev.action_index} @ ${ev.av_timestamp} AV (${en ? "Cycle" : "Ciclo"} ${ev.cycle_number}${ev.advance_tags?.length ? " • " + ev.advance_tags.join(", ") : ""})`);
         return `
             <g class="egt-av-node">
                 <title>${tip}</title>
                 <circle cx="${cx.toFixed(1)}" cy="${cy}" r="14.5" fill="#0D0E11" stroke="${ev.triggered_ult ? "#F5B82E" : col}" stroke-width="${ev.triggered_ult ? "3" : "2"}" />
                 ${imgUrl
-                    ? `<image href="${imgUrl}" x="${(cx - 13).toFixed(1)}" y="${(cy - 13).toFixed(1)}" width="26" height="26" clip-path="url(#av-clip-${i})" preserveAspectRatio="xMidYMid slice" />`
+                    ? `<image href="${escapeHtml(imgUrl)}" x="${(cx - 13).toFixed(1)}" y="${(cy - 13).toFixed(1)}" width="26" height="26" clip-path="url(#av-clip-${i})" preserveAspectRatio="xMidYMid slice" />`
                     : `<text x="${cx.toFixed(1)}" y="${cy + 4}" text-anchor="middle" fill="${col}" font-size="10" font-weight="800">#${ev.action_index}</text>`
                 }
                 <text x="${cx.toFixed(1)}" y="${cy + 24}" text-anchor="middle" fill="#9BA1AE" font-size="9.5" class="ega-svg-num">${ev.av_timestamp.toFixed(0)}</text>
@@ -331,10 +323,10 @@ window.renderEndgameTools = function(gameId, targetEl) {
                 const nm = typeof window.formatCharacterName === "function" ? window.formatCharacterName(c.name) : c.name;
                 slotsHtml.push(`
                     <div class="egt-draft-slot filled">
-                        <img src="${av}" alt="${_egtEsc(nm)}" width="42" height="42" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';" />
-                        <span class="egt-slot-name">${_egtEsc(nm)}</span>
-                        <span class="egt-slot-rv">${_egtEsc(c.overall_grade || "N/A")}</span>
-                        <button type="button" class="egt-slot-remove" data-remove-side="${sIdx}" data-remove-name="${_egtEsc(c.name)}" title="${en ? "Remove" : "Remover"}">×</button>
+                        <img src="${escapeHtml(av)}" alt="${escapeHtml(nm)}" width="42" height="42" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';" />
+                        <span class="egt-slot-name">${escapeHtml(nm)}</span>
+                        <span class="egt-slot-rv">${escapeHtml(c.overall_grade || "N/A")}</span>
+                        <button type="button" class="egt-slot-remove" data-remove-side="${sIdx}" data-remove-name="${escapeHtml(c.name)}" title="${en ? "Remove" : "Remover"}">×</button>
                     </div>
                 `);
             } else {
@@ -351,13 +343,13 @@ window.renderEndgameTools = function(gameId, targetEl) {
                     </div>
                     <div class="egt-side-badges">
                         <span class="eg-cost-badge">${totalCost}-COST</span>
-                        <span class="ega-rv-badge ${_egtGradeClass(avgGrade)}">${avgGrade}${avgRv > 0 ? ` · ${avgRv.toFixed(0)}%` : ""}</span>
+                        <span class="ega-rv-badge ${_egtGradeClass(avgGrade)}">${escapeHtml(avgGrade)}${avgRv > 0 ? ` · ${avgRv.toFixed(0)}%` : ""}</span>
                     </div>
                 </div>
                 <div class="egt-slots-grid slots-${maxPerSide}">${slotsHtml.join("")}</div>
                 <div class="egt-side-foot">
                     ${activeElems.size ? `<span class="egt-cov-tag">${en ? "Cycle Elem:" : "Cob. Elem:"} ${elemMatchCnt}/${sideElems.length || 1}</span>` : ""}
-                    ${alerts.length ? `<div class="egt-alerts">${alerts.map(a => `<span class="egt-alert-chip"><i class="fa-solid fa-triangle-exclamation"></i> ${_egtEsc(a)}</span>`).join("")}</div>` : `<span class="egt-ok-tag"><i class="fa-solid fa-check"></i> ${en ? "Breakpoints ok" : "Breakpoints ok"}</span>`}
+                    ${alerts.length ? `<div class="egt-alerts">${alerts.map(a => `<span class="egt-alert-chip"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(a)}</span>`).join("")}</div>` : `<span class="egt-ok-tag"><i class="fa-solid fa-check"></i> ${en ? "Breakpoints ok" : "Breakpoints ok"}</span>`}
                 </div>
             </article>
         `;
@@ -376,12 +368,12 @@ window.renderEndgameTools = function(gameId, targetEl) {
             const av = _egtProxy(c.icon || "", 64) || fb;
             const nm = typeof window.formatCharacterName === "function" ? window.formatCharacterName(c.name) : c.name;
             return `
-                <button type="button" class="egt-pick-card ${isLocked ? "is-locked" : ""}" data-pick-name="${_egtEsc(c.name)}" ${isLocked ? "disabled" : ""}>
-                    <img src="${av}" alt="${_egtEsc(nm)}" width="34" height="34" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';" />
-                    <span class="egt-pick-name">${_egtEsc(nm)}</span>
+                <button type="button" class="egt-pick-card ${isLocked ? "is-locked" : ""}" data-pick-name="${escapeHtml(c.name)}" ${isLocked ? "disabled" : ""}>
+                    <img src="${escapeHtml(av)}" alt="${escapeHtml(nm)}" width="34" height="34" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';" />
+                    <span class="egt-pick-name">${escapeHtml(nm)}</span>
                     ${isLocked
                         ? `<span class="egt-lock-tag">${en ? "S" : "L"}${lockedSide + 1}</span>`
-                        : `<span class="egt-pick-rv">${_egtEsc(c.overall_grade || "")}</span>`
+                        : `<span class="egt-pick-rv">${escapeHtml(c.overall_grade || "")}</span>`
                     }
                 </button>
             `;
@@ -396,12 +388,12 @@ window.renderEndgameTools = function(gameId, targetEl) {
                 <div class="egt-av-actor">
                     <span class="egt-av-dot" style="background:${_AV_LANE_COLORS[idx % _AV_LANE_COLORS.length]}"></span>
                     <select class="egt-av-select" data-av-field="name">
-                        ${roster.map(r => `<option value="${_egtEsc(r.name)}" ${r.name === s.name ? "selected" : ""}>${_egtEsc(r.name)}</option>`).join("")}
+                        ${roster.map(r => `<option value="${escapeHtml(r.name)}" ${r.name === s.name ? "selected" : ""}>${escapeHtml(r.name)}</option>`).join("")}
                     </select>
                 </div>
-                <label class="egt-av-field"><span>VEL</span><input type="number" step="0.1" min="50" max="400" value="${s.base_spd}" data-av-field="base_spd" /></label>
+                <label class="egt-av-field"><span>VEL</span><input type="number" step="0.1" min="50" max="400" value="${escapeHtml(s.base_spd)}" data-av-field="base_spd" /></label>
                 <label class="egt-av-field"><span>+%</span><input type="number" step="1" min="-50" max="200" value="${s.spd_buff_pct}" data-av-field="spd_buff_pct" /></label>
-                <label class="egt-av-field"><span>+Flat</span><input type="number" step="1" min="-50" max="200" value="${s.spd_buff_flat}" data-av-field="spd_buff_flat" /></label>
+                <label class="egt-av-field"><span>+Flat</span><input type="number" step="1" min="-50" max="200" value="${escapeHtml(s.spd_buff_flat)}" data-av-field="spd_buff_flat" /></label>
                 <label class="egt-av-toggle"><input type="checkbox" ${s.vonwacq ? "checked" : ""} data-av-field="vonwacq" /><span>Vonwacq</span></label>
                 <label class="egt-av-toggle"><input type="checkbox" ${s.eagle_4pc ? "checked" : ""} data-av-field="eagle_4pc" /><span>${en ? "Eagle 4pc" : "Águia 4p"}</span></label>
                 <label class="egt-av-field"><span>DDD</span>
@@ -418,14 +410,14 @@ window.renderEndgameTools = function(gameId, targetEl) {
                     <span class="egt-av-dot" style="background:${_AV_LANE_COLORS[idx % _AV_LANE_COLORS.length]}"></span>
                     <div class="egt-bp-body">
                         <div class="egt-bp-top">
-                            <strong>${_egtEsc(c.actor)}</strong>
+                            <strong>${escapeHtml(c.actor)}</strong>
                             <span>${c.effective_spd} VEL (${c.base_av} AV)</span>
                         </div>
                         <div class="egt-bp-meta">
                             <span>C0: <b>${c.actions_cycle_0}</b></span>
                             <span>C1: <b>${c.actions_cycle_1}</b></span>
                             ${st.avCycles >= 2 ? `<span>C2: <b>${c.actions_cycle_2}</b></span>` : ""}
-                            <span class="egt-bp-alert ${c.needed_spd_delta !== null && c.needed_spd_delta <= 8 ? "is-close" : ""}">${_egtEsc(c.breakpoint_alert)}</span>
+                            <span class="egt-bp-alert ${c.needed_spd_delta !== null && c.needed_spd_delta <= 8 ? "is-close" : ""}">${escapeHtml(c.breakpoint_alert)}</span>
                         </div>
                     </div>
                 </div>
@@ -471,7 +463,7 @@ window.renderEndgameTools = function(gameId, targetEl) {
                 <div class="egt-sides-grid sides-${st.sidesCount}">${sidesHtml}</div>
                 <div class="egt-picker-bar">
                     <span class="egt-picker-hint">${en ? `Adding to Side ${st.activeSide + 1}` : `Alocando no Lado ${st.activeSide + 1}`}</span>
-                    <input type="search" class="egt-search-input" id="egt-search-${gameId}" placeholder="${en ? "Filter roster..." : "Filtrar por nome ou elemento..."}" value="${_egtEsc(st.search)}" />
+                    <input type="search" class="egt-search-input" id="egt-search-${gameId}" placeholder="${en ? "Filter roster..." : "Filtrar por nome ou elemento..."}" value="${escapeHtml(st.search)}" />
                 </div>
                 <div class="egt-picker-grid">${pickerHtml}</div>
             </section>

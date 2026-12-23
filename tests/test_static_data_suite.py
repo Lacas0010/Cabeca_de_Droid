@@ -117,6 +117,7 @@ class TestStaticDataSuite(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmpdir,
             patch("static_data_manager.requests.get", side_effect=Exception("Connection timed out")),
+            patch("static_data_manager.time.sleep"),
             patch("scrapers.endgame_icons_scraper.sync_endgame_icons", return_value={}),
             patch("scrapers.role_icons_scraper.sync_role_icons", return_value={}),
             patch("scrapers.resource_icons_scraper.sync_resource_icons", return_value={}),
@@ -257,7 +258,18 @@ class TestStaticDataSuite(unittest.TestCase):
     def test_roster_path_and_weapon_enrichment(self):
         """Valida que get_roster enriquece path para HSR e weapon_type/path para Genshin."""
         import asyncio
+        from services import roster_service
         from services.roster_service import get_roster
+
+        rosters = {
+            "hsr": [{"name": "Acheron", "level": 80}, {"name": "Ruan Mei", "level": 80}],
+            "genshin": [{"name": "Anastasya", "level": 90}, {"name": "Furina", "level": 90}],
+        }
+        roster_service._ROSTER_CACHE.clear()
+        self.addCleanup(roster_service._ROSTER_CACHE.clear)
+        stub = patch("database.get_roster_data", side_effect=lambda game_id, *a, **k: rosters[game_id])
+        stub.start()
+        self.addCleanup(stub.stop)
 
         hsr_roster = asyncio.run(get_roster("hsr"))
         self.assertTrue(len(hsr_roster) > 0)

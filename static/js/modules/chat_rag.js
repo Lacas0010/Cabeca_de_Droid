@@ -47,7 +47,7 @@ function getDefaultWelcomeHTML() {
 }
 
 /**
- * Lê um stream SSE e coalesça marked.parse + auto-scroll em requestAnimationFrame
+ * Lê um stream SSE e coalesça a renderização do Markdown + auto-scroll em requestAnimationFrame
  * para evitar re-parse O(N^2) e layout thrashing por token.
  */
 async function streamChatResponse(res, responseEl, messagesArea) {
@@ -60,7 +60,7 @@ async function streamChatResponse(res, responseEl, messagesArea) {
     const renderNow = () => {
         rafId = null;
         if (responseEl) {
-            responseEl.innerHTML = typeof marked !== "undefined" ? marked.parse(rawText) : rawText;
+            responseEl.innerHTML = renderMarkdown(rawText);
         }
         if (messagesArea) {
             messagesArea.scrollTop = messagesArea.scrollHeight;
@@ -90,7 +90,7 @@ async function streamChatResponse(res, responseEl, messagesArea) {
                             rawText += parsed.token;
                             scheduleRender();
                         } else if (parsed.error) {
-                            rawText += `\n\n<i class="fa-solid fa-circle-xmark" style="color: var(--color-danger); margin-right: 6px;"></i> Erro: ${parsed.error}`;
+                            rawText += `\n\n<i class="fa-solid fa-circle-xmark" style="color: var(--color-danger); margin-right: 6px;"></i> Erro: ${escapeHtml(parsed.error)}`;
                             scheduleRender();
                         }
                     } catch (e) {
@@ -128,7 +128,7 @@ function setupChatSystem() {
         chatInput.style.height = "auto";
         
         // 1. Renderiza mensagem do usuário no Chat
-        appendChatMessage("user", message);
+        appendChatMessage("user", escapeHtml(message));
         messagesArea.scrollTop = messagesArea.scrollHeight;
         
         // 2. Insere balão de "Pensando..."
@@ -179,7 +179,7 @@ function setupChatSystem() {
         } catch (err) {
             document.getElementById(typingId)?.remove();
 
-            appendChatMessage("assistant", `<i class="fa-solid fa-circle-xmark" style="color: var(--color-danger); margin-right: 6px;"></i> ${_isChatEn() ? `Failed to connect to local server: ${err.message}` : `Falha ao conectar ao servidor local: ${err.message}`}`);
+            appendChatMessage("assistant", `<i class="fa-solid fa-circle-xmark" style="color: var(--color-danger); margin-right: 6px;"></i> ${_isChatEn() ? `Failed to connect to local server: ${escapeHtml(err.message)}` : `Falha ao conectar ao servidor local: ${escapeHtml(err.message)}`}`);
             messagesArea.scrollTop = messagesArea.scrollHeight;
         }
     };
@@ -213,7 +213,7 @@ function setupChatSystem() {
             } else {
                 messages.forEach(m => {
                     const role = m.role === "assistant" ? "assistant" : "user";
-                    const content = role === "assistant" && typeof marked !== "undefined" ? marked.parse(m.content) : m.content;
+                    const content = role === "assistant" ? renderMarkdown(m.content) : escapeHtml(m.content);
                     appendChatMessage(role, content);
                     chatHistory.push({
                         role: role === "assistant" ? "model" : "user",
@@ -292,7 +292,7 @@ function setupChatSystem() {
             const isEn = _isChatEn();
             const message = isEn ? `Team Analysis: ${selectedTeam.join(", ")}` : `Análise do Time: ${selectedTeam.join(", ")}`;
             
-            appendChatMessage("user", isEn ? `Analyze team synergy: **${selectedTeam.join(", ")}**` : `Fazer análise de sinergia da equipe: **${selectedTeam.join(", ")}**`);
+            appendChatMessage("user", escapeHtml(isEn ? `Analyze team synergy: **${selectedTeam.join(", ")}**` : `Fazer análise de sinergia da equipe: **${selectedTeam.join(", ")}**`));
             messagesArea.scrollTop = messagesArea.scrollHeight;
             
             const typingId = appendChatMessage("assistant", `<div class="typing-loader"><span></span><span></span><span></span></div>`);
@@ -328,7 +328,7 @@ function setupChatSystem() {
                 
             } catch (err) {
                 document.getElementById(typingId)?.remove();
-                appendChatMessage("assistant", `<i class="fa-solid fa-circle-xmark" style="color: var(--color-danger); margin-right: 6px;"></i> Erro ao processar: ${err.message}`);
+                appendChatMessage("assistant", `<i class="fa-solid fa-circle-xmark" style="color: var(--color-danger); margin-right: 6px;"></i> Erro ao processar: ${escapeHtml(err.message)}`);
                 messagesArea.scrollTop = messagesArea.scrollHeight;
             }
         });
@@ -356,14 +356,14 @@ function updateTeamBuilderGrid(gameId) {
     grid.innerHTML = roster.map(char => {
         const defaultFallback = `/assets/${gameId}_icon.png`;
         const avatarSrc = char.icon || defaultFallback;
-        const safeDataName = (char.name || "").replace(/"/g, "&quot;");
+        const safeDataName = escapeHtml(char.name || "");
         return `
             <div class="team-char-select-card" data-name="${safeDataName}" style="position: relative; aspect-ratio: 1; cursor: pointer; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); overflow: hidden; background: rgba(0,0,0,0.3); transition: all 0.2s;" onclick="window.toggleChatTeamCharacter(this, this.dataset.name, '${gameId}')">
-                <img src="${avatarSrc}" width="40" height="40" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultFallback}';" style="width: 100%; height: 100%; object-fit: cover;" alt="${safeDataName}">
+                <img src="${escapeHtml(avatarSrc)}" width="40" height="40" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultFallback}';" style="width: 100%; height: 100%; object-fit: cover;" alt="${safeDataName}">
                 <div class="char-select-overlay" style="position: absolute; inset: 0; background: rgba(167, 139, 250, 0.45); display: none; align-items: center; justify-content: center; font-size: 14px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">
                     <i class="fa-solid fa-check"></i>
                 </div>
-                <div class="char-select-name" style="position: absolute; bottom: 0; left: 0; right: 0; font-size: 8px; background: rgba(0,0,0,0.85); color: #fff; text-align: center; padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500;">${typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name}</div>
+                <div class="char-select-name" style="position: absolute; bottom: 0; left: 0; right: 0; font-size: 8px; background: rgba(0,0,0,0.85); color: #fff; text-align: center; padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500;">${escapeHtml(typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name)}</div>
             </div>
         `;
     }).join('');
@@ -711,19 +711,19 @@ window.renderTeamRosterSelector = function(gameId) {
         const avatarSrc = char.icon || defaultFallback;
         const elemKey = (char.element || "").toLowerCase();
         const elemIconUrl = typeof getElementIconUrl === 'function' ? getElementIconUrl(gameId, char.element || elemKey) : `/assets/elements/${gameId}_${elemKey}.png?v=2`;
-        const safeDataName = String(char.name || "").replace(/"/g, "&quot;");
+        const safeDataName = escapeHtml(char.name || "");
         const affEid = window.getUnlockedAffinitiveEidolon ? window.getUnlockedAffinitiveEidolon(char) : null;
-        const affRankTag = affEid ? ` <span class="team-picker-aff-star" title="Affinitive Eidolon: ${String(affEid.name || "").replace(/"/g, "&quot;")}">✦</span>` : '';
+        const affRankTag = affEid ? ` <span class="team-picker-aff-star" title="Affinitive Eidolon: ${escapeHtml(affEid.name || "")}">✦</span>` : '';
 
         return `
             <div class="team-picker-item ${inTeam ? 'in-team' : ''}" data-name="${safeDataName}" onclick="window.toggleCharacterInTeam('${gameId}', this.dataset.name)">
                 <div class="team-picker-avatar-box ${rarityClass}">
-                    <img class="team-picker-avatar-img" src="${avatarSrc}" width="50" height="50" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultFallback}';" alt="${safeDataName}">
-                    <img class="team-picker-elem-icon" src="${elemIconUrl}" width="14" height="14" loading="lazy" decoding="async" onerror="this.style.display='none';" alt="">
+                    <img class="team-picker-avatar-img" src="${escapeHtml(avatarSrc)}" width="50" height="50" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultFallback}';" alt="${safeDataName}">
+                    <img class="team-picker-elem-icon" src="${escapeHtml(elemIconUrl)}" width="14" height="14" loading="lazy" decoding="async" onerror="this.style.display='none';" alt="">
                 </div>
                 ${inTeam ? `<div class="team-picker-pos-badge">${teamIdx + 1}</div>` : ''}
-                <span class="team-picker-name" title="${safeDataName}">${typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name}</span>
-                <span class="team-picker-rank">${char.rank_str || 'C0'}${affRankTag} • Nv.${char.level}</span>
+                <span class="team-picker-name" title="${safeDataName}">${escapeHtml(typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name)}</span>
+                <span class="team-picker-rank">${escapeHtml(char.rank_str || 'C0')}${affRankTag} • Nv.${char.level}</span>
             </div>
         `;
     }).join("");
@@ -1188,13 +1188,13 @@ function renderTeamExportCard(gameId) {
             else if (char.element) subRole = formatElementDisplayName(char.element);
             const teamCharName = typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name;
             const teamAffEid = window.getUnlockedAffinitiveEidolon ? window.getUnlockedAffinitiveEidolon(char) : null;
-            const teamAffNameAttr = teamAffEid ? String(teamAffEid.name || "Affinitive Eidolon").replace(/"/g, "&quot;") : "";
+            const teamAffNameAttr = teamAffEid ? escapeHtml(teamAffEid.name || "Affinitive Eidolon") : "";
 
             slotsHtml.push(`
                 <div class="team-char-subcard" style="--char-border: rgba(255, 255, 255, 0.12); --char-elem-color: ${rarityColor}; --char-rarity-color: ${rarityColor}; --char-rarity-glow: ${rarityGlow};">
                     <!-- Splash Art de fundo cobrindo o card todo -->
                     <div class="subcard-splash-bg">
-                        <img class="subcard-splash-img" src="${splashSrc}" width="240" height="460" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${avatarSrc}';" alt="${char.name}">
+                        <img class="subcard-splash-img" src="${escapeHtml(splashSrc)}" width="240" height="460" loading="lazy" decoding="async" onerror="this.onerror=null; this.src=${jsArg(avatarSrc)};" alt="${escapeHtml(char.name)}">
                     </div>
                     <div class="subcard-splash-gradient"></div>
 
@@ -1205,14 +1205,14 @@ function renderTeamExportCard(gameId) {
 
                     <!-- Topo Flutuante com Elemento, Nível e Rank -->
                     <div class="subcard-top-float-row">
-                        <div class="subcard-elem-pill" title="Elemento: ${char.element || ''}">
-                            <img src="${elemIconUrl}" width="13" height="13" loading="lazy" decoding="async" onerror="this.style.display='none';" alt="" class="subcard-elem-pill-icon">
+                        <div class="subcard-elem-pill" title="Elemento: ${escapeHtml(char.element || '')}">
+                            <img src="${escapeHtml(elemIconUrl)}" width="13" height="13" loading="lazy" decoding="async" onerror="this.style.display='none';" alt="" class="subcard-elem-pill-icon">
                             <span>${(char.element || '').toUpperCase()}</span>
                         </div>
                         <div class="subcard-top-right-badges">
                             <span class="subcard-lvl-pill">Nv. ${char.level}</span>
-                            <span class="subcard-rank-badge">${char.rank_str || 'C0'}</span>
-                            ${teamAffEid ? `<span class="subcard-affinitive-pill" title="Affinitive Eidolon: ${teamAffNameAttr}">${teamAffEid.icon ? `<img src="${teamAffEid.icon}" width="11" height="11" alt="" class="subcard-affinitive-mini-icon" onerror="this.style.display='none';">` : '✦'}<span>AE</span></span>` : ''}
+                            <span class="subcard-rank-badge">${escapeHtml(char.rank_str || 'C0')}</span>
+                            ${teamAffEid ? `<span class="subcard-affinitive-pill" title="Affinitive Eidolon: ${teamAffNameAttr}">${teamAffEid.icon ? `<img src="${escapeHtml(teamAffEid.icon)}" width="11" height="11" alt="" class="subcard-affinitive-mini-icon" onerror="this.style.display='none';">` : '✦'}<span>AE</span></span>` : ''}
                         </div>
                     </div>
 
@@ -1221,23 +1221,23 @@ function renderTeamExportCard(gameId) {
 
                     <!-- Identificação do Personagem -->
                     <div class="subcard-hero-title-box">
-                        <h4 class="subcard-char-name" title="${teamCharName}">${teamCharName}</h4>
+                        <h4 class="subcard-char-name" title="${escapeHtml(teamCharName)}">${escapeHtml(teamCharName)}</h4>
                         <div class="subcard-char-submeta">
-                            <span class="subcard-char-role">${subRole}</span>
+                            <span class="subcard-char-role">${escapeHtml(subRole)}</span>
                             <span class="subcard-char-stars">${'★'.repeat(Math.min(5, Math.max(4, isFiveStar ? 5 : 4)))}</span>
                         </div>
-                        ${teamAffEid ? `<div class="subcard-affinitive-line" title="Affinitive Eidolon: ${teamAffNameAttr}">✦ ${teamAffEid.name || 'Affinitive Eidolon'}</div>` : ''}
+                        ${teamAffEid ? `<div class="subcard-affinitive-line" title="Affinitive Eidolon: ${teamAffNameAttr}">✦ ${escapeHtml(teamAffEid.name || 'Affinitive Eidolon')}</div>` : ''}
                     </div>
 
                     <!-- Equipamento / Arma -->
                     <div class="subcard-equip-strip">
                         <div class="subcard-equip-icon-box" style="--equip-border: ${rarityColor};">
-                            <img src="${weapon.icon}" width="32" height="32" loading="lazy" decoding="async" onerror="this.src='/assets/logo.png';" alt="${weapon.name}">
+                            <img src="${escapeHtml(weapon.icon)}" width="32" height="32" loading="lazy" decoding="async" onerror="this.src='/assets/logo.png';" alt="${escapeHtml(weapon.name)}">
                         </div>
                         <div class="subcard-equip-details">
                             <div class="subcard-equip-name-row">
-                                <span class="subcard-equip-name" title="${weapon.name}">${weapon.name}</span>
-                                <span class="subcard-equip-refine">${weapon.refine}</span>
+                                <span class="subcard-equip-name" title="${escapeHtml(weapon.name)}">${escapeHtml(weapon.name)}</span>
+                                <span class="subcard-equip-refine">${escapeHtml(weapon.refine)}</span>
                             </div>
                             <span class="subcard-equip-lvl">${weapon.level}</span>
                         </div>
@@ -1248,7 +1248,7 @@ function renderTeamExportCard(gameId) {
                         <div class="subcard-relic-header">
                             ${relics.setIcon ? `
                                 <div class="subcard-set-icon-box">
-                                    <img src="${relics.setIcon}" width="22" height="22" loading="lazy" decoding="async" class="subcard-set-icon-img" alt="${relics.setTitle}" onerror="this.parentElement.style.display='none';">
+                                    <img src="${escapeHtml(relics.setIcon)}" width="22" height="22" loading="lazy" decoding="async" class="subcard-set-icon-img" alt="${escapeHtml(relics.setTitle)}" onerror="this.parentElement.style.display='none';">
                                     ${relics.setIcons && relics.setIcons.length > 1 ? `
                                         <img src="${relics.setIcons[1]}" width="22" height="22" loading="lazy" decoding="async" class="subcard-set-icon-img subcard-set-icon-secondary" alt="" onerror="this.style.display='none';">
                                     ` : ''}
@@ -1258,16 +1258,16 @@ function renderTeamExportCard(gameId) {
                             `}
                             <div class="subcard-relic-title-group">
                                 <span class="subcard-relic-category-tag">${gameId === 'genshin' ? (isEnCard ? 'Artifacts' : 'Artefatos') : (gameId === 'zzz' ? (isEnCard ? 'Discs' : 'Discos') : (isEnCard ? 'Relics' : 'Relíquias'))}</span>
-                                <div class="subcard-relic-title" title="${relics.setTitle}">
-                                    ${(relics.setLines || [relics.setTitle]).map(line => `<span class="subcard-set-line-item">${line}</span>`).join(" <span class='subcard-set-sep'>+</span> ")}
+                                <div class="subcard-relic-title" title="${escapeHtml(relics.setTitle)}">
+                                    ${(relics.setLines || [relics.setTitle]).map(line => `<span class="subcard-set-line-item">${escapeHtml(line)}</span>`).join(" <span class='subcard-set-sep'>+</span> ")}
                                 </div>
                             </div>
                         </div>
                         <div class="subcard-mainstats-row">
                             ${relics.chips.map(chip => `
-                                <div class="subcard-mainstat-chip" title="Slot ${chip.slot}">
-                                    <span class="subcard-mainstat-slot">${chip.slot}:</span>
-                                    <span>${chip.val}</span>
+                                <div class="subcard-mainstat-chip" title="Slot ${escapeHtml(chip.slot)}">
+                                    <span class="subcard-mainstat-slot">${escapeHtml(chip.slot)}:</span>
+                                    <span>${escapeHtml(chip.val)}</span>
                                 </div>
                             `).join("")}
                         </div>
@@ -1277,8 +1277,8 @@ function renderTeamExportCard(gameId) {
                     <div class="subcard-stats-matrix-2x4">
                         ${stats.map(st => `
                             <div class="subcard-stat-cell">
-                                <span class="subcard-stat-label" title="${st.label}" ${st.label && st.label.length > 7 ? 'style="font-size: 7.2px;"' : ''}>${st.label}</span>
-                                <span class="subcard-stat-val ${st.highlight ? 'highlight' : ''} ${st.crit ? 'crit' : ''}" title="${st.val}">${st.val}</span>
+                                <span class="subcard-stat-label" title="${escapeHtml(st.label)}" ${st.label && st.label.length > 7 ? 'style="font-size: 7.2px;"' : ''}>${escapeHtml(st.label)}</span>
+                                <span class="subcard-stat-val ${st.highlight ? 'highlight' : ''} ${st.crit ? 'crit' : ''}" title="${escapeHtml(st.val)}">${escapeHtml(st.val)}</span>
                             </div>
                         `).join("")}
                     </div>
@@ -1300,15 +1300,15 @@ function renderTeamExportCard(gameId) {
         <!-- Topbar -->
         <div class="team-topbar">
             <div class="team-topbar-left">
-                <span class="game-title-badge">${gameBadgeLabel}</span>
+                <span class="game-title-badge">${escapeHtml(gameBadgeLabel)}</span>
                 <h2 class="team-name-title">
                     <span id="team-title-display-${gameId}"${team.teamName ? "" : ' style="display: none;"'}></span>
-                    <span class="team-elem-pill">${elemTagText}</span>
+                    <span class="team-elem-pill">${escapeHtml(elemTagText)}</span>
                 </h2>
             </div>
             <div class="team-topbar-right">
-                <div class="team-player-name" id="team-player-name-${gameId}">${playerNick}</div>
-                <div class="team-player-uid" id="team-player-uid-${gameId}">${playerUidText}</div>
+                <div class="team-player-name" id="team-player-name-${gameId}">${escapeHtml(playerNick)}</div>
+                <div class="team-player-uid" id="team-player-uid-${gameId}">${escapeHtml(playerUidText)}</div>
             </div>
         </div>
 
@@ -1324,7 +1324,7 @@ function renderTeamExportCard(gameId) {
                 <span class="team-synergy-desc">${isEnCard ? 'Builds synchronized with local SQLite DB' : 'Builds sincronizadas com o banco local SQLite'}</span>
             </div>
             <div class="team-footer-right">
-                <div class="team-pity-badge">${pitySummary}</div>
+                <div class="team-pity-badge">${escapeHtml(pitySummary)}</div>
                 <div class="team-watermark">Cabeça de Droid • HoYoverse Build Engine</div>
             </div>
         </div>

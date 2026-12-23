@@ -8,6 +8,7 @@ import json
 from fastapi.testclient import TestClient
 from server import app, parse_character_build_data, parse_meta_target
 import database
+from tests.guide_fixtures import use_guide_fixtures
 
 
 class TestMetaComparatorSuite(unittest.TestCase):
@@ -93,6 +94,7 @@ class TestMetaComparatorSuite(unittest.TestCase):
                 self.assertNotIn("():", val)
                 self.assertLess(len(val), 100)
 
+    @use_guide_fixtures()
     def test_06_parse_meta_target_clean_zzz(self):
         """Valida que o meta_target de ZZZ extrai discos 4, 5, 6 e endgame stats."""
         meta = parse_meta_target("zzz", "Alice")
@@ -147,6 +149,7 @@ class TestMetaComparatorSuite(unittest.TestCase):
         self.assertIn("Recarga de Energia", meta_raiden["endgame_stats"])
         self.assertEqual(meta_raiden["endgame_stats"]["Recarga de Energia"], "250%+")
 
+    @use_guide_fixtures()
     def test_10_archetype_and_character_benchmarks_hsr(self):
         """Valida que personagens de HSR recebem metas reais conforme seu papel (DoT, Quebra, Tanque, DPS)."""
         # Kafka (DoT) deve focar em ATQ, VEL e Acerto de Efeito
@@ -200,6 +203,7 @@ class TestMetaComparatorSuite(unittest.TestCase):
         meta_soldier = parse_meta_target("zzz", "N.º 11")
         self.assertTrue(len(meta_soldier["weapons"]) > 0 or meta_soldier["weapon"] != "Não informado")
 
+    @use_guide_fixtures()
     def test_13_mavuika_weapon_translation_and_no_er(self):
         """Valida que Mavuika tem arma traduzida para Mil Sóis Ardentes, Códice de Obsidiana e não usa Recarga de Energia."""
         meta_mavuika = parse_meta_target("genshin", "Mavuika")
@@ -209,6 +213,7 @@ class TestMetaComparatorSuite(unittest.TestCase):
         self.assertNotIn("Recarga de Energia", meta_mavuika["endgame_stats"])
         self.assertIn("Proficiência Elemental", meta_mavuika["endgame_stats"])
 
+    @use_guide_fixtures()
     def test_14_skirk_weapon_translation_and_no_er(self):
         """Valida que Skirk usa os nomes oficiais PT-BR (Azul Brilhante e Epílogo do Corredor) e não usa Recarga de Energia."""
         meta_skirk = parse_meta_target("genshin", "Skirk")

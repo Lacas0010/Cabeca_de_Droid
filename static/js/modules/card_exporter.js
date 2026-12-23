@@ -1489,7 +1489,7 @@ document.addEventListener("DOMContentLoaded", () => {
             btnCopyCardImg.disabled = false;
         } catch (err) {
             console.error("Erro ao gerar card de build:", err);
-            exportCardStatus.innerHTML = `<span style="color: var(--color-danger);"><i class="fa-solid fa-triangle-exclamation"></i> Erro ao gerar imagem da build: ${err.message}</span>`;
+            exportCardStatus.innerHTML = `<span style="color: var(--color-danger);"><i class="fa-solid fa-triangle-exclamation"></i> Erro ao gerar imagem da build: ${escapeHtml(err.message)}</span>`;
         }
     };
 
@@ -1518,7 +1518,7 @@ document.addEventListener("DOMContentLoaded", () => {
             btnCopyCardImg.disabled = false;
         } catch (err) {
             console.error("Erro ao gerar imagem da Tier List:", err);
-            exportCardStatus.innerHTML = `<span style="color: var(--color-danger);">Erro ao gerar imagem da Tier List: ${err.message}</span>`;
+            exportCardStatus.innerHTML = `<span style="color: var(--color-danger);">Erro ao gerar imagem da Tier List: ${escapeHtml(err.message)}</span>`;
         }
     };
 

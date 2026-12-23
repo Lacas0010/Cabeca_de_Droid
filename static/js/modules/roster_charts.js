@@ -200,7 +200,7 @@ function drawPieChart(svgId, legendId, data) {
         
         legend.innerHTML = `<div class="chart-legend-item">
                                 <span class="chart-legend-color" style="background: ${activeItem.color}"></span>
-                                <span>${activeItem.label}: ${activeItem.value} (${100}%)</span>
+                                <span>${escapeHtml(activeItem.label)}: ${escapeHtml(activeItem.value)} (${100}%)</span>
                             </div>`;
         return;
     }
@@ -237,7 +237,7 @@ function drawPieChart(svgId, legendId, data) {
         legendItem.className = "chart-legend-item";
         legendItem.innerHTML = `
             <span class="chart-legend-color" style="background: ${item.color}"></span>
-            <span>${item.label}: ${item.value} (${pct}%)</span>
+            <span>${escapeHtml(item.label)}: ${escapeHtml(item.value)} (${pct}%)</span>
         `;
         legend.appendChild(legendItem);
         

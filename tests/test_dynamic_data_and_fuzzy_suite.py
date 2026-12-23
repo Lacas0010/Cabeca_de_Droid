@@ -23,6 +23,7 @@ class TestDynamicDataAndFuzzySuite(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmpdir,
             patch("static_data_manager.requests.get", side_effect=OSError("offline test")),
+            patch("static_data_manager.time.sleep"),
             patch("scrapers.scraper_genshin.PrydwenGenshinScraper.get_character_list", return_value=[]),
             patch("scrapers.scraper_zzz.PrydwenZZZScraper.get_agent_list", return_value=[]),
             patch("scrapers.endgame_icons_scraper.sync_endgame_icons", return_value={}),

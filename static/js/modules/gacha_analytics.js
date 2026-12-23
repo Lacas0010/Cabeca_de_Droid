@@ -17,14 +17,6 @@ function _gaEn() {
     return Boolean(window.isEn);
 }
 
-function _gaEsc(str) {
-    return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-}
-
 function _gaFallbackSvg(rarity = 5) {
     const col = rarity === 5 ? "#F5B82E" : rarity === 4 ? "#A855F7" : "#38BDF8";
     const bg = rarity === 5 ? "#2B2210" : rarity === 4 ? "#231730" : "#102430";
@@ -203,14 +195,14 @@ function _renderHallOfFame(rec) {
     const en = _gaEn();
     const multiCount = (rec.multi_5star_sessions || []).length;
     const fastVal = rec.fastest_5star_pity ? `P${rec.fastest_5star_pity}` : "--";
-    const fastSub = rec.fastest_5star_name ? _gaEsc(rec.fastest_5star_name) : "";
+    const fastSub = rec.fastest_5star_name ? escapeHtml(rec.fastest_5star_name) : "";
     const bigDayVal = rec.biggest_single_day_pulls ? `${rec.biggest_single_day_pulls}` : "--";
     const bigDaySub = rec.biggest_single_day_date || "";
 
     host.innerHTML = `
         <div class="rpg-telemetry-cell is-green">
             <span class="rpg-telemetry-lbl">${en ? "Fastest 5★" : "5★ Mais Rápido"}</span>
-            <strong class="rpg-telemetry-val">${fastVal}</strong>
+            <strong class="rpg-telemetry-val">${escapeHtml(fastVal)}</strong>
             <span class="tracker-kpi-sub-pill">${fastSub}</span>
         </div>
         <div class="rpg-telemetry-cell is-red">
@@ -230,8 +222,8 @@ function _renderHallOfFame(rec) {
         </div>
         <div class="rpg-telemetry-cell is-cyan">
             <span class="rpg-telemetry-lbl">${en ? "Record Day" : "Dia Recorde"}</span>
-            <strong class="rpg-telemetry-val">${bigDayVal}</strong>
-            <span class="tracker-kpi-sub-pill">${_gaEsc(bigDaySub)}</span>
+            <strong class="rpg-telemetry-val">${escapeHtml(bigDayVal)}</strong>
+            <span class="tracker-kpi-sub-pill">${escapeHtml(bigDaySub)}</span>
         </div>
         <div class="rpg-telemetry-cell is-gold ga-multi-cell" onclick="window.toggleMultiSessionsList && window.toggleMultiSessionsList()" role="button" tabindex="0">
             <span class="rpg-telemetry-lbl">${en ? "Multi-5★" : "Doubles / Triples"}</span>
@@ -249,8 +241,8 @@ function _renderHallOfFame(rec) {
             multiBox.innerHTML = list.map(s => `
                 <div class="ga-multi-row">
                     <span class="tracker-outcome-tag is-radiance">${s.count}× 5★</span>
-                    <strong>${s.items.map(_gaEsc).join(" + ")}</strong>
-                    <span class="ga-muted">${(s.pities || []).map(p => `P${p}`).join(" / ")} · ${_gaEsc(String(s.time || "").slice(0, 10))}</span>
+                    <strong>${s.items.map(escapeHtml).join(" + ")}</strong>
+                    <span class="ga-muted">${(s.pities || []).map(p => `P${p}`).join(" / ")} · ${escapeHtml(String(s.time || "").slice(0, 10))}</span>
                 </div>
             `).join("");
         }
@@ -306,11 +298,11 @@ function _renderPityTimelineSvg(analytics) {
             if (!pt) return;
             _gaShowTip(evt, `
                 <div class="ga-tip-row">
-                    <img src="${_gaEsc(pt.icon_url || _gaFallbackSvg(5))}" width="32" height="32" onerror="this.src='${_gaFallbackSvg(5)}'"/>
+                    <img src="${escapeHtml(pt.icon_url || _gaFallbackSvg(5))}" width="32" height="32" onerror="this.src='${_gaFallbackSvg(5)}'"/>
                     <div>
-                        <strong>${_gaEsc(pt.name)}</strong>
+                        <strong>${escapeHtml(pt.name)}</strong>
                         <div>Pity <b>${pt.pity}</b> · MA5: ${pt.moving_avg_5}</div>
-                        <div class="ga-muted">${_gaEsc(String(pt.time || "").slice(0, 10))} · ${_gaEsc(pt.outcome.toUpperCase())}</div>
+                        <div class="ga-muted">${escapeHtml(String(pt.time || "").slice(0, 10))} · ${escapeHtml(pt.outcome.toUpperCase())}</div>
                     </div>
                 </div>
             `);
@@ -342,7 +334,7 @@ function _renderLuckRadarAndTable(bench) {
             const [lx, ly] = pt(i, 121);
             return `
                 <line x1="${cx}" y1="${cy}" x2="${ox.toFixed(1)}" y2="${oy.toFixed(1)}" stroke="#2B303B" stroke-width="1"/>
-                <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" fill="#CBD5E1" font-size="9.5" font-weight="700">${_gaEsc(en ? a.label_en : a.label_pt)}</text>
+                <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" fill="#CBD5E1" font-size="9.5" font-weight="700">${escapeHtml(en ? a.label_en : a.label_pt)}</text>
             `;
         }).join("");
         radarHost.innerHTML = `
@@ -375,10 +367,10 @@ function _renderLuckRadarAndTable(bench) {
                         const cls = r.is_good ? "is-good" : "is-bad";
                         return `
                             <tr>
-                                <td>${_gaEsc(en ? r.label_en : r.label_pt)}</td>
-                                <td style="text-align:right; font-variant-numeric:tabular-nums;"><strong>${r.actual}${_gaEsc(r.unit)}</strong></td>
-                                <td style="text-align:right; color:#9BA1AE; font-variant-numeric:tabular-nums;">${r.expected}${_gaEsc(r.unit)}</td>
-                                <td style="text-align:right;" class="ga-delta ${cls}">${sign}${r.delta}${_gaEsc(r.unit)}</td>
+                                <td>${escapeHtml(en ? r.label_en : r.label_pt)}</td>
+                                <td style="text-align:right; font-variant-numeric:tabular-nums;"><strong>${r.actual}${escapeHtml(r.unit)}</strong></td>
+                                <td style="text-align:right; color:#9BA1AE; font-variant-numeric:tabular-nums;">${r.expected}${escapeHtml(r.unit)}</td>
+                                <td style="text-align:right;" class="ga-delta ${cls}">${sign}${r.delta}${escapeHtml(r.unit)}</td>
                             </tr>
                         `;
                     }).join("")}
@@ -417,9 +409,9 @@ function _renderSaboteursWall(ff) {
         } else {
             wallHost.innerHTML = list.map(s => `
                 <div class="ga-sab-card">
-                    <img src="${_gaEsc(s.icon_url || _gaFallbackSvg(5))}" alt="${_gaEsc(s.name)}" width="40" height="40" loading="lazy" onerror="this.src='${_gaFallbackSvg(5)}'"/>
+                    <img src="${escapeHtml(s.icon_url || _gaFallbackSvg(5))}" alt="${escapeHtml(s.name)}" width="40" height="40" loading="lazy" onerror="this.src='${_gaFallbackSvg(5)}'"/>
                     <div class="ga-sab-meta">
-                        <strong>${_gaEsc(s.name)}</strong>
+                        <strong>${escapeHtml(s.name)}</strong>
                         <span>${s.pulls_drained} ${en ? "pulls drained" : "tiros drenados"} · avg P${s.avg_pity}</span>
                     </div>
                     <span class="tracker-outcome-tag is-loss">×${s.loss_count}</span>
@@ -511,8 +503,8 @@ function _renderHeatmapAndWeekdays(days, weekdays) {
                 el.addEventListener("mousemove", evt => {
                     const d = days[Number(el.dataset.i)];
                     if (!d) return;
-                    const s5 = d.items_5?.length ? `<div>5★: <b>${d.items_5.map(_gaEsc).join(", ")}</b></div>` : "";
-                    _gaShowTip(evt, `<strong>${_gaEsc(d.date)}</strong><div>${d.pulls} pulls · ${d.count_4}× 4★ · ${d.count_5}× 5★</div>${s5}`);
+                    const s5 = d.items_5?.length ? `<div>5★: <b>${d.items_5.map(escapeHtml).join(", ")}</b></div>` : "";
+                    _gaShowTip(evt, `<strong>${escapeHtml(d.date)}</strong><div>${d.pulls} pulls · ${d.count_4}× 4★ · ${d.count_5}× 5★</div>${s5}`);
                 });
                 el.addEventListener("mouseleave", _gaHideTip);
             });
@@ -528,10 +520,10 @@ function _renderHeatmapAndWeekdays(days, weekdays) {
             const x = padL + i * (bw + 6);
             const y = 14 + (ch - h);
             return `
-                <g><title>${_gaEsc(en ? w.label_en : w.label_pt)}: ${w.pulls} pulls (${w.five_star_rate}% 5★)</title>
+                <g><title>${escapeHtml(en ? w.label_en : w.label_pt)}: ${w.pulls} pulls (${w.five_star_rate}% 5★)</title>
                     <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" fill="var(--game-accent, #38BDF8)" opacity="${w.pulls ? 0.88 : 0.2}"/>
                     ${w.pulls > 0 ? `<text x="${(x + bw / 2).toFixed(1)}" y="${Math.max(11, y - 3).toFixed(1)}" text-anchor="middle" fill="#9BA1AE" font-size="8.5" font-weight="700">${w.pulls}</text>` : ""}
-                    <text x="${(x + bw / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="#9BA1AE" font-size="9">${_gaEsc(en ? w.label_en : w.label_pt)}</text>
+                    <text x="${(x + bw / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="#9BA1AE" font-size="9">${escapeHtml(en ? w.label_en : w.label_pt)}</text>
                 </g>
             `;
         }).join("");
@@ -561,10 +553,10 @@ function _renderEconomyAndFourStars(months, fs, totalCb) {
                 const y = padT + (ch - h);
                 return `
                     <g>
-                        <title>${_gaEsc(m.month)} · ${m.pulls} pulls (${(m.currency_spent || 0).toLocaleString()}) · +${m.cashback_pulls} cashback</title>
+                        <title>${escapeHtml(m.month)} · ${m.pulls} pulls (${(m.currency_spent || 0).toLocaleString()}) · +${m.cashback_pulls} cashback</title>
                         <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" fill="#242832" stroke="#3C4352"/>
                         ${m.cashback_pulls > 0 ? `<rect x="${x.toFixed(1)}" y="${(padT + ch - hCb).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, hCb).toFixed(1)}" fill="#22C55E" opacity="0.88"/>` : ""}
-                        <text x="${(x + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#9BA1AE" font-size="8.5">${_gaEsc(m.month.slice(2))}</text>
+                        <text x="${(x + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#9BA1AE" font-size="8.5">${escapeHtml(m.month.slice(2))}</text>
                     </g>
                 `;
             }).join("");
@@ -585,8 +577,8 @@ function _renderEconomyAndFourStars(months, fs, totalCb) {
             <div class="ga-4s-top-list">
                 ${top.map(it => `
                     <div class="ga-4s-chip">
-                        <img src="${_gaEsc(it.icon_url || _gaFallbackSvg(4))}" width="24" height="24" loading="lazy" onerror="this.src='${_gaFallbackSvg(4)}'"/>
-                        <span class="ga-4s-name">${_gaEsc(it.name)}</span>
+                        <img src="${escapeHtml(it.icon_url || _gaFallbackSvg(4))}" width="24" height="24" loading="lazy" onerror="this.src='${_gaFallbackSvg(4)}'"/>
+                        <span class="ga-4s-name">${escapeHtml(it.name)}</span>
                         <b>×${it.count}</b>
                     </div>
                 `).join("")}
@@ -706,11 +698,11 @@ function _renderCrossAnalysisSection(cross, gid) {
             const dots = nodes.map(n => {
                 const it = n.it;
                 const stroke = it.roi_tag === "gold_carry" ? "#F5B82E" : it.roi_tag === "heavy_investment" ? "#38BDF8" : it.roi_tag === "benched_sink" ? "#EF4444" : "#68707E";
-                const initials = _gaEsc(String(it.name || "?").slice(0, 2).toUpperCase());
+                const initials = escapeHtml(String(it.name || "?").slice(0, 2).toUpperCase());
                 const rawUrl = String(it.icon_url || "").trim();
                 const hasRealIcon = rawUrl && !rawUrl.startsWith("data:image/svg+xml");
                 const imgEl = hasRealIcon
-                    ? `<image href="${_gaEsc(rawUrl)}" x="${-(R - 2)}" y="${-(R - 2)}" width="${(R - 2) * 2}" height="${(R - 2) * 2}" clip-path="url(#ga-sc-clip-${n.i})" preserveAspectRatio="xMidYMid slice" onerror="this.style.display='none'"/>`
+                    ? `<image href="${escapeHtml(rawUrl)}" x="${-(R - 2)}" y="${-(R - 2)}" width="${(R - 2) * 2}" height="${(R - 2) * 2}" clip-path="url(#ga-sc-clip-${n.i})" preserveAspectRatio="xMidYMid slice" onerror="this.style.display='none'"/>`
                     : "";
                 return `
                     <g class="ga-sc-node" data-i="${n.i}" transform="translate(${n.px.toFixed(1)}, ${n.py.toFixed(1)})" style="cursor:pointer;">
@@ -754,11 +746,11 @@ function _renderCrossAnalysisSection(cross, gid) {
                 el.addEventListener("mousemove", evt => {
                     _gaShowTip(evt, `
                         <div class="ga-tip-row">
-                            <img src="${_gaEsc(it.icon_url || _gaFallbackSvg(5))}" width="34" height="34" onerror="this.src='${_gaFallbackSvg(5)}'"/>
+                            <img src="${escapeHtml(it.icon_url || _gaFallbackSvg(5))}" width="34" height="34" onerror="this.src='${_gaFallbackSvg(5)}'"/>
                             <div>
-                                <strong>${_gaEsc(it.name)}</strong> (${_gaEsc(it.current_rank_str || `×${it.copies_pulled}`)})
+                                <strong>${escapeHtml(it.name)}</strong> (${escapeHtml(it.current_rank_str || `×${it.copies_pulled}`)})
                                 <div>${en ? "True cost" : "Custo real"}: <b>${it.true_cost_pulls}</b> · ${en ? "Direct" : "Direto"}: ${it.direct_pulls}</div>
-                                <div>RV: <b>${it.build_rv_score}</b> (${_gaEsc(it.build_grade)}) · ${it.used_in_endgame ? "Endgame ✓" : (en ? "Benched" : "Banco")}</div>
+                                <div>RV: <b>${it.build_rv_score}</b> (${escapeHtml(it.build_grade)}) · ${it.used_in_endgame ? "Endgame ✓" : (en ? "Benched" : "Banco")}</div>
                             </div>
                         </div>
                     `);
@@ -780,12 +772,12 @@ function _renderCrossAnalysisSection(cross, gid) {
         const dealsTipLbl = en ? "About Top 3 Best Deals & Costliest" : "Sobre Top 3 Melhores Negócios e Mais Caros";
         dealsHost.innerHTML = `
             <div class="ga-deal-col">
-                <h4 class="ga-deal-head is-good"><span>${en ? "Top 3 Best Deals" : "Top 3 Melhores Negócios"}</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_deals" label="${_gaEsc(dealsTipLbl)}" text="${_gaEsc(dealsTip)}">?</sakuga-tooltip></h4>
-                ${best.length ? best.map(i => `<div class="ga-deal-row" onclick="window.openGachaCharacterInInspector?.('${gid}', '${_gaEsc(i.name).replace(/'/g, "\\'")}')"><img src="${_gaEsc(i.icon_url || _gaFallbackSvg(5))}" width="28" height="28" onerror="this.src='${_gaFallbackSvg(5)}'"/><strong>${_gaEsc(i.name)}</strong><span>${i.true_cost_pulls}p · ${i.build_grade}</span></div>`).join("") : `<span class="ga-muted">—</span>`}
+                <h4 class="ga-deal-head is-good"><span>${en ? "Top 3 Best Deals" : "Top 3 Melhores Negócios"}</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_deals" label="${escapeHtml(dealsTipLbl)}" text="${escapeHtml(dealsTip)}">?</sakuga-tooltip></h4>
+                ${best.length ? best.map(i => `<div class="ga-deal-row" onclick="window.openGachaCharacterInInspector?.('${gid}', ${jsArg(i.name)})"><img src="${escapeHtml(i.icon_url || _gaFallbackSvg(5))}" width="28" height="28" onerror="this.src='${_gaFallbackSvg(5)}'"/><strong>${escapeHtml(i.name)}</strong><span>${i.true_cost_pulls}p · ${escapeHtml(i.build_grade)}</span></div>`).join("") : `<span class="ga-muted">—</span>`}
             </div>
             <div class="ga-deal-col">
-                <h4 class="ga-deal-head is-bad"><span>${en ? "Top 3 Costliest" : "Top 3 Mais Caros"}</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_deals" label="${_gaEsc(dealsTipLbl)}" text="${_gaEsc(dealsTip)}">?</sakuga-tooltip></h4>
-                ${worst.length ? worst.map(i => `<div class="ga-deal-row" onclick="window.openGachaCharacterInInspector?.('${gid}', '${_gaEsc(i.name).replace(/'/g, "\\'")}')"><img src="${_gaEsc(i.icon_url || _gaFallbackSvg(5))}" width="28" height="28" onerror="this.src='${_gaFallbackSvg(5)}'"/><strong>${_gaEsc(i.name)}</strong><span>${i.true_cost_pulls}p · ${i.build_grade}</span></div>`).join("") : `<span class="ga-muted">—</span>`}
+                <h4 class="ga-deal-head is-bad"><span>${en ? "Top 3 Costliest" : "Top 3 Mais Caros"}</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_deals" label="${escapeHtml(dealsTipLbl)}" text="${escapeHtml(dealsTip)}">?</sakuga-tooltip></h4>
+                ${worst.length ? worst.map(i => `<div class="ga-deal-row" onclick="window.openGachaCharacterInInspector?.('${gid}', ${jsArg(i.name)})"><img src="${escapeHtml(i.icon_url || _gaFallbackSvg(5))}" width="28" height="28" onerror="this.src='${_gaFallbackSvg(5)}'"/><strong>${escapeHtml(i.name)}</strong><span>${i.true_cost_pulls}p · ${escapeHtml(i.build_grade)}</span></div>`).join("") : `<span class="ga-muted">—</span>`}
             </div>
         `;
     }
@@ -811,13 +803,13 @@ function _renderCrossAnalysisSection(cross, gid) {
                             ${items.map(i => {
                                 const rm = _roiTagMeta(i.roi_tag);
                                 return `
-                                    <tr class="is-clickable" onclick="window.openGachaCharacterInInspector?.('${gid}', '${_gaEsc(i.name).replace(/'/g, "\\'")}')">
-                                        <td><strong>${_gaEsc(i.name)}</strong> <small class="ga-muted">×${i.copies_pulled}</small></td>
+                                    <tr class="is-clickable" onclick="window.openGachaCharacterInInspector?.('${gid}', ${jsArg(i.name)})">
+                                        <td><strong>${escapeHtml(i.name)}</strong> <small class="ga-muted">×${i.copies_pulled}</small></td>
                                         <td style="text-align:right; font-variant-numeric:tabular-nums;">${i.direct_pulls}</td>
                                         <td style="text-align:right; font-variant-numeric:tabular-nums;"><strong>${i.true_cost_pulls}</strong></td>
-                                        <td style="text-align:center;">${i.build_grade !== "N/A" ? `${i.build_rv_score} (${_gaEsc(i.build_grade)})` : "N/A"}</td>
-                                        <td style="text-align:center;">${i.used_in_endgame ? _gaEsc(i.endgame_modes.join(", ")) : (en ? "No" : "—")}</td>
-                                        <td style="text-align:center;"><span class="rpg-stamp ${rm.cls}">${_gaEsc(rm.label)}</span></td>
+                                        <td style="text-align:center;">${i.build_grade !== "N/A" ? `${i.build_rv_score} (${escapeHtml(i.build_grade)})` : "N/A"}</td>
+                                        <td style="text-align:center;">${i.used_in_endgame ? escapeHtml(i.endgame_modes.join(", ")) : (en ? "No" : "—")}</td>
+                                        <td style="text-align:center;"><span class="rpg-stamp ${rm.cls}">${escapeHtml(rm.label)}</span></td>
                                     </tr>
                                 `;
                             }).join("")}

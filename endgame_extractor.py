@@ -1567,7 +1567,7 @@ async def extrair_endgame_zzz_data(client: genshin.Client, uid: int) -> Tuple[st
                 total_stars = int(getattr(da, "total_star", 0) or 0)
                 max_stars = max(9, len(challenges) * 3)
                 total_score = int(getattr(da, "total_score", 0) or 0)
-                text += f" **Assalto Mortal**\n"
+                text += " **Assalto Mortal**\n"
                 text += f"  • Estrelas: {total_stars}/{max_stars} | Pontuação: {total_score}\n"
                 teams = []
                 for idx_c, ch in enumerate(challenges, 1):

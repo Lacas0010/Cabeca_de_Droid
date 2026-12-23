@@ -22,6 +22,7 @@ from scrapers.scraper_zzz import PrydwenZZZScraper
 from services import endgame_service, gacha_tracker_service, roster_service, team_matcher_service
 from services.simulation_service import simulate_relic_swap
 from services.translation_service import traduzir_item
+from tests.guide_fixtures import use_guide_fixtures
 
 
 class TestServicesOptimizationSuite(unittest.TestCase):
@@ -209,6 +210,7 @@ class TestServicesOptimizationSuite(unittest.TestCase):
         self.assertTrue(any("73.5 AV/turno" in f for f in resp.breakpoint_feedback))
         self.assertTrue(any("134.0 SPD" in f for f in resp.breakpoint_feedback))
 
+    @use_guide_fixtures()
     def test_account_strategy_space_keys_numeric_guards_and_herta_case(self):
         """Valida matches com espaço (Kaedehara Kazuha, Ruan Mei, Jane Doe), casts seguros e 'herta' lowercase."""
         res_g = recommend_relic_crafting("genshin", [{"name": "Kaedehara Kazuha", "level": "90?", "rarity": "5★", "overall_score": "65%"}])
@@ -348,6 +350,7 @@ class TestServicesOptimizationSuite(unittest.TestCase):
         self.assertEqual(len(hist.pulls), 2)
         self.assertIn("CustomChar", hist.pulls[0].name)
 
+    @use_guide_fixtures()
     def test_translation_scraper_extractor_and_meta_comparator_optimizations(self):
         """Valida regexes pré-compilados, preservação PT-BR, slug ZZZ e deduplicação de sanitize_genshin_url."""
         self.assertIn("Recordação", traduzir_item("Remembrance"))

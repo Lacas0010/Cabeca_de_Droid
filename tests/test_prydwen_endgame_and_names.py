@@ -370,6 +370,8 @@ class TestPrydwenEndgameAndNames(unittest.TestCase):
             manifest_path = os.path.join(tmpdir, "zzz_manifest.json")
             with patch.object(mgr, "_get_file_path", return_value=manifest_path), patch(
                 "scrapers.PrydwenZZZScraper.get_agent_list", return_value=mocked_agents
+            ), patch("static_data_manager.requests.get", side_effect=OSError("offline test")), patch(
+                "static_data_manager.time.sleep"
             ):
                 res = mgr._sync_zzz()
                 self.assertEqual(res["status"], "success")

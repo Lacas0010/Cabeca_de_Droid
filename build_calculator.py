@@ -1410,12 +1410,6 @@ STAT_NAME_MAP = {
     "res a efeito": "res",
     "res efeito": "res",
     "energy regeneration": "err",
-    "energy regeneration rate": "err",
-    "regen. energia": "err",
-    "regen energia": "err",
-    "recup. energia": "err",
-    "recup energia": "err",
-    "quebra": "break_effect",
     "outgoing healing": "healing_bonus",
     "outgoing_healing": "healing_bonus",
     # ZZZ Específicos

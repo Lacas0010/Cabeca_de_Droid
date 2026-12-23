@@ -8,7 +8,7 @@ import re
 import threading
 from datetime import date, datetime, timedelta
 import math
-from typing import Dict, List, Optional, Any, Tuple, Set
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 from extractor import clean_relic_name
 from core import db_backup
 from core.paths import get_data_dir, get_resource_path
@@ -17,8 +17,6 @@ logger = logging.getLogger(__name__)
 
 BASE_DIR = get_data_dir()
 DATABASE_NAME = os.path.join(BASE_DIR, "hoyo_app.db")
-CURRENT_DB_VERSION = 7
-
 _INIT_LOCK = threading.RLock()
 _INIT_STATE = threading.local()
 _TRANSACTION_STATE = threading.local()
@@ -52,6 +50,8 @@ def _open_raw_connection() -> sqlite3.Connection:
         os.makedirs(db_dir, exist_ok=True)
     conn = sqlite3.connect(DATABASE_NAME, timeout=30.0)
     conn.row_factory = sqlite3.Row
+    # Vale por conexão; com WAL, uma queda de energia não corrompe o banco
+    conn.execute("PRAGMA synchronous=NORMAL")
     return conn
 
 
@@ -410,409 +410,429 @@ def _backup_before_migration() -> None:
         db_backup.create_backup(DATABASE_NAME, db_backup.KIND_PRE_MIGRATION)
 
 
+def _migrate_base_schema(cursor: sqlite3.Cursor) -> None:
+    """Estrutura completa até a ordem oficial dos tiros. Cobre banco novo e qualquer versão antiga."""
+    # 1. Tabela de Contas
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS game_accounts (
+        uid TEXT PRIMARY KEY,
+        game_id TEXT NOT NULL,
+        nickname TEXT,
+        level INTEGER,
+        active_days INTEGER,
+        updated_at TEXT
+    )
+    """)
+
+    # 1.1 Tabela de Contas Ativas (Multi-UID Switcher)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS active_accounts (
+        game_id TEXT PRIMARY KEY,
+        active_uid TEXT NOT NULL,
+        updated_at TEXT
+    )
+    """)
+
+    # 2. Tabela de Personagens
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS characters (
+        uid TEXT,
+        game_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        level INTEGER,
+        rarity INTEGER,
+        rank_str TEXT,
+        element TEXT,
+        icon TEXT,
+        gacha_art TEXT,
+        weapon_name TEXT,
+        weapon_level INTEGER,
+        weapon_rank INTEGER,
+        weapon_icon TEXT,
+        raw_md TEXT,
+        char_id TEXT,
+        PRIMARY KEY (uid, name)
+    )
+    """)
+
+    _ensure_table_columns(
+        cursor,
+        "characters",
+        [
+            ("gacha_art", "TEXT"),
+            ("char_id", "TEXT"),
+            ("skills_json", "TEXT"),
+            ("stats_json", "TEXT"),
+            ("ranks_json", "TEXT"),
+            ("weapon_rarity", "INTEGER"),
+            ("sets_json", "TEXT"),
+            ("ex_ranks_json", "TEXT"),
+            ("weapon_info_json", "TEXT"),
+            ("sets_detail_json", "TEXT"),
+        ],
+    )
+
+    # 3. Tabela de Relíquias / Artefatos / Discos
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS character_relics (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        uid TEXT,
+        character_name TEXT,
+        name TEXT,
+        slot TEXT,
+        main_stat TEXT,
+        sub_stats TEXT,
+        sub_stats_procs TEXT,
+        icon TEXT,
+        rarity INTEGER DEFAULT 5,
+        set_name TEXT,
+        FOREIGN KEY(uid, character_name) REFERENCES characters(uid, name) ON DELETE CASCADE
+    )
+    """)
+
+    _ensure_table_columns(
+        cursor,
+        "character_relics",
+        [
+            ("rarity", "INTEGER DEFAULT 5"),
+            ("set_name", "TEXT"),
+            ("sub_stats_procs", "TEXT"),
+        ],
+    )
+
+    # 4. Tabela de Cache de Notas Diárias (Resina / Energia)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS daily_notes_cache (
+        uid TEXT,
+        game_id TEXT NOT NULL,
+        nickname TEXT,
+        current_energy INTEGER,
+        max_energy INTEGER,
+        recovery_time TEXT,
+        extra_info TEXT,
+        updated_at TEXT,
+        PRIMARY KEY (uid, game_id)
+    )
+    """)
+
+    # 5. Tabela de Logs do Auto-Check-in Diário
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS daily_checkin_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        date TEXT NOT NULL,
+        game_id TEXT NOT NULL,
+        uid TEXT,
+        status TEXT,
+        message TEXT,
+        timestamp TEXT
+    )
+    """)
+
+    # 6. Tabela de Snapshots da Conta para Timeline de Evolução
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS account_snapshots (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        uid TEXT NOT NULL,
+        game_id TEXT NOT NULL,
+        character_count INTEGER,
+        five_star_count INTEGER,
+        average_build_score REAL,
+        snapshot_json TEXT,
+        created_at TEXT NOT NULL
+    )
+    """)
+
+    # 7. Tabela de Registros de Endgame
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS endgame_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        uid TEXT NOT NULL,
+        game_id TEXT NOT NULL,
+        modes_json TEXT,
+        raw_md TEXT,
+        updated_at TEXT NOT NULL,
+        UNIQUE(uid, game_id)
+    )
+    """)
+
+    # 7.1 Histórico Permanente de Ciclos de Endgame (sem sobrescrita entre temporadas)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS endgame_cycle_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        game_id TEXT NOT NULL,
+        uid TEXT NOT NULL,
+        mode_id TEXT NOT NULL,
+        schedule_id TEXT NOT NULL,
+        season_name TEXT,
+        start_time TEXT,
+        end_time TEXT,
+        stars INTEGER,
+        max_stars INTEGER,
+        total_cycles INTEGER,
+        total_score INTEGER,
+        total_av INTEGER,
+        clear_time_sec INTEGER,
+        battles INTEGER,
+        wins INTEGER,
+        sides_json TEXT,
+        synced_at TEXT NOT NULL,
+        UNIQUE(game_id, uid, mode_id, schedule_id)
+    )
+    """)
+
+    _ensure_table_columns(
+        cursor,
+        "endgame_cycle_history",
+        [
+            ("season_name", "TEXT"),
+            ("start_time", "TEXT"),
+            ("end_time", "TEXT"),
+            ("stars", "INTEGER"),
+            ("max_stars", "INTEGER"),
+            ("total_cycles", "INTEGER"),
+            ("total_score", "INTEGER"),
+            ("total_av", "INTEGER"),
+            ("clear_time_sec", "INTEGER"),
+            ("battles", "INTEGER"),
+            ("wins", "INTEGER"),
+            ("sides_json", "TEXT"),
+            ("synced_at", "TEXT"),
+        ],
+    )
+
+    # 8. Tabela de Configurações de Segurança e PIN Local
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS security_settings (
+        id INTEGER PRIMARY KEY,
+        pin_enabled INTEGER DEFAULT 0,
+        pin_hash TEXT,
+        pin_salt TEXT,
+        allow_lan_access INTEGER DEFAULT 0,
+        updated_at TEXT
+    )
+    """)
+
+    # 9. Tabela de Histórico de Resgate de Códigos Promocionais
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS promo_code_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        game_id TEXT NOT NULL,
+        uid TEXT NOT NULL,
+        code TEXT NOT NULL,
+        status TEXT NOT NULL,
+        message TEXT,
+        redeemed_at TEXT NOT NULL,
+        UNIQUE(game_id, uid, code)
+    )
+    """)
+
+    # 10. Tabela de Manifestos de Dados Estáticos e Datamines
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS static_data_manifests (
+        game_id TEXT PRIMARY KEY,
+        version TEXT,
+        item_count INTEGER,
+        last_synced TEXT NOT NULL,
+        status TEXT NOT NULL,
+        source TEXT
+    )
+    """)
+
+    # 11. Tabela de Tarefas Concluídas da Ordem de Serviço de Farm Diário
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS daily_farm_tasks_completed (
+        date TEXT NOT NULL,
+        game_id TEXT NOT NULL,
+        task_id TEXT NOT NULL,
+        completed_at TEXT NOT NULL,
+        PRIMARY KEY (date, game_id, task_id)
+    )
+    """)
+
+    # 12. Tabela de Metas de Banners & Gacha Forecast
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS gacha_forecast_goals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        game_id TEXT NOT NULL,
+        character_name TEXT NOT NULL,
+        target_rank_str TEXT NOT NULL,
+        current_pulls INTEGER NOT NULL,
+        current_pity INTEGER NOT NULL,
+        is_guaranteed INTEGER NOT NULL,
+        target_days INTEGER NOT NULL,
+        has_daily_pass INTEGER NOT NULL,
+        success_rate REAL NOT NULL,
+        projected_pulls INTEGER NOT NULL,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        target_date TEXT
+    )
+    """)
+
+    _ensure_table_columns(
+        cursor,
+        "gacha_forecast_goals",
+        [
+            ("target_date", "TEXT"),
+            ("banner_phase", "INTEGER DEFAULT 1"),
+        ],
+    )
+
+    # Garante linha única de configuração de segurança
+    cursor.execute(
+        "INSERT OR IGNORE INTO security_settings (id, pin_enabled, allow_lan_access, updated_at) VALUES (1, 0, 0, ?)",
+        (datetime.now().isoformat(),),
+    )
+
+    # 13. Tabela de Histórico de Conversas do Chat IA RAG
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS chat_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        game_id TEXT NOT NULL,
+        role TEXT NOT NULL,
+        content TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    )
+    """)
+
+    # 14. Tabela de Histórico Real de Tiros / Puxadas (Warp / Wish / Signal Tracker Oficial)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS gacha_pulls_history (
+        id TEXT PRIMARY KEY,
+        uid TEXT NOT NULL,
+        game_id TEXT NOT NULL,
+        gacha_type TEXT NOT NULL,
+        banner_category TEXT NOT NULL,
+        item_id TEXT,
+        item_name TEXT NOT NULL,
+        item_type TEXT,
+        rarity INTEGER NOT NULL,
+        time TEXT NOT NULL,
+        pity_count INTEGER,
+        pull_index INTEGER,
+        outcome TEXT DEFAULT 'none',
+        is_up INTEGER DEFAULT 0,
+        pity_4star INTEGER DEFAULT 1,
+        capturing_radiance INTEGER DEFAULT 0,
+        name_norm TEXT DEFAULT '',
+        seq INTEGER,
+        created_at TEXT NOT NULL
+    )
+    """)
+
+    _ensure_table_columns(
+        cursor,
+        "gacha_pulls_history",
+        [
+            ("pull_index", "INTEGER"),
+            ("outcome", "TEXT DEFAULT 'none'"),
+            ("is_up", "INTEGER DEFAULT 0"),
+            ("pity_4star", "INTEGER DEFAULT 1"),
+            ("capturing_radiance", "INTEGER DEFAULT 0"),
+            ("name_norm", "TEXT DEFAULT ''"),
+            ("seq", "INTEGER"),
+        ],
+    )
+    _backfill_gacha_seq(cursor)
+
+    # Criação de índices para acelerar consultas frequentes
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_characters_game_uid ON characters(game_id, uid)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_relics_uid_char ON character_relics(uid, character_name)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_checkin_date ON daily_checkin_logs(date)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_snapshots_uid ON account_snapshots(game_id, uid)")
+    cursor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_snapshots_uid_created ON account_snapshots(game_id, uid, created_at DESC, id DESC)"
+    )
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_endgame_game_uid ON endgame_records(game_id, uid)")
+    cursor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_endgame_history_lookup ON endgame_cycle_history(game_id, uid, mode_id, start_time DESC, synced_at DESC)"
+    )
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_promo_history_lookup ON promo_code_history(game_id, uid, code)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_static_data_game ON static_data_manifests(game_id)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_farm_tasks_lookup ON daily_farm_tasks_completed(date, game_id)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_gacha_goals_game ON gacha_forecast_goals(game_id)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_chat_history_game ON chat_history(game_id)")
+    cursor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_lookup ON gacha_pulls_history(uid, game_id, banner_category, time)"
+    )
+    cursor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_game_uid_time ON gacha_pulls_history(game_id, uid, time DESC, id DESC)"
+    )
+    cursor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_banner_sort ON gacha_pulls_history(game_id, uid, banner_category, time DESC, id DESC)"
+    )
+    cursor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_rarity ON gacha_pulls_history(game_id, uid, rarity)"
+    )
+    cursor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_name_norm ON gacha_pulls_history(game_id, uid, name_norm)"
+    )
+
+    try:
+        update_all_saved_goals_schedule()
+    except (sqlite3.Error, ValueError, TypeError) as exc:
+        logger.warning("[DB] Falha ao atualizar cronograma das metas de gacha no boot: %s", exc)
+    fix_skills_json_max_levels()
+    backfill_snapshot_stats()
+    backfill_roster_rarities_and_sets()
+    backfill_endgame_cycle_history()
+
+
+def _migrate_sync_runs(cursor: sqlite3.Cursor) -> None:
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS sync_runs (
+        game_id TEXT PRIMARY KEY,
+        result TEXT NOT NULL,
+        message TEXT NOT NULL DEFAULT '',
+        finished_at TEXT NOT NULL,
+        last_success_at TEXT,
+        alert_pending INTEGER NOT NULL DEFAULT 0
+    )
+    """)
+
+
+# Cada item roda uma única vez, na ordem, em transação própria. Mudança de schema entra como item novo no fim;
+# os anteriores não são editados, porque já rodaram nos bancos existentes.
+MIGRATIONS: List[Tuple[int, str, Callable[[sqlite3.Cursor], None]]] = [
+    (6, "estrutura base", _migrate_base_schema),
+    (7, "registro de syncs", _migrate_sync_runs),
+]
+CURRENT_DB_VERSION = MIGRATIONS[-1][0]
+
+
+def _run_migrations() -> bool:
+    """Aplica as migrações pendentes. Se uma falhar, as anteriores ficam e a versão para nela."""
+    with contextlib.closing(_open_raw_connection()) as conn:
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+        except sqlite3.Error as exc:
+            logger.debug("[DB] PRAGMA WAL indisponível: %s", exc)
+        version = int(conn.execute("PRAGMA user_version").fetchone()[0])
+
+    pending = [m for m in MIGRATIONS if m[0] > version]
+    for number, label, migrate in pending:
+        try:
+            with transaction() as conn:
+                migrate(conn.cursor())
+                conn.execute(f"PRAGMA user_version = {number}")
+        except Exception:
+            logger.error("[DB] Migração %s (%s) falhou e foi desfeita.", number, label)
+            raise
+    return bool(pending)
+
+
 def init_db() -> None:
-    """Inicializa as tabelas e índices do banco de dados SQLite de forma idempotente via PRAGMA user_version."""
+    """Cria ou atualiza o banco pelas migrações numeradas (PRAGMA user_version)."""
     db_key = os.path.abspath(DATABASE_NAME)
     with _INIT_LOCK:
         prev_in_init = getattr(_INIT_STATE, "in_init", False)
         _INIT_STATE.in_init = True
         try:
             _backup_before_migration()
-            migrated = False
-            with get_connection(ensure_init=False) as conn:
-                cursor = conn.cursor()
-                try:
-                    cursor.execute("PRAGMA journal_mode=WAL;")
-                    cursor.execute("PRAGMA synchronous=NORMAL;")
-                except sqlite3.Error as exc:
-                    logger.debug("[DB] PRAGMA WAL indisponível: %s", exc)
-
-                row = cursor.execute("PRAGMA user_version").fetchone()
-                current_version = int(row[0]) if row else 0
-
-                if current_version < CURRENT_DB_VERSION:
-                    migrated = True
-                    # 1. Tabela de Contas
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS game_accounts (
-                        uid TEXT PRIMARY KEY,
-                        game_id TEXT NOT NULL,
-                        nickname TEXT,
-                        level INTEGER,
-                        active_days INTEGER,
-                        updated_at TEXT
-                    )
-                    """)
-
-                    # 1.1 Tabela de Contas Ativas (Multi-UID Switcher)
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS active_accounts (
-                        game_id TEXT PRIMARY KEY,
-                        active_uid TEXT NOT NULL,
-                        updated_at TEXT
-                    )
-                    """)
-
-                    # 2. Tabela de Personagens
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS characters (
-                        uid TEXT,
-                        game_id TEXT NOT NULL,
-                        name TEXT NOT NULL,
-                        level INTEGER,
-                        rarity INTEGER,
-                        rank_str TEXT,
-                        element TEXT,
-                        icon TEXT,
-                        gacha_art TEXT,
-                        weapon_name TEXT,
-                        weapon_level INTEGER,
-                        weapon_rank INTEGER,
-                        weapon_icon TEXT,
-                        raw_md TEXT,
-                        char_id TEXT,
-                        PRIMARY KEY (uid, name)
-                    )
-                    """)
-
-                    _ensure_table_columns(
-                        cursor,
-                        "characters",
-                        [
-                            ("gacha_art", "TEXT"),
-                            ("char_id", "TEXT"),
-                            ("skills_json", "TEXT"),
-                            ("stats_json", "TEXT"),
-                            ("ranks_json", "TEXT"),
-                            ("weapon_rarity", "INTEGER"),
-                            ("sets_json", "TEXT"),
-                            ("ex_ranks_json", "TEXT"),
-                            ("weapon_info_json", "TEXT"),
-                            ("sets_detail_json", "TEXT"),
-                        ],
-                    )
-
-                    # 3. Tabela de Relíquias / Artefatos / Discos
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS character_relics (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        uid TEXT,
-                        character_name TEXT,
-                        name TEXT,
-                        slot TEXT,
-                        main_stat TEXT,
-                        sub_stats TEXT,
-                        sub_stats_procs TEXT,
-                        icon TEXT,
-                        rarity INTEGER DEFAULT 5,
-                        set_name TEXT,
-                        FOREIGN KEY(uid, character_name) REFERENCES characters(uid, name) ON DELETE CASCADE
-                    )
-                    """)
-
-                    _ensure_table_columns(
-                        cursor,
-                        "character_relics",
-                        [
-                            ("rarity", "INTEGER DEFAULT 5"),
-                            ("set_name", "TEXT"),
-                            ("sub_stats_procs", "TEXT"),
-                        ],
-                    )
-
-                    # 4. Tabela de Cache de Notas Diárias (Resina / Energia)
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS daily_notes_cache (
-                        uid TEXT,
-                        game_id TEXT NOT NULL,
-                        nickname TEXT,
-                        current_energy INTEGER,
-                        max_energy INTEGER,
-                        recovery_time TEXT,
-                        extra_info TEXT,
-                        updated_at TEXT,
-                        PRIMARY KEY (uid, game_id)
-                    )
-                    """)
-
-                    # 5. Tabela de Logs do Auto-Check-in Diário
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS daily_checkin_logs (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        date TEXT NOT NULL,
-                        game_id TEXT NOT NULL,
-                        uid TEXT,
-                        status TEXT,
-                        message TEXT,
-                        timestamp TEXT
-                    )
-                    """)
-
-                    # 6. Tabela de Snapshots da Conta para Timeline de Evolução
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS account_snapshots (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        uid TEXT NOT NULL,
-                        game_id TEXT NOT NULL,
-                        character_count INTEGER,
-                        five_star_count INTEGER,
-                        average_build_score REAL,
-                        snapshot_json TEXT,
-                        created_at TEXT NOT NULL
-                    )
-                    """)
-
-                    # 7. Tabela de Registros de Endgame
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS endgame_records (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        uid TEXT NOT NULL,
-                        game_id TEXT NOT NULL,
-                        modes_json TEXT,
-                        raw_md TEXT,
-                        updated_at TEXT NOT NULL,
-                        UNIQUE(uid, game_id)
-                    )
-                    """)
-
-                    # 7.1 Histórico Permanente de Ciclos de Endgame (sem sobrescrita entre temporadas)
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS endgame_cycle_history (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        game_id TEXT NOT NULL,
-                        uid TEXT NOT NULL,
-                        mode_id TEXT NOT NULL,
-                        schedule_id TEXT NOT NULL,
-                        season_name TEXT,
-                        start_time TEXT,
-                        end_time TEXT,
-                        stars INTEGER,
-                        max_stars INTEGER,
-                        total_cycles INTEGER,
-                        total_score INTEGER,
-                        total_av INTEGER,
-                        clear_time_sec INTEGER,
-                        battles INTEGER,
-                        wins INTEGER,
-                        sides_json TEXT,
-                        synced_at TEXT NOT NULL,
-                        UNIQUE(game_id, uid, mode_id, schedule_id)
-                    )
-                    """)
-
-                    _ensure_table_columns(
-                        cursor,
-                        "endgame_cycle_history",
-                        [
-                            ("season_name", "TEXT"),
-                            ("start_time", "TEXT"),
-                            ("end_time", "TEXT"),
-                            ("stars", "INTEGER"),
-                            ("max_stars", "INTEGER"),
-                            ("total_cycles", "INTEGER"),
-                            ("total_score", "INTEGER"),
-                            ("total_av", "INTEGER"),
-                            ("clear_time_sec", "INTEGER"),
-                            ("battles", "INTEGER"),
-                            ("wins", "INTEGER"),
-                            ("sides_json", "TEXT"),
-                            ("synced_at", "TEXT"),
-                        ],
-                    )
-
-                    # 8. Tabela de Configurações de Segurança e PIN Local
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS security_settings (
-                        id INTEGER PRIMARY KEY,
-                        pin_enabled INTEGER DEFAULT 0,
-                        pin_hash TEXT,
-                        pin_salt TEXT,
-                        allow_lan_access INTEGER DEFAULT 0,
-                        updated_at TEXT
-                    )
-                    """)
-
-                    # 9. Tabela de Histórico de Resgate de Códigos Promocionais
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS promo_code_history (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        game_id TEXT NOT NULL,
-                        uid TEXT NOT NULL,
-                        code TEXT NOT NULL,
-                        status TEXT NOT NULL,
-                        message TEXT,
-                        redeemed_at TEXT NOT NULL,
-                        UNIQUE(game_id, uid, code)
-                    )
-                    """)
-
-                    # 10. Tabela de Manifestos de Dados Estáticos e Datamines
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS static_data_manifests (
-                        game_id TEXT PRIMARY KEY,
-                        version TEXT,
-                        item_count INTEGER,
-                        last_synced TEXT NOT NULL,
-                        status TEXT NOT NULL,
-                        source TEXT
-                    )
-                    """)
-
-                    # 11. Tabela de Tarefas Concluídas da Ordem de Serviço de Farm Diário
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS daily_farm_tasks_completed (
-                        date TEXT NOT NULL,
-                        game_id TEXT NOT NULL,
-                        task_id TEXT NOT NULL,
-                        completed_at TEXT NOT NULL,
-                        PRIMARY KEY (date, game_id, task_id)
-                    )
-                    """)
-
-                    # 12. Tabela de Metas de Banners & Gacha Forecast
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS gacha_forecast_goals (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        game_id TEXT NOT NULL,
-                        character_name TEXT NOT NULL,
-                        target_rank_str TEXT NOT NULL,
-                        current_pulls INTEGER NOT NULL,
-                        current_pity INTEGER NOT NULL,
-                        is_guaranteed INTEGER NOT NULL,
-                        target_days INTEGER NOT NULL,
-                        has_daily_pass INTEGER NOT NULL,
-                        success_rate REAL NOT NULL,
-                        projected_pulls INTEGER NOT NULL,
-                        notes TEXT,
-                        created_at TEXT NOT NULL,
-                        target_date TEXT
-                    )
-                    """)
-
-                    _ensure_table_columns(
-                        cursor,
-                        "gacha_forecast_goals",
-                        [
-                            ("target_date", "TEXT"),
-                            ("banner_phase", "INTEGER DEFAULT 1"),
-                        ],
-                    )
-
-                    # Garante linha única de configuração de segurança
-                    cursor.execute(
-                        "INSERT OR IGNORE INTO security_settings (id, pin_enabled, allow_lan_access, updated_at) VALUES (1, 0, 0, ?)",
-                        (datetime.now().isoformat(),),
-                    )
-
-                    # 13. Tabela de Histórico de Conversas do Chat IA RAG
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS chat_history (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        game_id TEXT NOT NULL,
-                        role TEXT NOT NULL,
-                        content TEXT NOT NULL,
-                        created_at TEXT NOT NULL
-                    )
-                    """)
-
-                    # 14. Tabela de Histórico Real de Tiros / Puxadas (Warp / Wish / Signal Tracker Oficial)
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS gacha_pulls_history (
-                        id TEXT PRIMARY KEY,
-                        uid TEXT NOT NULL,
-                        game_id TEXT NOT NULL,
-                        gacha_type TEXT NOT NULL,
-                        banner_category TEXT NOT NULL,
-                        item_id TEXT,
-                        item_name TEXT NOT NULL,
-                        item_type TEXT,
-                        rarity INTEGER NOT NULL,
-                        time TEXT NOT NULL,
-                        pity_count INTEGER,
-                        pull_index INTEGER,
-                        outcome TEXT DEFAULT 'none',
-                        is_up INTEGER DEFAULT 0,
-                        pity_4star INTEGER DEFAULT 1,
-                        capturing_radiance INTEGER DEFAULT 0,
-                        name_norm TEXT DEFAULT '',
-                        seq INTEGER,
-                        created_at TEXT NOT NULL
-                    )
-                    """)
-
-                    _ensure_table_columns(
-                        cursor,
-                        "gacha_pulls_history",
-                        [
-                            ("pull_index", "INTEGER"),
-                            ("outcome", "TEXT DEFAULT 'none'"),
-                            ("is_up", "INTEGER DEFAULT 0"),
-                            ("pity_4star", "INTEGER DEFAULT 1"),
-                            ("capturing_radiance", "INTEGER DEFAULT 0"),
-                            ("name_norm", "TEXT DEFAULT ''"),
-                            ("seq", "INTEGER"),
-                        ],
-                    )
-                    _backfill_gacha_seq(cursor)
-
-                    # Criação de índices para acelerar consultas frequentes
-                    cursor.execute("CREATE INDEX IF NOT EXISTS idx_characters_game_uid ON characters(game_id, uid)")
-                    cursor.execute("CREATE INDEX IF NOT EXISTS idx_relics_uid_char ON character_relics(uid, character_name)")
-                    cursor.execute("CREATE INDEX IF NOT EXISTS idx_checkin_date ON daily_checkin_logs(date)")
-                    cursor.execute("CREATE INDEX IF NOT EXISTS idx_snapshots_uid ON account_snapshots(game_id, uid)")
-                    cursor.execute(
-                        "CREATE INDEX IF NOT EXISTS idx_snapshots_uid_created ON account_snapshots(game_id, uid, created_at DESC, id DESC)"
-                    )
-                    cursor.execute("CREATE INDEX IF NOT EXISTS idx_endgame_game_uid ON endgame_records(game_id, uid)")
-                    cursor.execute(
-                        "CREATE INDEX IF NOT EXISTS idx_endgame_history_lookup ON endgame_cycle_history(game_id, uid, mode_id, start_time DESC, synced_at DESC)"
-                    )
-                    cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS sync_runs (
-                        game_id TEXT PRIMARY KEY,
-                        result TEXT NOT NULL,
-                        message TEXT NOT NULL DEFAULT '',
-                        finished_at TEXT NOT NULL,
-                        last_success_at TEXT,
-                        alert_pending INTEGER NOT NULL DEFAULT 0
-                    )
-                    """)
-                    cursor.execute("CREATE INDEX IF NOT EXISTS idx_promo_history_lookup ON promo_code_history(game_id, uid, code)")
-                    cursor.execute("CREATE INDEX IF NOT EXISTS idx_static_data_game ON static_data_manifests(game_id)")
-                    cursor.execute("CREATE INDEX IF NOT EXISTS idx_farm_tasks_lookup ON daily_farm_tasks_completed(date, game_id)")
-                    cursor.execute("CREATE INDEX IF NOT EXISTS idx_gacha_goals_game ON gacha_forecast_goals(game_id)")
-                    cursor.execute("CREATE INDEX IF NOT EXISTS idx_chat_history_game ON chat_history(game_id)")
-                    cursor.execute(
-                        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_lookup ON gacha_pulls_history(uid, game_id, banner_category, time)"
-                    )
-                    cursor.execute(
-                        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_game_uid_time ON gacha_pulls_history(game_id, uid, time DESC, id DESC)"
-                    )
-                    cursor.execute(
-                        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_banner_sort ON gacha_pulls_history(game_id, uid, banner_category, time DESC, id DESC)"
-                    )
-                    cursor.execute(
-                        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_rarity ON gacha_pulls_history(game_id, uid, rarity)"
-                    )
-                    cursor.execute(
-                        "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_name_norm ON gacha_pulls_history(game_id, uid, name_norm)"
-                    )
-
+            migrated = _run_migrations()
             _DB_SCHEMA_READY_PATHS.add(db_key)
-
             if migrated:
                 invalidate_security_settings_cache()
-                try:
-                    update_all_saved_goals_schedule()
-                except (sqlite3.Error, ValueError, TypeError) as exc:
-                    logger.warning("[DB] Falha ao atualizar cronograma das metas de gacha no boot: %s", exc)
-                fix_skills_json_max_levels()
-                backfill_snapshot_stats()
-                backfill_roster_rarities_and_sets()
-                backfill_endgame_cycle_history()
-
-                with get_connection(ensure_init=False) as conn:
-                    conn.execute(f"PRAGMA user_version = {CURRENT_DB_VERSION}")
                 print("[INFO] Banco de dados SQLite inicializado com sucesso.")
         finally:
             _INIT_STATE.in_init = prev_in_init

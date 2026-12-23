@@ -108,17 +108,8 @@
             .trim();
     }
 
-    function _esc(str) {
-        return String(str == null ? "" : str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
-    }
-
     function _highlight(text, query) {
-        const safeText = _esc(text);
+        const safeText = escapeHtml(text);
         const q = _norm(query);
         if (!q) return safeText;
         const normText = _norm(text);
@@ -128,7 +119,7 @@
         const before = orig.slice(0, idx);
         const match = orig.slice(idx, idx + query.trim().length);
         const after = orig.slice(idx + query.trim().length);
-        return `${_esc(before)}<mark class="qs-match">${_esc(match)}</mark>${_esc(after)}`;
+        return `${escapeHtml(before)}<mark class="qs-match">${escapeHtml(match)}</mark>${escapeHtml(after)}`;
     }
 
     function _scoreItem(item, normQuery) {
@@ -265,22 +256,22 @@
             const rarityCls = (Number(item.rarity) === 5 || String(item.rarity).toUpperCase() === "S") ? "is-5star" : "is-4star";
             return `
                 <span class="qs-item-icon is-avatar ${rarityCls}">
-                    <img src="${_esc(item.icon)}" alt="" width="32" height="32" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${_esc(item.fallbackIcon)}';" />
+                    <img src="${escapeHtml(item.icon)}" alt="" width="32" height="32" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${escapeHtml(item.fallbackIcon)}';" />
                 </span>
             `;
         }
         if (item.iconType === "mode" || item.iconType === "img") {
             const fbFa = item.fallbackFa || "fa-award";
             return `
-                <span class="qs-item-icon is-mode ${item.gameId ? `game-${_esc(item.gameId)}` : ""}">
-                    <img src="${_esc(item.icon)}" alt="" width="24" height="24" loading="lazy" decoding="async" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" />
+                <span class="qs-item-icon is-mode ${item.gameId ? `game-${escapeHtml(item.gameId)}` : ""}">
+                    <img src="${escapeHtml(item.icon)}" alt="" width="24" height="24" loading="lazy" decoding="async" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" />
                     <i class="fa-solid ${fbFa} qs-icon-fallback" style="display:none;"></i>
                 </span>
             `;
         }
         return `
             <span class="qs-item-icon is-fa">
-                <i class="fa-solid ${item.fallbackFa || "fa-compass"}" style="color: ${_esc(item.faColor || "#38bdf8")};"></i>
+                <i class="fa-solid ${item.fallbackFa || "fa-compass"}" style="color: ${escapeHtml(item.faColor || "#38bdf8")};"></i>
             </span>
         `;
     }
@@ -327,7 +318,7 @@
             listEl.innerHTML = `
                 <div class="qs-empty-state">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <p>${isEn ? `No matches found for "${_esc(rawQuery.trim())}".` : `Nenhum resultado encontrado para "${_esc(rawQuery.trim())}".`}</p>
+                    <p>${isEn ? `No matches found for "${escapeHtml(rawQuery.trim())}".` : `Nenhum resultado encontrado para "${escapeHtml(rawQuery.trim())}".`}</p>
                     <span>${isEn ? "Try searching by character name, game (HSR, Genshin, ZZZ), tab, or endgame mode (MoC, Abyss, Shiyu)." : "Tente buscar pelo nome de um personagem, jogo (HSR, Genshin, ZZZ), aba ou modo endgame (MoC, Abismo, Shiyu)."}</span>
                 </div>
             `;
@@ -348,12 +339,12 @@
         let html = "";
         grouped.forEach((groupItems) => {
             if (!groupItems.length) return;
-            html += `<div class="qs-group-label">${_esc(groupItems[0].categoryLabel)}</div>`;
+            html += `<div class="qs-group-label">${escapeHtml(groupItems[0].categoryLabel)}</div>`;
             groupItems.forEach((item) => {
                 const idx = orderedFlat.length;
                 orderedFlat.push(item);
                 const activeCls = idx === 0 ? "active" : "";
-                const badgeCls = item.gameId ? `game-${_esc(item.gameId)}` : "is-tab";
+                const badgeCls = item.gameId ? `game-${escapeHtml(item.gameId)}` : "is-tab";
                 html += `
                     <button type="button"
                         class="quick-search-item ${activeCls}"
@@ -363,9 +354,9 @@
                         ${_renderIcon(item)}
                         <div class="qs-item-body">
                             <span class="qs-item-title">${_highlight(item.title, rawQuery)}</span>
-                            <span class="qs-item-sub">${_esc(item.subtitle)}</span>
+                            <span class="qs-item-sub">${escapeHtml(item.subtitle)}</span>
                         </div>
-                        <span class="qs-item-badge ${badgeCls}">${_esc(item.gameLabel)}</span>
+                        <span class="qs-item-badge ${badgeCls}">${escapeHtml(item.gameLabel)}</span>
                         <span class="qs-item-enter" aria-hidden="true"><i class="fa-solid fa-turn-down fa-rotate-90"></i></span>
                     </button>
                 `;

@@ -402,7 +402,7 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
             quickSelect.innerHTML = "";
             if (accounts.length === 0) {
                 const noAccText = isEn ? "No accounts synced" : "Nenhuma conta sincronizada";
-                quickSelect.innerHTML = `<option value="">${noAccText}</option>`;
+                quickSelect.innerHTML = `<option value="">${escapeHtml(noAccText)}</option>`;
             } else {
                 // Agrupa por jogo
                 const games = ["zzz", "genshin", "hsr"];
@@ -462,17 +462,17 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
                         <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid ${isAct ? 'rgba(56, 189, 248, 0.4)' : 'rgba(255,255,255,0.08)'}; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; box-shadow: ${isAct ? '0 0 15px rgba(56, 189, 248, 0.15)' : 'none'};">
                             <div style="display: flex; align-items: center; gap: 14px;">
                                 <div style="position: relative;">
-                                    <img src="${cfg.icon}" alt="${cfg.name}" width="42" height="42" loading="lazy" decoding="async" style="width: 42px; height: 42px; border-radius: 10px; object-fit: contain; background: rgba(0,0,0,0.3); padding: 4px; border: 1px solid rgba(255,255,255,0.1);">
+                                    <img src="${escapeHtml(cfg.icon)}" alt="${escapeHtml(cfg.name)}" width="42" height="42" loading="lazy" decoding="async" style="width: 42px; height: 42px; border-radius: 10px; object-fit: contain; background: rgba(0,0,0,0.3); padding: 4px; border: 1px solid rgba(255,255,255,0.1);">
                                     <span style="position: absolute; bottom: -4px; right: -4px; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: ${cfg.color}; color: #000;">${cfg.badge}</span>
                                 </div>
                                 <div>
                                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                        <h4 style="margin: 0; font-size: 15px; color: #fff; font-weight: 700;">${acc.nickname || 'Jogador'}</h4>
+                                        <h4 style="margin: 0; font-size: 15px; color: #fff; font-weight: 700;">${escapeHtml(acc.nickname || 'Jogador')}</h4>
                                         <span style="font-size: 11px; font-weight: 700; color: #fbbf24; background: rgba(251, 191, 36, 0.15); border: 1px solid rgba(251, 191, 36, 0.3); padding: 1px 6px; border-radius: 6px;">Nv. ${acc.level || 1}</span>
                                         ${isAct ? `<span style="font-size: 11px; font-weight: 700; color: #34d399; background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.35); padding: 1px 8px; border-radius: 10px; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-check"></i> Ativa</span>` : ''}
                                     </div>
                                     <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                                        <span><i class="fa-solid fa-id-badge" style="color: #94a3b8;"></i> UID: <strong>${acc.uid}</strong></span>
+                                        <span><i class="fa-solid fa-id-badge" style="color: #94a3b8;"></i> UID: <strong>${escapeHtml(acc.uid)}</strong></span>
                                         <span><i class="fa-solid fa-users" style="color: #a855f7;"></i> ${acc.char_count || 0} Personagens (${acc.five_stars_count || 0} de 5★)</span>
                                         ${acc.active_days ? `<span><i class="fa-solid fa-calendar-day" style="color: #38bdf8;"></i> ${acc.active_days} dias ativos</span>` : ''}
                                     </div>
@@ -480,7 +480,7 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
                             </div>
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 ${!isAct ? `
-                                    <sakuga-button onclick="window.switchActiveAccount('${acc.game_id}', '${acc.uid}')" class="sk-xs sk-accent-cyan">
+                                    <sakuga-button onclick="window.switchActiveAccount(${jsArg(acc.game_id)}, ${jsArg(acc.uid)})" class="sk-xs sk-accent-cyan">
                                         <i class="fa-solid fa-right-left"></i> Ativar Conta
                                     </sakuga-button>
                                 ` : `
@@ -488,7 +488,7 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
                                         <i class="fa-solid fa-check"></i> Conta Ativa
                                     </sakuga-button>
                                 `}
-                                <sakuga-button onclick="window.deleteAccountProfile('${acc.uid}')" aria-label="Remover perfil do SQLite local" variant="secondary" class="sk-xs sk-accent-danger">
+                                <sakuga-button onclick="window.deleteAccountProfile(${jsArg(acc.uid)})" aria-label="Remover perfil do SQLite local" variant="secondary" class="sk-xs sk-accent-danger">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </sakuga-button>
                             </div>

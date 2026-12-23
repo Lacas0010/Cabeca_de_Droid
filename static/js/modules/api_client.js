@@ -729,14 +729,14 @@ function renderRoleIconBadge(gameId, rawVal, label = "", opts = {}) {
     const iconUrl = getPathOrWeaponIconUrl(gameId, rawVal);
     const displayLabel = String(label || rawVal || "").trim();
     if (!iconUrl && !displayLabel) return "";
-    const safeTitle = String(opts.title || displayLabel).replace(/"/g, "&quot;");
+    const safeTitle = escapeHtml(opts.title || displayLabel);
     const safeLabel = displayLabel.replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const sizePx = Number(opts.size || 14);
     const showLabel = opts.showLabel !== false;
     const extraClass = opts.className ? ` ${opts.className}` : "";
     const fallbackFa = getRoleFallbackFaIcon(gameId);
     const imgHtml = iconUrl
-        ? `<img src="${iconUrl}" class="role-icon-img" width="${sizePx}" height="${sizePx}" loading="lazy" decoding="async" alt="" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${fallbackFa} role-icon-fallback" style="display:none;"></i>`
+        ? `<img src="${escapeHtml(iconUrl)}" class="role-icon-img" width="${sizePx}" height="${sizePx}" loading="lazy" decoding="async" alt="" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${fallbackFa} role-icon-fallback" style="display:none;"></i>`
         : `<i class="fa-solid ${fallbackFa} role-icon-fallback"></i>`;
     return `<span class="role-badge-chip${extraClass}" title="${safeTitle}"><span class="role-icon-frame">${imgHtml}</span>${showLabel && safeLabel ? `<span class="role-badge-text">${safeLabel}</span>` : ""}</span>`;
 }
@@ -760,12 +760,12 @@ function renderResourceIcon(gameId, kind, opts = {}) {
     const url = getResourceIconUrl(gameId, kind);
     const sizePx = Number(opts.size || 16);
     const extraClass = opts.className ? ` ${opts.className}` : "";
-    const safeTitle = opts.title ? ` title="${String(opts.title).replace(/"/g, "&quot;")}"` : "";
+    const safeTitle = opts.title ? ` title="${escapeHtml(opts.title)}"` : "";
     const fallbackFa = getResourceFallbackFaIcon(kind);
     if (!url) {
         return `<span class="resource-icon-wrap${extraClass}"${safeTitle}><i class="fa-solid ${fallbackFa} resource-icon-fallback"></i></span>`;
     }
-    return `<span class="resource-icon-wrap${extraClass}"${safeTitle}><img src="${url}" class="resource-icon-img" width="${sizePx}" height="${sizePx}" loading="lazy" decoding="async" alt="" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${fallbackFa} resource-icon-fallback" style="display:none;"></i></span>`;
+    return `<span class="resource-icon-wrap${extraClass}"${safeTitle}><img src="${escapeHtml(url)}" class="resource-icon-img" width="${sizePx}" height="${sizePx}" loading="lazy" decoding="async" alt="" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${fallbackFa} resource-icon-fallback" style="display:none;"></i></span>`;
 }
 
 // Exposição explícita para compatibilidade com handlers inline HTML e outros módulos

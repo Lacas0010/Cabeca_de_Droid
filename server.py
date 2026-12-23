@@ -136,6 +136,13 @@ def startup_schedulers():
 
 
 @app.on_event("startup")
+def startup_asset_downloads():
+    """Baixa ícones que faltam só com o servidor no ar; importar o módulo não abre rede."""
+    threading.Thread(target=download_element_icons, daemon=True).start()
+    threading.Thread(target=download_hsr_eidolon_shards, daemon=True).start()
+
+
+@app.on_event("startup")
 def startup_static_data_sync_scheduler():
     def static_sync_loop():
         time.sleep(5)
@@ -202,9 +209,6 @@ for router in all_routers:
 
 # Copia assets/manifestos empacotados para o diretório gravável
 seed_bundled_resources()
-
-threading.Thread(target=download_element_icons, daemon=True).start()
-threading.Thread(target=download_hsr_eidolon_shards, daemon=True).start()
 
 static_dir = get_resource_path("static")
 assets_dir = get_data_path("assets")

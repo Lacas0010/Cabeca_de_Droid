@@ -351,7 +351,7 @@ window.updateGachaGemConversion = function() {
         const text = window.isEn
             ? `(Equivalent to ${gems.toLocaleString()} ${terms.currency})`
             : `(Equivale a ${gems.toLocaleString()} ${terms.currency})`;
-        convertLbl.innerHTML = `${iconHtml}<span>${text}</span>`;
+        convertLbl.innerHTML = `${iconHtml}<span>${escapeHtml(text)}</span>`;
     }
     window.syncGachaResourceIcons(gameId);
 };
@@ -491,7 +491,7 @@ window.updateGachaLabels = function(gameId, bannerType = "character") {
     if (guaranteedSelect) {
         const curVal = guaranteedSelect.value;
         guaranteedSelect.innerHTML = `
-            <option value="false">${terms.guaranteedNormal}</option>
+            <option value="false">${escapeHtml(terms.guaranteedNormal)}</option>
             <option value="true">${terms.guaranteedWon}</option>
         `;
         guaranteedSelect.value = curVal;
@@ -499,7 +499,7 @@ window.updateGachaLabels = function(gameId, bannerType = "character") {
 
     const currentRankSelect = document.getElementById("tab-gacha-current-rank");
     if (currentRankSelect) {
-        currentRankSelect.innerHTML = `<option value="-1">${terms.unownedLabel}</option>`;
+        currentRankSelect.innerHTML = `<option value="-1">${escapeHtml(terms.unownedLabel)}</option>`;
         terms.ranks.forEach(r => {
             const opt = document.createElement("option");
             opt.value = r.val;
@@ -1011,15 +1011,15 @@ window.renderActiveBannerCard = function(defaultsData, selectedIndex = 0, banner
                 const iconClass = bannerType === "weapon" ? "fa-shield-halved" : "fa-star";
                 const durLabel = getBannerDurationBadgeText(b, isEnNow);
                 const durPill = showDurationTag
-                    ? `<span class="gacha-banner-phase-pill type-${b.duration_type || "phase_1"}">${durLabel}</span>`
+                    ? `<span class="gacha-banner-phase-pill type-${b.duration_type || "phase_1"}">${escapeHtml(durLabel)}</span>`
                     : "";
                 let tabCdHtml = "";
                 if (b.end_at) {
                     const tabCd = formatBannerCountdown(b.end_at, isEnNow, true);
-                    tabCdHtml = `<span class="gacha-banner-tab-cd banner-cd-${tabCd.state}"><i class="fa-regular fa-clock"></i> <span class="gacha-banner-cd-value" data-compact="1" data-banner-end-at="${b.end_at}">${tabCd.text}</span></span>`;
+                    tabCdHtml = `<span class="gacha-banner-tab-cd banner-cd-${tabCd.state}"><i class="fa-regular fa-clock"></i> <span class="gacha-banner-cd-value" data-compact="1" data-banner-end-at="${escapeHtml(b.end_at)}">${escapeHtml(tabCd.text)}</span></span>`;
                 }
                 btn.title = `${b.banner_title || b.character_name} — ${formatBannerScheduleBadge(b, defaultsData)}`;
-                btn.innerHTML = `<i class="fa-solid ${iconClass}"></i> <span>${b.character_name}</span>${durPill}${tabCdHtml}`;
+                btn.innerHTML = `<i class="fa-solid ${iconClass}"></i> <span>${escapeHtml(b.character_name)}</span>${durPill}${tabCdHtml}`;
                 btn.onclick = () => {
                     window.renderActiveBannerCard(defaultsData, idx, bannerType);
                     const charSelect = document.getElementById("tab-gacha-char-select");
@@ -1101,10 +1101,10 @@ window.renderActiveBannerCard = function(defaultsData, selectedIndex = 0, banner
                 pill.title = `${f4.name} (Taxa Aumentada de 4★)`;
                 pill.innerHTML = `
                     <div class="gacha-banner-4star-img-box">
-                        <img src="${f4.icon}" width="32" height="32" loading="lazy" decoding="async" alt="${f4.name}" onerror="this.src='/assets/unknown_avatar.png';">
+                        <img src="${escapeHtml(f4.icon)}" width="32" height="32" loading="lazy" decoding="async" alt="${escapeHtml(f4.name)}" onerror="this.src='/assets/unknown_avatar.png';">
                     </div>
                     <div class="gacha-banner-4star-info">
-                        <span class="gacha-banner-4star-name">${f4.name}</span>
+                        <span class="gacha-banner-4star-name">${escapeHtml(f4.name)}</span>
                         <span class="gacha-banner-4star-stars">★★★★</span>
                     </div>
                 `;
@@ -1116,7 +1116,7 @@ window.renderActiveBannerCard = function(defaultsData, selectedIndex = 0, banner
                 pill.className = "gacha-banner-4star-pill";
                 pill.innerHTML = `
                     <div class="gacha-banner-4star-info" style="padding: 2px 6px;">
-                        <span class="gacha-banner-4star-name">${name}</span>
+                        <span class="gacha-banner-4star-name">${escapeHtml(name)}</span>
                         <span class="gacha-banner-4star-stars">★★★★</span>
                     </div>
                 `;
@@ -1256,7 +1256,7 @@ window.updateGachaCharPreview = function(charName) {
         const rankStr = char.rank_str || `${terms.prefix}${rankNum}`;
         if (badgeEl) {
             badgeEl.className = "gacha-char-badge-owned";
-            badgeEl.innerHTML = isEn ? `<i class="fa-solid fa-circle-check"></i> In your Roster: ${rankStr} (Level ${char.level})` : `<i class="fa-solid fa-circle-check"></i> No seu Roster: ${rankStr} (Nível ${char.level})`;
+            badgeEl.innerHTML = isEn ? `<i class="fa-solid fa-circle-check"></i> In your Roster: ${escapeHtml(rankStr)} (Level ${char.level})` : `<i class="fa-solid fa-circle-check"></i> No seu Roster: ${escapeHtml(rankStr)} (Nível ${char.level})`;
         }
         if (currentRankSelect) currentRankSelect.value = String(rankNum);
     } else {
@@ -1345,12 +1345,12 @@ window.runGachaSimulation = async function() {
         const summaryEl = document.getElementById("tab-gacha-target-summary");
         const terms = window.getGachaTerms(gameId, bannerType);
 
-        const charTitle = charName ? `<b>${charName}</b>` : (bannerType === "weapon" ? (isEn ? "Target Weapon/Cone" : "Arma/Cone Alvo") : (isEn ? "Target Character" : "Personagem Alvo"));
+        const charTitle = charName ? `<b>${escapeHtml(charName)}</b>` : (bannerType === "weapon" ? (isEn ? "Target Weapon/Cone" : "Arma/Cone Alvo") : (isEn ? "Target Character" : "Personagem Alvo"));
         if (summaryEl) {
             if (data.needed_new_copies === 0) {
-                summaryEl.innerHTML = isEn ? `🎉 You already own the target <b>${data.target_rank_str}</b>!` : `🎉 Você já possui a meta <b>${data.target_rank_str}</b>!`;
+                summaryEl.innerHTML = isEn ? `🎉 You already own the target <b>${escapeHtml(data.target_rank_str)}</b>!` : `🎉 Você já possui a meta <b>${escapeHtml(data.target_rank_str)}</b>!`;
             } else {
-                summaryEl.innerHTML = isEn ? `Probability of evolving ${charTitle} from <b>${data.current_rank_str}</b> to <b>${data.target_rank_str}</b> (+${data.needed_new_copies} copies) with <b>${pullsAvailable} pulls</b>.` : `Probabilidade de evoluir ${charTitle} de <b>${data.current_rank_str}</b> até <b>${data.target_rank_str}</b> (+${data.needed_new_copies} cópias) com <b>${pullsAvailable} tiros</b>.`;
+                summaryEl.innerHTML = isEn ? `Probability of evolving ${charTitle} from <b>${escapeHtml(data.current_rank_str)}</b> to <b>${escapeHtml(data.target_rank_str)}</b> (+${data.needed_new_copies} copies) with <b>${pullsAvailable} pulls</b>.` : `Probabilidade de evoluir ${charTitle} de <b>${escapeHtml(data.current_rank_str)}</b> até <b>${escapeHtml(data.target_rank_str)}</b> (+${data.needed_new_copies} cópias) com <b>${pullsAvailable} tiros</b>.`;
             }
         }
 
@@ -1391,7 +1391,7 @@ window.runGachaSimulation = async function() {
                 
                 item.innerHTML = `
                     <div class="gacha-dist-header">
-                        <span>${k}</span>
+                        <span>${escapeHtml(k)}</span>
                         <strong style="color: ${isGoal ? '#34d399' : '#fbbf24'};">${v}%</strong>
                     </div>
                     <div class="gacha-dist-bar-track">
@@ -1597,13 +1597,13 @@ window.renderRoadmapTargets = function() {
     host.innerHTML = window._roadmapTargets.map((t, i) => `
         <div class="ga-rm-row">
             <span class="rpg-stamp is-accent">#${i + 1}</span>
-            <input class="search-input" value="${String(t.name).replace(/"/g, '&quot;')}" oninput="window._roadmapTargets[${i}].name=this.value" placeholder="Nome"/>
+            <input class="search-input" value="${escapeHtml(t.name)}" oninput="window._roadmapTargets[${i}].name=this.value" placeholder="Nome"/>
             <select class="tracker-select" onchange="window._roadmapTargets[${i}].banner_type=this.value">
                 <option value="character" ${t.banner_type === 'character' ? 'selected' : ''}>${en ? 'Character' : 'Personagem'}</option>
                 <option value="weapon" ${t.banner_type === 'weapon' ? 'selected' : ''}>${en ? 'Weapon/Cone' : 'Arma/Cone'}</option>
             </select>
-            <input class="search-input ga-rm-num" type="number" min="1" max="7" value="${t.copies}" oninput="window._roadmapTargets[${i}].copies=Math.max(1,parseInt(this.value)||1)" title="${en ? 'Copies' : 'Cópias'}"/>
-            <input class="search-input ga-rm-num" type="number" min="0" max="365" value="${t.days_until}" oninput="window._roadmapTargets[${i}].days_until=Math.max(0,parseInt(this.value)||0)" title="${en ? 'Days' : 'Dias'}"/>
+            <input class="search-input ga-rm-num" type="number" min="1" max="7" value="${escapeHtml(t.copies)}" oninput="window._roadmapTargets[${i}].copies=Math.max(1,parseInt(this.value)||1)" title="${en ? 'Copies' : 'Cópias'}"/>
+            <input class="search-input ga-rm-num" type="number" min="0" max="365" value="${escapeHtml(t.days_until)}" oninput="window._roadmapTargets[${i}].days_until=Math.max(0,parseInt(this.value)||0)" title="${en ? 'Days' : 'Dias'}"/>
             ${window._roadmapTargets.length > 1 ? `<sakuga-button class="sk-xs sk-accent-danger" onclick="window.removeRoadmapTarget(${i})" variant="secondary"><i class="fa-solid fa-xmark"></i></sakuga-button>` : ''}
         </div>
     `).join("");
@@ -1652,7 +1652,7 @@ window.runRoadmapSimulation = async function() {
             <div class="ga-rm-funnel">
                 ${(d.stages || []).map(s => `
                     <div class="ga-rm-stage">
-                        <span class="ga-muted">#${s.index} ${s.name} (×${s.copies})</span>
+                        <span class="ga-muted">#${s.index} ${escapeHtml(s.name)} (×${s.copies})</span>
                         <strong style="color:${s.cumulative_success_rate >= 75 ? '#34D399' : s.cumulative_success_rate >= 45 ? '#FBBF24' : '#F87171'};">${s.cumulative_success_rate}%</strong>
                         <small>${en ? 'avg used' : 'média'}: ${s.avg_pulls_used}p</small>
                     </div>
@@ -1670,7 +1670,7 @@ window.runRoadmapSimulation = async function() {
             </div>
         `;
     } catch (err) {
-        out.innerHTML = `<div class="tracker-error-box">${err.message}</div>`;
+        out.innerHTML = `<div class="tracker-error-box">${escapeHtml(err.message)}</div>`;
     }
 };
 
@@ -1862,7 +1862,7 @@ window.updateForecastRankLabels = function(gameId, bannerType = "character") {
 
     const curSelect = document.getElementById("forecast-current-rank");
     if (curSelect) {
-        curSelect.innerHTML = `<option value="-1">${terms.unownedLabel}</option>`;
+        curSelect.innerHTML = `<option value="-1">${escapeHtml(terms.unownedLabel)}</option>`;
         terms.ranks.forEach(r => {
             const opt = document.createElement("option");
             opt.value = r.val;
@@ -2105,7 +2105,7 @@ window.renderGachaForecastResult = function(data) {
         badgeEl.style.background = `${verdict.color || '#34d399'}22`;
     }
     if (textEl) {
-        textEl.innerHTML = `<strong>${data.character_name} (${data.target_rank_str}):</strong> ${verdict.text || ''}`;
+        textEl.innerHTML = `<strong>${escapeHtml(data.character_name)} (${escapeHtml(data.target_rank_str)}):</strong> ${escapeHtml(verdict.text)}`;
     }
     if (boxEl) {
         boxEl.style.borderColor = `${verdict.color || '#34d399'}44`;
@@ -2171,7 +2171,7 @@ window.renderGachaForecastResult = function(data) {
             <div class="rpg-op-row forecast-income-row" style="border-left-color: ${item.color};">
                 <div class="forecast-income-left">
                     <i class="${item.icon}" style="color: ${item.color}; font-size: 13px;"></i>
-                    <span>${item.label}</span>
+                    <span>${escapeHtml(item.label)}</span>
                 </div>
                 <div class="forecast-income-right">
                     <strong>+${item.pulls} ${isEn ? "pulls" : "tiros"}</strong>
@@ -2472,7 +2472,7 @@ window.loadGachaGoals = async function(gameFilter = "all") {
             const timePct = g.time_progress_pct !== undefined ? g.time_progress_pct : 0;
             const pullsNow = g.accumulated_pulls_now !== undefined ? g.accumulated_pulls_now : g.current_pulls;
             const charIconHtml = g.character_icon
-                ? `<img src="${g.character_icon}" width="42" height="42" loading="lazy" decoding="async" alt="${g.character_name}" style="width: 42px; height: 42px; border-radius: 0; object-fit: cover; border: 1px solid ${col}; background: #0D0E11;" onerror="this.style.display='none'">`
+                ? `<img src="${escapeHtml(g.character_icon)}" width="42" height="42" loading="lazy" decoding="async" alt="${escapeHtml(g.character_name)}" style="width: 42px; height: 42px; border-radius: 0; object-fit: cover; border: 1px solid ${col}; background: #0D0E11;" onerror="this.style.display='none'">`
                 : `<div style="width: 42px; height: 42px; border-radius: 0; background: #1B1E24; border: 1px solid ${col}; display: flex; align-items: center; justify-content: center; color: ${col};"><i class="fa-solid fa-star"></i></div>`;
 
             return `
@@ -2490,12 +2490,12 @@ window.loadGachaGoals = async function(gameFilter = "all") {
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 ${charIconHtml}
                                 <div>
-                                    <span style="font-size: 10px; font-weight: 800; color: #9BA1AE; text-transform: uppercase; letter-spacing: 0.08em; display: block;">${gameTitle}</span>
-                                    <h4 style="margin: 2px 0 0 0; color: #F2F4F8; font-size: 16px; font-weight: 800; line-height: 1.2;">${g.character_name}</h4>
+                                    <span style="font-size: 10px; font-weight: 800; color: #9BA1AE; text-transform: uppercase; letter-spacing: 0.08em; display: block;">${escapeHtml(gameTitle)}</span>
+                                    <h4 style="margin: 2px 0 0 0; color: #F2F4F8; font-size: 16px; font-weight: 800; line-height: 1.2;">${escapeHtml(g.character_name)}</h4>
                                 </div>
                             </div>
                             <div class="goal-strip-badges">
-                                <span class="rpg-stamp" style="border-color: ${col}; color: ${col}; background: ${col}1f;"><span>${isEn ? "Goal" : "Meta"} ${g.target_rank_str}</span></span>
+                                <span class="rpg-stamp" style="border-color: ${col}; color: ${col}; background: ${col}1f;"><span>${isEn ? "Goal" : "Meta"} ${escapeHtml(g.target_rank_str)}</span></span>
                                 <span class="rpg-stamp is-gold"><span><i class="fa-solid fa-clock"></i> ${phaseNum}${isEn ? "P" : "ªF"} ${bannerTimeStr}</span></span>
                                 ${gapMap[g.id] ? `<span class="rpg-stamp ${gapMap[g.id].fills_gap ? 'is-green' : 'is-muted'}"><span>${gapMap[g.id].reason}</span></span>` : ''}
                             </div>
@@ -2543,8 +2543,8 @@ window.loadGachaGoals = async function(gameFilter = "all") {
                             </div>
                             <div class="rpg-telemetry-cell is-muted">
                                 <span class="rpg-telemetry-lbl">${isEn ? "Arrival" : "Chegada"}</span>
-                                <span class="rpg-telemetry-val" style="font-size: 12px;">${targetFormatted}</span>
-                                <span class="rpg-telemetry-sub">${targetDays}${isEn ? "d plan" : "d plano"} · ${createdFormatted}</span>
+                                <span class="rpg-telemetry-val" style="font-size: 12px;">${escapeHtml(targetFormatted)}</span>
+                                <span class="rpg-telemetry-sub">${targetDays}${isEn ? "d plan" : "d plano"} · ${escapeHtml(createdFormatted)}</span>
                             </div>
                         </div>
                     </div>
@@ -2709,9 +2709,9 @@ function renderSubstatsPillList(substatsAnalyzed, rawFallbackStr) {
             <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
                 ${substatsAnalyzed.map(sub => `
                     <div style="background: #14161A; border: 1px solid #2B303B; border-left: 2px solid ${sub.status_color}; border-radius: 0; padding: 4px 8px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums;">
-                        <span style="color: #F2F4F8; font-weight: 700;">${sub.raw_text}</span>
+                        <span style="color: #F2F4F8; font-weight: 700;">${escapeHtml(sub.raw_text)}</span>
                         <span style="color: ${sub.status_color}; font-weight: 800; background: #0D0E11; padding: 2px 6px; border-radius: 0; font-size: 10px; border: 1px solid ${sub.status_color}; font-variant-numeric: tabular-nums;">
-                            ${window.translateLuckBadgeText(sub.status_badge)}
+                            ${escapeHtml(window.translateLuckBadgeText(sub.status_badge))}
                         </span>
                     </div>
                 `).join('')}
@@ -2833,15 +2833,15 @@ window.renderLuckDashboard = function(data) {
                 </div>
                 ${god ? `
                 <div class="luck-poster-piece">
-                    <img src="${god.character_icon || '/assets/logo.png'}" class="luck-poster-char-img is-gold" width="56" height="56" loading="lazy" decoding="async" alt="${god.character_name}">
+                    <img src="${escapeHtml(god.character_icon || '/assets/logo.png')}" class="luck-poster-char-img is-gold" width="56" height="56" loading="lazy" decoding="async" alt="${escapeHtml(god.character_name)}">
                     <div class="luck-poster-piece-info">
-                        <strong>${god.character_name}</strong>
+                        <strong>${escapeHtml(god.character_name)}</strong>
                         <div class="luck-poster-relic-line">
-                            ${god.relic_icon ? `<img src="${god.relic_icon}" class="luck-poster-relic-img is-gold" width="28" height="28" loading="lazy" decoding="async" alt="">` : ''}
-                            <span class="rpg-stamp is-gold"><span>${window.translateSlotText(god.slot_display || god.slot)}</span></span>
-                            <span>${window.translateRelicName(god.relic_name, window.translateSlotText(god.slot_display))}</span>
+                            ${god.relic_icon ? `<img src="${escapeHtml(god.relic_icon)}" class="luck-poster-relic-img is-gold" width="28" height="28" loading="lazy" decoding="async" alt="">` : ''}
+                            <span class="rpg-stamp is-gold"><span>${escapeHtml(window.translateSlotText(god.slot_display || god.slot))}</span></span>
+                            <span>${escapeHtml(window.translateRelicName(god.relic_name, window.translateSlotText(god.slot_display)))}</span>
                         </div>
-                        <div class="luck-poster-mainstat">${isEn ? "Main:" : "Principal:"} <strong style="color: var(--game-accent, #38D6FF);">${god.main_stat}</strong></div>
+                        <div class="luck-poster-mainstat">${isEn ? "Main:" : "Principal:"} <strong style="color: var(--game-accent, #38D6FF);">${escapeHtml(god.main_stat)}</strong></div>
                     </div>
                 </div>
                 <div class="luck-poster-subs">
@@ -2849,7 +2849,7 @@ window.renderLuckDashboard = function(data) {
                 </div>
                 <div class="luck-poster-foot">
                     <span class="luck-poster-score is-gold">${god.luck_score}%</span>
-                    <span class="rpg-stamp is-green"><span>${window.translateLuckBadgeText(god.luck_badge)}</span></span>
+                    <span class="rpg-stamp is-green"><span>${escapeHtml(window.translateLuckBadgeText(god.luck_badge))}</span></span>
                 </div>
                 ` : `<div style="color:#9BA1AE;">${isEn ? "No piece found" : "Nenhuma peça encontrada"}</div>`}
             </div>
@@ -2865,15 +2865,15 @@ window.renderLuckDashboard = function(data) {
                 </div>
                 ${cursed ? `
                 <div class="luck-poster-piece">
-                    <img src="${cursed.character_icon || '/assets/logo.png'}" class="luck-poster-char-img is-red" width="56" height="56" loading="lazy" decoding="async" alt="${cursed.character_name}">
+                    <img src="${escapeHtml(cursed.character_icon || '/assets/logo.png')}" class="luck-poster-char-img is-red" width="56" height="56" loading="lazy" decoding="async" alt="${escapeHtml(cursed.character_name)}">
                     <div class="luck-poster-piece-info">
-                        <strong>${cursed.character_name}</strong>
+                        <strong>${escapeHtml(cursed.character_name)}</strong>
                         <div class="luck-poster-relic-line">
-                            ${cursed.relic_icon ? `<img src="${cursed.relic_icon}" class="luck-poster-relic-img is-red" width="28" height="28" loading="lazy" decoding="async" alt="">` : ''}
-                            <span class="rpg-stamp is-red"><span>${window.translateSlotText(cursed.slot_display || cursed.slot)}</span></span>
-                            <span>${window.translateRelicName(cursed.relic_name, window.translateSlotText(cursed.slot_display))}</span>
+                            ${cursed.relic_icon ? `<img src="${escapeHtml(cursed.relic_icon)}" class="luck-poster-relic-img is-red" width="28" height="28" loading="lazy" decoding="async" alt="">` : ''}
+                            <span class="rpg-stamp is-red"><span>${escapeHtml(window.translateSlotText(cursed.slot_display || cursed.slot))}</span></span>
+                            <span>${escapeHtml(window.translateRelicName(cursed.relic_name, window.translateSlotText(cursed.slot_display)))}</span>
                         </div>
-                        <div class="luck-poster-mainstat">${isEn ? "Main:" : "Principal:"} <strong style="color: #F87171;">${cursed.main_stat}</strong></div>
+                        <div class="luck-poster-mainstat">${isEn ? "Main:" : "Principal:"} <strong style="color: #F87171;">${escapeHtml(cursed.main_stat)}</strong></div>
                     </div>
                 </div>
                 <div class="luck-poster-subs">
@@ -2881,7 +2881,7 @@ window.renderLuckDashboard = function(data) {
                 </div>
                 <div class="luck-poster-foot">
                     <span class="luck-poster-score is-red">${cursed.luck_score}%</span>
-                    <span class="rpg-stamp is-red"><span>${window.translateLuckBadgeText(cursed.luck_badge)}</span></span>
+                    <span class="rpg-stamp is-red"><span>${escapeHtml(window.translateLuckBadgeText(cursed.luck_badge))}</span></span>
                 </div>
                 ` : `<div style="color:#9BA1AE;">${isEn ? "No piece found" : "Nenhuma peça encontrada"}</div>`}
             </div>
@@ -2895,7 +2895,7 @@ window.renderLuckDashboard = function(data) {
                     <span class="luck-gauge-value" id="luck-gauge-overall-val">${data.overall_account_luck}%</span>
                     ${luckResourceIcons}
                 </div>
-                <span class="rpg-telemetry-sub">${window.translateLuckBadgeText(data.luck_title)} · ${window.translateLuckBadgeText(data.luck_badge)}</span>
+                <span class="rpg-telemetry-sub">${escapeHtml(window.translateLuckBadgeText(data.luck_title))} · ${escapeHtml(window.translateLuckBadgeText(data.luck_badge))}</span>
             </div>
             <div class="rpg-telemetry-cell is-accent">
                 <span class="rpg-telemetry-lbl">${isEn ? "Relics Analyzed" : "Peças Analisadas"}</span>
@@ -2904,20 +2904,20 @@ window.renderLuckDashboard = function(data) {
             </div>
             ${data.luckiest_character ? `
             <div class="rpg-telemetry-cell is-gold luck-char-mini-cell">
-                <img src="${data.luckiest_character.character_icon || '/assets/logo.png'}" width="42" height="42" loading="lazy" decoding="async" style="width:42px;height:42px;border-radius:0;border:2px solid #22C55E;object-fit:cover;background:#0D0E11;" alt="${data.luckiest_character.character_name}">
+                <img src="${escapeHtml(data.luckiest_character.character_icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" style="width:42px;height:42px;border-radius:0;border:2px solid #22C55E;object-fit:cover;background:#0D0E11;" alt="${escapeHtml(data.luckiest_character.character_name)}">
                 <div>
                     <span class="rpg-telemetry-lbl">${isEn ? "Luckiest Character" : "Mais Sortudo"}</span>
-                    <strong class="rpg-telemetry-val" style="font-size:14px;">${data.luckiest_character.character_name}</strong>
+                    <strong class="rpg-telemetry-val" style="font-size:14px;">${escapeHtml(data.luckiest_character.character_name)}</strong>
                     <span class="rpg-telemetry-sub" style="color:#4ADE80;">${data.luckiest_character.avg_luck}% (${data.luckiest_character.relic_count})</span>
                 </div>
             </div>
             ` : ''}
             ${data.cursed_character ? `
             <div class="rpg-telemetry-cell is-red luck-char-mini-cell">
-                <img src="${data.cursed_character.character_icon || '/assets/logo.png'}" width="42" height="42" loading="lazy" decoding="async" style="width:42px;height:42px;border-radius:0;border:2px solid #EF4444;object-fit:cover;background:#0D0E11;" alt="${data.cursed_character.character_name}">
+                <img src="${escapeHtml(data.cursed_character.character_icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" style="width:42px;height:42px;border-radius:0;border:2px solid #EF4444;object-fit:cover;background:#0D0E11;" alt="${escapeHtml(data.cursed_character.character_name)}">
                 <div>
                     <span class="rpg-telemetry-lbl">${isEn ? "Most Cursed" : "Mais Azarado"}</span>
-                    <strong class="rpg-telemetry-val" style="font-size:14px;">${data.cursed_character.character_name}</strong>
+                    <strong class="rpg-telemetry-val" style="font-size:14px;">${escapeHtml(data.cursed_character.character_name)}</strong>
                     <span class="rpg-telemetry-sub" style="color:#F87171;">${data.cursed_character.avg_luck}% (${data.cursed_character.relic_count})</span>
                 </div>
             </div>
@@ -2935,10 +2935,10 @@ window.renderLuckDashboard = function(data) {
                     const color = c.avg_luck >= 75 ? '#34d399' : (c.avg_luck >= 50 ? '#fbbf24' : '#f87171');
                     return `
                     <div class="luck-char-row" style="border-radius: 0;">
-                        <img src="${c.character_icon || '/assets/logo.png'}" width="40" height="40" loading="lazy" decoding="async" style="width: 40px; height: 40px; border-radius: 0; object-fit: cover; border: 2px solid ${color}; background: #0D0E11;" alt="${c.character_name}">
+                        <img src="${escapeHtml(c.character_icon || '/assets/logo.png')}" width="40" height="40" loading="lazy" decoding="async" style="width: 40px; height: 40px; border-radius: 0; object-fit: cover; border: 2px solid ${color}; background: #0D0E11;" alt="${escapeHtml(c.character_name)}">
                         <div style="flex: 1;">
                             <div style="display: flex; justify-content: space-between; margin-bottom: 4px; font-variant-numeric: tabular-nums;">
-                                <span style="font-weight: 700; color: #F2F4F8; font-size: 13.5px;">${c.character_name} <small style="color: #9BA1AE; font-weight: normal;">(${isEn ? "Lv." : "Nv."} ${c.level} · ${c.rank_str})</small></span>
+                                <span style="font-weight: 700; color: #F2F4F8; font-size: 13.5px;">${escapeHtml(c.character_name)} <small style="color: #9BA1AE; font-weight: normal;">(${isEn ? "Lv." : "Nv."} ${c.level} · ${escapeHtml(c.rank_str)})</small></span>
                                 <strong style="color: ${color}; font-size: 14px;">${c.avg_luck}%</strong>
                             </div>
                             <div class="luck-bar-bg">
@@ -2960,21 +2960,21 @@ window.renderLuckDashboard = function(data) {
                 ${(data.all_relics || []).map((r, idx) => `
                 <div class="rpg-op-row ${idx < 3 ? 'is-gold' : 'is-cyan'}">
                     <div class="luck-rank-num ${idx < 3 ? 'is-top' : ''}">#${idx + 1}</div>
-                    <img src="${r.character_icon || '/assets/logo.png'}" width="42" height="42" loading="lazy" decoding="async" style="width: 42px; height: 42px; border-radius: 0; border: 1px solid #2B303B; object-fit: cover; flex-shrink: 0; background: #0D0E11;" alt="${r.character_name}">
+                    <img src="${escapeHtml(r.character_icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" style="width: 42px; height: 42px; border-radius: 0; border: 1px solid #2B303B; object-fit: cover; flex-shrink: 0; background: #0D0E11;" alt="${escapeHtml(r.character_name)}">
                     <div class="op-relic-body">
                         <div class="op-relic-head">
                             <div class="op-relic-title">
-                                ${r.relic_icon ? `<img src="${r.relic_icon}" width="26" height="26" loading="lazy" decoding="async" style="width: 26px; height: 26px; object-fit: contain; background: #0D0E11; border-radius: 0; border: 1px solid rgba(245, 184, 46, 0.35); padding: 2px;" alt="">` : ''}
-                                <span class="rpg-stamp is-gold"><span>${window.translateSlotText(r.slot_display || r.slot)}</span></span>
-                                <strong>${window.translateRelicName(r.relic_name, window.translateSlotText(r.slot_display))}</strong>
-                                <span class="op-relic-slot">(${r.character_name})</span>
+                                ${r.relic_icon ? `<img src="${escapeHtml(r.relic_icon)}" width="26" height="26" loading="lazy" decoding="async" style="width: 26px; height: 26px; object-fit: contain; background: #0D0E11; border-radius: 0; border: 1px solid rgba(245, 184, 46, 0.35); padding: 2px;" alt="">` : ''}
+                                <span class="rpg-stamp is-gold"><span>${escapeHtml(window.translateSlotText(r.slot_display || r.slot))}</span></span>
+                                <strong>${escapeHtml(window.translateRelicName(r.relic_name, window.translateSlotText(r.slot_display)))}</strong>
+                                <span class="op-relic-slot">(${escapeHtml(r.character_name)})</span>
                             </div>
                         </div>
                         ${renderSubstatsPillList(r.substats_analyzed, r.substats_str)}
                     </div>
                     <div class="op-verdict-col">
                         <span class="luck-poster-score" style="font-size: 18px; color: ${r.luck_score >= 75 ? '#4ADE80' : '#F5B82E'};">${r.luck_score}%</span>
-                        <span class="rpg-stamp is-muted"><span>${window.translateLuckBadgeText(r.luck_badge)}</span></span>
+                        <span class="rpg-stamp is-muted"><span>${escapeHtml(window.translateLuckBadgeText(r.luck_badge))}</span></span>
                     </div>
                 </div>
                 `).join('')}
@@ -3445,9 +3445,9 @@ window.showWishSummaryGrid = function() {
             return `
                 <div style="position: relative; background: ${bgGradient}; border: 2px solid ${borderCol}; border-radius: 16px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.6); transition: transform 0.2s;">
                     <div style="width: 72px; height: 92px; border-radius: 10px; overflow: hidden; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.2);">
-                        <img src="${artUrl}" width="72" height="92" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/assets/logo.png'">
+                        <img src="${escapeHtml(artUrl)}" width="72" height="92" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/assets/logo.png'">
                     </div>
-                    <span style="font-size: 11px; font-weight: 800; color: #ffffff; line-height: 1.2; margin-bottom: 4px; max-width: 95px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${r.name}</span>
+                    <span style="font-size: 11px; font-weight: 800; color: #ffffff; line-height: 1.2; margin-bottom: 4px; max-width: 95px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(r.name)}</span>
                     <div style="font-size: 12px; color: ${borderCol}; font-weight: bold;">${'★'.repeat(r.rarity)}</div>
                 </div>
             `;
@@ -3516,7 +3516,7 @@ window.openRoastModal = async function(gameId) {
         const res = await fetch(`/api/roast/${selectedGame}`);
         if (!res.ok) {
 
-    bodyEl.innerHTML = `<p style="color: var(--color-danger); padding: 20px;">${isEn ? `HTTP request failed: Status ${res.status}` : `Falha na requisição HTTP: Status ${res.status}`}</p>`;
+    bodyEl.innerHTML = `<p style="color: var(--color-danger); padding: 20px;">${isEn ? `HTTP request failed: Status ${escapeHtml(res.status)}` : `Falha na requisição HTTP: Status ${escapeHtml(res.status)}`}</p>`;
             return;
         }
         
@@ -3545,12 +3545,12 @@ window.openRoastModal = async function(gameId) {
                             }
                             rawText += parsed.token;
                             window.lastRoastMarkdown = rawText;
-                            bodyEl.innerHTML = typeof marked !== "undefined" ? marked.parse(rawText) : rawText;
+                            bodyEl.innerHTML = renderMarkdown(rawText);
                             bodyEl.scrollTop = bodyEl.scrollHeight;
                         } else if (parsed.error) {
                             if (isFirstToken) bodyEl.innerHTML = "";
                             rawText += `\n\n⚠️ Erro: ${parsed.error}`;
-                            bodyEl.innerHTML = typeof marked !== "undefined" ? marked.parse(rawText) : rawText;
+                            bodyEl.innerHTML = renderMarkdown(rawText);
                         }
                     } catch (e) {
                         // Ignora JSONs parciais em fatias de streaming
@@ -3565,7 +3565,7 @@ window.openRoastModal = async function(gameId) {
         }
     } catch (err) {
         console.error("Erro no Roast:", err);
-        bodyEl.innerHTML = `<p style="color: var(--color-danger); padding: 20px;">Ocorreu um erro ao gerar o Roast: ${err.message}</p>`;
+        bodyEl.innerHTML = `<p style="color: var(--color-danger); padding: 20px;">Ocorreu um erro ao gerar o Roast: ${escapeHtml(err.message)}</p>`;
     }
 };
 

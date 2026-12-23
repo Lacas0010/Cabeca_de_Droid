@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from server import app
 from build_calculator import recommend_relic_crafting
 from notifications import notifier
+from tests.guide_fixtures import use_guide_fixtures
 
 
 class TestBriefingCraftingSuite(unittest.TestCase):
@@ -34,6 +35,7 @@ class TestBriefingCraftingSuite(unittest.TestCase):
         self.assertIn("recommended_main_stat", top_rec)
         self.assertIn("expected_gain", top_rec)
 
+    @use_guide_fixtures()
     def test_relic_craft_recommendations_genshin(self):
         """Valida recomendações de Elixir Santificador para Genshin."""
         mock_roster = [
