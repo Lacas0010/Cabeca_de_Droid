@@ -258,7 +258,7 @@ function _renderPityTimelineSvg(analytics) {
         return;
     }
 
-    const W = 760, H = 220, padL = 34, padR = 16, padT = 18, padB = 28;
+    const W = 760, H = 220, padL = 48, padR = 16, padT = 18, padB = 28;
     const cw = W - padL - padR;
     const ch = H - padT - padB;
     const cap = Math.max(80, Number(analytics.hard_pity_cap || 90));
@@ -282,7 +282,7 @@ function _renderPityTimelineSvg(analytics) {
         <svg viewBox="0 0 ${W} ${H}" class="tracker-svg-chart" role="img" aria-label="5-star pity timeline">
             <rect x="${padL}" y="${padT}" width="${cw}" height="${Math.max(0, ySoft - padT).toFixed(1)}" fill="rgba(239,68,68,0.08)"/>
             <line x1="${padL}" y1="${ySoft.toFixed(1)}" x2="${W - padR}" y2="${ySoft.toFixed(1)}" stroke="#F59E0B" stroke-dasharray="5,4" stroke-width="1"/>
-            <text x="${W - padR - 4}" y="${Math.max(12, ySoft - 4).toFixed(1)}" text-anchor="end" fill="#F59E0B" font-size="9" font-weight="700">SOFT ${soft}+</text>
+            <text x="${padL - 6}" y="${(ySoft + 3).toFixed(1)}" text-anchor="end" fill="#F59E0B" font-size="9" font-weight="700">SOFT ${soft}</text>
             <line x1="${padL}" y1="${padT + ch}" x2="${W - padR}" y2="${padT + ch}" stroke="#2B303B"/>
             <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" fill="#68707E" font-size="9">${cap}</text>
             <text x="${padL - 6}" y="${padT + ch}" text-anchor="end" fill="#68707E" font-size="9">0</text>

@@ -237,7 +237,7 @@ async function generateBuildCardCanvas(char, gameId) {
         dendro: { primary: "#84cc16", accent: "#65a30d", bg: "rgba(132, 204, 22, 0.15)", pill: "#65a30d" },
         quantum: { primary: "#6366f1", accent: "#4f46e5", bg: "rgba(99, 102, 241, 0.15)", pill: "#4f46e5" },
         imaginary: { primary: "#eab308", accent: "#ca8a04", bg: "rgba(234, 179, 8, 0.15)", pill: "#ca8a04" },
-        physical: { primary: "#94a3b8", accent: "#64748b", bg: "rgba(148, 163, 184, 0.15)", pill: "#64748b" },
+        physical: { primary: "#9BA1AE", accent: "#9BA1AE", bg: "rgba(155, 161, 174, 0.15)", pill: "#9BA1AE" },
         ether: { primary: "#c084fc", accent: "#a855f7", bg: "rgba(192, 132, 252, 0.15)", pill: "#a855f7" },
         fire: { primary: "#ef4444", accent: "#dc2626", bg: "rgba(239, 68, 68, 0.15)", pill: "#dc2626" },
         ice: { primary: "#38bdf8", accent: "#0284c7", bg: "rgba(56, 189, 248, 0.15)", pill: "#0284c7" },
@@ -249,64 +249,10 @@ async function generateBuildCardCanvas(char, gameId) {
     const elemKey = (char.element || "").toLowerCase();
     const theme = elemColors[elemKey] || elemColors.physical;
 
-    function drawChamferRect(x, y, w, h, cut = 10, fillStyle, strokeStyle, lineWidth = 1) {
-        const c = Math.max(0, Math.min(cut, Math.min(w, h) / 3));
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + w - c, y);
-        ctx.lineTo(x + w, y + c);
-        ctx.lineTo(x + w, y + h);
-        ctx.lineTo(x + c, y + h);
-        ctx.lineTo(x, y + h - c);
-        ctx.closePath();
-        if (fillStyle) {
-            ctx.fillStyle = fillStyle;
-            ctx.fill();
-        }
-        if (strokeStyle) {
-            ctx.strokeStyle = strokeStyle;
-            ctx.lineWidth = lineWidth;
-            ctx.stroke();
-        }
-    }
+    const drawChamferRect = (x, y, w, h, cut, fill, stroke, lineWidth) =>
+        window.CanvasKit.drawChamferRect(ctx, x, y, w, h, { cut, fill, stroke, lineWidth });
 
-    function drawRoundedRect(x, y, w, h, r, fillStyle, strokeStyle, lineWidth = 1) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
-        if (fillStyle) {
-            ctx.fillStyle = fillStyle;
-            ctx.fill();
-        }
-        if (strokeStyle) {
-            ctx.strokeStyle = strokeStyle;
-            ctx.lineWidth = lineWidth;
-            ctx.stroke();
-        }
-    }
-
-    function loadImage(url) {
-        return new Promise((resolve) => {
-            if (!url) return resolve(null);
-            let finalUrl = url;
-            if (url.startsWith("http://") || url.startsWith("https://")) {
-                finalUrl = `/api/proxy_image?url=${encodeURIComponent(url)}`;
-            }
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            img.onload = () => resolve(img);
-            img.onerror = () => resolve(null);
-            img.src = finalUrl;
-        });
-    }
+    const { loadImage } = window.CanvasKit;
 
     const logoImg = (await loadImage("/assets/logo.png")) || (await loadImage("/assets/logo.webp")) || (await loadImage("/assets/logo.ico"));
 
@@ -755,7 +701,7 @@ async function generateBuildCardCanvas(char, gameId) {
         const affImg = (await loadImage(affIconUrl)) || (await loadImage(defaultElemIcon));
         const affBoxY = rkBoxY + rkNodeH + 10;
         const affBoxH = 30;
-        drawRoundedRect(rkBoxX - 4, affBoxY, rkTotalW + 8, affBoxH, 6, "#1B1E24", "rgba(56, 189, 248, 0.45)", 1);
+        drawChamferRect(rkBoxX - 4, affBoxY, rkTotalW + 8, affBoxH, 6, "#1B1E24", "rgba(56, 189, 248, 0.45)", 1);
         if (affImg) {
             ctx.save();
             ctx.drawImage(affImg, rkBoxX + 4, affBoxY + 4, 22, 22);
@@ -956,7 +902,7 @@ async function generateBuildCardCanvas(char, gameId) {
         const weaponImg = (await loadImage(weapon.icon)) || (await loadImage(weaponUrl));
 
         if (weaponImg) {
-            drawRoundedRect(wx + 8, wy + 8, 40, 40, 4, "#14161A", "#2B303B", 1);
+            drawChamferRect(wx + 8, wy + 8, 40, 40, 4, "#14161A", "#2B303B", 1);
             ctx.drawImage(weaponImg, wx + 10, wy + 10, 36, 36);
         }
         const textX = weaponImg ? wx + 54 : wx + 12;
@@ -1117,7 +1063,7 @@ async function generateBuildCardCanvas(char, gameId) {
                                         ? { bg: "rgba(56, 189, 248, 0.14)", border: "rgba(56, 189, 248, 0.36)", text: "#7DD3FC" }
                                         : { bg: "rgba(148, 163, 184, 0.14)", border: "rgba(148, 163, 184, 0.30)", text: "#CBD5E1" }));
 
-                            drawRoundedRect(badgeX, badgeY, badgeW, badgeH, 3, procPalette.bg, procPalette.border, 1);
+                            drawChamferRect(badgeX, badgeY, badgeW, badgeH, 3, procPalette.bg, procPalette.border, 1);
                             ctx.font = "bold 9px 'Inter', sans-serif";
                             ctx.fillStyle = procPalette.text;
                             ctx.textAlign = "center";
@@ -1186,249 +1132,83 @@ async function generateBuildCardCanvas(char, gameId) {
     return canvas;
 }
 
-// Função para gerar Canvas HD da Tier List da Conta
+// Tier List da conta em Canvas 2400×1350: os cards encolhem conforme a quantidade de personagens
 window.generateTierListCardCanvas = async (gameId, auditData) => {
-    const gameNames = { hsr: "HONKAI: STAR RAIL", genshin: "GENSHIN IMPACT", zzz: "ZENLESS ZONE ZERO" };
-    const themeColors = { hsr: "#ec4899", genshin: "#38bdf8", zzz: "#f59e0b" };
-    const isEn = Boolean(window.isEn);
-    const themeColor = themeColors[gameId] || "#a855f7";
-    const tierList = (auditData && auditData.tier_list) || {};
-    const tierKeys = ["S+", "S", "A", "B", "C/D"];
-    const tierColors = { "S+": "#ef4444", "S": "#f59e0b", "A": "#10b981", "B": "#38bdf8", "C/D": "#94a3b8" };
+    const kit = window.CanvasKit;
+    const { INK, font, drawText } = kit;
+    const en = Boolean(window.isEn);
+    const tierList = auditData?.tier_list || {};
+    const tiers = ["S+", "S", "A", "B", "C/D"].map((key) => ({ key, chars: tierList[key] || [], color: kit.gradeColor(key) }));
+    const { accent, name } = kit.brand(gameId);
+    const [{ canvas, ctx }, icons] = await Promise.all([
+        kit.createCard(),
+        Promise.all(tiers.map((t) => Promise.all(t.chars.map((c) => kit.loadImage(c.icon))))),
+    ]);
 
-    function loadImage(url) {
-        return new Promise((resolve) => {
-            if (!url) return resolve(null);
-            let finalUrl = url;
-            if (url.startsWith("http://") || url.startsWith("https://")) {
-                finalUrl = `/api/proxy_image?url=${encodeURIComponent(url)}`;
+    kit.drawHeader(ctx, {
+        accent,
+        kicker: `${name}  ·  TIER LIST`,
+        title: en ? "Account Tier List" : "Tier List da Conta",
+        subtitle: en ? "Build ranking by Roll Value" : "Builds ordenadas por Roll Value",
+        maxWidth: 1150,
+    });
+    [
+        { label: en ? "CHARACTERS" : "PERSONAGENS", value: String(auditData?.total_characters || 0), color: accent },
+        { label: en ? "AVERAGE RV" : "RV MÉDIO", value: `${auditData?.avg_rv || 0}%`, color: INK.blue },
+        { label: "BUILDS S+ / S", value: String(auditData?.s_count || 0), color: INK.gold },
+    ].forEach((kpi, i) => kit.drawKpi(ctx, 1374 + i * 326, 44, 314, 118, kpi));
+
+    const top = 194;
+    const areaH = 1090;
+    const rowGap = 14;
+    const pad = 14;
+    const gap = 12;
+    const badgeW = 130;
+    const emptyH = 72;
+    const gridW = kit.CARD_W - kit.MARGIN * 2 - badgeW - pad * 2;
+    const filled = tiers.filter((t) => t.chars.length);
+    const free = areaH - rowGap * (tiers.length - 1) - emptyH * (tiers.length - filled.length) - filled.length * (pad * 2 - gap);
+    let cols = 5;
+    let cardH = 0;
+    for (; cols <= 14; cols++) {
+        const rows = filled.reduce((sum, t) => sum + Math.ceil(t.chars.length / cols), 0);
+        cardH = Math.min(150, Math.floor(free / Math.max(1, rows)) - gap);
+        if (cardH >= 88 || cols === 14) break;
+    }
+    const cardW = (gridW - gap * (cols - 1)) / cols;
+
+    let y = top;
+    tiers.forEach((tier, tierIdx) => {
+        const rows = Math.ceil(tier.chars.length / cols);
+        const h = rows ? rows * (cardH + gap) - gap + pad * 2 : emptyH;
+        kit.drawChamferRect(ctx, kit.MARGIN, y, kit.CARD_W - kit.MARGIN * 2, h, { cut: 16 });
+        ctx.save();
+        kit.chamferPath(ctx, kit.MARGIN, y, kit.CARD_W - kit.MARGIN * 2, h, 16);
+        ctx.clip();
+        ctx.fillStyle = tier.chars.length ? tier.color : INK.surface3;
+        ctx.fillRect(kit.MARGIN, y, badgeW - pad, h);
+        ctx.restore();
+        drawText(ctx, tier.key, kit.MARGIN + (badgeW - pad) / 2, y + h / 2 + 16, { font: font(900, 46, "Outfit"), color: tier.chars.length ? INK.bg : INK.muted, align: "center" });
+        const left = kit.MARGIN + badgeW + pad;
+        if (!rows) drawText(ctx, en ? "No characters" : "Nenhum personagem", left, y + h / 2 + 8, { font: font(600, 22), color: INK.muted });
+        tier.chars.forEach((c, i) => {
+            const x = left + (i % cols) * (cardW + gap);
+            const cy = y + pad + Math.floor(i / cols) * (cardH + gap);
+            const size = Math.min(cardH - 16, cardW * 0.42);
+            kit.drawChamferRect(ctx, x, cy, cardW, cardH, { cut: 10, fill: INK.surface2 });
+            kit.drawPortrait(ctx, icons[tierIdx][i], x + 8, cy + (cardH - size) / 2, size, size, tier.color);
+            const textX = x + size + 22;
+            const textW = cardW - size - 32;
+            const nameSize = Math.max(16, Math.min(26, cardW / 14));
+            drawText(ctx, formatCharacterName(c.name), textX, cy + cardH / 2 - 6, { font: font(800, nameSize), maxWidth: textW });
+            const scoreW = drawText(ctx, `${Number(c.score || 0).toFixed(1)}%`, textX, cy + cardH / 2 + nameSize + 2, { font: font(700, nameSize - 2), color: tier.color, maxWidth: textW });
+            if (scoreW + nameSize * 2.4 < textW) {
+                drawText(ctx, c.grade || "D", textX + scoreW + 12, cy + cardH / 2 + nameSize + 2, { font: font(800, nameSize - 2), color: INK.muted });
             }
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            img.onload = () => resolve(img);
-            img.onerror = () => resolve(null);
-            img.src = finalUrl;
         });
-    }
-
-    function drawRoundedRect(ctx, x, y, w, h, r, fillStyle, strokeStyle, lineWidth = 1) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
-        if (fillStyle) {
-            ctx.fillStyle = fillStyle;
-            ctx.fill();
-        }
-        if (strokeStyle) {
-            ctx.strokeStyle = strokeStyle;
-            ctx.lineWidth = lineWidth;
-            ctx.stroke();
-        }
-    }
-
-    const logoImg = (await loadImage(`/assets/${gameId}_icon.png`)) || (await loadImage("/assets/logo.png"));
-
-    const avatarPromises = [];
-    const charImgMap = {};
-
-    tierKeys.forEach((tier) => {
-        const chars = tierList[tier] || [];
-        chars.forEach((c) => {
-            if (c.icon) {
-                avatarPromises.push(
-                    loadImage(c.icon).then((img) => {
-                        if (img) charImgMap[c.icon] = img;
-                    })
-                );
-            }
-        });
+        y += h + rowGap;
     });
-
-    await Promise.all(avatarPromises);
-
-    const width = 1200;
-    const charsPerRow = 5;
-    const charW = 202;
-    const charH = 58;
-
-    let totalTierRowsH = 0;
-    const tierRowHeights = {};
-
-    tierKeys.forEach((tier) => {
-        const chars = tierList[tier] || [];
-        const rowCount = Math.max(1, Math.ceil(chars.length / charsPerRow));
-        const rH = Math.max(76, rowCount * (charH + 8) + 14);
-        tierRowHeights[tier] = rH;
-        totalTierRowsH += rH + 14;
-    });
-
-    const headerH = 150;
-    const footerH = 50;
-    const height = Math.max(620, headerH + totalTierRowsH + footerH);
-
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-
-    ctx.fillStyle = "#0D0E11";
-    ctx.fillRect(0, 0, width, height);
-
-    drawRoundedRect(ctx, 10, 10, width - 20, height - 20, 8, "transparent", "#2B303B", 1);
-
-    let titleX = 30;
-    if (logoImg) {
-        ctx.drawImage(logoImg, 30, 28, 30, 30);
-        titleX = 70;
-    }
-
-    ctx.font = "bold 12px 'Inter', sans-serif";
-    ctx.fillStyle = themeColor;
-    ctx.fillText(`${gameNames[gameId] || gameId.toUpperCase()} • CABEÇA DE DROID`, titleX, 42);
-
-    ctx.font = "bold 24px 'Inter', sans-serif";
-    ctx.fillStyle = "#F2F4F8";
-    ctx.fillText("Tier List de Builds (Roll Value)", 30, 80);
-
-    ctx.font = "500 12px 'Inter', sans-serif";
-    ctx.fillStyle = "#9BA1AE";
-
-    ctx.fillText(isEn ? "Character ranking based on mathematical relic scoring" : "Classificação dos seus personagens baseada no score matemático das relíquias", 30, 100);
-
-    const kpis = [
-        { label: isEn ? "TOTAL CHARACTERS" : "TOTAL PERSONAGENS", val: `${auditData.total_characters || 0}`, color: "#38bdf8" },
-        { label: "MÉDIA DE NOTA (RV)", val: `${auditData.avg_rv || 0}%`, color: "#f59e0b" },
-        { label: "BUILDS S / SSS", val: `${auditData.s_count || 0}`, color: "#10b981" }
-    ];
-
-    const kpiW = 125;
-    const kpiH = 56;
-    const kpiY = 28;
-    kpis.forEach((kpi, idx) => {
-        const kpiX = width - 30 - (3 - idx) * (kpiW + 10);
-        drawRoundedRect(ctx, kpiX, kpiY, kpiW, kpiH, 6, "#14161A", "#2B303B", 1);
-
-        ctx.font = "bold 9px 'Inter', sans-serif";
-        ctx.fillStyle = "#9BA1AE";
-        ctx.textAlign = "center";
-        ctx.fillText(kpi.label, kpiX + kpiW / 2, kpiY + 18);
-
-        ctx.font = "bold 17px 'Inter', sans-serif";
-        ctx.fillStyle = kpi.color;
-        ctx.fillText(kpi.val, kpiX + kpiW / 2, kpiY + 41);
-        ctx.textAlign = "left";
-    });
-
-    ctx.strokeStyle = "#2B303B";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(30, 122);
-    ctx.lineTo(width - 30, 122);
-    ctx.stroke();
-
-    let currentY = 138;
-
-    tierKeys.forEach((tier) => {
-        const chars = tierList[tier] || [];
-        const color = tierColors[tier] || "#9BA1AE";
-        const rowH = tierRowHeights[tier];
-
-        drawRoundedRect(ctx, 30, currentY, width - 60, rowH, 8, "#14161A", "#2B303B", 1);
-
-        const badgeW = 58;
-        const badgeH = rowH - 16;
-        const badgeX = 38;
-        const badgeY = currentY + 8;
-
-        drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 6, color, "transparent", 0);
-
-        ctx.font = "bold 22px 'Inter', sans-serif";
-        ctx.fillStyle = "#0D0E11";
-        ctx.textAlign = "center";
-        ctx.fillText(tier, badgeX + badgeW / 2, badgeY + badgeH / 2 + 7);
-        ctx.textAlign = "left";
-
-        const charStartX = badgeX + badgeW + 14;
-
-        if (chars.length === 0) {
-            ctx.font = "italic 13px 'Inter', sans-serif";
-            ctx.fillStyle = "#68707E";
-            ctx.fillText(isEn ? "No characters in this category" : "Nenhum personagem nesta categoria", charStartX, currentY + rowH / 2 + 4);
-        } else {
-            chars.forEach((c, idx) => {
-                const col = idx % charsPerRow;
-                const row = Math.floor(idx / charsPerRow);
-
-                const cx = charStartX + col * (charW + 10);
-                const cy = currentY + 9 + row * (charH + 8);
-
-                drawRoundedRect(ctx, cx, cy, charW, charH, 6, "#1B1E24", "#2B303B", 1);
-
-                const avatarSize = 42;
-                const avatarX = cx + 8;
-                const avatarY = cy + (charH - avatarSize) / 2;
-                const cImg = charImgMap[c.icon];
-
-                if (cImg) {
-                    ctx.save();
-                    ctx.beginPath();
-                    ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
-                    ctx.clip();
-                    ctx.drawImage(cImg, avatarX, avatarY, avatarSize, avatarSize);
-                    ctx.restore();
-
-                    ctx.beginPath();
-                    ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
-                    ctx.strokeStyle = color;
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
-                }
-
-                const textX = avatarX + avatarSize + 10;
-                ctx.font = "bold 12px 'Inter', sans-serif";
-                ctx.fillStyle = "#F2F4F8";
-                const cFormatted = typeof formatCharacterName === 'function' ? formatCharacterName(c.name) : c.name;
-                const cName = cFormatted.length > 14 ? cFormatted.substring(0, 13) + "." : cFormatted;
-                ctx.fillText(cName, textX, cy + 23);
-
-                ctx.font = "bold 11px 'Inter', sans-serif";
-                ctx.fillStyle = color;
-                const scoreStr = `${c.score.toFixed(1)}%`;
-                ctx.fillText(scoreStr, textX, cy + 42);
-
-                const gradeStr = c.grade || "D";
-                const gradeBadgeX = textX + ctx.measureText(scoreStr).width + 6;
-                drawRoundedRect(ctx, gradeBadgeX, cy + 30, 30, 16, 4, "#242832", "#2B303B", 1);
-                ctx.font = "bold 10px 'Inter', sans-serif";
-                ctx.fillStyle = "#F2F4F8";
-                ctx.textAlign = "center";
-                ctx.fillText(gradeStr, gradeBadgeX + 15, cy + 42);
-                ctx.textAlign = "left";
-            });
-        }
-
-        currentY += rowH + 14;
-    });
-
-    const nowStr = new Date().toLocaleDateString("pt-BR") + " " + new Date().toLocaleTimeString("pt-BR", { hour: '2-digit', minute: '2-digit' });
-    ctx.font = "bold 11px 'Inter', sans-serif";
-    ctx.fillStyle = themeColor;
-    ctx.fillText("CABEÇA DE DROID", 30, height - 20);
-
-    ctx.font = "500 11px 'Inter', sans-serif";
-    ctx.fillStyle = "#68707E";
-    ctx.textAlign = "right";
-    ctx.fillText(`Gerado em ${nowStr}`, width - 30, height - 20);
-    ctx.textAlign = "left";
-
+    kit.drawFooter(ctx);
     return canvas;
 };
 

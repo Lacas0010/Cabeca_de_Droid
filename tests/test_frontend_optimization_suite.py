@@ -167,13 +167,13 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         self.assertIsNotNone(modal_content_m)
         self.assertIn("overflow-y: auto", modal_content_m.group(1))
         self.assertIn("css/help_security.css?v=3.6", html)
-        self.assertIn("css/gacha.css?v=4.8", html)
+        self.assertIn("css/gacha.css?v=4.9", html)
         self.assertIn("css/endgame_strategy.css?v=4.4", html)
-        self.assertIn("css/team_card.css?v=2.6", html)
-        self.assertIn("style.css?v=43.6", html)
-        self.assertIn("css/rpg_revamp.css?v=5.7", html)
+        self.assertIn("css/team_card.css?v=2.7", html)
+        self.assertIn("style.css?v=43.7", html)
+        self.assertIn("css/rpg_revamp.css?v=5.8", html)
         self.assertIn("css/rpg_motion.css?v=2.7", html)
-        self.assertIn("js/app.js?v=71.8", html)
+        self.assertIn("js/app.js?v=71.9", html)
 
         gacha_css = _read(CSS_DIR / "gacha.css")
         self.assertEqual(gacha_css.count("@keyframes wishCardPop"), 1)
@@ -188,20 +188,20 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
 
         app_js = _read(JS_DIR / "app.js")
         for mod_ver in [
-            "i18n.js?v=44.4",
+            "i18n.js?v=44.5",
             "ui_motion.js?v=2.2",
-            "api_client.js?v=32.1",
+            "api_client.js?v=32.2",
             "navigation.js?v=30.5",
             "config_manager.js?v=29.3",
             "sync_manager.js?v=31.1",
             "endgame.js?v=36.4",
             "endgame_analytics.js?v=1.0",
             "endgame_tools.js?v=1.0",
-            "endgame_card_exporter.js?v=1.2",
+            "endgame_card_exporter.js?v=1.3",
             "roster.js?v=39.4",
-            "card_exporter.js?v=5.2",
-            "build_comparator.js?v=40.6",
-            "team_builder.js?v=1.0",
+            "card_exporter.js?v=5.3",
+            "build_comparator.js?v=40.7",
+            "team_builder.js?v=1.1",
             "farming.js?v=34.4",
             "quick_search.js?v=3.1",
             "gacha_sim.js?v=38.6",

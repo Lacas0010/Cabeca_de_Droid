@@ -716,7 +716,7 @@ const TRANSLATIONS = {
         audit_gaps_loading: "Analisando lacunas da conta...",
 // Team Cards
         teamcard_clear_btn: "Limpar Time",
-        teamcard_export_png: "Exportar PNG (Canvas 2x)",
+        teamcard_export_png: "Exportar PNG",
         teamcard_copy_img: "Copiar Imagem",
         teamcard_composition_name: "Nome da Composição:",
         teamcard_title_zzz: "Montar Card de Time (Zenless Zone Zero)",
@@ -2042,7 +2042,7 @@ const TRANSLATIONS = {
         audit_gaps_loading: "Checking account gaps...",
 // Team Cards
         teamcard_clear_btn: "Clear Team",
-        teamcard_export_png: "Export PNG (Canvas 2x)",
+        teamcard_export_png: "Export PNG",
         teamcard_copy_img: "Copy Image",
         teamcard_composition_name: "Team Composition Name:",
         teamcard_title_zzz: "Assemble Team Card (Zenless Zone Zero)",

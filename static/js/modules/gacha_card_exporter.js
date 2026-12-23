@@ -4,52 +4,6 @@
 // 100% local via /api/proxy_image com fallback vetorial sem erro CORS
 // ==========================================================================
 
-const _GAME_ACCENTS = {
-    hsr: { accent: "#F5B82E", name: "HONKAI: STAR RAIL" },
-    genshin: { accent: "#38D6FF", name: "GENSHIN IMPACT" },
-    zzz: { accent: "#FF7A1A", name: "ZENLESS ZONE ZERO" },
-};
-
-function _gcLoadImg(url) {
-    return new Promise((resolve) => {
-        if (!url) return resolve(null);
-        let targetUrl = String(url).trim();
-        if (targetUrl.startsWith("http://") || targetUrl.startsWith("https://")) {
-            try {
-                const parsed = new URL(targetUrl, window.location.href);
-                if (parsed.origin !== window.location.origin) {
-                    targetUrl = `/api/proxy_image?url=${encodeURIComponent(targetUrl)}`;
-                }
-            } catch (_) {
-                targetUrl = `/api/proxy_image?url=${encodeURIComponent(targetUrl)}`;
-            }
-        }
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        const timer = setTimeout(() => resolve(null), 5000);
-        img.onload = () => {
-            clearTimeout(timer);
-            resolve(img);
-        };
-        img.onerror = () => {
-            clearTimeout(timer);
-            resolve(null);
-        };
-        img.src = targetUrl;
-    });
-}
-
-function _gcChamferPath(ctx, x, y, w, h, cut) {
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + w - cut, y);
-    ctx.lineTo(x + w, y + cut);
-    ctx.lineTo(x + w, y + h);
-    ctx.lineTo(x + cut, y + h);
-    ctx.lineTo(x, y + h - cut);
-    ctx.closePath();
-}
-
 window._activeGachaExportMode = "summary";
 
 function _gcBindEscClose() {
@@ -112,16 +66,7 @@ window.closeGachaCardExportModal = function() {
 };
 
 function _gcDrawPanel(ctx, x, y, w, h, cut = 18, accent = null) {
-    _gcChamferPath(ctx, x, y, w, h, cut);
-    ctx.fillStyle = "#14161A";
-    ctx.fill();
-    ctx.strokeStyle = "#2B303B";
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    if (accent) {
-        ctx.fillStyle = accent;
-        ctx.fillRect(x, y + 18, 6, Math.max(20, h - 36));
-    }
+    window.CanvasKit.drawChamferRect(ctx, x, y, w, h, { cut, accent });
 }
 
 function _gcOutcomeMeta(outcome, isWinFallback, en) {
@@ -136,18 +81,9 @@ function _gcOutcomeMeta(outcome, isWinFallback, en) {
         : { label: "LOSS", col: "#F87171", bg: "rgba(239,68,68,0.18)" };
 }
 
-function _gcTruncate(ctx, text, maxW) {
-    let s = String(text || "");
-    if (ctx.measureText(s).width <= maxW) return s;
-    while (s.length > 2 && ctx.measureText(s + "…").width > maxW) {
-        s = s.slice(0, -1);
-    }
-    return s + "…";
-}
-
 window.renderGachaCardCanvas = async function(canvas) {
     const gid = (window.activeGlobalGame || window.currentTrackerGame || "hsr").toLowerCase();
-    const gMeta = _GAME_ACCENTS[gid] || _GAME_ACCENTS.hsr;
+    const gMeta = window.CanvasKit.brand(gid);
     const en = Boolean(window.isEn);
     const W = 2400, H = 1350;
     canvas.width = W;
@@ -234,21 +170,12 @@ window.renderGachaCardCanvas = async function(canvas) {
 
     const saboteurs = (analytics.fifty_fifty_breakdown?.saboteurs || []).slice(0, 3);
     const [latestImgs, sabImgs] = await Promise.all([
-        Promise.all(latestThree.map(it => (it.icon ? _gcLoadImg(it.icon) : Promise.resolve(null)))),
-        Promise.all(saboteurs.map(s => (s.icon_url ? _gcLoadImg(s.icon_url) : Promise.resolve(null)))),
+        Promise.all(latestThree.map(it => (it.icon ? window.CanvasKit.loadImage(it.icon) : Promise.resolve(null)))),
+        Promise.all(saboteurs.map(s => (s.icon_url ? window.CanvasKit.loadImage(s.icon_url) : Promise.resolve(null)))),
     ]);
 
     // Fundo grafite fosco Action-Cut
-    ctx.fillStyle = "#0D0E11";
-    ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "rgba(255,255,255,0.03)";
-    ctx.lineWidth = 2;
-    for (let x = -H; x < W + H; x += 68) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x + H * 0.42, H);
-        ctx.stroke();
-    }
+    window.CanvasKit.drawBackdrop(ctx, W, H);
 
     // ================= CABEÇALHO (y: 36..168) =================
     ctx.fillStyle = gMeta.accent;
@@ -266,7 +193,7 @@ window.renderGachaCardCanvas = async function(canvas) {
         || (summary.pity_luck ? (en ? summary.pity_luck.label_en : summary.pity_luck.label_pt) : (summary.overall_luck_rating || "—"));
     ctx.fillStyle = "#34D399";
     ctx.font = "700 22px sans-serif";
-    ctx.fillText(_gcTruncate(ctx, luckText, 920), 88, 160);
+    ctx.fillText(window.CanvasKit.truncate(ctx, luckText, 920), 88, 160);
 
     // 4 KPI Cards no topo direito (x: 1120..2340)
     const totalPulls = Number(summary.total_pulls || 0);
@@ -313,13 +240,13 @@ window.renderGachaCardCanvas = async function(canvas) {
         const ch = 342;
         const item = latestThree[i];
         if (!item) {
-            _gcChamferPath(ctx, cx, cy, cw, ch, 14);
+            window.CanvasKit.chamferPath(ctx, cx, cy, cw, ch, 14);
             ctx.fillStyle = "#1B1E24";
             ctx.fill();
             ctx.strokeStyle = "#2B303B";
             ctx.lineWidth = 2;
             ctx.stroke();
-            ctx.fillStyle = "#68707E";
+            ctx.fillStyle = "#9BA1AE";
             ctx.font = "800 30px sans-serif";
             ctx.textAlign = "center";
             ctx.fillText("—", cx + cw / 2, cy + ch / 2 + 10);
@@ -332,7 +259,7 @@ window.renderGachaCardCanvas = async function(canvas) {
         const artH = 228;
 
         ctx.save();
-        _gcChamferPath(ctx, cx, cy, cw, ch, 14);
+        window.CanvasKit.chamferPath(ctx, cx, cy, cw, ch, 14);
         ctx.clip();
         const bgG = ctx.createLinearGradient(cx, cy, cx, cy + artH);
         bgG.addColorStop(0, "#2B2210");
@@ -385,7 +312,7 @@ window.renderGachaCardCanvas = async function(canvas) {
 
         ctx.fillStyle = "#F2F4F8";
         ctx.font = "800 20px sans-serif";
-        ctx.fillText(_gcTruncate(ctx, item.name || "5★", cw - 24), cx + 12, cy + artH + 34);
+        ctx.fillText(window.CanvasKit.truncate(ctx, item.name || "5★", cw - 24), cx + 12, cy + artH + 34);
 
         ctx.fillStyle = "#9BA1AE";
         ctx.font = "700 16px sans-serif";
@@ -404,7 +331,7 @@ window.renderGachaCardCanvas = async function(canvas) {
         ctx.textAlign = "left";
         ctx.restore();
 
-        _gcChamferPath(ctx, cx, cy, cw, ch, 14);
+        window.CanvasKit.chamferPath(ctx, cx, cy, cw, ch, 14);
         ctx.strokeStyle = "#F5B82E";
         ctx.lineWidth = 2.5;
         ctx.stroke();
@@ -460,7 +387,7 @@ window.renderGachaCardCanvas = async function(canvas) {
             ctx.fillStyle = "#CBD5E1";
             ctx.font = "700 15px sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText(_gcTruncate(ctx, en ? a.label_en : a.label_pt, 100), lx, ly + 5);
+            ctx.fillText(window.CanvasKit.truncate(ctx, en ? a.label_en : a.label_pt, 100), lx, ly + 5);
         });
         ctx.textAlign = "left";
 
@@ -471,7 +398,7 @@ window.renderGachaCardCanvas = async function(canvas) {
         drawPoly(axes.map(a => Math.max(8, Math.min(100, Number(a.score || 50)))), null, gMeta.accent, [], 3);
         ctx.restore();
     } else {
-        ctx.fillStyle = "#68707E";
+        ctx.fillStyle = "#9BA1AE";
         ctx.font = "700 18px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(en ? "Insufficient data" : "Dados insuficientes", rCx, rCy);
@@ -489,7 +416,7 @@ window.renderGachaCardCanvas = async function(canvas) {
         const col = idx % 2, row = Math.floor(idx / 2);
         const hx = 440 + col * 181;
         const hy = 720 + row * 156;
-        _gcChamferPath(ctx, hx, hy, 165, 140, 12);
+        window.CanvasKit.chamferPath(ctx, hx, hy, 165, 140, 12);
         ctx.fillStyle = "#1B1E24";
         ctx.fill();
         ctx.strokeStyle = "#2B303B";
@@ -505,7 +432,7 @@ window.renderGachaCardCanvas = async function(canvas) {
         ctx.fillText(h.val, hx + 16, hy + 88);
         ctx.fillStyle = "#9BA1AE";
         ctx.font = "700 14px sans-serif";
-        ctx.fillText(_gcTruncate(ctx, h.sub, 138), hx + 16, hy + 120);
+        ctx.fillText(window.CanvasKit.truncate(ctx, h.sub, 138), hx + 16, hy + 120);
     });
 
     // ================= BLOCO C: SPLIT 50/50 & SABOTADORES (x:60..810, y:1082..1268) =================
@@ -556,7 +483,7 @@ window.renderGachaCardCanvas = async function(canvas) {
             }
             ctx.fillStyle = "#F2F4F8";
             ctx.font = "800 15px sans-serif";
-            ctx.fillText(_gcTruncate(ctx, s.name, 118), cx + 58, cy + 28);
+            ctx.fillText(window.CanvasKit.truncate(ctx, s.name, 118), cx + 58, cy + 28);
             ctx.fillStyle = "#9BA1AE";
             ctx.font = "700 13px sans-serif";
             ctx.fillText(`avg P${s.avg_pity}`, cx + 58, cy + 48);
@@ -567,7 +494,7 @@ window.renderGachaCardCanvas = async function(canvas) {
             ctx.textAlign = "left";
         });
     } else {
-        ctx.fillStyle = "#68707E";
+        ctx.fillStyle = "#9BA1AE";
         ctx.font = "700 16px sans-serif";
         ctx.fillText(en ? "No 50/50 losses recorded yet." : "Nenhuma derrota de 50/50 registrada.", 86, 1226);
     }
@@ -584,7 +511,7 @@ window.renderGachaCardCanvas = async function(canvas) {
     ctx.textAlign = "left";
 
     const pts = analytics.pity_timeline || [];
-    const tlX = 900, tlY = 262, tlW = 1405, tlH = 250;
+    const tlX = 936, tlY = 262, tlW = 1369, tlH = 250;
     const cap = Math.max(80, Number(analytics.hard_pity_cap || 90));
     if (pts.length) {
         const yAt = (v) => tlY + tlH - (Math.min(cap, Math.max(0, v)) / cap) * tlH;
@@ -606,12 +533,12 @@ window.renderGachaCardCanvas = async function(canvas) {
         ctx.fillStyle = "#F59E0B";
         ctx.font = "800 14px sans-serif";
         ctx.textAlign = "right";
-        ctx.fillText(`SOFT ${softStart}+`, tlX + tlW - 6, Math.max(tlY + 14, ySoft - 6));
+        ctx.fillText(`SOFT ${softStart}`, tlX - 10, ySoft + 5);
 
         // Eixos e ticks Y
-        ctx.fillStyle = "#68707E";
+        ctx.fillStyle = "#9BA1AE";
         ctx.font = "700 14px sans-serif";
-        [0, 30, 60, cap].forEach(v => {
+        [0, 30, 60, cap].filter(v => Math.abs(v - softStart) >= 8).forEach(v => {
             const yy = yAt(v);
             ctx.strokeStyle = "rgba(255,255,255,0.05)";
             ctx.lineWidth = 1;
@@ -664,7 +591,7 @@ window.renderGachaCardCanvas = async function(canvas) {
         ctx.fillText(String(pts[pts.length - 1].time || "").slice(0, 10), tlX + tlW, tlY + tlH + 24);
         ctx.textAlign = "left";
     } else {
-        ctx.fillStyle = "#68707E";
+        ctx.fillStyle = "#9BA1AE";
         ctx.font = "700 22px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(en ? "No 5★ drops to plot" : "Sem 5★ registrados neste filtro", tlX + tlW / 2, tlY + tlH / 2);
@@ -758,7 +685,7 @@ window.renderGachaCardCanvas = async function(canvas) {
         });
         ctx.textAlign = "left";
     } else {
-        ctx.fillStyle = "#68707E";
+        ctx.fillStyle = "#9BA1AE";
         ctx.font = "700 20px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(en ? "No monthly data" : "Sem dados mensais", 1971, 764);
@@ -798,7 +725,7 @@ window.renderGachaCardCanvas = async function(canvas) {
             lastM = mIdx;
         });
 
-        ctx.fillStyle = "#68707E";
+        ctx.fillStyle = "#9BA1AE";
         ctx.font = "700 13px sans-serif";
         ctx.textAlign = "right";
         (en ? [[0, "Mon"], [2, "Wed"], [4, "Fri"]] : [[0, "Seg"], [2, "Qua"], [4, "Sex"]]).forEach(([rIdx, lbl]) => {
@@ -845,7 +772,7 @@ window.renderGachaCardCanvas = async function(canvas) {
         ctx.fillStyle = "#F5B82E";
         ctx.fillText(en ? "5★ Day" : "Dia com 5★", 2206, lgY + 13);
     } else {
-        ctx.fillStyle = "#68707E";
+        ctx.fillStyle = "#9BA1AE";
         ctx.font = "700 20px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(en ? "No calendar data" : "Sem datas registradas", 1590, 1120);
@@ -853,7 +780,7 @@ window.renderGachaCardCanvas = async function(canvas) {
     }
 
     // ================= RODAPÉ =================
-    ctx.fillStyle = "#68707E";
+    ctx.fillStyle = "#9BA1AE";
     ctx.font = "700 20px sans-serif";
     ctx.fillText("LOCAL OFFLINE EXPORT · CABEÇA DE DROID", 60, 1316);
     ctx.textAlign = "right";
@@ -864,7 +791,7 @@ window.renderGachaCardCanvas = async function(canvas) {
 
 window.renderCollectionCardCanvas = async function(canvas) {
     const gid = (window.activeGlobalGame || window.currentTrackerGame || "hsr").toLowerCase();
-    const gMeta = _GAME_ACCENTS[gid] || _GAME_ACCENTS.hsr;
+    const gMeta = window.CanvasKit.brand(gid);
     const en = Boolean(window.isEn);
 
     const uid = (window.currentTrackerGame === gid && window.currentTrackerUid) ? window.currentTrackerUid : "";
@@ -964,7 +891,7 @@ window.renderCollectionCardCanvas = async function(canvas) {
     const totalChipsW = chips.length * chipW + (chips.length - 1) * chipGap;
     let cxChip = W - padX - totalChipsW;
     chips.forEach((c) => {
-        _gcChamferPath(ctx, cxChip, 98, chipW, 126, 16);
+        window.CanvasKit.chamferPath(ctx, cxChip, 98, chipW, 126, 16);
         ctx.fillStyle = "#14161A";
         ctx.fill();
         ctx.strokeStyle = "#2B303B";
@@ -986,7 +913,7 @@ window.renderCollectionCardCanvas = async function(canvas) {
     ctx.fillRect(padX, 268, W - padX * 2, 2);
 
     if (!visibleItems.length) {
-        _gcChamferPath(ctx, padX, gridStartY + 80, W - padX * 2, 340, 22);
+        window.CanvasKit.chamferPath(ctx, padX, gridStartY + 80, W - padX * 2, 340, 22);
         ctx.fillStyle = "#14161A";
         ctx.fill();
         ctx.strokeStyle = "#2B303B";
@@ -1004,10 +931,10 @@ window.renderCollectionCardCanvas = async function(canvas) {
             const slice = visibleItems.slice(i, i + 8);
             const batch = await Promise.all(
                 slice.map(async (it) => {
-                    const primary = await _gcLoadImg(it.splash_url || it.icon_url);
+                    const primary = await window.CanvasKit.loadImage(it.splash_url || it.icon_url);
                     if (primary) return primary;
                     if (it.icon_url && it.icon_url !== it.splash_url) {
-                        return _gcLoadImg(it.icon_url);
+                        return window.CanvasKit.loadImage(it.icon_url);
                     }
                     return null;
                 })
@@ -1029,7 +956,7 @@ window.renderCollectionCardCanvas = async function(canvas) {
             const artH = 244;
 
             ctx.save();
-            _gcChamferPath(ctx, x, y, cardW, cardH, 16);
+            window.CanvasKit.chamferPath(ctx, x, y, cardW, cardH, 16);
             ctx.clip();
 
             // Fundo do card
@@ -1097,7 +1024,7 @@ window.renderCollectionCardCanvas = async function(canvas) {
             ctx.restore();
 
             // Borda externa chanfrada
-            _gcChamferPath(ctx, x, y, cardW, cardH, 16);
+            window.CanvasKit.chamferPath(ctx, x, y, cardW, cardH, 16);
             ctx.strokeStyle = accent;
             ctx.lineWidth = 2.5;
             ctx.stroke();
@@ -1106,7 +1033,7 @@ window.renderCollectionCardCanvas = async function(canvas) {
 
     // Rodapé final
     const footY = H - 44;
-    ctx.fillStyle = "#68707E";
+    ctx.fillStyle = "#9BA1AE";
     ctx.font = "700 22px sans-serif";
     ctx.fillText("LOCAL OFFLINE EXPORT · CABEÇA DE DROID", padX, footY);
     if (hiddenCount > 0) {

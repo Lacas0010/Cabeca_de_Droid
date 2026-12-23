@@ -492,7 +492,9 @@ function sanitizeStatName(statText) {
 
     if (STAT_SHORT_NAMES[s]) return STAT_SHORT_NAMES[s];
     for (const [k, v] of Object.entries(STAT_SHORT_NAMES)) {
-        if (s.includes(k)) {
+        const at = s.indexOf(k);
+        // "Impact" não pode casar com o próprio "Impacto"
+        if (at !== -1 && !/\p{L}/u.test(s[at + k.length] || "")) {
             s = s.replace(k, v);
         }
     }

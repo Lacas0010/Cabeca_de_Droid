@@ -315,7 +315,6 @@ class TestSakugaVfxOfflineIntegration(unittest.TestCase):
 
         for vendor_path in (
             "/static/vendor/marked/marked.min.js",
-            "/static/vendor/html2canvas/html2canvas.min.js",
             "/static/vendor/fontawesome/css/all.min.css",
             "/assets/elements/zzz_physical.png",
         ):
@@ -359,10 +358,9 @@ class TestSakugaVfxOfflineIntegration(unittest.TestCase):
         self.assertNotIn("cdnjs.cloudflare.com", html)
         self.assertNotIn("<button", html)
         self.assertIn('/static/vendor/marked/marked.min.js', html)
-        self.assertIn('/static/vendor/html2canvas/html2canvas.min.js', html)
+        self.assertNotIn('html2canvas', html)
         self.assertIn('/static/vendor/fontawesome/css/all.min.css', html)
         self.assertTrue((build.ROOT_DIR / "static" / "vendor" / "marked" / "marked.min.js").is_file())
-        self.assertTrue((build.ROOT_DIR / "static" / "vendor" / "html2canvas" / "html2canvas.min.js").is_file())
         self.assertTrue((build.ROOT_DIR / "static" / "vendor" / "fontawesome" / "css" / "all.min.css").is_file())
         self.assertTrue((build.ROOT_DIR / "static" / "vendor" / "fontawesome" / "webfonts" / "fa-solid-900.woff2").is_file())
 

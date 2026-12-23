@@ -196,7 +196,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         soup = BeautifulSoup(html, "html.parser")
 
         self.assertIn("css/rpg_motion.css?v=2.7", html)
-        self.assertIn("css/rpg_revamp.css?v=5.7", html)
+        self.assertIn("css/rpg_revamp.css?v=5.8", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -314,7 +314,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         self.assertIn("pity-tier-early", tracker_js)
 
         exporter_js = (MODULES_DIR / "card_exporter.js").read_text(encoding="utf-8")
-        self.assertIn("function drawChamferRect", exporter_js)
+        self.assertIn("CanvasKit.drawChamferRect", exporter_js)
 
     def test_phase3_structural_action_cut_contracts(self):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")

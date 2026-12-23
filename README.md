@@ -333,7 +333,7 @@ docker run -d -p 8000:8000 -v $(pwd)/hoyo_app.db:/app/hoyo_app.db cabeca-de-droi
 
 Todas ficam empacotadas em `static/vendor/` para rodar sem depender de CDN:
 - **[Sakuga VFX](https://github.com/finktheartist/sakuga-vfx)**: Web Components animados.
-- **FontAwesome**, **Marked.js**, **html2canvas** e fontes **Inter** e **Outfit**.
+- **FontAwesome**, **Marked.js** e fontes **Inter** e **Outfit**.
 
 ---
 

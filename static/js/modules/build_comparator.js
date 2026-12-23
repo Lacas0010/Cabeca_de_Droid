@@ -1050,7 +1050,7 @@ window.generateAndOpenDiffCardModal = async function() {
     if (!modal || !container) return;
 
     modal.style.display = "flex";
-    container.innerHTML = `<p style="color: var(--text-muted); padding: 40px; font-size: 14px;"><i class="fa-solid fa-spinner fa-spin fa-2x" style="color: var(--game-accent); margin-bottom: 12px; display: block;"></i> Renderizando Card em Alta Resolução...</p>`;
+    container.innerHTML = `<p style="color: var(--text-muted); padding: 40px; font-size: 14px;"><i class="fa-solid fa-spinner fa-spin fa-2x" style="color: var(--game-accent); margin-bottom: 12px; display: block;"></i> ${window.isEn ? "Rendering card..." : "Gerando card..."}</p>`;
 
     try {
         const canvas = await generateDiffCardCanvas(cData);
@@ -1060,8 +1060,6 @@ window.generateAndOpenDiffCardModal = async function() {
         img.src = canvas.toDataURL("image/png");
         img.style.maxWidth = "100%";
         img.style.maxHeight = "60vh";
-        img.style.borderRadius = "10px";
-        img.style.boxShadow = "0 10px 30px rgba(0,0,0,0.5)";
         container.appendChild(img);
 
         if (downloadBtn) {
@@ -1090,425 +1088,130 @@ window.generateAndOpenDiffCardModal = async function() {
     }
 };
 
+// Comparativo em Canvas 2400×1350: arma, habilidades e atributos à esquerda; peças (antes ➔ depois) à direita
 async function generateDiffCardCanvas(cData) {
-    const canvas = document.createElement("canvas");
-    const width = 1200;
-    const height = 860;
-    canvas.width = width * 2;
-    canvas.height = height * 2;
-    const ctx = canvas.getContext("2d");
-    ctx.scale(2, 2);
-
-    // Helpers de desenho no Canvas
-    function drawRoundedRect(x, y, w, h, r, fillStyle, strokeStyle, lineWidth = 1) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
-        if (fillStyle) {
-            ctx.fillStyle = fillStyle;
-            ctx.fill();
-        }
-        if (strokeStyle) {
-            ctx.strokeStyle = strokeStyle;
-            ctx.lineWidth = lineWidth;
-            ctx.stroke();
-        }
-    }
-
-    function loadImage(url) {
-        return new Promise((resolve) => {
-            if (!url) return resolve(null);
-            let finalUrl = url;
-            if (url.startsWith("http://") || url.startsWith("https://")) {
-                finalUrl = `/api/proxy_image?url=${encodeURIComponent(url)}`;
-            }
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            img.onload = () => resolve(img);
-            img.onerror = () => resolve(null);
-            img.src = finalUrl;
-        });
-    }
-
-    // Fundo Sólido Grafite Fosco (#0D0E11)
-    ctx.fillStyle = "#0D0E11";
-    ctx.fillRect(0, 0, width, height);
-
-    // Carrega Imagem do Personagem
-    const charImg = await loadImage(cData.icon);
-
+    const kit = window.CanvasKit;
+    const { INK, font, drawText } = kit;
+    const en = Boolean(window.isEn);
+    const say = (pt, enText) => (en ? enText : pt);
+    const lvl = window.t("lvl_short", say("Nv.", "Lv."));
+    const { accent, name: brandName } = kit.brand(window.currentGameIdHistory);
     const base = cData.base || {};
     const target = cData.target || {};
-    const diffs = cData.diffs || {};
+    const weaponOf = (side) => side.weapon || { name: side.weapon_name, level: side.weapon_level, icon: side.weapon_icon };
+    const weapons = [weaponOf(base), weaponOf(target)];
+    const skillOf = (side, key) => (side.skills || []).find((x) => (x.name || x.skill_name) === key) || null;
+    const skills = listUniqueSkillKeys(base.skills, target.skills).slice(0, 6)
+        .map((key) => ({ key, before: skillOf(base, key), after: skillOf(target, key) }));
+    const statKeys = listUniqueDictKeys(base.stats, target.stats).slice(0, 10);
+    const pairs = buildRelicSlotPairs(base.relics, target.relics).slice(0, 6);
+    const [{ canvas, ctx }, portrait, weaponIcons, skillIcons, relicIcons] = await Promise.all([
+        kit.createCard(),
+        kit.loadImage(cData.icon),
+        Promise.all(weapons.map((w) => kit.loadImage(w.icon))),
+        Promise.all(skills.map((s) => kit.loadImage((s.after || s.before).icon))),
+        Promise.all(pairs.map((p) => Promise.all([kit.loadImage(p.base?.icon), kit.loadImage(p.target?.icon)]))),
+    ]);
 
-    // 1. CABEÇALHO DO CARD
-    drawRoundedRect(30, 24, width - 60, 110, 8, "#14161A", "#2B303B", 1);
+    kit.drawPortrait(ctx, portrait, kit.MARGIN, 42, 120, 120, accent);
+    kit.drawHeader(ctx, {
+        accent,
+        kicker: `${brandName}  ·  ${say("COMPARATIVO DE BUILD", "BUILD COMPARISON")}`,
+        title: formatCharacterName(cData.name || say("Personagem", "Character")),
+        subtitle: [`${cData.rarity || 5}★`, cData.element ? formatElementDisplayName(cData.element) : ""].filter(Boolean).join("  ·  "),
+        maxWidth: 1300,
+        x: 198,
+    });
+    const scoreBefore = Number(base.score) || 0;
+    const scoreAfter = Number(target.score) || 0;
+    const scoreDiff = Number(cData.diffs?.score_diff ?? scoreAfter - scoreBefore) || 0;
+    const kpiColor = scoreDiff > 0 ? INK.green : scoreDiff < 0 ? INK.red : accent;
+    kit.drawKpi(ctx, 1800, 44, 540, 118, { label: "ROLL VALUE", value: `${scoreBefore ? `${scoreBefore}% ➔ ` : ""}${scoreAfter}%`, color: kpiColor });
+    if (scoreDiff) kit.drawStamp(ctx, `${scoreDiff > 0 ? "+" : ""}${scoreDiff.toFixed(1)}%`, 2324, 54, { color: kpiColor, align: "right", size: 18 });
 
-    if (charImg) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(85, 79, 40, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(charImg, 45, 39, 80, 80);
-        ctx.restore();
+    const colW = 1128;
+    const leftX = kit.MARGIN;
+    const panel = (x, y, h, title) => {
+        kit.drawChamferRect(ctx, x, y, colW, h, { cut: 16 });
+        drawText(ctx, title.toUpperCase(), x + 24, y + 38, { font: font(800, 20), color: accent });
+    };
 
-        ctx.beginPath();
-        ctx.arc(85, 79, 40, 0, Math.PI * 2);
-        ctx.strokeStyle = "#ec4899";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-    }
+    // Arma
+    panel(leftX, 194, 166, say("Arma", "Weapon"));
+    weapons.forEach((w, i) => {
+        const x = leftX + 24 + i * 560;
+        kit.drawPortrait(ctx, weaponIcons[i], x, 252, 88, 88);
+        drawText(ctx, w.name ? gameName(w.name) : say("Nenhuma", "None"), x + 106, 292, { font: font(800, 24), color: i ? INK.text : INK.muted, maxWidth: 380 });
+        if (w.name) drawText(ctx, `${lvl} ${w.level || 1}`, x + 106, 326, { font: font(600, 20), color: i ? INK.green : INK.muted });
+    });
+    drawText(ctx, "➔", leftX + 544, 306, { font: font(900, 32), color: accent, align: "center" });
 
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 24px sans-serif";
-    ctx.fillText(cData.name || "Personagem", 145, 62);
+    // Habilidades
+    panel(leftX, 376, 236, say("Habilidades", "Skills"));
+    if (!skills.length) drawText(ctx, say("Sem dados de habilidades.", "No skill data."), leftX + 24, 480, { font: font(600, 22), color: INK.muted });
+    skills.forEach((skill, i) => {
+        const x = leftX + 24 + (i % 2) * 546;
+        const y = 428 + Math.floor(i / 2) * 58;
+        const before = Number(skill.before?.level ?? skill.before?.lvl) || 0;
+        const after = Number(skill.after?.level ?? skill.after?.lvl) || 0;
+        ctx.fillStyle = INK.surface2;
+        ctx.fillRect(x, y, 534, 50);
+        if (skillIcons[i]) ctx.drawImage(skillIcons[i], x + 8, y + 7, 36, 36);
+        const changed = before && before !== after;
+        const w = drawText(ctx, `${changed ? `${before} ➔ ` : ""}${lvl} ${after}`, x + 520, y + 33, { font: font(800, 20), color: changed ? (after > before ? INK.green : INK.red) : INK.text, align: "right" });
+        drawText(ctx, skill.key, x + 56, y + 33, { font: font(600, 20), color: INK.muted, maxWidth: 440 - w });
+    });
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
-    ctx.font = "14px sans-serif";
-    ctx.fillText(`EVOLUÇÃO DE BUILD • ${cData.rarity || 5}★ ${cData.element || ''}`, 145, 86);
+    // Atributos
+    panel(leftX, 628, 656, say("Atributos finais", "Final stats"));
+    if (!statKeys.length) drawText(ctx, say("Sem atributos registrados.", "No stats recorded."), leftX + 24, 740, { font: font(600, 22), color: INK.muted });
+    const statH = Math.min(76, 588 / Math.max(1, statKeys.length));
+    statKeys.forEach((key, i) => {
+        const y = 682 + i * statH;
+        const mid = y + (statH - 8) / 2 + 8;
+        const before = base.stats?.[key] === undefined ? "" : String(base.stats[key]);
+        const after = target.stats?.[key] === undefined ? "—" : String(target.stats[key]);
+        const delta = parseFloat(after.replace(/[^0-9.-]/g, "")) - parseFloat(before.replace(/[^0-9.-]/g, ""));
+        ctx.fillStyle = INK.surface2;
+        ctx.fillRect(leftX + 24, y, colW - 48, statH - 8);
+        drawText(ctx, statLabel(key), leftX + 42, mid, { font: font(600, 22), color: INK.muted, maxWidth: 440 });
+        drawText(ctx, before && before !== after ? `${before} ➔ ${after}` : after, leftX + 900, mid, { font: font(800, 22), align: "right", maxWidth: 400 });
+        const text = delta ? `${delta > 0 ? "+" : ""}${Number(delta.toFixed(1))}${after.includes("%") ? "%" : ""}` : "=";
+        drawText(ctx, text, leftX + colW - 42, mid, { font: font(800, 22), color: delta > 0 ? INK.green : delta < 0 ? INK.red : INK.muted, align: "right" });
+    });
 
-    const scorePrev = base.score || 0.0;
-    const scoreCurr = target.score || 0.0;
-    const scoreDiff = diffs.score_diff !== undefined ? diffs.score_diff : (scoreCurr - scorePrev).toFixed(1);
-
-    // KPI Badge no Canto do Cabeçalho
-    drawRoundedRect(width - 240, 42, 190, 74, 6, "#1B1E24", "rgba(236, 72, 153, 0.4)");
-    ctx.fillStyle = "#ec4899";
-    ctx.font = "bold 11px 'Inter', sans-serif";
-    ctx.fillText("EVOLUÇÃO RV (BUILD SCORE)", width - 225, 62);
-    ctx.fillStyle = "#F2F4F8";
-    ctx.font = "bold 20px 'Inter', sans-serif";
-    ctx.fillText(`${scorePrev ? scorePrev + '% ➔ ' : ''}${scoreCurr}%`, width - 225, 90);
-    if (parseFloat(scoreDiff) > 0) {
-        ctx.fillStyle = "#10b981";
-        ctx.font = "bold 13px 'Inter', sans-serif";
-        ctx.fillText(`+${scoreDiff}%`, width - 85, 90);
-    }
-
-    // 2. SEÇÃO DA ARMA
-    drawRoundedRect(30, 150, 560, 95, 8, "#14161A", "#2B303B");
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "bold 13px sans-serif";
-
-    ctx.fillText(isEn ? "WEAPON / LIGHT CONE / W-ENGINE" : "ARMA / CONE DE LUZ / W-ENGINE", 45, 170);
-
-    const wBase = base.weapon || (base.weapon_name ? { name: base.weapon_name, level: base.weapon_level, icon: base.weapon_icon } : null);
-    const wTarget = target.weapon || (target.weapon_name ? { name: target.weapon_name, level: target.weapon_level, icon: target.weapon_icon } : null);
-
-    const wBaseImg = await loadImage(wBase?.icon);
-    const wTargetImg = await loadImage(wTarget?.icon);
-
-    if (wBaseImg) ctx.drawImage(wBaseImg, 45, 180, 42, 42);
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "12px sans-serif";
-    ctx.fillText(wBase?.name || (isEn ? "None" : "Nenhuma"), 98, 197);
-    ctx.font = "11px sans-serif";
-    ctx.fillText(`Nv. ${wBase?.level || 1}`, 98, 213);
-
-    ctx.fillStyle = "#ec4899";
-    ctx.font = "bold 16px sans-serif";
-    ctx.fillText("➔", 285, 205);
-
-    if (wTargetImg) ctx.drawImage(wTargetImg, 315, 180, 42, 42);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 13px sans-serif";
-    ctx.fillText(wTarget?.name || (isEn ? "None" : "Nenhuma"), 368, 197);
-    ctx.fillStyle = "#10b981";
-    ctx.font = "11px sans-serif";
-    ctx.fillText(`Nv. ${wTarget?.level || 1}`, 368, 213);
-
-    // 2.5. SEÇÃO DE HABILIDADES E TALENTOS
-    drawRoundedRect(30, 255, 560, 130, 8, "#14161A", "#2B303B");
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "bold 13px sans-serif";
-    ctx.fillText("EVOLUÇÃO DE HABILIDADES & TALENTOS", 45, 275);
-
-    const skillsBase = base.skills || [];
-    const skillsTarget = target.skills || [];
-    const allSkillNames = listUniqueSkillKeys(skillsBase, skillsTarget).slice(0, 6);
-
-    // Carrega em paralelo os ícones de todas as habilidades para desenhar no card
-    const skillImgMap = {};
-    await Promise.all(allSkillNames.map(async sName => {
-        const sb = skillsBase.find(x => (x.name || x.skill_name) === sName);
-        const st = skillsTarget.find(x => (x.name || x.skill_name) === sName);
-        const iconUrl = (st || sb || {}).icon;
-        if (iconUrl) {
-            const img = await loadImage(iconUrl);
-            if (img) skillImgMap[sName] = img;
-        }
-    }));
-
-    if (allSkillNames.length === 0) {
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "italic 11px sans-serif";
-        ctx.fillText("Sem dados de habilidades para comparar", 60, 315);
-    } else {
-        for (let idx = 0; idx < allSkillNames.length; idx++) {
-            const sName = allSkillNames[idx];
-            const sb = skillsBase.find(x => (x.name || x.skill_name) === sName);
-            const st = skillsTarget.find(x => (x.name || x.skill_name) === sName);
-            const lvlB = sb ? (sb.level || sb.lvl || 0) : 0;
-            const lvlT = st ? (st.level || st.lvl || 0) : 0;
-            const diff = lvlT - lvlB;
-
-            const col = idx % 2;
-            const row = Math.floor(idx / 2);
-
-            const xPill = col === 0 ? 45 : 315;
-            const yPill = 287 + row * 28;
-
-            drawRoundedRect(xPill, yPill, 255, 24, 4, "#1B1E24", "#2B303B");
-
-            const sImg = skillImgMap[sName];
-            let xText = xPill + 10;
-            if (sImg) {
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(xPill + 16, yPill + 12, 9, 0, Math.PI * 2);
-                ctx.closePath();
-                ctx.clip();
-                ctx.drawImage(sImg, xPill + 7, yPill + 3, 18, 18);
-                ctx.restore();
-                xText = xPill + 30;
-            }
-
-            const maxNameLen = sImg ? 14 : 17;
-            const displayName = sName.length > maxNameLen ? sName.substring(0, maxNameLen - 2) + '...' : sName;
-            ctx.fillStyle = "#cbd5e1";
-            ctx.font = "11px sans-serif";
-            ctx.fillText(displayName, xText, yPill + 16);
-
-            ctx.fillStyle = "#fff";
-            ctx.font = "bold 11px sans-serif";
-            const lvlText = `${lvlB ? lvlB + ' ➔ ' : ''}Nv. ${lvlT}`;
-            ctx.fillText(lvlText, xPill + 160, yPill + 16);
-
-            if (diff > 0) {
-                ctx.fillStyle = "#10b981";
-                ctx.font = "bold 10px sans-serif";
-                ctx.fillText(`+${diff}`, xPill + 232, yPill + 16);
-            }
-        }
-    }
-
-    // 3. ATRIBUTOS GERAIS
-    drawRoundedRect(30, 395, 560, 435, 8, "#14161A", "#2B303B");
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "bold 13px sans-serif";
-    ctx.fillText("ATRIBUTOS FINAIS COMPARADOS", 45, 417);
-
-    const statsBase = base.stats || {};
-    const statsTarget = target.stats || {};
-    const keys = listUniqueDictKeys(statsBase, statsTarget).slice(0, 10);
-
-    let yStat = 432;
-    if (keys.length === 0) {
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "italic 12px sans-serif";
-        ctx.fillText("Sem atributos comparativos registrados", 60, yStat + 20);
-    } else {
-        keys.forEach(k => {
-            const valB = statsBase[k] !== undefined ? String(statsBase[k]) : 'N/A';
-            const valT = statsTarget[k] !== undefined ? String(statsTarget[k]) : 'N/A';
-
-            drawRoundedRect(45, yStat, 530, 34, 6, "#1B1E24", "#2B303B");
-            ctx.fillStyle = "#94a3b8";
-            ctx.font = "11px sans-serif";
-            ctx.fillText(k, 60, yStat + 21);
-
-            ctx.fillStyle = "#fff";
-            ctx.font = "bold 11px sans-serif";
-            const valStr = `${valB !== 'N/A' && valB !== valT ? valB + ' ➔ ' : ''}${valT}`;
-            ctx.fillText(valStr, 320, yStat + 21);
-
-            const numB = parseFloat(valB.replace(/[^0-9.-]/g, ''));
-            const numT = parseFloat(valT.replace(/[^0-9.-]/g, ''));
-            if (!isNaN(numB) && !isNaN(numT) && numB !== numT) {
-                const diffVal = (numT - numB).toFixed(1);
-                const isPct = valT.includes('%');
-                ctx.fillStyle = parseFloat(diffVal) > 0 ? "#10b981" : "#ef4444";
-                ctx.font = "bold 11px sans-serif";
-                ctx.fillText(`${parseFloat(diffVal) > 0 ? '+' : ''}${diffVal}${isPct ? '%' : ''}`, 490, yStat + 21);
-            } else if (valB === valT && valT !== 'N/A') {
-                ctx.fillStyle = "#64748b";
-                ctx.font = "10px sans-serif";
-                ctx.fillText("Mantido", 495, yStat + 21);
-            }
-
-            yStat += 38;
+    // Peças
+    const rightX = leftX + colW + 24;
+    panel(rightX, 194, 1090, `${say("Peças", "Gear")}  ·  ${say("antes ➔ depois", "before ➔ after")}`);
+    if (!pairs.length) drawText(ctx, say("Sem peças registradas.", "No gear recorded."), rightX + 24, 300, { font: font(600, 22), color: INK.muted });
+    const pieceH = Math.min(200, 1032 / Math.max(1, pairs.length));
+    const drawPiece = (piece, icon, x, y, w, color) => {
+        kit.drawPortrait(ctx, icon, x, y, 76, 76);
+        drawText(ctx, piece?.name ? gameName(piece.name) : say("Vazio", "Empty"), x + 90, y + 22, { font: font(700, 19), color, maxWidth: w - 90 });
+        drawText(ctx, statLabel(piece?.main || ""), x + 90, y + 50, { font: font(800, 19), color: INK.gold, maxWidth: w - 90 });
+        const subW = (w - 90) / 2;
+        parseSubstats(piece?.sub, piece?.substats_detail).slice(0, 4).forEach((sub, i) => {
+            const text = `${statLabel(sub.text)}${sub.procs >= 1 ? ` (+${sub.procs})` : ""}`;
+            drawText(ctx, text, x + 90 + (i % 2) * subW, y + 76 + Math.floor(i / 2) * 25, { font: font(600, 16), color: sub.isCrit ? INK.gold : INK.muted, maxWidth: subW - 4 });
         });
-    }
-
-    // 4. COMPARATIVO DE ARTEFATOS (PAINEL DIREITO "FOI DESSE PRA ESSE" COM SUBSTATUS)
-    drawRoundedRect(610, 150, 560, 680, 8, "#14161A", "#2B303B");
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "bold 13px sans-serif";
-    ctx.fillText(isEn ? "ARTIFACTS & RELICS (FROM ➔ TO)" : "ARTEFATOS & RELÍQUIAS (DE ➔ PARA)", 625, 175);
-
-    const relicsBase = base.relics || [];
-    const relicsTarget = target.relics || [];
-    const pairs = buildRelicSlotPairs(relicsBase, relicsTarget).slice(0, 6);
-
-    let yRelic = 192;
-    for (let i = 0; i < pairs.length; i++) {
-        const p = pairs[i];
-        const rb = p.base || {};
-        const rt = p.target || {};
-        const isReplaced = rb.name && rt.name && (rb.name !== rt.name || rb.main !== rt.main);
-
-        const subListB = parseSubstats(rb.sub, rb.substats_detail);
-        const subListT = parseSubstats(rt.sub, rt.substats_detail);
-        const formatSubText = (s) => (Number(s?.procs) >= 1 ? `${s.text} (+${s.procs})` : (s?.text || ""));
-
-        drawRoundedRect(625, yRelic, 530, 98, 6, isReplaced ? "rgba(236, 72, 153, 0.08)" : "#1B1E24", isReplaced ? "rgba(236, 72, 153, 0.35)" : "#2B303B");
-
-        ctx.fillStyle = isReplaced ? "#ec4899" : "#38bdf8";
-        ctx.font = "bold 11px sans-serif";
-        ctx.fillText(`${p.slot.toUpperCase()} ${isReplaced ? '• PEÇA TROCADA' : '• MANTIDA'}`, 638, yRelic + 16);
-
-        const rBaseImg = await loadImage(rb.icon);
-        const rTargetImg = await loadImage(rt.icon);
-
-        if (isReplaced) {
-            // EXIBE COMPARATIVO ANTERIOR (BASE) ➔ ATUAL (TARGET)
-            if (rBaseImg) ctx.drawImage(rBaseImg, 638, yRelic + 22, 34, 34);
-            ctx.fillStyle = "#94a3b8";
-            ctx.font = "10px sans-serif";
-            const nameB = (rb.name || "Vazio");
-            ctx.fillText(nameB.length > 22 ? nameB.substring(0, 20) + '...' : nameB, 678, yRelic + 34);
-            ctx.fillStyle = "#f59e0b";
-            ctx.font = "bold 10px sans-serif";
-            ctx.fillText(rb.main || "", 678, yRelic + 48);
-
-            // Substats Base
-            if (subListB.length > 0) {
-                let subY = yRelic + 62;
-                ctx.font = "9px sans-serif";
-                const line1 = subListB.slice(0, 2);
-                const line2 = subListB.slice(2, 4);
-
-                if (line1.length > 0) {
-                    let offX = 678;
-                    line1.forEach(s => {
-                        const txt = formatSubText(s);
-                        ctx.fillStyle = s.isCrit ? "#f59e0b" : "#94a3b8";
-                        ctx.fillText(txt, offX, subY);
-                        offX += ctx.measureText(txt).width + 8;
-                    });
-                }
-                if (line2.length > 0) {
-                    subY += 12;
-                    let offX = 678;
-                    line2.forEach(s => {
-                        const txt = formatSubText(s);
-                        ctx.fillStyle = s.isCrit ? "#f59e0b" : "#94a3b8";
-                        ctx.fillText(txt, offX, subY);
-                        offX += ctx.measureText(txt).width + 8;
-                    });
-                }
-            }
-
-            // Seta Central de Troca
-            ctx.fillStyle = "#ec4899";
-            ctx.font = "bold 15px sans-serif";
-            ctx.fillText("➔", 876, yRelic + 42);
-
-            // Item Atual (Target)
-            if (rTargetImg) ctx.drawImage(rTargetImg, 898, yRelic + 22, 34, 34);
-            ctx.fillStyle = "#fff";
-            ctx.font = "bold 10px sans-serif";
-            const nameT = (rt.name || "Vazio");
-            ctx.fillText(nameT.length > 22 ? nameT.substring(0, 20) + '...' : nameT, 938, yRelic + 34);
-            ctx.fillStyle = "#10b981";
-            ctx.font = "bold 10px sans-serif";
-            ctx.fillText(rt.main || "", 938, yRelic + 48);
-
-            // Substats Target
-            if (subListT.length > 0) {
-                let subY = yRelic + 62;
-                ctx.font = "9px sans-serif";
-                const line1 = subListT.slice(0, 2);
-                const line2 = subListT.slice(2, 4);
-
-                if (line1.length > 0) {
-                    let offX = 938;
-                    line1.forEach(s => {
-                        const txt = formatSubText(s);
-                        ctx.fillStyle = s.isCrit ? "#f59e0b" : "#cbd5e1";
-                        ctx.fillText(txt, offX, subY);
-                        offX += ctx.measureText(txt).width + 8;
-                    });
-                }
-                if (line2.length > 0) {
-                    subY += 12;
-                    let offX = 938;
-                    line2.forEach(s => {
-                        const txt = formatSubText(s);
-                        ctx.fillStyle = s.isCrit ? "#f59e0b" : "#cbd5e1";
-                        ctx.fillText(txt, offX, subY);
-                        offX += ctx.measureText(txt).width + 8;
-                    });
-                }
-            }
+    };
+    pairs.forEach((pair, i) => {
+        const y = 244 + i * pieceH;
+        const swapped = Boolean(pair.base?.name && pair.target?.name && (pair.base.name !== pair.target.name || pair.base.main !== pair.target.main));
+        const w = colW - 48;
+        kit.drawChamferRect(ctx, rightX + 24, y, w, pieceH - 10, { cut: 10, fill: INK.surface2, stroke: swapped ? accent : INK.border });
+        drawText(ctx, (/^\d+$/.test(pair.slot) ? `Slot ${pair.slot}` : window.translateSlotText(pair.slot)).toUpperCase(), rightX + 40, y + 28, { font: font(800, 17), color: INK.muted, maxWidth: 600 });
+        drawText(ctx, swapped ? say("TROCADA", "SWAPPED") : say("MANTIDA", "KEPT"), rightX + w + 8, y + 28, { font: font(800, 17), color: swapped ? accent : INK.muted, align: "right" });
+        if (swapped) {
+            const half = (w - 80) / 2;
+            drawPiece(pair.base, relicIcons[i][0], rightX + 40, y + 42, half, INK.muted);
+            drawText(ctx, "➔", rightX + 24 + w / 2, y + 90, { font: font(900, 28), color: accent, align: "center" });
+            drawPiece(pair.target, relicIcons[i][1], rightX + 24 + w / 2 + 24, y + 42, half, INK.text);
         } else {
-            // ARTEFATO MANTIDO (EXIBE DETALHADO DO ATUAL OU BASE)
-            const itemObj = rt.name ? rt : rb;
-            const rImg = rTargetImg || rBaseImg;
-            const subList = subListT.length > 0 ? subListT : subListB;
-
-            if (rImg) ctx.drawImage(rImg, 638, yRelic + 22, 38, 38);
-            ctx.fillStyle = "#fff";
-            ctx.font = "bold 11px sans-serif";
-            ctx.fillText(itemObj.name || "Vazio", 684, yRelic + 34);
-            ctx.fillStyle = "#10b981";
-            ctx.font = "bold 10px sans-serif";
-            ctx.fillText(itemObj.main || "", 684, yRelic + 48);
-
-            // Substats Mantidos (Dispostos em 2 linhas horizontais organizadas)
-            if (subList.length > 0) {
-                ctx.font = "10px sans-serif";
-                const line1 = subList.slice(0, 2);
-                const line2 = subList.slice(2, 4);
-
-                if (line1.length > 0) {
-                    let offX = 684;
-                    line1.forEach(s => {
-                        const txt = formatSubText(s);
-                        ctx.fillStyle = s.isCrit ? "#f59e0b" : "#94a3b8";
-                        ctx.fillText(txt, offX, yRelic + 64);
-                        offX += ctx.measureText(txt).width + 16;
-                    });
-                }
-                if (line2.length > 0) {
-                    let offX = 684;
-                    line2.forEach(s => {
-                        const txt = formatSubText(s);
-                        ctx.fillStyle = s.isCrit ? "#f59e0b" : "#94a3b8";
-                        ctx.fillText(txt, offX, yRelic + 80);
-                        offX += ctx.measureText(txt).width + 16;
-                    });
-                }
-            }
+            drawPiece(pair.target?.name ? pair.target : pair.base, relicIcons[i][1] || relicIcons[i][0], rightX + 40, y + 42, w - 32, INK.text);
         }
-
-        yRelic += 105;
-    }
-
-    // Rodapé Marca D'água
-    ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
-    ctx.font = "11px sans-serif";
-    ctx.fillText("Gerado via HoYo Hub • Comparativo Automático de Snapshots de Evolução", 30, height - 12);
-
+    });
+    kit.drawFooter(ctx);
     return canvas;
 }
 

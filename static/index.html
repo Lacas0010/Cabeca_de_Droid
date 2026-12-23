@@ -12,15 +12,13 @@
 <script defer="" src="/static/vendor/dompurify/purify.min.js"></script>
 <!-- FontAwesome 6 Premium Icons -->
 <link href="/static/vendor/fontawesome/css/all.min.css" rel="stylesheet"/>
-<!-- html2canvas para renderização de cards e infográficos em alta resolução -->
-<script defer="" src="/static/vendor/html2canvas/html2canvas.min.js"></script>
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
 <link href="css/help_security.css?v=3.6" rel="stylesheet"/>
-<link href="css/gacha.css?v=4.8" rel="stylesheet"/>
+<link href="css/gacha.css?v=4.9" rel="stylesheet"/>
 <link href="css/endgame_strategy.css?v=4.4" rel="stylesheet"/>
-<link href="css/team_card.css?v=2.6" rel="stylesheet"/>
-<link href="style.css?v=43.6" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=5.7" rel="stylesheet"/>
+<link href="css/team_card.css?v=2.7" rel="stylesheet"/>
+<link href="style.css?v=43.7" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=5.8" rel="stylesheet"/>
 <link href="css/rpg_motion.css?v=2.7" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
@@ -774,7 +772,7 @@
 <i class="fa-solid fa-trash-can"></i> <span data-i18n="teamcard_clear_btn">Limpar Time</span>
 </sakuga-button>
 <sakuga-button class="primary-btn export-team-btn sk-sm" onclick="window.exportTeamCardPNG('zzz')">
-<i class="fa-solid fa-camera"></i> <span data-i18n="teamcard_export_png">Exportar PNG (Canvas 2x)</span>
+<i class="fa-solid fa-camera"></i> <span data-i18n="teamcard_export_png">Exportar PNG</span>
 </sakuga-button>
 <sakuga-button class="secondary-btn copy-team-btn sk-sm" onclick="window.copyTeamCardClipboard('zzz')" variant="secondary">
 <i class="fa-solid fa-copy"></i> <span data-i18n="teamcard_copy_img">Copiar Imagem</span>
@@ -804,7 +802,7 @@
 <!-- Preenchido dinamicamente com os personagens reais -->
 </div>
 </div>
-<!-- Preview em Tempo Real do Card Exportável (1200px) -->
+<!-- Prévia do card exportável (2400×1350) -->
 <div class="team-card-export-wrapper">
 <div class="team-export-card zzz-theme" data-game="zzz" id="team-export-card-zzz">
 <!-- Renderizado dinamicamente via renderTeamExportCard('zzz') -->
@@ -1054,7 +1052,7 @@
 <i class="fa-solid fa-trash-can"></i> <span data-i18n="teamcard_clear_btn">Limpar Time</span>
 </sakuga-button>
 <sakuga-button class="primary-btn export-team-btn sk-sm" onclick="window.exportTeamCardPNG('genshin')">
-<i class="fa-solid fa-camera"></i> <span data-i18n="teamcard_export_png">Exportar PNG (Canvas 2x)</span>
+<i class="fa-solid fa-camera"></i> <span data-i18n="teamcard_export_png">Exportar PNG</span>
 </sakuga-button>
 <sakuga-button class="secondary-btn copy-team-btn sk-sm" onclick="window.copyTeamCardClipboard('genshin')" variant="secondary">
 <i class="fa-solid fa-copy"></i> <span data-i18n="teamcard_copy_img">Copiar Imagem</span>
@@ -1084,7 +1082,7 @@
 <!-- Preenchido dinamicamente com os personagens reais -->
 </div>
 </div>
-<!-- Preview em Tempo Real do Card Exportável (1200px) -->
+<!-- Prévia do card exportável (2400×1350) -->
 <div class="team-card-export-wrapper">
 <div class="team-export-card genshin-theme" data-game="genshin" id="team-export-card-genshin">
 <!-- Renderizado dinamicamente via renderTeamExportCard('genshin') -->
@@ -1311,7 +1309,7 @@
 <i class="fa-solid fa-trash-can"></i> <span data-i18n="teamcard_clear_btn">Limpar Time</span>
 </sakuga-button>
 <sakuga-button class="primary-btn export-team-btn sk-sm" onclick="window.exportTeamCardPNG('hsr')">
-<i class="fa-solid fa-camera"></i> <span data-i18n="teamcard_export_png">Exportar PNG (Canvas 2x)</span>
+<i class="fa-solid fa-camera"></i> <span data-i18n="teamcard_export_png">Exportar PNG</span>
 </sakuga-button>
 <sakuga-button class="secondary-btn copy-team-btn sk-sm" onclick="window.copyTeamCardClipboard('hsr')" variant="secondary">
 <i class="fa-solid fa-copy"></i> <span data-i18n="teamcard_copy_img">Copiar Imagem</span>
@@ -1341,7 +1339,7 @@
 <!-- Preenchido dinamicamente com os personagens reais -->
 </div>
 </div>
-<!-- Preview em Tempo Real do Card Exportável (1200px) -->
+<!-- Prévia do card exportável (2400×1350) -->
 <div class="team-card-export-wrapper">
 <div class="team-export-card hsr-theme" data-game="hsr" id="team-export-card-hsr">
 <!-- Renderizado dinamicamente via renderTeamExportCard('hsr') -->
@@ -4183,6 +4181,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=71.8" type="module"></script>
+<script src="js/app.js?v=71.9" type="module"></script>
 </body>
 </html>

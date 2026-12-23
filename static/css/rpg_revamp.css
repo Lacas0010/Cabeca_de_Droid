@@ -1884,29 +1884,6 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.tracker-soft-pity-marker {
-    position: absolute;
-    top: -3px;
-    bottom: -3px;
-    width: 2px;
-    background: #EF4444;
-    z-index: 3;
-    pointer-events: auto;
-}
-
-.tracker-soft-pity-marker::after {
-    content: "SOFT";
-    position: absolute;
-    top: -13px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 11px;
-    font-weight: 900;
-    color: #F87171;
-    letter-spacing: 0.04em;
-    pointer-events: none;
-}
-
 .tracker-pity-tag {
     border-radius: 0 !important;
     font-variant-numeric: tabular-nums;

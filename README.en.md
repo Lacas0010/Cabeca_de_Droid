@@ -333,7 +333,7 @@ docker run -d -p 8000:8000 -v $(pwd)/hoyo_app.db:/app/hoyo_app.db cabeca-de-droi
 
 All frontend assets live locally under `static/vendor/` so the app runs offline without external CDNs:
 - **[Sakuga VFX](https://github.com/finktheartist/sakuga-vfx)**: animated Web Components.
-- **FontAwesome**, **Marked.js**, **html2canvas**, and **Inter / Outfit** fonts.
+- **FontAwesome**, **Marked.js**, and **Inter / Outfit** fonts.
 
 ---
 

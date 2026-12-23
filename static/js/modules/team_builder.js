@@ -107,11 +107,7 @@ function _rawUpdateTeamName(gameId, newTitle, signal) {
     const team = teamBuilderState[gameId];
     if (!team) return;
     team.teamName = (newTitle || "").trim();
-    const titleEl = document.getElementById(`team-title-display-${gameId}`);
-    if (titleEl) {
-        titleEl.textContent = team.teamName;
-        titleEl.style.display = team.teamName ? "" : "none";
-    }
+    renderTeamExportCard(gameId);
 }
 
 window.updateTeamName = function(gameId, newTitle) {
@@ -386,7 +382,7 @@ function extractTeamCardStats(gameId, char) {
             { label: isEn ? "HP" : "Vida", val: findStat(["PV", "Vida", "HP"], "0") },
             { label: isEn ? "ATK" : "ATQ", val: findStat(["ATQ", "Ataque", "ATK"], "0"), highlight: true },
             { label: isEn ? "DEF" : "DEF", val: findStat(["DEF", "Defesa"], "0") },
-            { label: isEn ? "Impact" : "Impacto", val: findStat(["Impacto", "Impactoo", "Impact"], "0"), highlight: true },
+            { label: isEn ? "Impact" : "Impacto", val: findStat(["Impacto", "Impact"], "0"), highlight: true },
             { label: isEn ? "CRIT Rate" : "Tx. CR", val: findStat(["Taxa CRIT", "Taxa Crítica", "CRIT Rate"], "5.0%"), crit: true },
             { label: isEn ? "CRIT DMG" : "Dano CR", val: findStat(["Dano CRIT", "Dano Crítico", "CRIT DMG"], "50.0%"), crit: true },
             { label: isEn ? "Anom. Prof" : "Prof. Anom", val: findStat(["Prof. Anomalia", "Proficiência de Anomalia", "Anomaly Proficiency"], "0"), highlight: true },
@@ -399,8 +395,12 @@ function extractTeamCardStats(gameId, char) {
 // 10. Extração de Equipamento Real
 function extractTeamCardWeapon(gameId, char) {
     const w = char.weapon || {};
+    const equipped = typeof w === "string" ? w : w.name;
+    if (!equipped || /^(não equipad[oa]|not equipped|nenhuma?|none)$/i.test(equipped.trim())) {
+        return { name: _isTeamEn() ? "Not equipped" : "Não equipado", level: "", refine: "", icon: "" };
+    }
 
-    const wName = typeof w === "string" ? w : (w.name || (isEn ? "Not equipped" : "Não equipado"));
+    const wName = typeof w === "string" ? w : (w.name);
     const wLvl = typeof w === "object" ? (w.level || (gameId === "genshin" ? 90 : (gameId === "hsr" ? 80 : 60))) : 90;
     const rawRank = typeof w === "object" ? (w.rank || 1) : 1;
     let rankPrefix = "R";
@@ -413,7 +413,7 @@ function extractTeamCardWeapon(gameId, char) {
 
     return {
         name: wName,
-        level: `Nv. ${wLvl}`,
+        level: `${isEn ? "Lv." : "Nv."} ${wLvl}`,
         refine: `${rankPrefix}${rawRank}`,
         icon: iconUrl
     };
@@ -476,7 +476,7 @@ function formatChipStat(raw, gameId, isEn) {
     const lower = s.toLowerCase();
 
     // 1. Taxa de Regeneração de Energia / ERR
-    if (lower.includes("regen") || lower.includes("err") || lower.includes("recupera") || (lower.includes("recarga") && gameId === "hsr")) {
+    if (lower.includes("regen") || lower.includes("err") || lower.includes("recup") || (lower.includes("recarga") && gameId === "hsr")) {
         return "ERR";
     }
     // 2. Recarga de Energia / ER (Genshin)
@@ -596,7 +596,7 @@ function extractTeamCardRelics(gameId, char) {
         }
     }
 
-    const setLines = validSets.length > 0 ? validSets.slice(0, 2) : ["Sem conjunto ativo"];
+    const setLines = validSets.length > 0 ? validSets.slice(0, 2) : [_isTeamEn() ? "No active set" : "Sem conjunto ativo"];
     const setTitle = setLines.join(" + ");
 
     const proxyIcon = (url) => {
@@ -667,300 +667,219 @@ function extractTeamCardRelics(gameId, char) {
     return { setTitle, setLines, setIcon, setIcons, chips };
 }
 
-// 12. Renderiza o Card de Time Exportável (1200px Glassmorphism)
-function renderTeamExportCard(gameId) {
-    const cardContainer = document.getElementById(`team-export-card-${gameId}`);
-    if (!cardContainer) return;
-    const isEnCard = _isTeamEn();
+// 12. Card de Time em Canvas 2D (2400×1350). A prévia na tela é o próprio arquivo exportado.
+const TEAM_RANK_LABEL = { genshin: ["Constelações", "Constellations"], hsr: ["Eidolons", "Eidolons"], zzz: ["Mindscapes", "Mindscapes"] };
+const TEAM_GEAR_LABEL = { genshin: ["Artefatos", "Artifacts"], hsr: ["Relíquias", "Relics"], zzz: ["Discos", "Discs"] };
+const _teamRenderSeq = {};
 
-    const team = teamBuilderState[gameId] || { teamName: "", members: [] };
-    const rosterListForTeam = (window.globalRoster && window.globalRoster[gameId]) || [];
-    team.members.forEach(m => {
-        if (m && !Array.isArray(m.ex_ranks) && rosterListForTeam.length > 0) {
-            const fresh = rosterListForTeam.find(r => r && r.name === m.name);
-            if (fresh && Array.isArray(fresh.ex_ranks)) {
-                m.ex_ranks = fresh.ex_ranks;
-            }
-        }
-    });
-    const maxSlots = TEAM_MAX_MEMBERS[gameId] || 4;
-    const isThreeCol = maxSlots === 3;
+function _isFiveStar(char) {
+    return Number(char.rarity) === 5 || String(char.rarity).toUpperCase() === "S";
+}
 
-    // Detecta elemento predominante
-    const elemFreq = {};
-    team.members.forEach(m => {
-        const el = (m.element || "Neutro").toUpperCase();
-        elemFreq[el] = (elemFreq[el] || 0) + 1;
-    });
-    let predElem = "EQUILIBRADO";
-    let maxCount = 0;
-    for (const [el, cnt] of Object.entries(elemFreq)) {
-        if (cnt > maxCount) {
-            maxCount = cnt;
-            predElem = el;
-        }
+// Nome e UID da conta: cache global primeiro, API uma única vez por jogo
+async function _loadTeamAccount(gameId) {
+    const known = window.globalOverview?.[gameId];
+    if (known?.nickname) return known;
+    window._accountFetchCache = window._accountFetchCache || {};
+    window._accountFetchCache[gameId] ||= fetch(`/api/account/${gameId}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null);
+    const account = await window._accountFetchCache[gameId];
+    if (!account?.nickname) {
+        window._accountFetchCache[gameId] = null;
+        return {};
     }
-    const elemTagText = maxCount >= 2 ? `RESSONÂNCIA ${predElem}` : `${predElem} FOCUS`;
+    window.globalOverview = window.globalOverview || {};
+    window.globalOverview[gameId] = { ...(window.globalOverview[gameId] || {}), nickname: account.nickname, uid: account.uid };
+    return window.globalOverview[gameId];
+}
 
-    // Resumo de Pity / Investimento
-    let fiveStarCount = 0;
-    let totalRanks = 0;
-    let totalAffinitive = 0;
-    team.members.forEach(m => {
-        const rNum = Number(m.rarity);
-        if (rNum === 5 || m.rarity === "5" || String(m.rarity).toUpperCase() === "S") fiveStarCount++;
-        const mRank = String(m.rank_str || "").match(/\d+/);
-        if (mRank) totalRanks += parseInt(mRank[0]);
-        if (window.getUnlockedAffinitiveEidolon && window.getUnlockedAffinitiveEidolon(m)) {
-            totalAffinitive++;
-        }
+function _teamSummary(gameId, members, en) {
+    const pick = (pair) => pair[en ? 1 : 0];
+    const elements = {};
+    members.forEach((m) => {
+        if (m.element) elements[m.element] = (elements[m.element] || 0) + 1;
     });
-    const rankLabel = gameId === "genshin" ? "Constelações" : (gameId === "zzz" ? "Mindscapes" : "Eidolons");
-    const affSummaryPart = totalAffinitive > 0 ? ` | ${totalAffinitive}x Affinitive` : "";
-    const pitySummary = isEnCard 
-        ? `Investment: ${fiveStarCount}x 5★ | ${totalRanks}x Active ${rankLabel}${affSummaryPart}` 
-        : `Investimento: ${fiveStarCount}x 5★ | ${totalRanks}x ${rankLabel} Ativas${affSummaryPart}`;
+    const ranks = members.reduce((sum, m) => sum + Number(String(m.rank_str || "").match(/\d+/)?.[0] || 0), 0);
+    return {
+        elements: Object.entries(elements)
+            .sort((a, b) => b[1] - a[1])
+            .map(([name, count]) => `${formatElementDisplayName(name)}${count > 1 ? ` ×${count}` : ""}`)
+            .join("  ·  "),
+        investment: `${members.filter(_isFiveStar).length}× 5★  ·  ${ranks} ${pick(TEAM_RANK_LABEL[gameId] || TEAM_RANK_LABEL.hsr)}`,
+    };
+}
 
-    // Identificação dinâmica do jogador via API/banco
-    let playerNick = "Jogador";
-    let playerUidText = "UID: Sincronizado";
+function _drawEmptyTeamSlot(ctx, x, y, w, h, index, en) {
+    const { INK, chamferPath, drawText, font } = window.CanvasKit;
+    ctx.save();
+    ctx.setLineDash([16, 12]);
+    chamferPath(ctx, x, y, w, h, 22);
+    ctx.strokeStyle = INK.border;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+    drawText(ctx, String(index + 1).padStart(2, "0"), x + w / 2, y + h / 2 - 10, { font: font(900, 96, "Outfit"), color: INK.surface3, align: "center" });
+    drawText(ctx, en ? "Empty slot" : "Slot vazio", x + w / 2, y + h / 2 + 40, { font: font(700, 24), color: INK.muted, align: "center" });
+}
 
-    const acc = (window.globalOverview && window.globalOverview[gameId]) || null;
-    if (acc) {
-        if (acc.nickname) playerNick = acc.nickname;
-        if (acc.uid && acc.uid !== "Não sincronizado") playerUidText = `UID: ${acc.uid}`;
+async function _drawTeamSlot(ctx, gameId, char, x, y, w, h, en) {
+    const kit = window.CanvasKit;
+    const { INK, font, drawText } = kit;
+    const accent = kit.elementColor(char.element, kit.brand(gameId).accent);
+    const rarity = _isFiveStar(char) ? INK.gold : "#C084FC";
+    const weapon = extractTeamCardWeapon(gameId, char);
+    const gear = extractTeamCardRelics(gameId, char);
+    const stats = extractTeamCardStats(gameId, char);
+    const affinitive = window.getUnlockedAffinitiveEidolon?.(char) || null;
+    const splashes = window.resolveCharacterSplashCandidates?.(char, gameId)?.splashCandidates || [];
+    const [splash, elementIcon, weaponIcon, ...gearIcons] = await Promise.all([
+        kit.loadFirstImage([getCharacterSplashArt(gameId, char), ...splashes, char.icon]),
+        kit.loadImage(typeof getElementIconUrl === "function" ? getElementIconUrl(gameId, char.element) : ""),
+        kit.loadImage(weapon.icon),
+        ...(gear.setIcons || []).slice(0, 2).map(kit.loadImage),
+    ]);
+    const pad = 24;
+    const inner = w - pad * 2;
+    const artH = 520;
+
+    // Arte
+    ctx.save();
+    kit.chamferPath(ctx, x, y, w, h, 22);
+    ctx.clip();
+    ctx.fillStyle = INK.surface;
+    ctx.fillRect(x, y, w, h);
+    kit.drawCover(ctx, splash, x, y, w, artH, { focusY: 0.12 });
+    const fade = ctx.createLinearGradient(0, y + artH * 0.5, 0, y + artH);
+    fade.addColorStop(0, "rgba(20,22,26,0)");
+    fade.addColorStop(1, INK.surface);
+    ctx.fillStyle = fade;
+    ctx.fillRect(x, y + artH * 0.5, w, artH * 0.5 + 2);
+    ctx.fillStyle = accent;
+    ctx.fillRect(x, y, w, 8);
+    ctx.restore();
+    kit.chamferPath(ctx, x, y, w, h, 22);
+    ctx.strokeStyle = INK.border;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    kit.drawStamp(ctx, formatElementDisplayName(char.element), x + pad, y + 30, { color: accent, icon: elementIcon });
+    const rankW = kit.drawStamp(ctx, char.rank_str || "C0", x + w - pad, y + 30, { color: rarity, solid: true, align: "right" });
+    kit.drawStamp(ctx, `${en ? "Lv." : "Nv."} ${char.level}`, x + w - pad - rankW - 10, y + 30, { color: INK.text, align: "right" });
+
+    // Identificação
+    drawText(ctx, formatCharacterName(char.name), x + pad, y + artH - 46, { font: font(900, 44, "Outfit"), maxWidth: inner });
+    const role = formatPathName(char.path || char.specialty || char.weapon_type, gameId);
+    const starsW = drawText(ctx, "★".repeat(_isFiveStar(char) ? 5 : 4), x + w - pad, y + artH - 8, { font: font(700, 22), color: rarity, align: "right" });
+    const roleText = affinitive ? `${role}  ·  ✦ ${affinitive.name || "Affinitive Eidolon"}` : role;
+    drawText(ctx, roleText, x + pad, y + artH - 8, { font: font(600, 22), color: affinitive ? INK.gold : INK.muted, maxWidth: inner - starsW - 16 });
+
+    // Arma
+    let cy = y + artH + 18;
+    kit.drawChamferRect(ctx, x + pad, cy, inner, 104, { cut: 12, fill: INK.surface2, accent });
+    kit.drawPortrait(ctx, weaponIcon, x + pad + 20, cy + 14, 76, 76, INK.border);
+    const refineW = weapon.refine ? kit.drawStamp(ctx, weapon.refine, x + w - pad - 14, cy + 34, { color: INK.gold, size: 20, align: "right" }) : 0;
+    const weaponX = x + pad + 112;
+    const weaponW = inner - 112 - refineW - 28;
+    const lines = kit.drawTextBlock(ctx, gameName(weapon.name), weaponX, cy + 38, { font: font(800, 22), maxWidth: weaponW, lineHeight: 26 });
+    drawText(ctx, weapon.level, weaponX, cy + 38 + lines * 26, { font: font(600, 19), color: INK.muted });
+
+    // Conjunto e main stats
+    cy += 118;
+    kit.drawChamferRect(ctx, x + pad, cy, inner, 172, { cut: 12, fill: INK.surface2 });
+    const icons = gearIcons.filter(Boolean);
+    icons.forEach((img, i) => ctx.drawImage(img, x + pad + 16 + i * 58, cy + 18, 54, 54));
+    const gearX = x + pad + 20 + icons.length * 58 + (icons.length ? 8 : 0);
+    const gearW = x + w - pad - 14 - gearX;
+    drawText(ctx, (TEAM_GEAR_LABEL[gameId] || TEAM_GEAR_LABEL.hsr)[en ? 1 : 0].toUpperCase(), gearX, cy + 30, { font: font(700, 17), color: INK.muted });
+    if (gear.setLines.length > 1) {
+        gear.setLines.forEach((line, i) => drawText(ctx, gameName(line), gearX, cy + 58 + i * 27, { font: font(700, 20), color: INK.green, maxWidth: gearW }));
     } else {
-        const uidEl = document.getElementById(`ov-${gameId}-uid`);
-        if (uidEl && uidEl.innerText) {
-            const raw = uidEl.innerText.trim();
-            if (raw.includes("•")) {
-                const parts = raw.split("•").map(s => s.trim());
-                if (parts[0] && parts[0] !== "Não sincronizado") playerNick = parts[0];
-                if (parts[1]) playerUidText = parts[1];
-            } else if (raw !== "Não sincronizado") {
-                playerUidText = raw.startsWith("UID") ? raw : `UID: ${raw}`;
-            }
-        }
+        kit.drawTextBlock(ctx, gameName(gear.setTitle), gearX, cy + 58, { font: font(700, 20), color: INK.green, maxWidth: gearW, lineHeight: 27 });
     }
+    const chipW = (inner - 32 - (gear.chips.length - 1) * 8) / Math.max(1, gear.chips.length);
+    gear.chips.forEach((chip, i) => {
+        const chipX = x + pad + 16 + i * (chipW + 8);
+        ctx.fillStyle = INK.surface3;
+        ctx.fillRect(chipX, cy + 108, chipW, 46);
+        const slotW = drawText(ctx, chip.slot, chipX + 8, cy + 138, { font: font(700, 17), color: INK.muted });
+        const valueW = chipW - slotW - 20;
+        let size = 19;
+        for (ctx.font = font(800, size); size > 13 && ctx.measureText(chip.val).width > valueW; ctx.font = font(800, size)) size--;
+        drawText(ctx, chip.val, chipX + 14 + slotW, cy + 138, { font: font(800, size), maxWidth: valueW });
+    });
 
-    let gameBadgeLabel = "GENSHIN IMPACT";
-    if (gameId === "hsr") gameBadgeLabel = "HONKAI: STAR RAIL";
-    if (gameId === "zzz") gameBadgeLabel = "ZENLESS ZONE ZERO";
+    // Atributos 4×2
+    cy += 186;
+    const cellW = (inner - 24) / 4;
+    const cellH = (y + h - pad - cy - 8) / 2;
+    stats.slice(0, 8).forEach((stat, i) => {
+        const cellX = x + pad + (i % 4) * (cellW + 8);
+        const cellY = cy + Math.floor(i / 4) * (cellH + 8);
+        ctx.fillStyle = INK.surface2;
+        ctx.fillRect(cellX, cellY, cellW, cellH);
+        drawText(ctx, stat.label, cellX + cellW / 2, cellY + cellH / 2 - 8, { font: font(700, 17), color: INK.muted, align: "center", maxWidth: cellW - 8 });
+        drawText(ctx, stat.val, cellX + cellW / 2, cellY + cellH / 2 + 24, { font: font(800, 24), color: stat.crit ? INK.gold : INK.text, align: "center", maxWidth: cellW - 8 });
+    });
+}
 
-    // Gera os subcards de cada slot
-    const slotsHtml = [];
-    for (let i = 0; i < maxSlots; i++) {
-        const char = team.members[i];
-        if (char) {
-            const rarityNum = Number(char.rarity);
-            const isFiveStar = rarityNum === 5 || char.rarity === "5" || String(char.rarity).toUpperCase() === "S";
-            const rarityColor = isFiveStar ? "#E9A13B" : "#A256E0";
-            const rarityGlow = isFiveStar ? "rgba(233, 161, 59, 0.35)" : "rgba(162, 86, 224, 0.35)";
+async function drawTeamCardCanvas(gameId) {
+    const kit = window.CanvasKit;
+    const en = _isTeamEn();
+    const { teamName, members } = teamBuilderState[gameId];
+    const team = [...members];
+    const [{ canvas, ctx }, account] = await Promise.all([kit.createCard(), _loadTeamAccount(gameId)]);
+    const { accent, name } = kit.brand(gameId);
+    const summary = _teamSummary(gameId, team, en);
+    kit.drawHeader(ctx, {
+        accent,
+        kicker: `${name}  ·  ${en ? "TEAM" : "TIME"}`,
+        title: teamName || (en ? "Team build" : "Composição de time"),
+        subtitle: summary.elements,
+        maxWidth: 1500,
+    });
+    const right = kit.CARD_W - kit.MARGIN;
+    kit.drawText(ctx, account.nickname || "", right, 84, { font: kit.font(900, 40, "Outfit"), align: "right", maxWidth: 640 });
+    if (account.uid) kit.drawText(ctx, `UID ${account.uid}`, right, 122, { font: kit.font(600, 22), color: kit.INK.muted, align: "right" });
+    if (team.length) kit.drawText(ctx, summary.investment, right, 160, { font: kit.font(700, 22), color: accent, align: "right" });
 
-            const defaultFallback = `/assets/${gameId}_icon.png`;
-            const avatarSrc = char.icon || defaultFallback;
-            const splashSrc = getCharacterSplashArt(gameId, char);
-            const elemKey = (char.element || "").toLowerCase();
-            const elemIconUrl = typeof getElementIconUrl === 'function' ? getElementIconUrl(gameId, char.element || elemKey) : `/assets/elements/${gameId}_${elemKey}.png?v=2`;
+    const slots = TEAM_MAX_MEMBERS[gameId] || 4;
+    const gap = 24;
+    const slotW = (kit.CARD_W - kit.MARGIN * 2 - gap * (slots - 1)) / slots;
+    await Promise.all(Array.from({ length: slots }, (_, i) => {
+        const x = kit.MARGIN + i * (slotW + gap);
+        return team[i]
+            ? _drawTeamSlot(ctx, gameId, team[i], x, 194, slotW, 1090, en)
+            : _drawEmptyTeamSlot(ctx, x, 194, slotW, 1090, i, en);
+    }));
+    kit.drawFooter(ctx);
+    return canvas;
+}
 
-            const weapon = extractTeamCardWeapon(gameId, char);
-            const relics = extractTeamCardRelics(gameId, char);
-            const stats = extractTeamCardStats(gameId, char);
+async function renderTeamExportCard(gameId) {
+    const container = document.getElementById(`team-export-card-${gameId}`);
+    const team = teamBuilderState[gameId];
+    if (!container || !team) return;
+    const en = _isTeamEn();
+    const roster = window.globalRoster?.[gameId] || [];
+    team.members.forEach((m) => {
+        if (!Array.isArray(m.ex_ranks)) m.ex_ranks = roster.find((r) => r?.name === m.name)?.ex_ranks;
+    });
 
-        let subRole = isEn ? "Character" : "Personagem";
-            if (char.path) subRole = typeof formatPathName === 'function' ? formatPathName(char.path, gameId) : char.path;
-            else if (char.specialty) subRole = typeof formatPathName === 'function' ? formatPathName(char.specialty, gameId) : char.specialty;
-            else if (char.element) subRole = formatElementDisplayName(char.element);
-            const teamCharName = typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name;
-            const teamAffEid = window.getUnlockedAffinitiveEidolon ? window.getUnlockedAffinitiveEidolon(char) : null;
-            const teamAffNameAttr = teamAffEid ? escapeHtml(teamAffEid.name || "Affinitive Eidolon") : "";
+    const seq = (_teamRenderSeq[gameId] = (_teamRenderSeq[gameId] || 0) + 1);
+    const canvas = await drawTeamCardCanvas(gameId);
+    if (seq !== _teamRenderSeq[gameId]) return;
+    canvas.className = "team-card-canvas";
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", `${en ? "Team card" : "Card de time"}: ${team.members.map((m) => formatCharacterName(m.name)).join(", ") || (en ? "empty" : "vazio")}`);
 
-            slotsHtml.push(`
-                <div class="team-char-subcard" style="--char-border: rgba(255, 255, 255, 0.12); --char-elem-color: ${rarityColor}; --char-rarity-color: ${rarityColor}; --char-rarity-glow: ${rarityGlow};">
-                    <!-- Splash Art de fundo cobrindo o card todo -->
-                    <div class="subcard-splash-bg">
-                        <img class="subcard-splash-img" src="${escapeHtml(splashSrc)}" width="240" height="460" loading="lazy" decoding="async" onerror="this.onerror=null; this.src=${jsArg(avatarSrc)};" alt="${escapeHtml(char.name)}">
-                    </div>
-                    <div class="subcard-splash-gradient"></div>
-
-                    <!-- Botão de Remover Slot (Oculto na exportação PNG) -->
-                    <sakuga-button class="slot-remove-btn sk-xs sk-accent-danger" variant="secondary" aria-label="${isEnCard ? 'Remove character from team' : 'Remover personagem do time'}" onclick="window.removeTeamMember('${gameId}', ${i})">
-                        <i class="fa-solid fa-xmark"></i>
-                    </sakuga-button>
-
-                    <!-- Topo Flutuante com Elemento, Nível e Rank -->
-                    <div class="subcard-top-float-row">
-                        <div class="subcard-elem-pill" title="Elemento: ${escapeHtml(char.element || '')}">
-                            <img src="${escapeHtml(elemIconUrl)}" width="13" height="13" loading="lazy" decoding="async" onerror="this.style.display='none';" alt="" class="subcard-elem-pill-icon">
-                            <span>${(char.element || '').toUpperCase()}</span>
-                        </div>
-                        <div class="subcard-top-right-badges">
-                            <span class="subcard-lvl-pill">Nv. ${char.level}</span>
-                            <span class="subcard-rank-badge">${escapeHtml(char.rank_str || 'C0')}</span>
-                            ${teamAffEid ? `<span class="subcard-affinitive-pill" title="Affinitive Eidolon: ${teamAffNameAttr}">${teamAffEid.icon ? `<img src="${escapeHtml(teamAffEid.icon)}" width="11" height="11" alt="" class="subcard-affinitive-mini-icon" onerror="this.style.display='none';">` : '✦'}<span>AE</span></span>` : ''}
-                        </div>
-                    </div>
-
-                    <!-- Espaço em branco na parte de cima para ver a parte superior da Splash Art -->
-                    <div class="subcard-splash-view-spacer"></div>
-
-                    <!-- Identificação do Personagem -->
-                    <div class="subcard-hero-title-box">
-                        <h4 class="subcard-char-name" title="${escapeHtml(teamCharName)}">${escapeHtml(teamCharName)}</h4>
-                        <div class="subcard-char-submeta">
-                            <span class="subcard-char-role">${escapeHtml(subRole)}</span>
-                            <span class="subcard-char-stars">${'★'.repeat(Math.min(5, Math.max(4, isFiveStar ? 5 : 4)))}</span>
-                        </div>
-                        ${teamAffEid ? `<div class="subcard-affinitive-line" title="Affinitive Eidolon: ${teamAffNameAttr}">✦ ${escapeHtml(teamAffEid.name || 'Affinitive Eidolon')}</div>` : ''}
-                    </div>
-
-                    <!-- Equipamento / Arma -->
-                    <div class="subcard-equip-strip">
-                        <div class="subcard-equip-icon-box" style="--equip-border: ${rarityColor};">
-                            <img src="${escapeHtml(weapon.icon)}" width="32" height="32" loading="lazy" decoding="async" onerror="this.src='/assets/logo.png';" alt="${escapeHtml(weapon.name)}">
-                        </div>
-                        <div class="subcard-equip-details">
-                            <div class="subcard-equip-name-row">
-                                <span class="subcard-equip-name" title="${escapeHtml(weapon.name)}">${escapeHtml(weapon.name)}</span>
-                                <span class="subcard-equip-refine">${escapeHtml(weapon.refine)}</span>
-                            </div>
-                            <span class="subcard-equip-lvl">${weapon.level}</span>
-                        </div>
-                    </div>
-
-                    <!-- Relíquias / Artefatos / Discos com Ícone do Set -->
-                    <div class="subcard-relic-box">
-                        <div class="subcard-relic-header">
-                            ${relics.setIcon ? `
-                                <div class="subcard-set-icon-box">
-                                    <img src="${escapeHtml(relics.setIcon)}" width="22" height="22" loading="lazy" decoding="async" class="subcard-set-icon-img" alt="${escapeHtml(relics.setTitle)}" onerror="this.parentElement.style.display='none';">
-                                    ${relics.setIcons && relics.setIcons.length > 1 ? `
-                                        <img src="${relics.setIcons[1]}" width="22" height="22" loading="lazy" decoding="async" class="subcard-set-icon-img subcard-set-icon-secondary" alt="" onerror="this.style.display='none';">
-                                    ` : ''}
-                                </div>
-                            ` : `
-                                <span class="subcard-relic-dot"></span>
-                            `}
-                            <div class="subcard-relic-title-group">
-                                <span class="subcard-relic-category-tag">${gameId === 'genshin' ? (isEnCard ? 'Artifacts' : 'Artefatos') : (gameId === 'zzz' ? (isEnCard ? 'Discs' : 'Discos') : (isEnCard ? 'Relics' : 'Relíquias'))}</span>
-                                <div class="subcard-relic-title" title="${escapeHtml(relics.setTitle)}">
-                                    ${(relics.setLines || [relics.setTitle]).map(line => `<span class="subcard-set-line-item">${escapeHtml(line)}</span>`).join(" <span class='subcard-set-sep'>+</span> ")}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="subcard-mainstats-row">
-                            ${relics.chips.map(chip => `
-                                <div class="subcard-mainstat-chip" title="Slot ${escapeHtml(chip.slot)}">
-                                    <span class="subcard-mainstat-slot">${escapeHtml(chip.slot)}:</span>
-                                    <span>${escapeHtml(chip.val)}</span>
-                                </div>
-                            `).join("")}
-                        </div>
-                    </div>
-
-                    <!-- Grid 2x4 de Atributos Finais -->
-                    <div class="subcard-stats-matrix-2x4">
-                        ${stats.map(st => `
-                            <div class="subcard-stat-cell">
-                                <span class="subcard-stat-label" title="${escapeHtml(st.label)}" ${st.label && st.label.length > 7 ? 'style="font-size: 11px;"' : ''}>${escapeHtml(st.label)}</span>
-                                <span class="subcard-stat-val ${st.highlight ? 'highlight' : ''} ${st.crit ? 'crit' : ''}" title="${escapeHtml(st.val)}">${escapeHtml(st.val)}</span>
-                            </div>
-                        `).join("")}
-                    </div>
-                </div>
-            `);
-        } else {
-            // Slot Vazio
-            slotsHtml.push(`
-                <div class="empty-slot-card" onclick="document.querySelector('#team-roster-grid-${gameId}').scrollIntoView({ behavior: 'smooth' })">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>${isEnCard ? `Slot ${i + 1} Empty` : `Slot ${i + 1} Vazio`}</span>
-                    <small>${isEnCard ? 'Click a character above to add' : 'Clique em um personagem acima para adicionar'}</small>
-                </div>
-            `);
-        }
-    }
-
-    cardContainer.innerHTML = `
-        <!-- Topbar -->
-        <div class="team-topbar">
-            <div class="team-topbar-left">
-                <span class="game-title-badge">${escapeHtml(gameBadgeLabel)}</span>
-                <h2 class="team-name-title">
-                    <span id="team-title-display-${gameId}"${team.teamName ? "" : ' style="display: none;"'}></span>
-                    <span class="team-elem-pill">${escapeHtml(elemTagText)}</span>
-                </h2>
-            </div>
-            <div class="team-topbar-right">
-                <div class="team-player-name" id="team-player-name-${gameId}">${escapeHtml(playerNick)}</div>
-                <div class="team-player-uid" id="team-player-uid-${gameId}">${escapeHtml(playerUidText)}</div>
-            </div>
-        </div>
-
-        <!-- Grid de Slots -->
-        <div class="team-slots-grid ${isThreeCol ? 'grid-3' : 'grid-4'}">
-            ${slotsHtml.join("")}
-        </div>
-
-        <!-- Rodapé -->
-        <div class="team-footer">
-            <div class="team-footer-left">
-                <span class="team-synergy-pill">${isEnCard ? 'Active Team' : 'Composição Ativa'}</span>
-                <span class="team-synergy-desc">${isEnCard ? 'Builds synchronized with local SQLite DB' : 'Builds sincronizadas com o banco local SQLite'}</span>
-            </div>
-            <div class="team-footer-right">
-                <div class="team-pity-badge">${escapeHtml(pitySummary)}</div>
-                <div class="team-watermark">Cabeça de Droid • HoYoverse Build Engine</div>
-            </div>
-        </div>
-    `;
-
-    const renderedTitleEl = document.getElementById(`team-title-display-${gameId}`);
-    if (renderedTitleEl) {
-        renderedTitleEl.textContent = team.teamName || "";
-    }
-
-    // Sincroniza dados da conta via API caso ainda não estejam no cache global
-    if (playerNick === "Jogador" || !playerNick || playerUidText.includes("Sincronizado")) {
-        const applyAccountData = (accData) => {
-            if (accData && accData.nickname) {
-                if (!window.globalOverview) window.globalOverview = {};
-                if (!window.globalOverview[gameId]) window.globalOverview[gameId] = {};
-                window.globalOverview[gameId].nickname = accData.nickname;
-                if (accData.uid && accData.uid !== "Não sincronizado") window.globalOverview[gameId].uid = accData.uid;
-
-                const nickEl = document.getElementById(`team-player-name-${gameId}`);
-                if (nickEl) nickEl.innerText = accData.nickname;
-                const uidEl = document.getElementById(`team-player-uid-${gameId}`);
-                if (uidEl && accData.uid && accData.uid !== "Não sincronizado") {
-                    uidEl.innerText = `UID: ${accData.uid}`;
-                }
-            }
-        };
-
-        // Busca a conta uma única vez por jogo (promise em cache) — antes cada re-render disparava novas requisições
-        window._accountFetchCache = window._accountFetchCache || {};
-        if (!window._accountFetchCache[gameId]) {
-            window._accountFetchCache[gameId] = fetch(`/api/account/${gameId}`)
-                .then(res => {
-                    if (!res.ok) throw new Error("Fallback para /api/accounts");
-                    return res.json();
-                })
-                .catch(() => fetch("/api/accounts")
-                    .then(res => res.json())
-                    .then(accountsList => Array.isArray(accountsList)
-                        ? accountsList
-                            .filter(a => a.game_id === gameId)
-                            .sort((a, b) => (parseInt(b.level) || 0) - (parseInt(a.level) || 0))[0] || null
-                        : null))
-                .catch(err => {
-                    console.warn("Falha ao sincronizar conta via API:", err);
-                    window._accountFetchCache[gameId] = null; // permite nova tentativa depois
-                    return null;
-                });
-        }
-        window._accountFetchCache[gameId].then(applyAccountData);
-    }
+    const slots = document.createElement("div");
+    slots.className = "team-card-slots";
+    slots.innerHTML = team.members.map((m, i) => `
+        <sakuga-button class="slot-remove-btn sk-xs" variant="secondary" onclick="window.removeTeamMember('${gameId}', ${i})" aria-label="${en ? "Remove" : "Remover"} ${escapeHtml(formatCharacterName(m.name))}">
+            ${i + 1} · ${escapeHtml(formatCharacterName(m.name))} <i class="fa-solid fa-xmark"></i>
+        </sakuga-button>`).join("");
+    container.replaceChildren(slots, canvas);
 }
 
 // 13. Renderiza a tela do Construtor de Time
@@ -969,215 +888,62 @@ window.renderTeamBuilderView = function(gameId) {
     window.updateTeamUI(gameId);
 };
 
-// Helper para preparar o documento clonado antes da rasterização do html2canvas
-function prepareClonedTeamCard(clonedDoc, gameId, origCardEl) {
-    const clonedCard = clonedDoc.getElementById(`team-export-card-${gameId}`);
-    if (!clonedCard) return;
-
-    // 1. Retira sombras para exportação nítida. Os botões de remoção somem via .is-exporting no card
-    // original: o html2canvas troca custom elements no clone e descarta a classe .slot-remove-btn.
-    clonedCard.style.boxShadow = "none";
-
-    // 2. Corrige a distorção do html2canvas: html2canvas NÃO suporta a propriedade CSS "object-fit: cover"
-    // em tags <img>, o que faz com que splash arts panorâmicas (16:9 ou quadradas) sejam comprimidas
-    // na horizontal ao preencher um subcard alto e estreito.
-    // Calculamos e injetamos as dimensões matemáticas exatas de "cover" no DOM clonado:
-    const origSubcards = origCardEl.querySelectorAll(".team-char-subcard");
-    const clonedSubcards = clonedCard.querySelectorAll(".team-char-subcard");
-
-    origSubcards.forEach((origSubcard, idx) => {
-        const clonedSubcard = clonedSubcards[idx];
-        if (!clonedSubcard) return;
-
-        const origImg = origSubcard.querySelector(".subcard-splash-img");
-        const clonedImg = clonedSubcard.querySelector(".subcard-splash-img");
-        if (!origImg || !clonedImg) return;
-
-        const bgContainer = origSubcard.querySelector(".subcard-splash-bg");
-        const cWidth = bgContainer ? bgContainer.offsetWidth : (origSubcard.offsetWidth || 260);
-        const cHeight = bgContainer ? bgContainer.offsetHeight : (origSubcard.offsetHeight || 580);
-
-        const nWidth = origImg.naturalWidth || cWidth;
-        const nHeight = origImg.naturalHeight || cHeight;
-
-        if (nWidth > 0 && nHeight > 0 && cWidth > 0 && cHeight > 0) {
-            const imgAspect = nWidth / nHeight;
-            const containerAspect = cWidth / cHeight;
-
-            let renderedW, renderedH, leftOffset, topOffset;
-
-            if (imgAspect > containerAspect) {
-                // A imagem é mais larga que o container: fixa a altura do card e escala a largura mantendo o aspect ratio
-                renderedH = cHeight;
-                renderedW = cHeight * imgAspect;
-                leftOffset = (cWidth - renderedW) / 2;
-                topOffset = 0;
-            } else {
-                // A imagem é mais alta que o container: fixa a largura do card e escala a altura proporcionalmente
-                renderedW = cWidth;
-                renderedH = cWidth / imgAspect;
-                leftOffset = 0;
-                topOffset = 0;
-            }
-
-            clonedImg.style.width = `${Math.round(renderedW)}px`;
-            clonedImg.style.height = `${Math.round(renderedH)}px`;
-            clonedImg.style.position = "absolute";
-            clonedImg.style.left = `${Math.round(leftOffset)}px`;
-            clonedImg.style.top = `${Math.round(topOffset)}px`;
-            clonedImg.style.maxWidth = "none";
-            clonedImg.style.maxHeight = "none";
-            clonedImg.style.objectFit = "fill";
-            clonedImg.style.transform = "none";
-        }
-    });
-}
-
-// 14. Exportação Canvas HD via html2canvas (scale: 2, useCORS: true)
-window.exportTeamCardPNG = async function(gameId) {
-    const cardEl = document.getElementById(`team-export-card-${gameId}`);
-    if (!cardEl) return;
-
-    const team = teamBuilderState[gameId];
-    if (!team || team.members.length === 0) {
-        if (typeof showToast === "function") {
-
-    showToast(isEn ? "Add at least 1 character to the team before exporting!" : "Adicione pelo menos 1 personagem ao time antes de exportar!", "warning");
-        }
+// 14. Exportação: desenha o card de novo para garantir builds e nome atualizados
+async function _withTeamCard(gameId, buttonClass, busyText, action) {
+    const en = _isTeamEn();
+    if (!teamBuilderState[gameId]?.members.length) {
+        showToast(en ? "Add at least 1 character to the team first." : "Adicione pelo menos 1 personagem ao time.", "warning");
         return;
     }
-
-    const exportBtn = document.querySelector(`#view-teamcard-${gameId} .export-team-btn`);
-    const origHtml = exportBtn ? exportBtn.innerHTML : "";
-    if (exportBtn) {
-        exportBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Gerando PNG 2x...';
-        exportBtn.disabled = true;
+    const button = document.querySelector(`#view-teamcard-${gameId} .${buttonClass}`);
+    const originalHtml = button?.innerHTML;
+    if (button) {
+        button.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${busyText}`;
+        button.disabled = true;
     }
-
     try {
-        cardEl.classList.add("is-exporting");
-        await document.fonts.ready;
-        const imgs = Array.from(cardEl.querySelectorAll("img"));
-        await Promise.all(imgs.map(img => {
-            if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-            return new Promise(resolve => {
-                img.addEventListener("load", resolve, { once: true });
-                img.addEventListener("error", resolve, { once: true });
-                setTimeout(resolve, 1500);
-            });
-        }));
-
-        const canvas = await html2canvas(cardEl, {
-            scale: 2,
-            useCORS: true,
-            allowTaint: true,
-            backgroundColor: "#0D0E11",
-            logging: false,
-            onclone: (clonedDoc) => {
-                prepareClonedTeamCard(clonedDoc, gameId, cardEl);
-            }
-        });
-
-        const safeTeamName = getSafeFileName(team.teamName || "Team");
-        const link = document.createElement("a");
-        link.download = `Card_Time_${gameId.toUpperCase()}_${safeTeamName}_${Date.now()}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-        if (typeof showToast === "function") {
-
-            showToast(isEn ? "Team card exported (PNG 2x)." : "Card de time exportado (PNG 2x).", "success");
-        }
+        await action(await drawTeamCardCanvas(gameId), en);
     } catch (err) {
         console.error("Erro na exportação do card de time:", err);
-        if (typeof showToast === "function") {
-            showToast(`Erro ao exportar card: ${err.message}`, "error");
-        }
+        showToast(`Erro ao exportar card: ${err.message}`, "error");
     } finally {
-        cardEl.classList.remove("is-exporting");
-        if (exportBtn) {
-            exportBtn.innerHTML = origHtml;
-            exportBtn.disabled = false;
+        if (button) {
+            button.innerHTML = originalHtml;
+            button.disabled = false;
         }
     }
+}
+
+window.exportTeamCardPNG = function(gameId) {
+    return _withTeamCard(gameId, "export-team-btn", _isTeamEn() ? "Rendering..." : "Gerando...", (canvas, en) => {
+        const link = document.createElement("a");
+        link.download = `Card_Time_${gameId.toUpperCase()}_${getSafeFileName(teamBuilderState[gameId].teamName || "Team")}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast(en ? "Team card exported (2400×1350)." : "Card de time exportado (2400×1350).", "success");
+    });
 };
 
-// 15. Cópia da Imagem do Time para Clipboard
-window.copyTeamCardClipboard = async function(gameId) {
-    const cardEl = document.getElementById(`team-export-card-${gameId}`);
-    if (!cardEl) return;
-
-    const team = teamBuilderState[gameId];
-    if (!team || team.members.length === 0) {
-        if (typeof showToast === "function") {
-
-    showToast(isEn ? "Add at least 1 character to the team before copying!" : "Adicione pelo menos 1 personagem ao time antes de copiar!", "warning");
+// 15. Copia a imagem; sem suporte do navegador, baixa o PNG
+window.copyTeamCardClipboard = function(gameId) {
+    return _withTeamCard(gameId, "copy-team-btn", _isTeamEn() ? "Rendering..." : "Gerando...", async (canvas) => {
+        try {
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        } catch (err) {
+            console.warn("[TEAM] Cópia indisponível, baixando PNG:", err);
+            await window.exportTeamCardPNG(gameId);
+            return;
         }
-        return;
-    }
-
-    const copyBtn = document.querySelector(`#view-teamcard-${gameId} .copy-team-btn`);
-    const origHtml = copyBtn ? copyBtn.innerHTML : "";
-    if (copyBtn) {
-        copyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Renderizando...';
-        copyBtn.disabled = true;
-    }
-
-    try {
-        cardEl.classList.add("is-exporting");
-        await document.fonts.ready;
-        const imgs = Array.from(cardEl.querySelectorAll("img"));
-        await Promise.all(imgs.map(img => {
-            if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-            return new Promise(resolve => {
-                img.addEventListener("load", resolve, { once: true });
-                img.addEventListener("error", resolve, { once: true });
-                setTimeout(resolve, 1500);
-            });
-        }));
-
-        const canvas = await html2canvas(cardEl, {
-            scale: 2,
-            useCORS: true,
-            allowTaint: true,
-            backgroundColor: "#0D0E11",
-            logging: false,
-            onclone: (clonedDoc) => {
-                prepareClonedTeamCard(clonedDoc, gameId, cardEl);
-            }
-        });
-
-        if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
-            const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-            const item = new ClipboardItem({ "image/png": blob });
-            await navigator.clipboard.write([item]);
-            if (typeof showToast === "function") {
-                showToast("Imagem do time copiada para a área de transferência! Cole no Discord ou WhatsApp.", "success");
-            }
-        } else {
-            window.exportTeamCardPNG(gameId);
-        }
-    } catch (err) {
-        console.error("Erro ao copiar para clipboard:", err);
-        window.exportTeamCardPNG(gameId);
-    } finally {
-        cardEl.classList.remove("is-exporting");
-        if (copyBtn) {
-            copyBtn.innerHTML = origHtml;
-            copyBtn.disabled = false;
-        }
-    }
+        showToast("Imagem do time copiada para a área de transferência! Cole no Discord ou WhatsApp.", "success");
+    });
 };
 
-
-
-// Exposição explícita para compatibilidade com handlers inline HTML e outros módulos
-if (typeof TEAM_MAX_MEMBERS !== 'undefined') window.TEAM_MAX_MEMBERS = TEAM_MAX_MEMBERS;
 if (typeof ensureCharacterBuildData !== 'undefined') window.ensureCharacterBuildData = ensureCharacterBuildData;
 if (typeof extractTeamCardRelics !== 'undefined') window.extractTeamCardRelics = extractTeamCardRelics;
 if (typeof extractTeamCardStats !== 'undefined') window.extractTeamCardStats = extractTeamCardStats;
 if (typeof extractTeamCardWeapon !== 'undefined') window.extractTeamCardWeapon = extractTeamCardWeapon;
 if (typeof getCharacterSplashArt !== 'undefined') window.getCharacterSplashArt = getCharacterSplashArt;
-if (typeof prepareClonedTeamCard !== 'undefined') window.prepareClonedTeamCard = prepareClonedTeamCard;
 if (typeof renderTeamExportCard !== 'undefined') window.renderTeamExportCard = renderTeamExportCard;
 if (typeof teamBuilderState !== 'undefined') window.teamBuilderState = teamBuilderState;
 if (typeof toggleCharacterInTeam !== 'undefined') window.toggleCharacterInTeam = toggleCharacterInTeam;
