@@ -1,17 +1,25 @@
 import os
 import re
 import json
+import logging
 import time
 from datetime import datetime
 from typing import Dict, List, Optional, Any, Tuple
 from curl_cffi import requests
 from core.paths import get_data_dir, get_resource_path
 from core.atomic_io import atomic_write_json
+from scrapers.manifest_validator import (
+    assign_ids_by_name,
+    is_official_id,
+    normalize_element,
+    validate_characters,
+)
 
 
 BASE_DIR = get_data_dir()
 STATIC_DATA_DIR = os.path.join(BASE_DIR, "static_data")
 _RE_NON_ALNUM = re.compile(r"[^a-z0-9]")
+logger = logging.getLogger(__name__)
 
 
 def fetch_json_with_retry(
@@ -152,9 +160,17 @@ class StaticDataManager:
         q_clean = _RE_NON_ALNUM.sub("", char_name_or_id.lower())
 
         found_item = None
-        # 1. Busca direta por chave
+        # 1. Busca direta por ID, chave ou apelido
+        if query.isdigit():
+            return self.get_character_by_hoyolab_id(g, query)
         if query in chars_dict:
             found_item = dict(chars_dict[query])
+        elif exact := [
+            v
+            for k, v in chars_dict.items()
+            if q_clean and q_clean in {_RE_NON_ALNUM.sub("", str(n).lower()) for n in (k, v.get("name"), *(v.get("aliases") or []))}
+        ]:
+            found_item = dict(self._pick_owned_form(g, exact))
         else:
             # 2. Busca por matching flexível de nome
             for k, v in chars_dict.items():
@@ -200,6 +216,21 @@ class StaticDataManager:
 
         found_item["open_today"] = self._is_character_farm_open_today(g, found_item)
         return self._enrich_character_profile(g, found_item)
+
+    @staticmethod
+    def _pick_owned_form(game_id: str, forms: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """Desbravador e 7 de Março têm uma entrada por Caminho com o mesmo nome: vale a forma da conta."""
+        if len(forms) > 1:
+            try:
+                import database
+
+                owned = {str(c.get("id")) for c in database.get_roster_data(game_id) or []}
+                for form in forms:
+                    if owned.intersection({str(form.get("hoyolab_id")), *(form.get("alt_ids") or [])}):
+                        return form
+            except Exception as exc:
+                logger.warning("[MANIFESTO] Roster indisponível para escolher a forma: %s", exc)
+        return forms[0]
 
     def _enrich_character_profile(self, game_id: str, item: Dict[str, Any]) -> Dict[str, Any]:
         """Injeta metadados ricos de itens com ícones CDN oficiais e nomes dos tiers."""
@@ -856,6 +887,7 @@ class StaticDataManager:
             sync_results[g] = res
 
         try:
+            sync_results["character_elements"] = self._sync_character_elements()
             mappings_count = self._sync_hoyolab_mappings(target_games)
             sync_results["hoyolab_mappings"] = mappings_count
         except Exception:
@@ -890,6 +922,7 @@ class StaticDataManager:
 
             equip_res = sync_equipment_effects(target_games)
             sync_results["equipment_effects"] = equip_res
+            sync_results["weapon_rarities"] = self._sync_weapon_rarities()
         except Exception:
             pass
 
@@ -903,6 +936,68 @@ class StaticDataManager:
 
         return sync_results
 
+    def _finalize_characters(
+        self, game_id: str, characters: Dict[str, Any], facts: Dict[str, Dict[str, Any]]
+    ) -> Dict[str, Any]:
+        """Valida o manifesto antes de gravar; o elemento do HoYoLAB tem a palavra final."""
+        official = {cid: dict(data) for cid, data in facts.items()}
+        try:
+            import database
+
+            for rc in database.get_roster_data(game_id) or []:
+                if str(rc.get("element") or "none").lower() != "none":
+                    official.setdefault(str(rc.get("id")), {})["element"] = normalize_element(game_id, rc["element"])
+        except Exception as exc:
+            logger.warning("[MANIFESTO] Roster de %s indisponível para conferir elementos: %s", game_id, exc)
+        mappings = _load_static_catalog_json("hoyolab_mappings.json").get(game_id, {})
+        clean, _rejected = validate_characters(game_id, characters, official, mappings)
+        if not clean:
+            logger.error("[MANIFESTO] %s ficaria vazio após a validação; mantendo o anterior.", game_id)
+            return characters
+        return clean
+
+    def _sync_weapon_rarities(self) -> int:
+        """Completa weapon_rarities.json com toda arma do catálogo oficial de efeitos (nome PT, EN e raridade)."""
+        path = os.path.join(self.data_dir, "weapon_rarities.json")
+        rarities = _load_static_catalog_json("weapon_rarities.json")
+        added = 0
+        for game_id in ("hsr", "genshin", "zzz"):
+            game = rarities.setdefault(game_id, {})
+            known = {name for names in game.values() for name in names}
+            weapons = _load_static_catalog_json(f"{game_id}_equipment_effects.json").get("weapons", {})
+            for weapon in weapons.values():
+                rarity = weapon.get("rarity")
+                if rarity not in (1, 2, 3, 4, 5):
+                    continue
+                for name in (weapon.get("name"), *(weapon.get("aliases") or [])):
+                    name = str(name or "").lower().strip()
+                    if name and name not in known:
+                        game.setdefault(str(rarity), []).append(name)
+                        known.add(name)
+                        added += 1
+        if added:
+            atomic_write_json(path, rarities, indent=2)
+        return added
+
+    def _sync_character_elements(self) -> int:
+        """Corrige character_elements.json com o elemento já validado dos manifestos."""
+        path = os.path.join(self.data_dir, "character_elements.json")
+        elements = _load_static_catalog_json("character_elements.json")
+        changed = 0
+        for game_id, names in elements.items():
+            official = {}
+            for key, entry in (self._cache.get(game_id, {}).get("characters") or {}).items():
+                for name in (key, entry.get("name"), *(entry.get("aliases") or [])):
+                    official[_RE_NON_ALNUM.sub("", str(name or "").lower())] = entry.get("element")
+            for name, current in names.items():
+                right = official.get(_RE_NON_ALNUM.sub("", name.lower()))
+                if right and right.lower() != str(current).lower():
+                    names[name] = right.upper() if str(current).isupper() else right
+                    changed += 1
+        if changed:
+            atomic_write_json(path, elements, indent=2)
+        return changed
+
     def _sync_hsr(self) -> Dict[str, Any]:
         """Sincroniza dados de HSR a partir do Mar-7th/StarRailRes com múltiplos mirrors e retries."""
         endpoints = [
@@ -912,6 +1007,7 @@ class StaticDataManager:
         ]
         fetched_data, source_url = fetch_json_with_retry(endpoints)
         source_used = "StarRailRes (GitHub/CDN)" if fetched_data else None
+        facts: Dict[str, Dict[str, Any]] = {}
 
         current_chars = dict(self._cache["hsr"].get("characters", HSR_CHARACTERS_SEED))
 
@@ -927,11 +1023,27 @@ class StaticDataManager:
                 "Memory": "Remembrance",
             }
             elem_map = {"Thunder": "Lightning"}
+            key_owner: Dict[str, str] = {}
             for cid, cinfo in fetched_data.items():
                 name = cinfo.get("name", "")
                 if not name:
                     continue
-                safe_id = name.lower().replace(" ", "_").replace("•", "").replace("'", "")
+                form_path = path_map.get(cinfo.get("path", ""), cinfo.get("path", ""))
+                if name == "{NICKNAME}":
+                    # Um registro por Caminho; as duas versões do protagonista dividem a mesma forma
+                    name = "Desbravador(a)"
+                    safe_id = f"trailblazer_•_{form_path.lower()}"
+                    if safe_id in key_owner:
+                        twin_ids = current_chars[safe_id].setdefault("alt_ids", [])
+                        if str(cid) not in twin_ids:
+                            twin_ids.append(str(cid))
+                        continue
+                else:
+                    safe_id = name.lower().replace(" ", "_").replace("•", "").replace("'", "")
+                    if safe_id in key_owner:
+                        # Mesmo nome com outro ID (7 de Março): a forma nova leva o Caminho na chave
+                        safe_id = f"{safe_id}_•_{form_path.lower()}"
+                key_owner[safe_id] = str(cid)
                 rarity = cinfo.get("rarity", 5)
                 if isinstance(rarity, str) and rarity.isdigit():
                     rarity = int(rarity)
@@ -976,6 +1088,7 @@ class StaticDataManager:
                     "hoyolab_id": str(cid),
                     "icon": cinfo.get("icon", ""),
                 }
+                facts[str(cid)] = {"element": norm_elem, "path": norm_path, "rarity": rarity}
 
         # Retroalimenta entidades locais de HSR (SQLite Roster e guias de meta) no manifesto
         try:
@@ -1042,6 +1155,7 @@ class StaticDataManager:
         except Exception as retro_err:
             print(f"[WARN] Falha ao retroalimentar manifesto HSR com dados locais: {retro_err}")
 
+        current_chars = self._finalize_characters("hsr", current_chars, facts)
         payload = {"characters": current_chars}
         self._cache["hsr"] = payload
 
@@ -1107,7 +1221,9 @@ class StaticDataManager:
                     continue
 
                 safe_id = name.lower().replace(" ", "_").replace("•", "").replace("'", "")
-                rarity = 5 if cinfo.get("QualityType") == "QUALITY_ORANGE" else 4
+                if not is_official_id("genshin", str(cid).split("-")[0]):
+                    continue
+                rarity = 5 if str(cinfo.get("QualityType")).startswith("QUALITY_ORANGE") else 4
                 elem = elem_map.get(cinfo.get("Element"), cinfo.get("Element", ""))
                 weap = weap_map.get(cinfo.get("WeaponType"), cinfo.get("WeaponType", ""))
                 if weap:
@@ -1156,7 +1272,8 @@ class StaticDataManager:
                     p_weap = pc.get("weapon")
                     p_elem = pc.get("element")
                     p_rar = pc.get("rarity")
-                    if safe_id not in current_chars:
+                    known_keys = {_RE_NON_ALNUM.sub("", a.lower()) for v in current_chars.values() for a in v.get("aliases") or []}
+                    if safe_id not in current_chars and _RE_NON_ALNUM.sub("", safe_id) not in known_keys:
                         char_entry = {
                             "id": safe_id,
                             "name": p_name,
@@ -1176,7 +1293,7 @@ class StaticDataManager:
                             "url": pc.get("url", ""),
                         }
                         current_chars[safe_id] = self._enrich_character_profile("genshin", char_entry)
-                    else:
+                    elif safe_id in current_chars:
                         existing_c = current_chars[safe_id]
                         if p_weap and (not existing_c.get("weapon") or safe_id not in enka_weapon_ids):
                             existing_c["weapon"] = p_weap
@@ -1191,6 +1308,7 @@ class StaticDataManager:
             pass
 
         # Reconcilia IDs oficiais via genshin.py CHARACTER_NAMES e roster local (corrige IDs sintéticos/novos personagens)
+        facts: Dict[str, Dict[str, Any]] = {}
         try:
             name_to_official_id = {}
             try:
@@ -1203,6 +1321,11 @@ class StaticDataManager:
                     if not cid_s.isdigit():
                         continue
                     n_en = str(getattr(db_ch, "name", "") or "").strip()
+                    if getattr(db_ch, "element", ""):
+                        facts[cid_s] = {
+                            "element": normalize_element("genshin", db_ch.element),
+                            "rarity": int(getattr(db_ch, "rarity", 0) or 0) % 100 or None,
+                        }
                     if n_en:
                         name_to_official_id[n_en.lower()] = cid_s
                         name_to_official_id[re.sub(r"[^a-z0-9]", "", n_en.lower())] = cid_s
@@ -1241,6 +1364,7 @@ class StaticDataManager:
         except Exception:
             pass
 
+        current_chars = self._finalize_characters("genshin", current_chars, facts)
         payload = {"characters": current_chars, "domains": current_domains}
         self._cache["genshin"] = payload
 
@@ -1304,6 +1428,7 @@ class StaticDataManager:
         except Exception:
             pass
 
+        facts: Dict[str, Dict[str, Any]] = {}
         # Reconcilia hoyolab_id oficiais de ZZZ via EnkaNetwork (avatars.json + locs.json) e roster local
         try:
             enka_av_endpoints = [
@@ -1316,52 +1441,40 @@ class StaticDataManager:
             ]
             zzz_av, _ = fetch_json_with_retry(enka_av_endpoints)
             zzz_loc, _ = fetch_json_with_retry(enka_loc_endpoints)
-            zzz_id_by_norm = {}
+            names_by_id: Dict[str, List[str]] = {}
             if isinstance(zzz_av, dict) and isinstance(zzz_loc, dict):
-                en_loc = zzz_loc.get("en", {})
-                if isinstance(en_loc, dict):
-                    for aid, ainfo in zzz_av.items():
-                        aid_s = str(aid).strip()
-                        if not aid_s.isdigit() or not isinstance(ainfo, dict):
-                            continue
-                        loc_name = en_loc.get(ainfo.get("Name", ""), "")
-                        if loc_name:
-                            norm_loc = re.sub(r"[^a-z0-9]", "", loc_name.lower())
-                            zzz_id_by_norm[norm_loc] = aid_s
-                            if " " in loc_name:
-                                zzz_id_by_norm.setdefault(re.sub(r"[^a-z0-9]", "", loc_name.split()[0].lower()), aid_s)
-                    if zzz_id_by_norm and not source_used:
-                        source_used = "EnkaNetwork ZZZ Avatars"
+                for aid, ainfo in zzz_av.items():
+                    aid_s = str(aid).strip()
+                    if not aid_s.isdigit() or not isinstance(ainfo, dict):
+                        continue
+                    names_by_id[aid_s] = [
+                        str((zzz_loc.get(lang) or {}).get(ainfo.get("Name", ""), "")) for lang in ("en", "pt")
+                    ]
+                    facts[aid_s] = {
+                        # O último elemento é o base; o primeiro pode ser a variante exclusiva (Frost, Auric Ink)
+                        "element": normalize_element("zzz", (ainfo.get("ElementTypes") or [""])[-1]),
+                        "rarity": 5 if ainfo.get("Rarity") == 4 else 4,
+                        "specialty": ainfo.get("ProfessionType"),
+                    }
+                if names_by_id and not source_used:
+                    source_used = "EnkaNetwork ZZZ Avatars"
 
             try:
                 import database
 
                 for rc in database.get_roster_data("zzz") or []:
                     r_id = str(rc.get("id") or rc.get("character_id") or "").strip()
-                    r_name = str(rc.get("name") or "").strip()
-                    if r_id.isdigit() and r_name:
-                        zzz_id_by_norm[re.sub(r"[^a-z0-9]", "", r_name.lower())] = r_id
+                    if r_id.isdigit() and rc.get("name"):
+                        names_by_id.setdefault(r_id, []).append(str(rc["name"]))
             except Exception:
                 pass
 
-            for c_key, c_val in current_chars.items():
-                if not isinstance(c_val, dict):
-                    continue
-                k_norm = re.sub(r"[^a-z0-9]", "", str(c_key).lower())
-                n_norm = re.sub(r"[^a-z0-9]", "", str(c_val.get("name") or "").lower())
-                first_tok = re.sub(r"[^a-z0-9]", "", str(c_val.get("name") or "").split(" ")[0].lower())
-                last_tok = re.sub(r"[^a-z0-9]", "", str(c_val.get("name") or "").split(" ")[-1].lower())
-                matched_id = (
-                    zzz_id_by_norm.get(k_norm)
-                    or zzz_id_by_norm.get(n_norm)
-                    or (zzz_id_by_norm.get(last_tok) if len(last_tok) >= 4 else None)
-                    or (zzz_id_by_norm.get(first_tok) if len(first_tok) >= 4 else None)
-                )
-                if matched_id:
-                    c_val["hoyolab_id"] = matched_id
+            if names_by_id:
+                assign_ids_by_name(current_chars, names_by_id)
         except Exception:
             pass
 
+        current_chars = self._finalize_characters("zzz", current_chars, facts)
         payload = {"characters": current_chars}
         self._cache["zzz"] = payload
 
@@ -1440,6 +1553,15 @@ class StaticDataManager:
                     return g_aliases_norm[sl]
                 return sl
 
+            known_slugs = set(g_aliases.values())
+
+            def _form_slug(slug: str, path: str) -> str:
+                """'march_7th' + Hunt -> 'march_7th_•_the_hunt' quando essa forma existe como guia próprio."""
+                for candidate in (f"{slug}_•_{path.lower()}", f"{slug}_•_the_{path.lower()}"):
+                    if path and candidate in known_slugs:
+                        return candidate
+                return slug
+
             # 1. Manifestos estáticos (StarRailRes / Enka / Prydwen)
             m_chars = self._cache.get(g, {}).get("characters", {})
             for mk, mv in m_chars.items():
@@ -1448,9 +1570,17 @@ class StaticDataManager:
                 hid = str(mv.get("hoyolab_id") or mv.get("enka_id") or "").strip()
                 if not hid.isdigit() or hid == "9999" or (g == "genshin" and int(hid) >= 10000900):
                     continue
-                slug = _canonical_slug(str(mk or mv.get("name") or ""), str(mv.get("element") or ""))
+                # Chave com Caminho ('7_de_março_•_hunt'): o apelido é do personagem, a forma entra em seguida
+                slug = _canonical_slug(str(mk).split("_•_")[0], str(mv.get("element") or ""))
+                slug = _form_slug(slug, str(mv.get("path") or ""))
+                owner = next((i for i, s in rebuilt.items() if s == slug and i != hid), None)
+                if owner and mk != slug:
+                    # Apelido genérico já pertence a outro ID (Billy x Billy Estelar): fica a chave própria
+                    logger.warning("[MAPA] %s: %s e %s disputam '%s'; usando '%s'.", g, owner, hid, slug, mk)
+                    slug = str(mk)
                 if slug:
-                    rebuilt[hid] = slug
+                    for own_id in (hid, *(mv.get("alt_ids") or [])):
+                        rebuilt[own_id] = slug
 
             # 2. Para Genshin, sobrepõe nomes oficiais em inglês do genshin.py (100% canônico)
             if g == "genshin":
@@ -1512,7 +1642,7 @@ class StaticDataManager:
         hid_str = str(hoyolab_id).strip()
         chars = self._cache[g].get("characters", {})
         for _, cdata in chars.items():
-            if str(cdata.get("hoyolab_id", "")) == hid_str or str(cdata.get("enka_id", "")) == hid_str:
+            if hid_str in (str(cdata.get("hoyolab_id", "")), str(cdata.get("enka_id", "")), *(cdata.get("alt_ids") or [])):
                 return self._enrich_character_profile(g, dict(cdata))
         return None
 

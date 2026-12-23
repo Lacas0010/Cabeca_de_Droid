@@ -85,7 +85,7 @@ class TestStaticDataSuite(unittest.TestCase):
     def test_sync_upstream_with_mock_and_fallback(self):
         # Simula resposta bem-sucedida de GitHub/CDN para HSR
         mock_hsr_upstream = {
-            "9999": {"name": "Novo Personagem Teste", "rarity": 5, "element": "Fire", "path": "Destruction"}
+            "1999": {"name": "Personagem Inédito", "rarity": 5, "element": "Fire", "path": "Destruction"}
         }
         mock_resp = MagicMock()
         mock_resp.status_code = 200
@@ -107,12 +107,12 @@ class TestStaticDataSuite(unittest.TestCase):
             self.assertIn("StarRailRes", sync_res["hsr"]["source"])
 
             # Verifica se o personagem integrado pode ser consultado
-            new_char = static_data_manager.get_character_profile("hsr", "Novo Personagem Teste")
+            new_char = static_data_manager.get_character_profile("hsr", "Personagem Inédito")
             self.assertIsNotNone(new_char)
             self.assertEqual(new_char["element"], "Fire")
 
         # Limpa personagem sintético de memória e recarrega o cache real offline
-        static_data_manager._cache.get("hsr", {}).get("characters", {}).pop("novo personagem teste", None)
+        static_data_manager._cache.get("hsr", {}).get("characters", {}).pop("personagem_inédito", None)
 
         # Simula falha de rede/timeout -> Graceful fallback
         with (

@@ -184,9 +184,11 @@ def normalize_slot_name(slot_str: str, game_id: str = "") -> str:
 # ==========================================
 CHAR_ALIASES = {
     # Trailblazer / Desbravador
-    "desbravador": "trailblazer_harmony",
-    "desbravadora": "trailblazer_harmony",
-    "trailblazer": "trailblazer_harmony",
+    # Sem Caminho no nome não dá para saber a forma: a chave genérica segue o ID da conta
+    "desbravador": "trailblazer",
+    "desbravador a": "trailblazer",
+    "desbravadora": "trailblazer",
+    "trailblazer": "trailblazer",
     "desbravador harmonia": "trailblazer_harmony",
     "desbravador a harmonia": "trailblazer_harmony",
     "desbravadora harmonia": "trailblazer_harmony",
@@ -211,6 +213,8 @@ CHAR_ALIASES = {
     "trailblazer destruction": "trailblazer_destruction",
     "desbravador jubilo": "trailblazer_elation",
     "desbravador o jubilo": "trailblazer_elation",
+    "desbravador euforia": "trailblazer_elation",
+    "desbravador a euforia": "trailblazer_elation",
     "trailblazer elation": "trailblazer_elation",
     # March 7th / 7 de Março
     "7 de marco": "march_7th",
@@ -351,12 +355,12 @@ CHAR_ALIASES = {
 
 CHAR_DISPLAY_NAMES_PT = {
     # HSR
-    "trailblazer": "Desbravador (Harmonia)",
+    "trailblazer": "Desbravador(a)",
     "trailblazer_harmony": "Desbravador (Harmonia)",
     "trailblazer_remembrance": "Desbravador (Recordação)",
     "trailblazer_preservation": "Desbravador (Preservação)",
     "trailblazer_destruction": "Desbravador (Destruição)",
-    "trailblazer_elation": "Desbravador (Júbilo)",
+    "trailblazer_elation": "Desbravador (Euforia)",
     "march_7th": "7 de Março",
     "march_7th_hunt": "7 de Março (A Caça)",
     "march_7th_evernight": "7 de Março (Noite Eterna)",
@@ -944,9 +948,12 @@ def get_meta_data(game_id: str) -> dict:
                 for v in data.values()
             )
             if needs_regen and os.path.exists(f"{game_id}/guias"):
-                generate_meta_json_from_markdown(game_id)
-                with open(path, "r", encoding="utf-8") as f2:
-                    data = json.load(f2)
+                try:
+                    generate_meta_json_from_markdown(game_id)
+                    with open(path, "r", encoding="utf-8") as f2:
+                        data = json.load(f2)
+                except GuideIdConflictError as exc:
+                    logger.error("[CALC] Mantendo %s anterior: %s", path, exc)
 
             master = fetch_master_id_list(game_id)
             indexed_data = dict(data)
@@ -957,8 +964,9 @@ def get_meta_data(game_id: str) -> dict:
                     norm_key = normalize_char_name(k)
                     cid = master.get(norm_name) or master.get(norm_key) or master.get(k.lower())
                     has_mains = bool(v.get("main_stats"))
-                    if cid and (
-                        str(cid) not in indexed_data or has_mains or not indexed_data[str(cid)].get("main_stats")
+                    # Chave que já é o próprio ID, ou forma sem ID, nunca sobrescreve outro ID
+                    if cid and not str(k).isdigit() and str(cid) not in data and (
+                        str(cid) not in indexed_data or has_mains
                     ):
                         indexed_data[str(cid)] = v
                     if norm_name and (
@@ -2498,6 +2506,49 @@ def evaluate_general_stats(game_id: str, char_id: str, final_stats: Dict[str, st
 # ==========================================
 # GERADOR DE ARQUIVOS META_DATA.JSON (EXTRATOR DE IDS)
 # ==========================================
+class GuideIdConflictError(ValueError):
+    """Dois guias oficiais disputam o mesmo ID; gravar um deles daria nota errada ao outro."""
+
+
+# Caminhos como aparecem nos nomes de guia ('trailblazer_•_harmony', 'march_7th_•_the_hunt')
+HSR_PATH_SUFFIXES = frozenset(
+    {"destruction", "hunt", "erudition", "harmony", "nihility", "preservation", "abundance", "remembrance", "elation"}
+)
+
+
+def split_guide_form(stem: str) -> Tuple[str, str]:
+    """'march_7th_•_the_hunt' -> ('march_7th', 'hunt'). Sem Caminho no nome, o segundo valor é ''."""
+    base, separator, suffix = stem.lower().replace(" ", "_").partition("_•_")
+    path = suffix.removeprefix("the_")
+    return (base, path) if separator and path in HSR_PATH_SUFFIXES else (stem.lower().replace(" ", "_"), "")
+
+
+def load_form_index(game_id: str) -> Dict[Tuple[str, str], List[str]]:
+    """IDs oficiais por (personagem base, Caminho), do hoyolab_mappings.json e do Caminho no manifesto."""
+    mappings = _read_static_json("hoyolab_mappings.json").get(game_id, {})
+    manifest = _read_static_json(f"{game_id}_manifest.json").get("characters", {})
+    path_by_id = {
+        char_id: str(entry.get("path") or "").lower()
+        for entry in manifest.values()
+        if isinstance(entry, dict)
+        for char_id in (str(entry.get("hoyolab_id") or ""), *(entry.get("alt_ids") or []))
+    }
+    index: Dict[Tuple[str, str], List[str]] = {}
+    for char_id, slug in mappings.items():
+        base, _path = split_guide_form(str(slug))
+        index.setdefault((base, path_by_id.get(str(char_id), "")), []).append(str(char_id))
+    return index
+
+
+def _read_static_json(filename: str) -> dict:
+    try:
+        with open(_resolve_static_file(filename), "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("[CALC] Falha ao ler %s: %s", filename, exc)
+        return {}
+
+
 def generate_meta_json_from_markdown(game_id: str):
     """
     Varre todos os guias markdown do jogo e regenera o arquivo meta_data.json
@@ -2761,7 +2812,15 @@ def generate_meta_json_from_markdown(game_id: str):
             except (OSError, json.JSONDecodeError, TypeError, AttributeError) as exc:
                 logger.warning("[CALC] Falha ao indexar nomes canônicos de %s: %s", src_path, exc)
 
+    ids_by_slug: Dict[str, List[str]] = {}
+    for own_id, slug in _read_static_json("hoyolab_mappings.json").get(game_id, {}).items():
+        ids_by_slug.setdefault(str(slug).lower(), []).append(str(own_id))
+
     def _resolve_guide_id(raw_n: str, norm_r: str, doc_content: str) -> str:
+        # O mapeamento oficial usa o mesmo slug do arquivo do guia
+        exact = ids_by_slug.get(raw_n.lower().replace(" ", "_"), [])
+        if len(exact) == 1:
+            return exact[0]
         direct = master_ids.get(norm_r) or master_ids.get(raw_n.lower())
         if direct:
             return str(direct)
@@ -2783,10 +2842,27 @@ def generate_meta_json_from_markdown(game_id: str):
         return norm_r
 
     preliminary_ids = set()
+    file_by_id: Dict[str, str] = {}
+    conflicts: List[str] = []
 
     if os.path.exists(guias_dir):
         try:
             files = sorted(os.listdir(guias_dir))
+            # Personagens com um guia por Caminho (Desbravador, 7 de Março) são resolvidos por ID + Caminho
+            multi_form_bases = {split_guide_form(f[:-3])[0] for f in files if f.endswith(".md") and split_guide_form(f[:-3])[1]}
+            form_index = load_form_index(game_id) if multi_form_bases else {}
+
+            def _resolve_form_ids(stem: str, norm_name: str) -> Optional[List[str]]:
+                """IDs do guia de uma forma; [chave própria] se a forma não tem ID; None se não é multiforma."""
+                base, path = split_guide_form(stem)
+                if base not in multi_form_bases:
+                    return None
+                if path:
+                    return form_index.get((base, path)) or [norm_name]
+                other_paths = {p for b, p in (split_guide_form(f[:-3]) for f in files if f.endswith(".md")) if b == base and p}
+                own = [i for (b, p), ids in form_index.items() if b == base and p and p not in other_paths for i in ids]
+                return own or [norm_name]
+
             for f in files:
                 if f.endswith(".md"):
                     raw_name = f[:-3].replace("_", " ").strip()
@@ -2800,7 +2876,8 @@ def generate_meta_json_from_markdown(game_id: str):
                         with open(filepath, "r", encoding="utf-8") as file:
                             content = file.read()
                         is_prelim = "ai_preliminary" in content or "Guia Preliminar" in content
-                        char_id = str(_resolve_guide_id(raw_name, normalized_raw, content))
+                        form_ids = _resolve_form_ids(f[:-3], normalized_raw)
+                        char_id = form_ids[0] if form_ids else str(_resolve_guide_id(raw_name, normalized_raw, content))
 
                         # Guia oficial (Prydwen/atualizado) sempre tem precedência sobre guia preliminar Day-1
                         if char_id in meta_db and is_prelim and char_id not in preliminary_ids:
@@ -2814,19 +2891,27 @@ def generate_meta_json_from_markdown(game_id: str):
                         )
                         if not has_stats_payload:
                             continue
+                        if char_id in meta_db and not is_prelim and char_id not in preliminary_ids:
+                            conflicts.append(f"{char_id}: {file_by_id[char_id]} e {f}")
+                            continue
                         canonical_disp = id_to_canonical_name.get(char_id)
                         char_meta["name"] = canonical_disp if canonical_disp else display_name
-                        meta_db[char_id] = char_meta
-                        if is_prelim:
-                            preliminary_ids.add(char_id)
-                        else:
-                            preliminary_ids.discard(char_id)
+                        for own_id in form_ids or [char_id]:
+                            meta_db[own_id] = char_meta
+                            file_by_id[own_id] = f
+                            if is_prelim:
+                                preliminary_ids.add(own_id)
+                            else:
+                                preliminary_ids.discard(own_id)
                     except Exception as ex:
                         print(f"[WARN] Erro ao parsear {filepath}: {ex}")
         except Exception as e:
             print(f"[WARN] Erro ao listar diretório {guias_dir}: {e}")
 
     output_path = f"{game_id}/meta_data_{game_id}.json"
+    if conflicts:
+        logger.error("[GUIA] %s não regenerado; guias disputam o mesmo ID: %s", output_path, "; ".join(conflicts))
+        raise GuideIdConflictError(f"Guias de {game_id} disputam o mesmo ID: {'; '.join(conflicts)}")
     if meta_db:
         atomic_write_json(output_path, meta_db, indent=4)
     else:

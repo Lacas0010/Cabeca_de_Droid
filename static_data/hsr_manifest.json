@@ -32,7 +32,23 @@
       "echo_key": "dream_monster",
       "enemy_key": "memoryzone",
       "hoyolab_id": "1310",
-      "icon": "icon/character/1310.png"
+      "icon": "icon/character/1310.png",
+      "aliases": [
+        "Vaga-lume",
+        "vaga-lume"
+      ],
+      "calyx_mat": "Cálice de Rastros da Via",
+      "calyx_tier2_name": "Esboço de Rastro (2★)",
+      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
+      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
+      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "stagnant_shadow_mat": "Sombra Estagnada",
+      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
+      "echo_of_war_mat": "Eco da Guerra",
+      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
+      "schedule_type": "Daily"
     },
     "feixiao": {
       "id": "feixiao",
@@ -129,7 +145,23 @@
       "echo_key": "stellar_fissure",
       "enemy_key": "dreamjolt",
       "hoyolab_id": "1307",
-      "icon": "icon/character/1307.png"
+      "icon": "icon/character/1307.png",
+      "aliases": [
+        "Cisne Negro",
+        "cisne_negro"
+      ],
+      "calyx_mat": "Cálice de Rastros da Via",
+      "calyx_tier2_name": "Esboço de Rastro (2★)",
+      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
+      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
+      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "stagnant_shadow_mat": "Sombra Estagnada",
+      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
+      "echo_of_war_mat": "Eco da Guerra",
+      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
+      "schedule_type": "Daily"
     },
     "sparkle": {
       "id": "sparkle",
@@ -236,32 +268,6 @@
       "hoyolab_id": "1315",
       "icon": "icon/character/1315.png"
     },
-    "dr_ratio": {
-      "id": "dr_ratio",
-      "name": "Dr. Ratio",
-      "rarity": 5,
-      "element": "Imaginary",
-      "path": "Hunt",
-      "calyx_key": "hunt_arrow",
-      "stagnant_key": "suppression_rod",
-      "echo_key": "stellar_fissure",
-      "enemy_key": "artificer",
-      "hoyolab_id": "1305",
-      "icon": "icon/character/1305.png"
-    },
-    "topaz": {
-      "id": "topaz",
-      "name": "Topaz & Dinheirinho",
-      "rarity": 5,
-      "element": "Fire",
-      "path": "Hunt",
-      "calyx_key": "hunt_arrow",
-      "stagnant_key": "dead_wood",
-      "echo_key": "infinite_body",
-      "enemy_key": "silvermane",
-      "hoyolab_id": "1112",
-      "icon": "icon/character/1112.png"
-    },
     "jingliu": {
       "id": "jingliu",
       "name": "Jingliu",
@@ -282,19 +288,6 @@
       "schedule_type": "Daily",
       "hoyolab_id": "1212",
       "icon": "icon/character/1212.png"
-    },
-    "dan_heng_il": {
-      "id": "dan_heng_il",
-      "name": "Dan Heng • Embebidor Lunae",
-      "rarity": 5,
-      "element": "Imaginary",
-      "path": "Destruction",
-      "calyx_key": "destruction_nanook",
-      "stagnant_key": "suppression_rod",
-      "echo_key": "infinite_body",
-      "enemy_key": "artificer",
-      "hoyolab_id": "1213",
-      "icon": "icon/character/1213.png"
     },
     "blade": {
       "id": "blade",
@@ -349,7 +342,23 @@
       "echo_key": "end_road",
       "enemy_key": "robot",
       "hoyolab_id": "1006",
-      "icon": "icon/character/1006.png"
+      "icon": "icon/character/1006.png",
+      "aliases": [
+        "Loba Prateada",
+        "loba_prateada"
+      ],
+      "calyx_mat": "Cálice de Rastros da Via",
+      "calyx_tier2_name": "Esboço de Rastro (2★)",
+      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
+      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
+      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "stagnant_shadow_mat": "Sombra Estagnada",
+      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
+      "echo_of_war_mat": "Eco da Guerra",
+      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
+      "schedule_type": "Daily"
     },
     "seele": {
       "id": "seele",
@@ -628,8 +637,8 @@
       "id": "7_de_março",
       "name": "7 de Março",
       "rarity": 4,
-      "element": "Imaginary",
-      "path": "Hunt",
+      "element": "Ice",
+      "path": "Preservation",
       "calyx_mat": "Cálice de Rastros da Via",
       "calyx_tier2_name": "Esboço de Rastro (2★)",
       "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
@@ -642,8 +651,8 @@
       "echo_of_war_mat": "Eco da Guerra",
       "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
       "schedule_type": "Daily",
-      "hoyolab_id": "1224",
-      "icon": "icon/character/1224.png"
+      "hoyolab_id": "1001",
+      "icon": "icon/character/1001.png"
     },
     "dan_heng": {
       "id": "dan_heng",
@@ -665,27 +674,6 @@
       "schedule_type": "Daily",
       "hoyolab_id": "1002",
       "icon": "icon/character/1002.png"
-    },
-    "loba_prateada": {
-      "id": "loba_prateada",
-      "name": "Loba Prateada",
-      "rarity": 5,
-      "element": "Quantum",
-      "path": "Nihility",
-      "calyx_mat": "Cálice de Rastros da Via",
-      "calyx_tier2_name": "Esboço de Rastro (2★)",
-      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
-      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
-      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "stagnant_shadow_mat": "Sombra Estagnada",
-      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
-      "echo_of_war_mat": "Eco da Guerra",
-      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
-      "schedule_type": "Daily",
-      "hoyolab_id": "1006",
-      "icon": "icon/character/1006.png"
     },
     "arlan": {
       "id": "arlan",
@@ -958,7 +946,15 @@
       "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
       "schedule_type": "Daily",
       "hoyolab_id": "1112",
-      "icon": "icon/character/1112.png"
+      "icon": "icon/character/1112.png",
+      "aliases": [
+        "Topaz & Dinheirinho",
+        "topaz"
+      ],
+      "calyx_key": "hunt_arrow",
+      "stagnant_key": "dead_wood",
+      "echo_key": "infinite_body",
+      "enemy_key": "silvermane"
     },
     "qingque": {
       "id": "qingque",
@@ -1105,7 +1101,15 @@
       "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
       "schedule_type": "Daily",
       "hoyolab_id": "1213",
-      "icon": "icon/character/1213.png"
+      "icon": "icon/character/1213.png",
+      "aliases": [
+        "Dan Heng • Embebidor Lunae",
+        "dan_heng_il"
+      ],
+      "calyx_key": "destruction_nanook",
+      "stagnant_key": "suppression_rod",
+      "echo_key": "infinite_body",
+      "enemy_key": "artificer"
     },
     "xueyi": {
       "id": "xueyi",
@@ -1252,49 +1256,14 @@
       "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
       "schedule_type": "Daily",
       "hoyolab_id": "1305",
-      "icon": "icon/character/1305.png"
-    },
-    "cisne_negro": {
-      "id": "cisne_negro",
-      "name": "Cisne Negro",
-      "rarity": 5,
-      "element": "Wind",
-      "path": "Nihility",
-      "calyx_mat": "Cálice de Rastros da Via",
-      "calyx_tier2_name": "Esboço de Rastro (2★)",
-      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
-      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
-      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "stagnant_shadow_mat": "Sombra Estagnada",
-      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
-      "echo_of_war_mat": "Eco da Guerra",
-      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
-      "schedule_type": "Daily",
-      "hoyolab_id": "1307",
-      "icon": "icon/character/1307.png"
-    },
-    "vaga-lume": {
-      "id": "vaga-lume",
-      "name": "Vaga-lume",
-      "rarity": 5,
-      "element": "Fire",
-      "path": "Destruction",
-      "calyx_mat": "Cálice de Rastros da Via",
-      "calyx_tier2_name": "Esboço de Rastro (2★)",
-      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
-      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
-      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "stagnant_shadow_mat": "Sombra Estagnada",
-      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
-      "echo_of_war_mat": "Eco da Guerra",
-      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
-      "schedule_type": "Daily",
-      "hoyolab_id": "1310",
-      "icon": "icon/character/1310.png"
+      "icon": "icon/character/1305.png",
+      "aliases": [
+        "dr_ratio"
+      ],
+      "calyx_key": "hunt_arrow",
+      "stagnant_key": "suppression_rod",
+      "echo_key": "stellar_fissure",
+      "enemy_key": "artificer"
     },
     "misha": {
       "id": "misha",
@@ -1926,27 +1895,6 @@
       "hoyolab_id": "8010",
       "icon": "icon/character/8010.png"
     },
-    "novo_personagem_teste": {
-      "id": "novo_personagem_teste",
-      "name": "Novo Personagem Teste",
-      "rarity": 5,
-      "element": "Fire",
-      "path": "Destruction",
-      "calyx_mat": "Cálice de Rastros da Via",
-      "calyx_tier2_name": "Esboço de Rastro (2★)",
-      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
-      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
-      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "stagnant_shadow_mat": "Sombra Estagnada",
-      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
-      "echo_of_war_mat": "Eco da Guerra",
-      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
-      "schedule_type": "Daily",
-      "hoyolab_id": "9999",
-      "icon": ""
-    },
     "aeon_★_aha": {
       "id": "aeon_★_aha",
       "name": "Aeon ★ Aha",
@@ -1968,27 +1916,6 @@
       "hoyolab_id": "1511",
       "icon": "icon/character/1511.png"
     },
-    "desbravadora": {
-      "id": "desbravadora",
-      "name": "Desbravador(a)",
-      "rarity": 5,
-      "element": "Lightning",
-      "path": "Elation",
-      "calyx_mat": "Cálice de Rastros da Via",
-      "calyx_tier2_name": "Esboço de Rastro (2★)",
-      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
-      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
-      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
-      "stagnant_shadow_mat": "Sombra Estagnada",
-      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
-      "echo_of_war_mat": "Eco da Guerra",
-      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
-      "schedule_type": "Daily",
-      "hoyolab_id": "8009",
-      "icon": "https://act-webstatic.hoyoverse.com/darkmatter/hkrpg/prod_gf_cn/item_icon_ubd4re/b6775f1715693236bd6cfd5e8eacc28e.png"
-    },
     "astra_yao": {
       "id": "astra_yao",
       "name": "Astra Yao",
@@ -2009,6 +1936,150 @@
       "schedule_type": "Daily",
       "hoyolab_id": "1515",
       "icon": "https://act-webstatic.hoyoverse.com/darkmatter/hkrpg/prod_gf_cn/item_icon_u077te/cbf0f6b27c4fd919f00244512c1c74f4.png"
+    },
+    "7_de_março_•_hunt": {
+      "id": "7_de_março_•_hunt",
+      "name": "7 de Março",
+      "rarity": 4,
+      "element": "Imaginary",
+      "path": "Hunt",
+      "calyx_mat": "Cálice de Rastros da Via",
+      "calyx_tier2_name": "Esboço de Rastro (2★)",
+      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
+      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
+      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "stagnant_shadow_mat": "Sombra Estagnada",
+      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
+      "echo_of_war_mat": "Eco da Guerra",
+      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
+      "schedule_type": "Daily",
+      "hoyolab_id": "1224",
+      "icon": "icon/character/1224.png"
+    },
+    "trailblazer_•_destruction": {
+      "id": "trailblazer_•_destruction",
+      "name": "Desbravador(a)",
+      "rarity": 5,
+      "element": "Physical",
+      "path": "Destruction",
+      "calyx_mat": "Cálice de Rastros da Via",
+      "calyx_tier2_name": "Esboço de Rastro (2★)",
+      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
+      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
+      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "stagnant_shadow_mat": "Sombra Estagnada",
+      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
+      "echo_of_war_mat": "Eco da Guerra",
+      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
+      "schedule_type": "Daily",
+      "hoyolab_id": "8001",
+      "icon": "icon/character/8001.png",
+      "alt_ids": [
+        "8002"
+      ]
+    },
+    "trailblazer_•_preservation": {
+      "id": "trailblazer_•_preservation",
+      "name": "Desbravador(a)",
+      "rarity": 5,
+      "element": "Fire",
+      "path": "Preservation",
+      "calyx_mat": "Cálice de Rastros da Via",
+      "calyx_tier2_name": "Esboço de Rastro (2★)",
+      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
+      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
+      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "stagnant_shadow_mat": "Sombra Estagnada",
+      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
+      "echo_of_war_mat": "Eco da Guerra",
+      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
+      "schedule_type": "Daily",
+      "hoyolab_id": "8003",
+      "icon": "icon/character/8003.png",
+      "alt_ids": [
+        "8004"
+      ]
+    },
+    "trailblazer_•_harmony": {
+      "id": "trailblazer_•_harmony",
+      "name": "Desbravador(a)",
+      "rarity": 5,
+      "element": "Imaginary",
+      "path": "Harmony",
+      "calyx_mat": "Cálice de Rastros da Via",
+      "calyx_tier2_name": "Esboço de Rastro (2★)",
+      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
+      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
+      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "stagnant_shadow_mat": "Sombra Estagnada",
+      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
+      "echo_of_war_mat": "Eco da Guerra",
+      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
+      "schedule_type": "Daily",
+      "hoyolab_id": "8005",
+      "icon": "icon/character/8005.png",
+      "alt_ids": [
+        "8006"
+      ]
+    },
+    "trailblazer_•_remembrance": {
+      "id": "trailblazer_•_remembrance",
+      "name": "Desbravador(a)",
+      "rarity": 5,
+      "element": "Ice",
+      "path": "Remembrance",
+      "calyx_mat": "Cálice de Rastros da Via",
+      "calyx_tier2_name": "Esboço de Rastro (2★)",
+      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
+      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
+      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "stagnant_shadow_mat": "Sombra Estagnada",
+      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
+      "echo_of_war_mat": "Eco da Guerra",
+      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
+      "schedule_type": "Daily",
+      "hoyolab_id": "8007",
+      "icon": "icon/character/8007.png",
+      "alt_ids": [
+        "8008"
+      ]
+    },
+    "trailblazer_•_elation": {
+      "id": "trailblazer_•_elation",
+      "name": "Desbravador(a)",
+      "rarity": 5,
+      "element": "Lightning",
+      "path": "Elation",
+      "calyx_mat": "Cálice de Rastros da Via",
+      "calyx_tier2_name": "Esboço de Rastro (2★)",
+      "calyx_tier2_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier3_name": "Dinâmica de Rastro (3★)",
+      "calyx_tier3_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "calyx_tier4_name": "Conhecimento de Rastro (4★)",
+      "calyx_tier4_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/110.png",
+      "stagnant_shadow_mat": "Sombra Estagnada",
+      "boss_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/201.png",
+      "echo_of_war_mat": "Eco da Guerra",
+      "weekly_icon": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/item/3.png",
+      "schedule_type": "Daily",
+      "hoyolab_id": "8009",
+      "icon": "icon/character/8009.png",
+      "alt_ids": [
+        "8010"
+      ],
+      "aliases": [
+        "desbravadora"
+      ]
     }
   }
 }

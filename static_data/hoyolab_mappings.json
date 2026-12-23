@@ -1,5 +1,6 @@
 {
     "hsr": {
+        "1001": "march_7th",
         "1002": "dan_heng",
         "1003": "himeko",
         "1004": "welt",
@@ -43,7 +44,7 @@
         "1221": "yunli",
         "1222": "lingsha",
         "1223": "moze",
-        "1224": "march_7th",
+        "1224": "march_7th_•_the_hunt",
         "1225": "tingyun_•_fugue",
         "1301": "gallagher",
         "1302": "argenti",
@@ -89,8 +90,16 @@
         "1512": "robin_summeretto",
         "1513": "aventurine_veraneio",
         "1515": "astra_yao",
+        "8001": "trailblazer_•_destruction",
+        "8002": "trailblazer_•_destruction",
+        "8003": "trailblazer_•_preservation",
+        "8004": "trailblazer_•_preservation",
+        "8005": "trailblazer_•_harmony",
+        "8006": "trailblazer_•_harmony",
+        "8007": "trailblazer_•_remembrance",
+        "8008": "trailblazer_•_remembrance",
         "8009": "trailblazer_•_elation",
-        "8010": "nickname"
+        "8010": "trailblazer_•_elation"
     },
     "genshin": {
         "10000002": "kamisato_ayaka",
@@ -223,7 +232,7 @@
         "10000150": "odette"
     },
     "zzz": {
-        "1011": "anby_soldier_0",
+        "1011": "anby",
         "1021": "nekomata",
         "1031": "nicole",
         "1041": "soldier_11",
@@ -259,6 +268,7 @@
         "1351": "pulchra",
         "1361": "trigger",
         "1371": "yixuan",
+        "1381": "anby_soldier_0",
         "1391": "ju_fufu",
         "1401": "alice",
         "1411": "yuzuha",
@@ -273,7 +283,7 @@
         "1501": "aria",
         "1511": "nangong_yu",
         "1521": "cissia",
-        "1531": "billy",
+        "1531": "billy_-_starlight",
         "1541": "promeia",
         "1551": "pyrois",
         "1561": "velina",

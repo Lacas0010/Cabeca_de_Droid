@@ -47,7 +47,7 @@
     "aloy": {
       "id": "aloy",
       "name": "Aloy",
-      "rarity": 4,
+      "rarity": 5,
       "element": "Cryo",
       "weapon": "Bow",
       "talent_book": "Liberdade (Filosofias da Liberdade (4★))",
@@ -1121,7 +1121,32 @@
       "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113014.png",
       "enemy_key": "nectar",
       "hoyolab_id": "10000046",
-      "enka_id": "10000046"
+      "enka_id": "10000046",
+      "aliases": [
+        "Hutao",
+        "hutao"
+      ],
+      "side_icon": "UI_AvatarIcon_Side_Hutao",
+      "talent_tier2_name": "Ensinamentos da Disputa (2★)",
+      "talent_tier2_icon": "https://enka.network/ui/UI_ItemIcon_104347.png",
+      "talent_tier3_name": "Guia da Disputa (3★)",
+      "talent_tier3_icon": "https://enka.network/ui/UI_ItemIcon_104348.png",
+      "talent_tier4_name": "Filosofias da Disputa (4★)",
+      "talent_tier4_icon": "https://enka.network/ui/UI_ItemIcon_104349.png",
+      "boss_mat_name": "Semente de Fogo Eterno",
+      "boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113009.png",
+      "local_specialty_name": "Rosa Arco-íris",
+      "local_specialty_icon": "https://enka.network/ui/UI_ItemIcon_101231.png",
+      "weekly_boss_mat_name": "Massa Sem Luz",
+      "weekly_boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113054.png",
+      "enemy_tier1_name": "Condensado de Slime (1★)",
+      "enemy_tier1_icon": "https://enka.network/ui/UI_ItemIcon_112002.png",
+      "enemy_tier2_name": "Secreção de Slime (2★)",
+      "enemy_tier2_icon": "https://enka.network/ui/UI_ItemIcon_112003.png",
+      "enemy_tier3_name": "Concentrado de Slime (3★)",
+      "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
+      "crown_mat_name": "Coroa da Sabedoria",
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
     },
     "kaedehara_kazuha": {
       "id": "kaedehara_kazuha",
@@ -1165,30 +1190,10 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
-    "kazuha": {
-      "id": "kazuha",
-      "name": "Kaedehara Kazuha",
-      "rarity": 5,
-      "element": "Anemo",
-      "weapon": "Sword",
-      "talent_book": "Diligência (Diligence)",
-      "domain_days": [
-        1,
-        4,
-        6
-      ],
-      "boss_mat": "Núcleo de Marionete",
-      "local_specialty": "Ganoderma Marinho",
-      "weekly_boss_mat": "Escama Dourada",
-      "talent_key": "diligencia",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113023.png",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_101201.png",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113020.png",
-      "enemy_key": "treasure_hoarder",
-      "hoyolab_id": "10000047",
-      "enka_id": "10000047"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "aliases": [
+        "kazuha"
+      ]
     },
     "keqing": {
       "id": "keqing",
@@ -1782,30 +1787,12 @@
       "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113025.png",
       "enemy_key": "mask",
       "hoyolab_id": "10000064",
-      "enka_id": "10000064"
-    },
-    "yunjin": {
-      "id": "yunjin",
-      "name": "Yunjin",
-      "rarity": 4,
-      "element": "Geo",
-      "weapon": "Polearm",
-      "talent_book": "Diligência (Filosofias da Diligência (4★))",
-      "talent_key": "diligencia",
-      "domain_days": [
-        1,
-        4,
-        6
-      ],
-      "boss_mat": "Material de Chefe",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113001.png",
-      "local_specialty": "Especialidade Local",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_100021.png",
-      "weekly_boss_mat": "Material de Chefe Semanal",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113021.png",
-      "enemy_key": "slime",
-      "hoyolab_id": "10000064",
       "enka_id": "10000064",
+      "aliases": [
+        "Yunjin",
+        "yunjin"
+      ],
+      "talent_book": "Diligência (Filosofias da Diligência (4★))",
       "side_icon": "UI_AvatarIcon_Side_Yunjin",
       "talent_tier2_name": "Ensinamentos da Diligência (2★)",
       "talent_tier2_icon": "https://enka.network/ui/UI_ItemIcon_104313.png",
@@ -1914,30 +1901,10 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
-    "itto": {
-      "id": "arataki_itto",
-      "name": "Arataki Itto",
-      "rarity": 5,
-      "element": "Geo",
-      "weapon": "Claymore",
-      "talent_book": "Elegância (Elegance)",
-      "talent_key": "elegancia",
-      "domain_days": [
-        1,
-        4,
-        6
-      ],
-      "boss_mat": "Chifre do Rei Lobo",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113029.png",
-      "local_specialty": "Escaravelho Onikabuto",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_101202.png",
-      "weekly_boss_mat": "Cinzas do Coração",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113024.png",
-      "enemy_key": "slime",
-      "hoyolab_id": "10000057",
-      "enka_id": "10000057"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "aliases": [
+        "itto"
+      ]
     },
     "kamisato_ayaka": {
       "id": "kamisato_ayaka",
@@ -1981,29 +1948,10 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
-    "ayaka": {
-      "id": "ayaka",
-      "name": "Kamisato Ayaka",
-      "rarity": 5,
-      "element": "Cryo",
-      "weapon": "Sword",
-      "talent_key": "elegancia",
-      "domain_days": [
-        1,
-        4,
-        6
-      ],
-      "boss_mat": "Núcleo de Marionete",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113023.png",
-      "local_specialty": "Flor Sakura",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_101202.png",
-      "weekly_boss_mat": "Ramo de Jade de Sangue",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113019.png",
-      "enemy_key": "handguard",
-      "hoyolab_id": "10000002",
-      "enka_id": "10000002"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "aliases": [
+        "ayaka"
+      ]
     },
     "kamisato_ayato": {
       "id": "kamisato_ayato",
@@ -2047,29 +1995,10 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
-    "ayato": {
-      "id": "ayato",
-      "name": "Kamisato Ayato",
-      "rarity": 5,
-      "element": "Hydro",
-      "weapon": "Sword",
-      "talent_key": "elegancia",
-      "domain_days": [
-        1,
-        4,
-        6
-      ],
-      "boss_mat": "Orvalho da Repudiação",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113027.png",
-      "local_specialty": "Flor Sakura",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_101202.png",
-      "weekly_boss_mat": "Lágrimas da Deusa Calamidosa",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113032.png",
-      "enemy_key": "handguard",
-      "hoyolab_id": "10000066",
-      "enka_id": "10000066"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "aliases": [
+        "ayato"
+      ]
     },
     "chiori": {
       "id": "chiori",
@@ -2245,29 +2174,10 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
-    "sara": {
-      "id": "sara",
-      "name": "Kujou Sara",
-      "rarity": 4,
-      "element": "Electro",
-      "weapon": "Bow",
-      "talent_key": "elegancia",
-      "domain_days": [
-        1,
-        4,
-        6
-      ],
-      "boss_mat": "Pérola da Tempestade",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113028.png",
-      "local_specialty": "Dendrobium",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_101203.png",
-      "weekly_boss_mat": "Coração das Cinzas",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113025.png",
-      "enemy_key": "mask",
-      "hoyolab_id": "10000056",
-      "enka_id": "10000056"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "aliases": [
+        "sara"
+      ]
     },
     "kuki_shinobu": {
       "id": "kuki_shinobu",
@@ -2311,29 +2221,10 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
-    "shinobu": {
-      "id": "shinobu",
-      "name": "Kuki Shinobu",
-      "rarity": 4,
-      "element": "Electro",
-      "weapon": "Sword",
-      "talent_key": "elegancia",
-      "domain_days": [
-        1,
-        4,
-        6
-      ],
-      "boss_mat": "Engrenagem Rúnica",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113034.png",
-      "local_specialty": "Erva Naku",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_101204.png",
-      "weekly_boss_mat": "Lágrimas da Deusa Calamidosa",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113032.png",
-      "enemy_key": "specter",
-      "hoyolab_id": "10000065",
-      "enka_id": "10000065"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "aliases": [
+        "shinobu"
+      ]
     },
     "raiden_shogun": {
       "id": "raiden_shogun",
@@ -2356,7 +2247,32 @@
       "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113026.png",
       "enemy_key": "handguard",
       "hoyolab_id": "10000052",
-      "enka_id": "10000052"
+      "enka_id": "10000052",
+      "aliases": [
+        "Shogun Raiden",
+        "shogun_raiden"
+      ],
+      "side_icon": "UI_AvatarIcon_Side_Shougun",
+      "talent_tier2_name": "Ensinamentos da Luz Celeste (2★)",
+      "talent_tier2_icon": "https://enka.network/ui/UI_ItemIcon_104326.png",
+      "talent_tier3_name": "Guia da Luz Celeste (3★)",
+      "talent_tier3_icon": "https://enka.network/ui/UI_ItemIcon_104327.png",
+      "talent_tier4_name": "Filosofias da Luz Celeste (4★)",
+      "talent_tier4_icon": "https://enka.network/ui/UI_ItemIcon_104328.png",
+      "boss_mat_name": "Pérola da Tempestade",
+      "boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113028.png",
+      "local_specialty_name": "Fruto Amakumo",
+      "local_specialty_icon": "https://enka.network/ui/UI_ItemIcon_101207.png",
+      "weekly_boss_mat_name": "Massa Sem Luz",
+      "weekly_boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113054.png",
+      "enemy_tier1_name": "Condensado de Slime (1★)",
+      "enemy_tier1_icon": "https://enka.network/ui/UI_ItemIcon_112002.png",
+      "enemy_tier2_name": "Secreção de Slime (2★)",
+      "enemy_tier2_icon": "https://enka.network/ui/UI_ItemIcon_112003.png",
+      "enemy_tier3_name": "Concentrado de Slime (3★)",
+      "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
+      "crown_mat_name": "Coroa da Sabedoria",
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
     },
     "sangonomiya_kokomi": {
       "id": "sangonomiya_kokomi",
@@ -2400,29 +2316,10 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
-    "kokomi": {
-      "id": "kokomi",
-      "name": "Sangonomiya Kokomi",
-      "rarity": 5,
-      "element": "Hydro",
-      "weapon": "Catalyst",
-      "talent_key": "transitoriedade",
-      "domain_days": [
-        0,
-        3,
-        6
-      ],
-      "boss_mat": "Orvalho da Repudiação",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113027.png",
-      "local_specialty": "Pérola de Sango",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_101208.png",
-      "weekly_boss_mat": "Borboleta das Chamas Infernais",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113024.png",
-      "enemy_key": "specter",
-      "hoyolab_id": "10000054",
-      "enka_id": "10000054"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "aliases": [
+        "kokomi"
+      ]
     },
     "sayu": {
       "id": "sayu",
@@ -2510,29 +2407,10 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
-    "heizou": {
-      "id": "heizou",
-      "name": "Shikanoin Heizou",
-      "rarity": 4,
-      "element": "Anemo",
-      "weapon": "Catalyst",
-      "talent_key": "transitoriedade",
-      "domain_days": [
-        0,
-        3,
-        6
-      ],
-      "boss_mat": "Presa Rúnica",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113036.png",
-      "local_specialty": "Onikabuto",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_101206.png",
-      "weekly_boss_mat": "Signo de Mudra",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113033.png",
-      "enemy_key": "treasure_hoarder",
-      "hoyolab_id": "10000059",
-      "enka_id": "10000059"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "aliases": [
+        "heizou"
+      ]
     },
     "thoma": {
       "id": "thoma",
@@ -3258,30 +3136,12 @@
       "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113041.png",
       "enemy_key": "handguard",
       "hoyolab_id": "10000075",
-      "enka_id": "10000075"
-    },
-    "andarilho": {
-      "id": "andarilho",
-      "name": "Andarilho",
-      "rarity": 5,
-      "element": "Anemo",
-      "weapon": "Catalyst",
-      "talent_book": "Práxis (Filosofias da Práxis (4★))",
-      "talent_key": "praxis",
-      "domain_days": [
-        2,
-        5,
-        6
-      ],
-      "boss_mat": "Material de Chefe",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113001.png",
-      "local_specialty": "Especialidade Local",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_100021.png",
-      "weekly_boss_mat": "Material de Chefe Semanal",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113021.png",
-      "enemy_key": "slime",
-      "hoyolab_id": "10000075",
       "enka_id": "10000075",
+      "aliases": [
+        "Andarilho",
+        "andarilho"
+      ],
+      "talent_book": "Práxis (Filosofias da Práxis (4★))",
       "side_icon": "UI_AvatarIcon_Side_Wanderer",
       "talent_tier2_name": "Ensinamentos da Práxis (2★)",
       "talent_tier2_icon": "https://enka.network/ui/UI_ItemIcon_104335.png",
@@ -4320,7 +4180,7 @@
       "id": "viajante",
       "name": "Viajante",
       "rarity": 5,
-      "element": "Dendro",
+      "element": "None",
       "weapon": "Sword",
       "talent_book": "Poemas (Filosofias de Poemas (4★))",
       "talent_key": "",
@@ -4349,94 +4209,6 @@
       "boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113040.png",
       "local_specialty_name": "Lótus Kalpalata",
       "local_specialty_icon": "https://enka.network/ui/UI_ItemIcon_101217.png",
-      "weekly_boss_mat_name": "Massa Sem Luz",
-      "weekly_boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113054.png",
-      "enemy_tier1_name": "Condensado de Slime (1★)",
-      "enemy_tier1_icon": "https://enka.network/ui/UI_ItemIcon_112002.png",
-      "enemy_tier2_name": "Secreção de Slime (2★)",
-      "enemy_tier2_icon": "https://enka.network/ui/UI_ItemIcon_112003.png",
-      "enemy_tier3_name": "Concentrado de Slime (3★)",
-      "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
-      "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
-    "hutao": {
-      "id": "hutao",
-      "name": "Hutao",
-      "rarity": 5,
-      "element": "Pyro",
-      "weapon": "Polearm",
-      "talent_book": "Disputa (Filosofias da Disputa (4★))",
-      "talent_key": "",
-      "domain_days": [
-        0,
-        3,
-        6
-      ],
-      "boss_mat": "Material de Chefe",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113001.png",
-      "local_specialty": "Especialidade Local",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_100021.png",
-      "weekly_boss_mat": "Material de Chefe Semanal",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113021.png",
-      "enemy_key": "slime",
-      "hoyolab_id": "10000046",
-      "enka_id": "10000046",
-      "side_icon": "UI_AvatarIcon_Side_Hutao",
-      "talent_tier2_name": "Ensinamentos da Disputa (2★)",
-      "talent_tier2_icon": "https://enka.network/ui/UI_ItemIcon_104347.png",
-      "talent_tier3_name": "Guia da Disputa (3★)",
-      "talent_tier3_icon": "https://enka.network/ui/UI_ItemIcon_104348.png",
-      "talent_tier4_name": "Filosofias da Disputa (4★)",
-      "talent_tier4_icon": "https://enka.network/ui/UI_ItemIcon_104349.png",
-      "boss_mat_name": "Semente de Fogo Eterno",
-      "boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113009.png",
-      "local_specialty_name": "Rosa Arco-íris",
-      "local_specialty_icon": "https://enka.network/ui/UI_ItemIcon_101231.png",
-      "weekly_boss_mat_name": "Massa Sem Luz",
-      "weekly_boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113054.png",
-      "enemy_tier1_name": "Condensado de Slime (1★)",
-      "enemy_tier1_icon": "https://enka.network/ui/UI_ItemIcon_112002.png",
-      "enemy_tier2_name": "Secreção de Slime (2★)",
-      "enemy_tier2_icon": "https://enka.network/ui/UI_ItemIcon_112003.png",
-      "enemy_tier3_name": "Concentrado de Slime (3★)",
-      "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
-      "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
-    "shogun_raiden": {
-      "id": "shogun_raiden",
-      "name": "Shogun Raiden",
-      "rarity": 5,
-      "element": "Electro",
-      "weapon": "Polearm",
-      "talent_book": "Luz Celeste (Filosofias da Luz Celeste (4★))",
-      "talent_key": "",
-      "domain_days": [
-        2,
-        5,
-        6
-      ],
-      "boss_mat": "Material de Chefe",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113001.png",
-      "local_specialty": "Especialidade Local",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_100021.png",
-      "weekly_boss_mat": "Material de Chefe Semanal",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113021.png",
-      "enemy_key": "slime",
-      "hoyolab_id": "10000052",
-      "enka_id": "10000052",
-      "side_icon": "UI_AvatarIcon_Side_Shougun",
-      "talent_tier2_name": "Ensinamentos da Luz Celeste (2★)",
-      "talent_tier2_icon": "https://enka.network/ui/UI_ItemIcon_104326.png",
-      "talent_tier3_name": "Guia da Luz Celeste (3★)",
-      "talent_tier3_icon": "https://enka.network/ui/UI_ItemIcon_104327.png",
-      "talent_tier4_name": "Filosofias da Luz Celeste (4★)",
-      "talent_tier4_icon": "https://enka.network/ui/UI_ItemIcon_104328.png",
-      "boss_mat_name": "Pérola da Tempestade",
-      "boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113028.png",
-      "local_specialty_name": "Fruto Amakumo",
-      "local_specialty_icon": "https://enka.network/ui/UI_ItemIcon_101207.png",
       "weekly_boss_mat_name": "Massa Sem Luz",
       "weekly_boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113054.png",
       "enemy_tier1_name": "Condensado de Slime (1★)",
@@ -5020,99 +4792,11 @@
       "crown_mat_name": "Coroa da Sabedoria",
       "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
     },
-    "mavuika_(teste)": {
-      "id": "mavuika_(teste)",
-      "name": "Mavuika (Teste)",
-      "rarity": 5,
-      "element": "Pyro",
-      "weapon": "Claymore",
-      "talent_book": "Disputa (Filosofias da Disputa (4★))",
-      "talent_key": "",
-      "domain_days": [
-        0,
-        3,
-        6
-      ],
-      "boss_mat": "Material de Chefe",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113001.png",
-      "local_specialty": "Especialidade Local",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_100021.png",
-      "weekly_boss_mat": "Material de Chefe Semanal",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113021.png",
-      "enemy_key": "slime",
-      "hoyolab_id": "10000901",
-      "enka_id": "10000901",
-      "side_icon": "UI_AvatarIcon_Side_Mavuika",
-      "talent_tier2_name": "Ensinamentos da Disputa (2★)",
-      "talent_tier2_icon": "https://enka.network/ui/UI_ItemIcon_104347.png",
-      "talent_tier3_name": "Guia da Disputa (3★)",
-      "talent_tier3_icon": "https://enka.network/ui/UI_ItemIcon_104348.png",
-      "talent_tier4_name": "Filosofias da Disputa (4★)",
-      "talent_tier4_icon": "https://enka.network/ui/UI_ItemIcon_104349.png",
-      "boss_mat_name": "Semente de Fogo Eterno",
-      "boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113009.png",
-      "local_specialty_name": "Rosa Arco-íris",
-      "local_specialty_icon": "https://enka.network/ui/UI_ItemIcon_101231.png",
-      "weekly_boss_mat_name": "Massa Sem Luz",
-      "weekly_boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113054.png",
-      "enemy_tier1_name": "Condensado de Slime (1★)",
-      "enemy_tier1_icon": "https://enka.network/ui/UI_ItemIcon_112002.png",
-      "enemy_tier2_name": "Secreção de Slime (2★)",
-      "enemy_tier2_icon": "https://enka.network/ui/UI_ItemIcon_112003.png",
-      "enemy_tier3_name": "Concentrado de Slime (3★)",
-      "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
-      "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
-    "hutao_(teste)": {
-      "id": "hutao_(teste)",
-      "name": "Hutao (Teste)",
-      "rarity": 5,
-      "element": "Pyro",
-      "weapon": "Polearm",
-      "talent_book": "Disputa (Filosofias da Disputa (4★))",
-      "talent_key": "",
-      "domain_days": [
-        0,
-        3,
-        6
-      ],
-      "boss_mat": "Material de Chefe",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113001.png",
-      "local_specialty": "Especialidade Local",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_100021.png",
-      "weekly_boss_mat": "Material de Chefe Semanal",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113021.png",
-      "enemy_key": "slime",
-      "hoyolab_id": "10000902",
-      "enka_id": "10000902",
-      "side_icon": "UI_AvatarIcon_Side_Hutao",
-      "talent_tier2_name": "Ensinamentos da Disputa (2★)",
-      "talent_tier2_icon": "https://enka.network/ui/UI_ItemIcon_104347.png",
-      "talent_tier3_name": "Guia da Disputa (3★)",
-      "talent_tier3_icon": "https://enka.network/ui/UI_ItemIcon_104348.png",
-      "talent_tier4_name": "Filosofias da Disputa (4★)",
-      "talent_tier4_icon": "https://enka.network/ui/UI_ItemIcon_104349.png",
-      "boss_mat_name": "Semente de Fogo Eterno",
-      "boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113009.png",
-      "local_specialty_name": "Rosa Arco-íris",
-      "local_specialty_icon": "https://enka.network/ui/UI_ItemIcon_101231.png",
-      "weekly_boss_mat_name": "Massa Sem Luz",
-      "weekly_boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113054.png",
-      "enemy_tier1_name": "Condensado de Slime (1★)",
-      "enemy_tier1_icon": "https://enka.network/ui/UI_ItemIcon_112002.png",
-      "enemy_tier2_name": "Secreção de Slime (2★)",
-      "enemy_tier2_icon": "https://enka.network/ui/UI_ItemIcon_112003.png",
-      "enemy_tier3_name": "Concentrado de Slime (3★)",
-      "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
-      "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
     "columbina": {
       "id": "columbina",
       "name": "Columbina",
       "rarity": 5,
-      "element": "Pyro",
+      "element": "Hydro",
       "weapon": "Catalyst",
       "talent_book": "Disputa (Filosofias da Disputa (4★))",
       "talent_key": "",
@@ -5141,50 +4825,6 @@
       "boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113009.png",
       "local_specialty_name": "Rosa Arco-íris",
       "local_specialty_icon": "https://enka.network/ui/UI_ItemIcon_101231.png",
-      "weekly_boss_mat_name": "Massa Sem Luz",
-      "weekly_boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113054.png",
-      "enemy_tier1_name": "Condensado de Slime (1★)",
-      "enemy_tier1_icon": "https://enka.network/ui/UI_ItemIcon_112002.png",
-      "enemy_tier2_name": "Secreção de Slime (2★)",
-      "enemy_tier2_icon": "https://enka.network/ui/UI_ItemIcon_112003.png",
-      "enemy_tier3_name": "Concentrado de Slime (3★)",
-      "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
-      "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
-    },
-    "arconte_pyro_(teste)": {
-      "id": "arconte_pyro_(teste)",
-      "name": "Arconte Pyro (Teste)",
-      "rarity": 4,
-      "element": "Cryo",
-      "weapon": "Claymore",
-      "talent_book": "Resistência (Filosofias da Resistência (4★))",
-      "talent_key": "",
-      "domain_days": [
-        1,
-        4,
-        6
-      ],
-      "boss_mat": "Material de Chefe",
-      "boss_icon": "https://enka.network/ui/UI_ItemIcon_113001.png",
-      "local_specialty": "Especialidade Local",
-      "specialty_icon": "https://enka.network/ui/UI_ItemIcon_100021.png",
-      "weekly_boss_mat": "Material de Chefe Semanal",
-      "weekly_icon": "https://enka.network/ui/UI_ItemIcon_113021.png",
-      "enemy_key": "slime",
-      "hoyolab_id": "11000046",
-      "enka_id": "11000046",
-      "side_icon": "UI_AvatarIcon_Side_Qin",
-      "talent_tier2_name": "Ensinamentos da Resistência (2★)",
-      "talent_tier2_icon": "https://enka.network/ui/UI_ItemIcon_104304.png",
-      "talent_tier3_name": "Guia da Resistência (3★)",
-      "talent_tier3_icon": "https://enka.network/ui/UI_ItemIcon_104305.png",
-      "talent_tier4_name": "Filosofias da Resistência (4★)",
-      "talent_tier4_icon": "https://enka.network/ui/UI_ItemIcon_104306.png",
-      "boss_mat_name": "Núcleo de Gelo",
-      "boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113005.png",
-      "local_specialty_name": "Flor Qingxin",
-      "local_specialty_icon": "https://enka.network/ui/UI_ItemIcon_100030.png",
       "weekly_boss_mat_name": "Massa Sem Luz",
       "weekly_boss_mat_icon": "https://enka.network/ui/UI_ItemIcon_113054.png",
       "enemy_tier1_name": "Condensado de Slime (1★)",
@@ -5720,7 +5360,8 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "form_of": "traveler"
     },
     "traveler_cryo": {
       "id": "traveler_cryo",
@@ -5762,7 +5403,8 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "form_of": "traveler"
     },
     "traveler_dendro": {
       "id": "traveler_dendro",
@@ -5804,7 +5446,8 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "form_of": "traveler"
     },
     "traveler_electro": {
       "id": "traveler_electro",
@@ -5846,7 +5489,8 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "form_of": "traveler"
     },
     "traveler_geo": {
       "id": "traveler_geo",
@@ -5888,7 +5532,8 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "form_of": "traveler"
     },
     "traveler_hydro": {
       "id": "traveler_hydro",
@@ -5930,7 +5575,8 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "form_of": "traveler"
     },
     "traveler_pyro": {
       "id": "traveler_pyro",
@@ -5972,7 +5618,8 @@
       "enemy_tier3_name": "Concentrado de Slime (3★)",
       "enemy_tier3_icon": "https://enka.network/ui/UI_ItemIcon_112004.png",
       "crown_mat_name": "Coroa da Sabedoria",
-      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png"
+      "crown_icon": "https://enka.network/ui/UI_ItemIcon_104319.png",
+      "form_of": "traveler"
     },
     "valeriy": {
       "id": "valeriy",

@@ -24,17 +24,6 @@
       "url": "https://www.prydwen.gg/zenless/characters/harumasa",
       "hoyolab_id": "1201"
     },
-    "astra": {
-      "id": "astra",
-      "name": "Astra Yao",
-      "rarity": 5,
-      "element": "Ether",
-      "specialty": "Support",
-      "expert_key": "new_eridu",
-      "weekly_key": "puppet_core",
-      "enemy_key": "ethereal",
-      "hoyolab_id": "1311"
-    },
     "ellen": {
       "id": "ellen",
       "name": "Ellen Joe",
@@ -322,7 +311,7 @@
       "weekly_boss_mat": "Material de Notorious Hunt",
       "schedule_type": "Daily",
       "url": "https://www.prydwen.gg/zenless/characters/anby-demara-soldier-0",
-      "hoyolab_id": "1011"
+      "hoyolab_id": "1381"
     },
     "anton": {
       "id": "anton",
@@ -361,7 +350,13 @@
       "weekly_boss_mat": "Material de Notorious Hunt",
       "schedule_type": "Daily",
       "url": "https://www.prydwen.gg/zenless/characters/astra-yao",
-      "hoyolab_id": "1311"
+      "hoyolab_id": "1311",
+      "aliases": [
+        "astra"
+      ],
+      "expert_key": "new_eridu",
+      "weekly_key": "puppet_core",
+      "enemy_key": "ethereal"
     },
     "banyue": {
       "id": "banyue",
@@ -467,19 +462,6 @@
       "url": "https://www.prydwen.gg/zenless/characters/hugo",
       "hoyolab_id": "1291"
     },
-    "jane_doe": {
-      "id": "jane_doe",
-      "name": "Jane Doe",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Anomaly",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/jane-doe",
-      "hoyolab_id": "1261"
-    },
     "ju_fufu": {
       "id": "ju_fufu",
       "name": "Ju Fufu",
@@ -571,18 +553,6 @@
       "url": "https://www.prydwen.gg/zenless/characters/pan-yinhu",
       "hoyolab_id": "1421"
     },
-    "phoenix3.x": {
-      "id": "phoenix3.x",
-      "name": "Phoenix3.x",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/phoenix"
-    },
     "promeia": {
       "id": "promeia",
       "name": "Promeia",
@@ -635,18 +605,6 @@
       "url": "https://www.prydwen.gg/zenless/characters/remielle",
       "hoyolab_id": "1581"
     },
-    "roxynew": {
-      "id": "roxynew",
-      "name": "RoxyNew",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/roxy"
-    },
     "seed": {
       "id": "seed",
       "name": "Seed",
@@ -659,18 +617,6 @@
       "schedule_type": "Daily",
       "url": "https://www.prydwen.gg/zenless/characters/seed",
       "hoyolab_id": "1461"
-    },
-    "severian3.x": {
-      "id": "severian3.x",
-      "name": "Severian3.x",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/severian"
     },
     "sigrid": {
       "id": "sigrid",
@@ -685,18 +631,6 @@
       "url": "https://www.prydwen.gg/zenless/characters/sigrid",
       "hoyolab_id": "1591"
     },
-    "sunbringer3.x": {
-      "id": "sunbringer3.x",
-      "name": "Sunbringer3.x",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/sunbringer"
-    },
     "sunna": {
       "id": "sunna",
       "name": "Sunna",
@@ -709,18 +643,6 @@
       "schedule_type": "Daily",
       "url": "https://www.prydwen.gg/zenless/characters/sunna",
       "hoyolab_id": "1491"
-    },
-    "the_storyteller3.x": {
-      "id": "the_storyteller3.x",
-      "name": "The Storyteller3.x",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/the-storyteller"
     },
     "trigger": {
       "id": "trigger",
@@ -826,54 +748,6 @@
       "url": "https://www.prydwen.gg/zenless/characters/zhao",
       "hoyolab_id": "1341"
     },
-    "kafkahsr": {
-      "id": "kafkahsr",
-      "name": "KafkaHSR",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/kafka"
-    },
-    "phoenix3.3": {
-      "id": "phoenix3.3",
-      "name": "Phoenix3.3",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/phoenix"
-    },
-    "robinhsr": {
-      "id": "robinhsr",
-      "name": "RobinHSR",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/robin"
-    },
-    "severian3.3": {
-      "id": "severian3.3",
-      "name": "Severian3.3",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/severian"
-    },
     "phoenix": {
       "id": "phoenix",
       "name": "Phoenix",
@@ -886,18 +760,6 @@
       "schedule_type": "Daily",
       "url": "https://www.prydwen.gg/zenless/characters/phoenix",
       "hoyolab_id": "1641"
-    },
-    "phoenixnew": {
-      "id": "phoenixnew",
-      "name": "PhoenixNew",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/phoenix"
     },
     "roxy": {
       "id": "roxy",
@@ -912,18 +774,6 @@
       "url": "https://www.prydwen.gg/zenless/characters/roxy",
       "hoyolab_id": "1621"
     },
-    "sunbringer3.4": {
-      "id": "sunbringer3.4",
-      "name": "Sunbringer3.4",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/sunbringer"
-    },
     "severian": {
       "id": "severian",
       "name": "Severian",
@@ -936,18 +786,6 @@
       "schedule_type": "Daily",
       "url": "https://www.prydwen.gg/zenless/characters/severian",
       "hoyolab_id": "1631"
-    },
-    "severiannew": {
-      "id": "severiannew",
-      "name": "SeverianNew",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/severian"
     },
     "kafka": {
       "id": "kafka",
@@ -987,42 +825,6 @@
       "schedule_type": "Daily",
       "url": "https://www.prydwen.gg/zenless/characters/sunbringer",
       "hoyolab_id": "1601"
-    },
-    "the_storyteller": {
-      "id": "the_storyteller",
-      "name": "The Storyteller",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/the-storyteller"
-    },
-    "cecilia": {
-      "id": "cecilia",
-      "name": "Cecilia",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/cecilia"
-    },
-    "hugie": {
-      "id": "hugie",
-      "name": "Hugie",
-      "rarity": 5,
-      "element": "Physical",
-      "specialty": "Attack",
-      "chip_type": "Chip de Combate Especializado",
-      "core_skill_mat": "Emblema de Especialista",
-      "weekly_boss_mat": "Material de Notorious Hunt",
-      "schedule_type": "Daily",
-      "url": "https://www.prydwen.gg/zenless/characters/hugie"
     }
   }
 }

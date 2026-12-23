@@ -153,8 +153,8 @@ def startup_static_data_sync_scheduler():
                 if os.path.exists(f"{g}/guias"):
                     try:
                         generate_meta_json_from_markdown(g)
-                    except Exception:
-                        pass
+                    except Exception as meta_err:
+                        print(f"[STATIC-DATA] meta_data_{g}.json não foi regenerado: {meta_err}")
             invalidate_roster_cache()
             print("[STATIC-DATA] Dados locais carregados.")
         except Exception as s_err:
@@ -172,8 +172,8 @@ def startup_static_data_sync_scheduler():
                     if os.path.exists(f"{g}/guias"):
                         try:
                             generate_meta_json_from_markdown(g)
-                        except Exception:
-                            pass
+                        except Exception as meta_err:
+                            print(f"[STATIC-DATA] meta_data_{g}.json não foi regenerado: {meta_err}")
                 invalidate_roster_cache()
             except Exception as loop_err:
                 print(f"[STATIC-DATA] Erro no loop diário de sincronização estática: {loop_err}")
