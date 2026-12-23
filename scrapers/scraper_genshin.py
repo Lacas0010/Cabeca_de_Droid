@@ -5,6 +5,7 @@ from curl_cffi import requests
 from bs4 import BeautifulSoup
 
 from scrapers.scraper_prydwen import extract_prydwen_card_name
+from core.atomic_io import atomic_write_text
 
 _GENSHIN_REPLACEMENTS = {
     "Energy Recharge": "Recarga de Energia",
@@ -486,8 +487,7 @@ class PrydwenGenshinScraper:
             except OSError:
                 pass
 
-        with open(filepath, "w", encoding="utf-8") as f:
-            f.write(markdown_content)
+        atomic_write_text(filepath, markdown_content)
 
         return filepath
 
@@ -552,8 +552,7 @@ class PrydwenGenshinScraper:
         lines.append("Análise consolidada extraída do site Prydwen.gg.")
 
         markdown_content = "\n".join(lines)
-        with open(output_filepath, "w", encoding="utf-8") as f:
-            f.write(markdown_content)
+        atomic_write_text(output_filepath, markdown_content)
 
         return output_filepath
 

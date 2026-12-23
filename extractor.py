@@ -7,6 +7,8 @@ import asyncio
 import unicodedata
 import genshin
 import endgame_extractor
+from core.atomic_io import atomic_write_json, atomic_write_text
+from core.linked_accounts import select_linked_account
 from endgame_extractor import sanitize_genshin_url  # noqa: F401 (re-export canônico)
 
 _RE_GENDER_TAG = re.compile(r"\{([fFmM])\s*#\s*([^}]*)\}")
@@ -61,6 +63,86 @@ def _persist_character_relics(database_mod: Any, uid: str, character_name: str, 
             set_name=r.get("set_name", ""),
             sub_stats_procs=r.get("sub_procs"),
         )
+
+
+class RosterSaveError(RuntimeError):
+    """O roster extraído não foi gravado; os dados anteriores continuam no banco."""
+
+
+def _extract_character_md(markdown: str, label: str, name: str) -> str:
+    pattern = rf"(\*\*(?:{label}):\*\*\s*{re.escape(name)}\s*(?:\||$|\r?\n).*?)(?=\n\*\*(?:{label})|\n## |\Z)"
+    match = re.search(pattern, markdown, re.DOTALL | re.I)
+    return match.group(1).strip() if match else ""
+
+
+def _save_roster(
+    *,
+    uid: Any,
+    game_id: str,
+    nickname: str,
+    level: int,
+    active_days: int,
+    characters: list,
+    endgame_modes: list,
+    endgame_text: str,
+    markdown: str,
+    filename: str,
+    label: str = "Personagem",
+) -> None:
+    """Grava conta, endgame, personagens e relíquias em uma transação; os arquivos só mudam depois do commit."""
+    import database
+
+    game_label = game_id.upper()
+    if not characters:
+        raise RosterSaveError(f"O HoYoLAB devolveu um roster vazio de {game_label}; dados anteriores mantidos.")
+    uid = str(uid)
+    try:
+        with database.transaction():
+            database.save_game_account(uid, game_id, nickname, level, active_days)
+            if endgame_modes:
+                database.save_endgame_data(uid, game_id, endgame_modes, endgame_text)
+            for c in characters:
+                weapon = c.get("weapon") or {}
+                sets_detail = c.get("sets_detail")
+                database.save_character(
+                    uid=uid,
+                    game_id=game_id,
+                    char_id=str(c["id"]),
+                    name=c["name"],
+                    level=c["level"],
+                    rarity=c["rarity"],
+                    rank_str=c["rank_str"],
+                    element=c["element"],
+                    icon=c["icon"],
+                    gacha_art=c.get("gacha_art"),
+                    weapon_name=weapon.get("name"),
+                    weapon_level=weapon.get("level"),
+                    weapon_rank=weapon.get("rank"),
+                    weapon_icon=weapon.get("icon"),
+                    raw_md=_extract_character_md(markdown, label, c["name"]),
+                    skills_json=json.dumps(c.get("skills", [])),
+                    stats_json=json.dumps(c.get("stats", {})),
+                    ranks_json=json.dumps(c.get("ranks", [])),
+                    weapon_rarity=weapon.get("rarity"),
+                    sets_json=json.dumps(c.get("sets", [])),
+                    ex_ranks_json=None
+                    if game_id == "genshin"
+                    else json.dumps(c.get("ex_ranks", []), ensure_ascii=False),
+                    weapon_info_json=json.dumps(weapon, ensure_ascii=False) if weapon else None,
+                    sets_detail_json=json.dumps(sets_detail, ensure_ascii=False) if sets_detail else None,
+                )
+                _persist_character_relics(database, uid, c["name"], c["relics"])
+    except Exception as exc:
+        raise RosterSaveError(f"Falha ao gravar o roster de {game_label}; nada foi alterado no banco: {exc}") from exc
+
+    try:
+        atomic_write_json(f"{game_id}/roster_data_{game_id}.json", characters)
+        if endgame_modes:
+            atomic_write_json(f"{game_id}/endgame_data_{game_id}.json", endgame_modes)
+        atomic_write_text(filename, markdown)
+    except OSError as exc:
+        raise RosterSaveError(f"Roster de {game_label} salvo no banco, mas os arquivos locais falharam: {exc}") from exc
+    print(f"[INFO] Roster {game_label} salvo no SQLite.")
 
 
 def patch_genshin_enums():
@@ -852,24 +934,20 @@ class BaseExtractor:
         Configura o cliente com cookies e o idioma em português (pt-pt) para evitar erros da API.
         """
         self.client = genshin.Client(cookies=cookies, lang="pt-pt")
+        self.target_uid: str | None = None
+        self.uid: str | None = None
+        self.warnings: list[str] = []
 
-    async def get_account(self, game_biz_prefix: str) -> genshin.models.GenshinAccount:
-        """
-        Busca a primeira conta vinculada que corresponda ao prefixo do game_biz.
-        Exemplos de prefixos:
-            - "hkrpg" para Honkai: Star Rail
-            - "hk4e" para Genshin Impact
-            - "nap" para Zenless Zone Zero (ZZZ)
-        """
+    async def get_account(self, game_id: str) -> genshin.models.GenshinAccount:
+        """Busca a conta ativa do jogo ('hsr', 'genshin' ou 'zzz') entre as vinculadas ao HoYoLAB."""
         try:
             accounts = await self.client.get_game_accounts()
         except Exception as e:
             raise Exception(f"Erro ao obter contas vinculadas no HoYoLAB: {e}")
 
-        for acc in accounts:
-            if acc.game_biz.startswith(game_biz_prefix):
-                return acc
-        return None
+        account = select_linked_account(accounts, game_id, self.target_uid)
+        self.uid = str(account.uid) if account else None
+        return account
 
 
 class HSRExtractor(BaseExtractor):
@@ -882,7 +960,9 @@ class HSRExtractor(BaseExtractor):
         Busca os dados de Honkai: Star Rail e gera um arquivo Markdown formatado.
         Mantém compatibilidade total com a lógica do extrator antigo.
         """
-        hsr_account = await self.get_account("hkrpg")
+        import database
+
+        hsr_account = await self.get_account("hsr")
         if not hsr_account:
             raise Exception("Nenhuma conta ativa de Honkai: Star Rail encontrada vinculada a este perfil HoYoLAB.")
 
@@ -1144,7 +1224,6 @@ class HSRExtractor(BaseExtractor):
             lines.append("")
 
         # Salva dados estruturados em JSON para a Galeria Visual da UI
-        roster_json_path = "hsr/roster_data_hsr.json"
         try:
             char_json_list = []
             hsr_slot_map = {1: "Cabeça", 2: "Mãos", 3: "Corpo", 4: "Pés", 5: "Esfera Plana", 6: "Corda de Ligação"}
@@ -1316,72 +1395,21 @@ class HSRExtractor(BaseExtractor):
                         "stats": hsr_stats,
                     }
                 )
-            os.makedirs(os.path.dirname(roster_json_path) or ".", exist_ok=True)
-            with open(roster_json_path, "w", encoding="utf-8") as jf:
-                json.dump(char_json_list, jf, ensure_ascii=False, indent=2)
         except Exception as json_err:
-            print(f"Aviso ao salvar roster_data_hsr.json: {json_err}")
+            raise RosterSaveError(f"Falha ao montar o roster de HSR: {json_err}") from json_err
 
-        # Salva dados estruturados de endgame em JSON
-        try:
-            endgame_json_path = "hsr/endgame_data_hsr.json"
-            os.makedirs(os.path.dirname(endgame_json_path) or ".", exist_ok=True)
-            with open(endgame_json_path, "w", encoding="utf-8") as ejf:
-                json.dump(endgame_modes_data, ejf, ensure_ascii=False, indent=2)
-        except Exception as e_err:
-            print(f"Aviso ao salvar endgame_data_hsr.json: {e_err}")
-
-        markdown_content = "\n".join(lines)
-
-        os.makedirs(os.path.dirname(filename) or ".", exist_ok=True)
-        with open(filename, "w", encoding="utf-8") as f:
-            f.write(markdown_content)
-
-        # Salva no SQLite
-        try:
-            import database
-
-            nickname = getattr(info, "nickname", "Desbravador") if info else "Desbravador"
-            acc_level = getattr(info, "level", 70) if info else 70
-            act_days = getattr(stats, "active_days", 0) if stats else 0
-            database.save_game_account(uid, "hsr", nickname, acc_level, act_days)
-            database.save_endgame_data(str(uid), "hsr", endgame_modes_data, endgame_text)
-            for c in char_json_list:
-                char_md = ""
-                pattern = rf"(\*\*(?:Personagem):\*\*\s*{re.escape(c['name'])}\s*(?:\||$|\r?\n).*?)(?=\n\*\*(?:Personagem)|\n## |\Z)"
-                match = re.search(pattern, markdown_content, re.DOTALL | re.I)
-                if match:
-                    char_md = match.group(1).strip()
-                # NOTA: O arquivo database.py e a tabela SQLite precisarão ser atualizados para receber a nova coluna char_id
-                database.save_character(
-                    uid=uid,
-                    game_id="hsr",
-                    char_id=str(c["id"]),
-                    name=c["name"],
-                    level=c["level"],
-                    rarity=c["rarity"],
-                    rank_str=c["rank_str"],
-                    element=c["element"],
-                    icon=c["icon"],
-                    gacha_art=c.get("gacha_art"),
-                    weapon_name=c["weapon"].get("name") if c["weapon"] else None,
-                    weapon_level=c["weapon"].get("level") if c["weapon"] else None,
-                    weapon_rank=c["weapon"].get("rank") if c["weapon"] else None,
-                    weapon_icon=c["weapon"].get("icon") if c["weapon"] else None,
-                    raw_md=char_md,
-                    skills_json=json.dumps(c.get("skills", [])),
-                    stats_json=json.dumps(c.get("stats", {})),
-                    ranks_json=json.dumps(c.get("ranks", [])),
-                    weapon_rarity=c["weapon"].get("rarity") if c["weapon"] else None,
-                    sets_json=json.dumps(c.get("sets", [])),
-                    ex_ranks_json=json.dumps(c.get("ex_ranks", []), ensure_ascii=False),
-                    weapon_info_json=json.dumps(c["weapon"], ensure_ascii=False) if c.get("weapon") else None,
-                    sets_detail_json=json.dumps(c.get("sets_detail", []), ensure_ascii=False) if c.get("sets_detail") else None,
-                )
-                _persist_character_relics(database, uid, c["name"], c["relics"])
-            print("[INFO] Roster HSR salvo com sucesso no banco de dados SQLite.")
-        except Exception as sqlite_err:
-            print(f"Aviso ao salvar HSR no SQLite: {sqlite_err}")
+        _save_roster(
+            uid=uid,
+            game_id="hsr",
+            nickname=getattr(info, "nickname", "Desbravador") if info else "Desbravador",
+            level=getattr(info, "level", 70) if info else 70,
+            active_days=getattr(stats, "active_days", 0) if stats else 0,
+            characters=char_json_list,
+            endgame_modes=endgame_modes_data,
+            endgame_text=endgame_text,
+            markdown="\n".join(lines),
+            filename=filename,
+        )
 
         return filename
 
@@ -1395,7 +1423,7 @@ class GenshinExtractor(BaseExtractor):
         """
         Busca os dados de Genshin Impact e gera um arquivo Markdown formatado.
         """
-        genshin_acc = await self.get_account("hk4e")
+        genshin_acc = await self.get_account("genshin")
         if not genshin_acc:
             raise Exception("Nenhuma conta ativa de Genshin Impact encontrada vinculada a este perfil HoYoLAB.")
 
@@ -1682,7 +1710,6 @@ class GenshinExtractor(BaseExtractor):
                 )
 
         # Salva dados estruturados em JSON para a Galeria Visual da UI
-        roster_json_path = "genshin/roster_data_genshin.json"
         try:
             char_json_list = []
             genshin_slot_map = {
@@ -1970,70 +1997,22 @@ class GenshinExtractor(BaseExtractor):
                     print(
                         f"[AVISO] Erro ao extrair JSON do personagem Genshin ID {getattr(char, 'id', '?')}: {c_json_err}"
                     )
-            os.makedirs(os.path.dirname(roster_json_path) or ".", exist_ok=True)
-            with open(roster_json_path, "w", encoding="utf-8") as jf:
-                json.dump(char_json_list, jf, ensure_ascii=False, indent=2)
+                    self.warnings.append(f"personagem {getattr(char, 'id', '?')} não foi lido")
         except Exception as json_err:
-            print(f"Aviso ao salvar roster_data_genshin.json: {json_err}")
+            raise RosterSaveError(f"Falha ao montar o roster de Genshin: {json_err}") from json_err
 
-        # Salva dados estruturados de endgame em JSON
-        try:
-            endgame_json_path = "genshin/endgame_data_genshin.json"
-            os.makedirs(os.path.dirname(endgame_json_path) or ".", exist_ok=True)
-            with open(endgame_json_path, "w", encoding="utf-8") as ejf:
-                json.dump(endgame_modes_data, ejf, ensure_ascii=False, indent=2)
-        except Exception as e_err:
-            print(f"Aviso ao salvar endgame_data_genshin.json: {e_err}")
-
-        markdown_content = "\n".join(lines)
-
-        os.makedirs(os.path.dirname(filename) or ".", exist_ok=True)
-        with open(filename, "w", encoding="utf-8") as f:
-            f.write(markdown_content)
-
-        # Salva no SQLite
-        try:
-            import database
-
-            nickname = getattr(genshin_acc, "nickname", "Viajante") if genshin_acc else "Viajante"
-            acc_level = getattr(genshin_acc, "level", 60) if genshin_acc else 60
-            database.save_game_account(uid, "genshin", nickname, acc_level, 0)
-            database.save_endgame_data(str(uid), "genshin", endgame_modes_data, endgame_text)
-            for c in char_json_list:
-                char_md = ""
-                pattern = rf"(\*\*(?:Personagem):\*\*\s*{re.escape(c['name'])}\s*(?:\||$|\r?\n).*?)(?=\n\*\*(?:Personagem)|\n## |\Z)"
-                match = re.search(pattern, markdown_content, re.DOTALL | re.I)
-                if match:
-                    char_md = match.group(1).strip()
-                # NOTA: O arquivo database.py e a tabela SQLite precisarão ser atualizados para receber a nova coluna char_id
-                database.save_character(
-                    uid=uid,
-                    game_id="genshin",
-                    char_id=str(c["id"]),
-                    name=c["name"],
-                    level=c["level"],
-                    rarity=c["rarity"],
-                    rank_str=c["rank_str"],
-                    element=c["element"],
-                    icon=c["icon"],
-                    gacha_art=c.get("gacha_art"),
-                    weapon_name=c["weapon"].get("name") if c["weapon"] else None,
-                    weapon_level=c["weapon"].get("level") if c["weapon"] else None,
-                    weapon_rank=c["weapon"].get("rank") if c["weapon"] else None,
-                    weapon_icon=c["weapon"].get("icon") if c["weapon"] else None,
-                    raw_md=char_md,
-                    skills_json=json.dumps(c.get("skills", [])),
-                    stats_json=json.dumps(c.get("stats", {})),
-                    ranks_json=json.dumps(c.get("constellations", [])),
-                    weapon_rarity=c["weapon"].get("rarity") if c["weapon"] else None,
-                    sets_json=json.dumps(c.get("sets", [])),
-                    weapon_info_json=json.dumps(c["weapon"], ensure_ascii=False) if c.get("weapon") else None,
-                    sets_detail_json=json.dumps(c.get("sets_detail", []), ensure_ascii=False) if c.get("sets_detail") else None,
-                )
-                _persist_character_relics(database, uid, c["name"], c["relics"])
-            print("[INFO] Roster Genshin salvo com sucesso no banco de dados SQLite.")
-        except Exception as sqlite_err:
-            print(f"Aviso ao salvar Genshin no SQLite: {sqlite_err}")
+        _save_roster(
+            uid=uid,
+            game_id="genshin",
+            nickname=getattr(genshin_acc, "nickname", "Viajante"),
+            level=getattr(genshin_acc, "level", 60),
+            active_days=0,
+            characters=char_json_list,
+            endgame_modes=endgame_modes_data,
+            endgame_text=endgame_text,
+            markdown="\n".join(lines),
+            filename=filename,
+        )
 
         return filename
 
@@ -2047,7 +2026,7 @@ class ZZZExtractor(BaseExtractor):
         """
         Busca os dados de Zenless Zone Zero (ZZZ) e gera um arquivo Markdown formatado.
         """
-        zzz_acc = await self.get_account("nap")
+        zzz_acc = await self.get_account("zzz")
         if not zzz_acc:
             raise Exception(
                 "Nenhuma conta ativa de Zenless Zone Zero (ZZZ) encontrada vinculada a este perfil HoYoLAB."
@@ -2223,7 +2202,6 @@ class ZZZExtractor(BaseExtractor):
             lines.append("")
 
         # Salva dados estruturados em JSON para a Galeria Visual da UI
-        roster_json_path = "zzz/roster_data_zzz.json"
         try:
             char_json_list = []
             for agent in sorted(agents, key=lambda a: (a.rarity, a.level), reverse=True):
@@ -2433,72 +2411,22 @@ class ZZZExtractor(BaseExtractor):
                         "stats": zzz_stats,
                     }
                 )
-            os.makedirs(os.path.dirname(roster_json_path) or ".", exist_ok=True)
-            with open(roster_json_path, "w", encoding="utf-8") as jf:
-                json.dump(char_json_list, jf, ensure_ascii=False, indent=2)
         except Exception as json_err:
-            print(f"Aviso ao salvar roster_data_zzz.json: {json_err}")
+            raise RosterSaveError(f"Falha ao montar o roster de ZZZ: {json_err}") from json_err
 
-        # Salva dados estruturados de endgame em JSON
-        try:
-            endgame_json_path = "zzz/endgame_data_zzz.json"
-            os.makedirs(os.path.dirname(endgame_json_path) or ".", exist_ok=True)
-            with open(endgame_json_path, "w", encoding="utf-8") as ejf:
-                json.dump(endgame_modes_data, ejf, ensure_ascii=False, indent=2)
-        except Exception as e_err:
-            print(f"Aviso ao salvar endgame_data_zzz.json: {e_err}")
-
-        markdown_content = "\n".join(lines)
-
-        os.makedirs(os.path.dirname(filename) or ".", exist_ok=True)
-        with open(filename, "w", encoding="utf-8") as f:
-            f.write(markdown_content)
-
-        # Salva no SQLite
-        try:
-            import database
-
-            nickname = getattr(zzz_acc, "nickname", "Proxy") if zzz_acc else "Proxy"
-            acc_level = getattr(zzz_acc, "level", 60) if zzz_acc else 60
-            act_days = getattr(user_data.stats, "active_days", 0) if (user_data and user_data.stats) else 0
-            database.save_game_account(uid, "zzz", nickname, acc_level, act_days)
-            database.save_endgame_data(str(uid), "zzz", endgame_modes_data, endgame_text)
-            for c in char_json_list:
-                char_md = ""
-                pattern = rf"(\*\*(?:Agente):\*\*\s*{re.escape(c['name'])}\s*(?:\||$|\r?\n).*?)(?=\n\*\*(?:Agente)|\n## |\Z)"
-                match = re.search(pattern, markdown_content, re.DOTALL | re.I)
-                if match:
-                    char_md = match.group(1).strip()
-                # NOTA: O arquivo database.py e a tabela SQLite precisarão ser atualizados para receber a nova coluna char_id
-                database.save_character(
-                    uid=uid,
-                    game_id="zzz",
-                    char_id=str(c["id"]),
-                    name=c["name"],
-                    level=c["level"],
-                    rarity=c["rarity"],
-                    rank_str=c["rank_str"],
-                    element=c["element"],
-                    icon=c["icon"],
-                    gacha_art=c.get("gacha_art"),
-                    weapon_name=c["weapon"].get("name") if c["weapon"] else None,
-                    weapon_level=c["weapon"].get("level") if c["weapon"] else None,
-                    weapon_rank=c["weapon"].get("rank") if c["weapon"] else None,
-                    weapon_icon=c["weapon"].get("icon") if c["weapon"] else None,
-                    raw_md=char_md,
-                    skills_json=json.dumps(c.get("skills", [])),
-                    stats_json=json.dumps(c.get("stats", {})),
-                    ranks_json=json.dumps(c.get("ranks", [])),
-                    weapon_rarity=c["weapon"].get("rarity") if c["weapon"] else None,
-                    sets_json=json.dumps(c.get("sets", [])),
-                    ex_ranks_json=json.dumps(c.get("ex_ranks", []), ensure_ascii=False),
-                    weapon_info_json=json.dumps(c["weapon"], ensure_ascii=False) if c.get("weapon") else None,
-                    sets_detail_json=json.dumps(c.get("sets_detail", []), ensure_ascii=False) if c.get("sets_detail") else None,
-                )
-                _persist_character_relics(database, uid, c["name"], c["relics"])
-            print("[INFO] Roster ZZZ salvo com sucesso no banco de dados SQLite.")
-        except Exception as sqlite_err:
-            print(f"Aviso ao salvar ZZZ no SQLite: {sqlite_err}")
+        _save_roster(
+            uid=uid,
+            game_id="zzz",
+            nickname=getattr(zzz_acc, "nickname", "Proxy"),
+            level=getattr(zzz_acc, "level", 60),
+            active_days=getattr(user_data.stats, "active_days", 0) if (user_data and user_data.stats) else 0,
+            characters=char_json_list,
+            endgame_modes=endgame_modes_data,
+            endgame_text=endgame_text,
+            markdown="\n".join(lines),
+            filename=filename,
+            label="Agente",
+        )
 
         return filename
 
@@ -2506,35 +2434,37 @@ class ZZZExtractor(BaseExtractor):
 class MultiGameExtractor:
     def __init__(self, cookies: dict):
         self.cookies = cookies
+        self.uid: str | None = None
+        self.warnings: list[str] = []
 
-    async def extrair_jogo(self, game: str, output_file: str = None) -> str:
+    async def extrair_jogo(self, game: str, output_file: str = None, uid: str = None) -> str:
         """
         Extrai os dados do jogo especificado e salva no arquivo.
 
         Args:
             game (str): 'hsr', 'genshin' ou 'zzz'.
             output_file (str, opcional): Caminho do arquivo de saída.
+            uid (str, opcional): UID a sincronizar. Sem ele, usa a conta ativa do jogo.
 
         Retorna:
             str: Caminho do arquivo de saída gerado.
         """
         game = game.lower()
-        if game == "hsr":
-            extractor = HSRExtractor(self.cookies)
-            return await extractor.extrair_e_salvar(output_file or "hsr/roster_hsr.md")
-        elif game == "genshin":
-            extractor = GenshinExtractor(self.cookies)
-            return await extractor.extrair_e_salvar(output_file or "genshin/roster_genshin.md")
-        elif game == "zzz":
-            extractor = ZZZExtractor(self.cookies)
-            return await extractor.extrair_e_salvar(output_file or "zzz/roster_zzz.md")
-        else:
+        extractor_cls = {"hsr": HSRExtractor, "genshin": GenshinExtractor, "zzz": ZZZExtractor}.get(game)
+        if extractor_cls is None:
             raise ValueError(f"Jogo não suportado: {game}")
+        extractor = extractor_cls(self.cookies)
+        extractor.target_uid = uid
+        try:
+            return await extractor.extrair_e_salvar(output_file or f"{game}/roster_{game}.md")
+        finally:
+            self.uid = extractor.uid
+            self.warnings = extractor.warnings
 
 
-async def redeem_promo_code(cookies: dict, game_id: str, code: str) -> dict:
+async def redeem_promo_code(cookies: dict, game_id: str, code: str, uid: str) -> dict:
     """
-    Tenta resgatar um código promocional usando o cliente da biblioteca genshin com os cookies do HoYoLAB.
+    Tenta resgatar um código promocional na conta `uid` com os cookies do HoYoLAB.
     """
     g = game_id.lower().strip()
     game_enum = genshin.Game.GENSHIN
@@ -2546,7 +2476,7 @@ async def redeem_promo_code(cookies: dict, game_id: str, code: str) -> dict:
     client = genshin.Client(cookies=cookies)
     for attempt in range(2):
         try:
-            await client.redeem_code(code, game=game_enum)
+            await client.redeem_code(code, uid=int(uid), game=game_enum)
             return {"code": code, "status": "success", "message": f"Código {code} resgatado com sucesso!"}
         except genshin.RedemptionClaimed:
             return {

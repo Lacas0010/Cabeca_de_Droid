@@ -107,8 +107,12 @@ function startPollingStatus(gameId) {
                 clearInterval(activePolling[gameId]);
                 activePolling[gameId] = null;
                 if (skProg && typeof skProg.set === "function") skProg.set(1.0);
+                const incomplete = status.result === "PARTIAL" || status.result === "ERROR";
+                if (incomplete && typeof showToast === "function") {
+                    showToast(status.message, status.result === "ERROR" ? "error" : "warning");
+                }
                 const syncBtn = document.querySelector(`.sync-game-btn[data-game="${gameId}"]`);
-                if (syncBtn && typeof syncBtn.done === "function" && syncBtn.getBoundingClientRect().width > 0) syncBtn.done();
+                if (!incomplete && syncBtn && typeof syncBtn.done === "function" && syncBtn.getBoundingClientRect().width > 0) syncBtn.done();
                 // Recarrega o roster visual e endgame do jogo que acabou de sincronizar
                 setTimeout(() => {
                     loadRoster(gameId);

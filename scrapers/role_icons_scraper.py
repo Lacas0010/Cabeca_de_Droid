@@ -6,6 +6,7 @@ from typing import Any, Dict, Iterable, Optional
 from curl_cffi import requests
 
 from core.config import get_data_path, get_resource_path
+from core.atomic_io import atomic_write_json
 
 _STARRAILRES_PATH_API = "https://api.github.com/repos/Mar-7th/StarRailRes/contents/icon/path"
 _PRYDWEN_PAGES = {
@@ -105,12 +106,7 @@ def load_saved_role_icons() -> Dict[str, Dict[str, str]]:
 def save_role_icons(icons_map: Dict[str, Dict[str, str]]) -> str:
     """Persiste atomicamente o manifesto consolidado em static_data/role_icons.json."""
     path = _role_icons_json_path()
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    tmp_path = f"{path}.tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(icons_map, f, ensure_ascii=False, indent=2)
-    os.replace(tmp_path, path)
-    return path
+    return atomic_write_json(path, icons_map)
 
 
 def _fetch_prydwen_role_icons(game_id: str, session: Any) -> Dict[str, str]:

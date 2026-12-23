@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Dict, List, Optional, Any, Tuple
 from curl_cffi import requests
 from core.paths import get_data_dir, get_resource_path
+from core.atomic_io import atomic_write_json
 
 
 BASE_DIR = get_data_dir()
@@ -111,8 +112,7 @@ class StaticDataManager:
         for game_id, payload in files_to_seed.items():
             path = self._get_file_path(game_id)
             if not os.path.exists(path) or os.path.getsize(path) < 10:
-                with open(path, "w", encoding="utf-8") as f:
-                    json.dump(payload, f, ensure_ascii=False, indent=2)
+                atomic_write_json(path, payload)
 
     def load_all(self):
         """Carrega todos os dados do disco ou inicializa seeds em memória."""
@@ -1492,9 +1492,7 @@ class StaticDataManager:
                 counts[g] = len(existing.get(g, {}))
 
         try:
-            os.makedirs(target_dir, exist_ok=True)
-            with open(mappings_path, "w", encoding="utf-8") as mf:
-                json.dump(existing, mf, ensure_ascii=False, indent=4)
+            atomic_write_json(mappings_path, existing, indent=4)
             try:
                 import meta_comparator
 

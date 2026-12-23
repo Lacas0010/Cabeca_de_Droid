@@ -14,6 +14,7 @@ from core.config import get_cookies, get_data_path, get_resource_path
 from services.roster_service import get_roster
 from services.media_service import get_raw_url, get_endgame_icon_url
 from services.team_matcher_service import ENDGAME_MODE_EN_MAP
+from core.atomic_io import atomic_write_json
 
 _ENDGAME_CACHE: Dict[Tuple[str, str, str], Tuple[float, Dict[str, Any]]] = {}
 _ENDGAME_ANALYTICS_CACHE: Dict[Tuple[str, str, str, int, int, str], Tuple[float, Dict[str, Any]]] = {}
@@ -407,8 +408,7 @@ def _save_disk_schedules(game_id: str, uid: str, schedules: Dict[str, Dict[str, 
                 payload = {}
         payload.setdefault(game_id, {})
         payload[game_id][_server_region_key(game_id, uid)] = schedules
-        with open(path, "w", encoding="utf-8") as wf:
-            json.dump(payload, wf, ensure_ascii=False, indent=2)
+        atomic_write_json(path, payload)
     except Exception:
         pass
 

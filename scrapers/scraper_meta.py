@@ -3,6 +3,7 @@ import re
 import json
 from curl_cffi import requests
 from bs4 import BeautifulSoup
+from core.atomic_io import atomic_write_text
 
 _META_REPLACEMENTS = {
     "Memory of Chaos": "Memory of Chaos (MoC)",
@@ -328,8 +329,7 @@ class PrydwenMetaScraper:
 
         content = "\n".join(lines)
         os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
-        with open(filepath, "w", encoding="utf-8") as f:
-            f.write(content)
+        atomic_write_text(filepath, content)
 
         return filepath
 
@@ -454,8 +454,7 @@ class PrydwenMetaScraper:
 
         content = "\n".join(lines)
         os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
-        with open(filepath, "w", encoding="utf-8") as f:
-            f.write(content)
+        atomic_write_text(filepath, content)
 
         return filepath
 

@@ -2,7 +2,8 @@ from typing import Any, Dict
 
 import database
 from core.config import get_cookies
-from extractor import MultiGameExtractor
+from core.linked_accounts import AccountNotLinkedError
+from extractor import MultiGameExtractor, RosterSaveError
 from log_sanitizer import sanitize_log
 from services.roster_service import invalidate_roster_cache
 
@@ -16,17 +17,29 @@ async def create_manual_snapshot(game_id: str, refresh_from_hoyolab: bool = True
         raise ValueError("Jogo inválido. Use 'hsr', 'genshin' ou 'zzz'.")
 
     refreshed = False
+    uid = None
     if refresh_from_hoyolab:
         cookies = get_cookies()
         if cookies:
             try:
-                await MultiGameExtractor(cookies).extrair_jogo(g)
+                extractor = MultiGameExtractor(cookies)
+                await extractor.extrair_jogo(g)
+                uid = extractor.uid if isinstance(extractor.uid, str) else None
                 invalidate_roster_cache(g)
                 refreshed = True
+            except (AccountNotLinkedError, RosterSaveError) as blocked:
+                # Um snapshot agora repetiria dados antigos como se fossem novos
+                return {
+                    "success": False,
+                    "game_id": g,
+                    "snapshot_id": None,
+                    "refreshed_from_hoyolab": False,
+                    "message": sanitize_log(str(blocked)),
+                }
             except Exception as extract_err:
                 print(f"[SNAPSHOT] Aviso ao atualizar roster HoYoLAB ({g}): {sanitize_log(str(extract_err))}")
 
-    roster_data = database.get_roster_data(g)
+    roster_data = database.get_roster_data(g, uid) if uid else database.get_roster_data(g)
     if not roster_data:
         return {
             "success": False,

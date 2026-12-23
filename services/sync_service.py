@@ -9,6 +9,7 @@ from typing import Dict, Any, Optional
 
 import database
 import security_vault
+from core.atomic_io import atomic_write_text
 from core.config import get_cookies, get_config
 from log_sanitizer import sanitize_log
 from extractor import MultiGameExtractor
@@ -24,7 +25,20 @@ MAX_SYNC_LOG_LINES = 500
 
 
 def new_sync_status(running: bool = False, message: str = "Aguardando...") -> Dict[str, Any]:
-    return {"running": running, "progress": 0.0, "message": message, "logs": deque(maxlen=MAX_SYNC_LOG_LINES)}
+    return {
+        "running": running,
+        "progress": 0.0,
+        "message": message,
+        "result": None,
+        "logs": deque(maxlen=MAX_SYNC_LOG_LINES),
+    }
+
+
+def sync_result(done: list, failed: list, incomplete: list) -> str:
+    """SUCCESS se tudo gravou, ERROR se nenhuma etapa terminou, PARTIAL no meio-termo."""
+    if not failed and not incomplete:
+        return "SUCCESS"
+    return "PARTIAL" if done or incomplete else "ERROR"
 
 
 sync_status: Dict[str, Dict[str, Any]] = {game: new_sync_status() for game in ("zzz", "genshin", "hsr")}
@@ -54,6 +68,8 @@ def bundle_guides(guides_dir: str, output_file: str, game_name: str) -> None:
         return
 
     files = [f for f in os.listdir(guides_dir) if f.endswith(".md")]
+    if not files:
+        return
     files.sort()
 
     lines = [f"# Biblioteca Consolidada de Guias - {game_name}\n"]
@@ -68,9 +84,7 @@ def bundle_guides(guides_dir: str, output_file: str, game_name: str) -> None:
         except Exception as e:
             print(f"Erro ao ler {file} para consolidação: {e}")
 
-    os.makedirs(os.path.dirname(output_file) or ".", exist_ok=True)
-    with open(output_file, "w", encoding="utf-8") as out_f:
-        out_f.write("\n".join(lines))
+    atomic_write_text(output_file, "\n".join(lines))
 
 
 def _bg_sync_thread(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) -> bool:
@@ -89,7 +103,19 @@ def _bg_sync_thread(game_id: str, run_roster: bool, run_guides: bool, run_meta: 
 
 def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) -> None:
     log_game(game_id, f"Iniciando sincronização de {game_id.upper()}...", "INFO", progresso=0.01)
-    sync_status[game_id]["running"] = True
+    status = sync_status[game_id]
+    status["running"] = True
+    done: list = []
+    failed: list = []
+    incomplete: list = []
+
+    def finish_step(label: str, error: Optional[Exception] = None) -> None:
+        if error is None:
+            done.append(label)
+            return
+        traceback.print_exc()
+        failed.append(label)
+        log_game(game_id, f"Falha em {label}: {error}", "ERROR")
 
     try:
         # 0. ATUALIZAÇÃO AUTOMÁTICA UPSTREAM (Datamines & Manifestos Públicos)
@@ -123,31 +149,27 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
                     "ERROR",
                     progresso=0.0,
                 )
-                sync_status[game_id]["running"] = False
+                status["result"] = "ERROR"
                 return
 
             log_game(game_id, "Conectando à API HoYoLAB para extrair Roster...", "INFO", progresso=0.08)
             try:
                 extractor = MultiGameExtractor(cookies)
-                # Como rodamos em thread síncrona do FastAPI background, criamos um event loop próprio
-                loop = asyncio.new_event_loop()
-                asyncio.set_event_loop(loop)
-                filename = loop.run_until_complete(extractor.extrair_jogo(game_id))
-                loop.close()
+                # Esta função roda em thread própria, sem event loop ativo
+                filename = asyncio.run(extractor.extrair_jogo(game_id))
                 log_game(game_id, f"Roster salvo em {filename}.", "SUCCESS", progresso=0.25)
 
-                roster_data = database.get_roster_data(game_id)
+                if extractor.warnings:
+                    incomplete.append("roster")
+                    log_game(game_id, f"Roster incompleto: {'; '.join(extractor.warnings)}", "WARN")
+
+                roster_data = database.get_roster_data(game_id, extractor.uid)
                 if roster_data:
-                    first_uid = (
-                        roster_data[0].get("uid", "000000000")
-                        if isinstance(roster_data, list) and roster_data
-                        else "000000000"
-                    )
-                    database.save_account_snapshot(uid=first_uid, game_id=game_id, roster_data=roster_data)
+                    database.save_account_snapshot(uid=extractor.uid, game_id=game_id, roster_data=roster_data)
                     log_game(game_id, "Snapshot de evolução da conta registrado no histórico!", "INFO", progresso=0.26)
+                finish_step("roster")
             except Exception as roster_err:
-                traceback.print_exc()
-                log_game(game_id, f"Falha ao extrair Roster: {roster_err}", "ERROR")
+                finish_step("roster", roster_err)
 
         # 2. EXTRAÇÃO DE GUIAS
         if run_guides:
@@ -174,9 +196,9 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
                     log_game(game_id, "Guias de HSR baixados.", "SUCCESS", progresso=0.82)
                     log_game(game_id, "Consolidando biblioteca de guias de HSR...", "INFO", progresso=0.84)
                     bundle_guides("hsr/guias", "hsr/todos_os_guias_hsr.md", "Honkai: Star Rail")
+                    finish_step("guias")
                 except Exception as scraper_err:
-                    traceback.print_exc()
-                    log_game(game_id, f"Erro ao obter guias HSR: {scraper_err}", "ERROR")
+                    finish_step("guias", scraper_err)
 
             elif game_id == "zzz":
                 try:
@@ -198,9 +220,9 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
                     log_game(game_id, "Guias de ZZZ baixados.", "SUCCESS", progresso=0.82)
                     log_game(game_id, "Consolidando biblioteca de guias de ZZZ...", "INFO", progresso=0.84)
                     bundle_guides("zzz/guias", "zzz/todos_os_guias_zzz.md", "Zenless Zone Zero")
+                    finish_step("guias")
                 except Exception as scraper_err:
-                    traceback.print_exc()
-                    log_game(game_id, f"Erro ao obter guias ZZZ: {scraper_err}", "ERROR")
+                    finish_step("guias", scraper_err)
 
             elif game_id == "genshin":
                 try:
@@ -224,9 +246,9 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
                     log_game(game_id, "Guias de Genshin baixados.", "SUCCESS", progresso=0.82)
                     log_game(game_id, "Consolidando biblioteca de guias de Genshin...", "INFO", progresso=0.84)
                     bundle_guides("genshin/guias", "genshin/todos_os_guias_genshin.md", "Genshin Impact")
+                    finish_step("guias")
                 except Exception as scraper_err:
-                    traceback.print_exc()
-                    log_game(game_id, f"Erro ao obter guias Genshin: {scraper_err}", "ERROR")
+                    finish_step("guias", scraper_err)
 
         # 2.5 VERIFICAÇÃO AUTOMÁTICA DE GUIAS DAY-1 PARA PERSONAGENS DO ROSTER
         try:
@@ -258,18 +280,16 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
 
                     # Consolidado
                     consolidated_path = "hsr/meta_endgame_hsr.md"
-                    with open(consolidated_path, "w", encoding="utf-8") as out_f:
-                        if os.path.exists(filepath_tier):
-                            with open(filepath_tier, "r", encoding="utf-8") as f1:
-                                out_f.write(f1.read())
-                                out_f.write("\n\n---\n\n")
-                        if os.path.exists(filepath_endgame):
-                            with open(filepath_endgame, "r", encoding="utf-8") as f2:
-                                out_f.write(f2.read())
+                    parts = []
+                    for part_path in (filepath_tier, filepath_endgame):
+                        if os.path.exists(part_path):
+                            with open(part_path, "r", encoding="utf-8") as part_f:
+                                parts.append(part_f.read())
+                    atomic_write_text(consolidated_path, "\n\n---\n\n".join(parts))
                     log_game(game_id, "Meta de HSR consolidado.", "SUCCESS", progresso=0.98)
+                    finish_step("meta")
                 except Exception as meta_err:
-                    traceback.print_exc()
-                    log_game(game_id, f"Falha ao obter meta HSR: {meta_err}", "ERROR")
+                    finish_step("meta", meta_err)
             elif game_id == "zzz":
                 try:
                     log_game(
@@ -278,18 +298,18 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
                     scraper_zzz_meta = PrydwenZZZScraper()
                     scraper_zzz_meta.save_meta_to_markdown()
                     log_game(game_id, "Meta de ZZZ salvo.", "SUCCESS", progresso=0.98)
+                    finish_step("meta")
                 except Exception as meta_err:
-                    traceback.print_exc()
-                    log_game(game_id, f"Falha ao obter meta ZZZ: {meta_err}", "ERROR")
+                    finish_step("meta", meta_err)
             elif game_id == "genshin":
                 try:
                     log_game(game_id, "Coletando meta e Tier List de Genshin do Prydwen...", "INFO", progresso=0.90)
                     scraper_genshin_meta = PrydwenGenshinScraper()
                     scraper_genshin_meta.save_meta_to_markdown()
                     log_game(game_id, "Meta de Genshin salvo.", "SUCCESS", progresso=0.98)
+                    finish_step("meta")
                 except Exception as meta_err:
-                    traceback.print_exc()
-                    log_game(game_id, f"Falha ao obter meta Genshin: {meta_err}", "ERROR")
+                    finish_step("meta", meta_err)
 
         # Regenera a base estruturada meta_data_{game_id}.json com os guias recém-baixados
         try:
@@ -369,8 +389,17 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
         except Exception as cache_err:
             log_game(game_id, f"Aviso ao invalidar cache em memória: {cache_err}", "WARN")
 
-        log_game(game_id, "Sincronização concluída.", "SUCCESS", progresso=1.0)
+        status["result"] = sync_result(done, failed, incomplete)
+        if status["result"] == "SUCCESS":
+            log_game(game_id, "Sincronização concluída.", "SUCCESS", progresso=1.0)
+        else:
+            problems = "; ".join(
+                [f"{label} falhou" for label in failed] + [f"{label} incompleto" for label in incomplete]
+            )
+            prefix = "Sincronização parcial" if status["result"] == "PARTIAL" else "Sincronização falhou"
+            log_game(game_id, f"{prefix}: {problems}.", status["result"], progresso=1.0)
     except Exception as general_err:
+        status["result"] = "ERROR"
         log_game(game_id, f"Erro crítico na sincronização: {general_err}", "ERROR", progresso=0.0)
     finally:
         sync_status[game_id]["running"] = False

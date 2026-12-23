@@ -99,9 +99,11 @@ class TestAutoRedeemSuite(unittest.TestCase):
         self.assertIn("history", hist_data)
 
         # 3. POST /api/codes/redeem
+        account = MagicMock(game_biz="hkrpg_global", uid=700999888)
+        database.set_active_account("hsr", "700999888")
         with (
             patch("server.get_cookies", return_value={"ltuid_v2": "123", "ltoken_v2": "abc"}),
-            patch("genshin.Client.get_game_accounts", new_callable=AsyncMock, return_value=[]),
+            patch("genshin.Client.get_game_accounts", new_callable=AsyncMock, return_value=[account]),
             patch(
                 "extractor.redeem_promo_code",
                 new_callable=AsyncMock,
@@ -115,7 +117,7 @@ class TestAutoRedeemSuite(unittest.TestCase):
             self.assertEqual(redeem_res.json()["results"][0]["status"], "success")
 
             # Confirma que foi gravado no histórico
-            redeemed_set = database.get_redeemed_codes("hsr", "default")
+            redeemed_set = database.get_redeemed_codes("hsr", "700999888")
             self.assertIn("MANUALTEST", redeemed_set)
 
 

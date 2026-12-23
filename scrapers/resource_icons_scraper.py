@@ -5,6 +5,7 @@ from typing import Any, Dict, Iterable, Optional
 from curl_cffi import requests
 
 from core.config import get_data_path, get_resource_path
+from core.atomic_io import atomic_write_json
 
 _HOYOWIKI_SEARCH_API = "https://sg-wiki-api.hoyolab.com/hoyowiki/wapi/search"
 _STARRAILRES_ITEM_API = "https://api.github.com/repos/Mar-7th/StarRailRes/contents/icon/item"
@@ -67,12 +68,7 @@ def load_saved_resource_icons() -> Dict[str, Dict[str, str]]:
 def save_resource_icons(icons_map: Dict[str, Dict[str, str]]) -> str:
     """Persiste atomicamente o manifesto de ícones em static_data/resource_icons.json."""
     path = _resource_icons_json_path()
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    tmp_path = f"{path}.tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(icons_map, f, ensure_ascii=False, indent=2)
-    os.replace(tmp_path, path)
-    return path
+    return atomic_write_json(path, icons_map)
 
 
 def _is_tutorial_or_guide_entry(item: Dict[str, Any]) -> bool:

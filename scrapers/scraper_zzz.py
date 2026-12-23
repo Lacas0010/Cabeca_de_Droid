@@ -5,6 +5,7 @@ from curl_cffi import requests
 from bs4 import BeautifulSoup
 
 from scrapers.scraper_prydwen import extract_prydwen_card_name
+from core.atomic_io import atomic_write_text
 
 _ZZZ_REPLACEMENTS = {
     "W-Engine": "W-Engine",
@@ -505,8 +506,7 @@ class PrydwenZZZScraper:
                 pass
 
         markdown_content = "\n".join(lines)
-        with open(filename, "w", encoding="utf-8") as f:
-            f.write(markdown_content)
+        atomic_write_text(filename, markdown_content)
 
         return filename
 
@@ -804,7 +804,6 @@ class PrydwenZZZScraper:
             lines.append("")
 
         markdown_content = "\n".join(lines)
-        with open(filepath, "w", encoding="utf-8") as f:
-            f.write(markdown_content)
+        atomic_write_text(filepath, markdown_content)
 
         return filepath

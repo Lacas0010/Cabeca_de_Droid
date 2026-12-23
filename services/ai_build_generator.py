@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from static_data_manager import static_data_manager
 from meta_comparator import resolve_character_canonical_slug, find_best_guide_file
+from core.atomic_io import atomic_write_text
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -163,8 +164,7 @@ class AIBuildGenerator:
         file_path = os.path.join(guides_dir, f"{canonical_slug}.md")
 
         try:
-            with open(file_path, "w", encoding="utf-8") as f:
-                f.write(guide_md)
+            atomic_write_text(file_path, guide_md)
             print(f"[BUILD_GENERATOR] Guia Day-1 gerado com sucesso [ai_preliminary]: {file_path}")
 
             try:

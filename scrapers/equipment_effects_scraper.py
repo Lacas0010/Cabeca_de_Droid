@@ -12,6 +12,7 @@ from curl_cffi import requests
 
 from core.config import get_data_path, get_resource_path
 from extractor import clean_hoyoverse_desc
+from core.atomic_io import atomic_write_json
 
 _DEFAULT_HEADERS = {
     "User-Agent": (
@@ -80,12 +81,7 @@ def load_saved_equipment_effects(game_id: str) -> Dict[str, Any]:
 def save_equipment_effects(game_id: str, payload: Dict[str, Any]) -> str:
     """Persiste atomicamente o catálogo de efeitos em static_data/{game_id}_equipment_effects.json."""
     path = equipment_effects_json_path(game_id)
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    tmp_path = f"{path}.tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
-    os.replace(tmp_path, path)
-    return path
+    return atomic_write_json(path, payload)
 
 
 def _fetch_json(

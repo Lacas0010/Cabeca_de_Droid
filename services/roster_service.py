@@ -19,6 +19,7 @@ from build_calculator import (
     normalize_char_name,
 )
 import meta_comparator
+from core.atomic_io import atomic_write_json
 
 
 # Cache em memória para Roster e Overview com TTL e invalidação inteligente
@@ -718,9 +719,7 @@ def get_static_ranks_for_character(
                         _HSR_EIDOLON_CACHE[str(char_id)] = auto_ranks
                     _HSR_EIDOLON_CACHE[char_name.lower().strip()] = auto_ranks
                     p_path = get_data_path(os.path.join("static_data", "hsr_eidolons.json"))
-                    os.makedirs(os.path.dirname(p_path), exist_ok=True)
-                    with open(p_path, "w", encoding="utf-8") as f:
-                        json.dump(_HSR_EIDOLON_CACHE, f, indent=2, ensure_ascii=False)
+                    atomic_write_json(p_path, _HSR_EIDOLON_CACHE)
                 except Exception:
                     pass
 

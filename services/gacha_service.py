@@ -9,6 +9,7 @@ import database
 from core.config import get_bundle_root, get_data_path, get_resource_path
 from services.roster_service import get_roster
 from static_data_manager import static_data_manager
+from core.atomic_io import atomic_write_json
 
 
 def _resolve_static_file(filename: str) -> str:
@@ -285,9 +286,7 @@ def get_current_banners(game_id: Optional[str] = None) -> Dict[str, Any]:
                     data = bundled_data
                     try:
                         data_p = get_data_path(os.path.join("static_data", "current_banners.json"))
-                        os.makedirs(os.path.dirname(data_p) or ".", exist_ok=True)
-                        with open(data_p, "w", encoding="utf-8") as wf:
-                            json.dump(bundled_data, wf, ensure_ascii=False, indent=2)
+                        atomic_write_json(data_p, bundled_data)
                     except OSError:
                         pass
             except Exception:

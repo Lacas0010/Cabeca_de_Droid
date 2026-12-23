@@ -13,6 +13,7 @@ from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any
 
 from core.config import get_data_path, get_resource_path
+from core.atomic_io import atomic_write_json
 
 logger = logging.getLogger(__name__)
 
@@ -2838,9 +2839,10 @@ def generate_meta_json_from_markdown(game_id: str):
             print(f"[WARN] Erro ao listar diretório {guias_dir}: {e}")
 
     output_path = f"{game_id}/meta_data_{game_id}.json"
-    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
-    with open(output_path, "w", encoding="utf-8") as out:
-        json.dump(meta_db, out, indent=4, ensure_ascii=False)
+    if meta_db:
+        atomic_write_json(output_path, meta_db, indent=4)
+    else:
+        print(f"[WARN] Nenhum guia válido em {guias_dir}; {output_path} foi mantido.")
 
     if game_id in META_DATA_CACHE:
         del META_DATA_CACHE[game_id]

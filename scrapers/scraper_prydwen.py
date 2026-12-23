@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Optional
 from curl_cffi import requests
 from bs4 import BeautifulSoup
+from core.atomic_io import atomic_write_json, atomic_write_text
 
 _HSR_REPLACEMENTS = {
     "Acheron’s signature Light Cone": "o Cone de Luz assinatura de Acheron",
@@ -1064,8 +1065,7 @@ class PrydwenScraper:
             except OSError:
                 pass
 
-        with open(filepath, "w", encoding="utf-8") as f:
-            f.write(markdown_content)
+        atomic_write_text(filepath, markdown_content)
 
         return filepath
 
@@ -1471,8 +1471,7 @@ class PrydwenScraper:
         # Salva consolidação no manifesto JSON em static_data
         try:
             os.makedirs(static_dir, exist_ok=True)
-            with open(cache_file, "w", encoding="utf-8") as f:
-                json.dump(all_banners, f, ensure_ascii=False, indent=2)
+            atomic_write_json(cache_file, all_banners)
         except Exception as e:
             print(f"[WARN] Erro ao salvar static_data/current_banners.json: {e}")
 

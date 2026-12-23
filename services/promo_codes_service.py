@@ -9,6 +9,7 @@ import database
 import build_calculator
 import extractor
 from core.config import get_cookies, get_config
+from core.linked_accounts import game_id_from_biz, select_linked_account
 from notifications import notifier
 
 
@@ -35,17 +36,8 @@ async def perform_auto_promo_code_redeem() -> Dict[str, Any]:
     all_redeemed_results = {}
 
     for acc in accounts:
-        game_biz = acc.game_biz
         uid = str(acc.uid)
-
-        game_key = None
-        if game_biz.startswith("hk4e"):
-            game_key = "genshin"
-        elif game_biz.startswith("hkrpg"):
-            game_key = "hsr"
-        elif game_biz.startswith("nap"):
-            game_key = "zzz"
-
+        game_key = game_id_from_biz(acc.game_biz)
         if not game_key:
             continue
 
@@ -66,7 +58,7 @@ async def perform_auto_promo_code_redeem() -> Dict[str, Any]:
 
         for c_entry in pending_codes:
             code = c_entry["code"]
-            res = await extractor.redeem_promo_code(cookies=cookies, game_id=game_key, code=code)
+            res = await extractor.redeem_promo_code(cookies=cookies, game_id=game_key, code=code, uid=uid)
             st = res.get("status", "error")
             msg = res.get("message", "")
 
@@ -111,24 +103,19 @@ async def redeem_promo_codes_for_game(game_id: str, code: Optional[str] = None) 
         return {"status": "info", "message": "Nenhum código para resgatar.", "results": []}
 
     client = genshin.Client(cookies=cookies)
-    uid = "default"
     try:
         accounts = await client.get_game_accounts()
-        for acc in accounts:
-            if (
-                (game_id == "genshin" and acc.game_biz.startswith("hk4e"))
-                or (game_id == "hsr" and acc.game_biz.startswith("hkrpg"))
-                or (game_id == "zzz" and acc.game_biz.startswith("nap"))
-            ):
-                uid = str(acc.uid)
-                break
-    except Exception:
-        pass
+    except Exception as e:
+        raise ValueError("O HoYoLAB não devolveu as contas vinculadas. Confira os cookies e tente de novo.") from e
+    account = select_linked_account(accounts, game_id)
+    if account is None:
+        raise ValueError(f"Nenhuma conta de {game_id.upper()} vinculada a este perfil HoYoLAB.")
+    uid = str(account.uid)
 
     results = []
     newly_claimed = []
     for c in codes_to_redeem:
-        res = await extractor.redeem_promo_code(cookies=cookies, game_id=game_id, code=c)
+        res = await extractor.redeem_promo_code(cookies=cookies, game_id=game_id, code=c, uid=uid)
         results.append(res)
         st = res.get("status", "error")
         msg = res.get("message", "")

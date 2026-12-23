@@ -20,6 +20,7 @@ from curl_cffi import requests
 
 from core.config import get_data_path, get_resource_path
 from scrapers.gacha_pool_scraper import apply_gacha_pools
+from core.atomic_io import atomic_write_json
 
 logger = logging.getLogger(__name__)
 
@@ -63,14 +64,6 @@ def _catalog_read_paths(game_id: str) -> List[str]:
 def _icons_read_paths(game_id: str) -> List[str]:
     rel = os.path.join("static_data", f"{game_id}_gacha_icons.json")
     return [get_data_path(rel), get_resource_path(rel)]
-
-
-def _atomic_write_json(path: str, payload: Dict[str, Any]) -> None:
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    tmp_path = f"{path}.tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
-    os.replace(tmp_path, path)
 
 
 def _fetch_json_mirrors(
@@ -809,7 +802,7 @@ def sync_gacha_catalog(game_id: str, force: bool = False) -> Dict[str, Any]:
         **pools,
         "items": fetched_items,
     }
-    _atomic_write_json(target_path, payload)
+    atomic_write_json(target_path, payload)
     invalidate_catalog_cache(clean_game)
     return {
         "game_id": clean_game,

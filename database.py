@@ -21,6 +21,7 @@ CURRENT_DB_VERSION = 6
 
 _INIT_LOCK = threading.RLock()
 _INIT_STATE = threading.local()
+_TRANSACTION_STATE = threading.local()
 _DB_SCHEMA_READY_PATHS: set[str] = set()
 
 _SECURITY_CACHE_LOCK = threading.Lock()
@@ -69,12 +70,46 @@ def _ensure_db_initialized() -> None:
 @contextlib.contextmanager
 def get_connection(ensure_init: bool = True):
     """Retorna um context manager de conexão SQLite com commit/rollback automático e fechamento explícito."""
+    shared = getattr(_TRANSACTION_STATE, "conn", None)
+    if shared is not None:
+        # Dentro de transaction(): reaproveita a conexão e só desfaz o próprio trecho em caso de erro
+        shared.execute("SAVEPOINT nested_block")
+        try:
+            yield shared
+        except BaseException:
+            shared.execute("ROLLBACK TO nested_block")
+            shared.execute("RELEASE nested_block")
+            raise
+        shared.execute("RELEASE nested_block")
+        return
     if ensure_init:
         _ensure_db_initialized()
     conn = _open_raw_connection()
     with contextlib.closing(conn):
         with conn:
             yield conn
+
+
+@contextlib.contextmanager
+def transaction():
+    """Agrupa todas as gravações feitas por esta thread em uma única transação: ou entra tudo, ou nada.
+
+    Use só em trechos síncronos; um `await` no meio deixaria outras corrotinas da thread na mesma transação.
+    """
+    if getattr(_TRANSACTION_STATE, "conn", None) is not None:
+        with get_connection() as conn:
+            yield conn
+        return
+    _ensure_db_initialized()
+    conn = _open_raw_connection()
+    with contextlib.closing(conn):
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            _TRANSACTION_STATE.conn = conn
+            try:
+                yield conn
+            finally:
+                _TRANSACTION_STATE.conn = None
 
 
 def parse_stats_from_raw_md(raw_md: str) -> Dict[str, str]:
@@ -1846,6 +1881,15 @@ def _resolve_fallback_active_uid(cursor: sqlite3.Cursor, game_clean: str) -> Opt
     )
     fb = cursor.fetchone()
     return str(fb["uid"]) if fb and fb["uid"] else None
+
+
+def get_selected_uid(game_id: str) -> Optional[str]:
+    """UID que o usuário marcou como ativo, ou None se ele nunca escolheu uma conta."""
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT active_uid FROM active_accounts WHERE game_id = ?", ((game_id or "").lower().strip(),)
+        ).fetchone()
+        return str(row["active_uid"]) if row and row["active_uid"] else None
 
 
 def get_active_uid(game_id: str) -> Optional[str]:
