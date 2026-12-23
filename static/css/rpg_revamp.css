@@ -816,7 +816,8 @@ sakuga-button.hud-version-btn:hover::part(button) {
     color: #F2F4F8;
 }
 
-.stage-actions sakuga-button.active::part(button) {
+.stage-actions sakuga-button.active::part(button),
+#stage-header[data-stage-view="import"] #btn-gacha-import::part(button) {
     border-color: var(--game-accent-border);
     color: #F2F4F8;
 }
@@ -917,9 +918,7 @@ sakuga-button.hud-subtab-btn.active::part(button) {
 .endgame-overview-mode-card,
 .endgame-active-mode-pane,
 .team-builder-header,
-.team-roster-selector-card,
-.gacha-char-hero-card,
-.gacha-result-gauge-card {
+.team-roster-selector-card {
     background: var(--rpg-surface) !important;
     border: 1px solid var(--rpg-border) !important;
     border-radius: 2px !important;
@@ -972,7 +971,6 @@ sakuga-button.action-btn::part(button) {
 }
 
 .endgame-countdown-value,
-.gacha-gauge-val,
 .ins-roster-counter,
 .hud-nav-num {
     font-variant-numeric: tabular-nums;

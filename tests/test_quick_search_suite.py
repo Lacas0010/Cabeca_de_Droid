@@ -10,12 +10,12 @@ class TestQuickSearchAndEtapa6AuditSuite(unittest.TestCase):
     """Testes unitários offline da revisão da Etapa 6 e da Etapa 7 (Busca Rápida Global Ctrl+K)."""
 
     def test_etapa6_gacha_prefill_uses_real_dom_selectors(self):
-        gacha_js = (STATIC_DIR / "js" / "modules" / "gacha_sim.js").read_text(encoding="utf-8")
-        self.assertIn("window.prefillGachaBannerTarget", gacha_js)
-        self.assertIn('window.switchGachaTab("sim")', gacha_js)
-        self.assertIn("#gacha-game-pills .gacha-game-pill", gacha_js)
-        self.assertIn("#gacha-sim-type-pills .sim-type-btn", gacha_js)
-        self.assertNotIn("#gacha-view-simulator", gacha_js)
+        plan_js = (STATIC_DIR / "js" / "modules" / "gacha_plan.js").read_text(encoding="utf-8")
+        self.assertIn("window.prefillGachaBannerTarget", plan_js)
+        self.assertIn('window.switchGachaTab("plan"', plan_js)
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        for el_id in ("plan-target", "plan-target-rank", "plan-days", "plan-pulls", "plan-pity", "plan-guaranteed"):
+            self.assertIn(f'id="{el_id}"', html)
 
     def test_quick_search_modal_and_triggers_present_in_html(self):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
@@ -53,7 +53,7 @@ class TestQuickSearchAndEtapa6AuditSuite(unittest.TestCase):
         self.assertIn("quick_search_placeholder:", i18n_js)
 
         app_js = (STATIC_DIR / "js" / "app.js").read_text(encoding="utf-8")
-        self.assertIn('import "./modules/quick_search.js?v=3.2";', app_js)
+        self.assertIn('import "./modules/quick_search.js?v=3.3";', app_js)
         self.assertIn("setupQuickSearch();", app_js)
 
 

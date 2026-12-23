@@ -980,9 +980,6 @@ window.initHelpHubHandlers = () => {
 
 document.addEventListener("DOMContentLoaded", () => {
     window.initHelpHubHandlers();
-    if (window.initGachaSimulator) {
-        window.initGachaSimulator();
-    }
     if (window.updateGoalsCountBadge) {
         window.updateGoalsCountBadge();
     }

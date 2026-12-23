@@ -372,7 +372,7 @@ class TestResetRadarSuite(unittest.TestCase):
         home_js = (modules / "home_now.js").read_text(encoding="utf-8")
         for token in ("daily_reset_at", "weekly_reset_at", "_radar?.items", "_radar?.banners", "data-radar-retry"):
             self.assertIn(token, home_js)
-        self.assertIn("window.prefillGachaBannerTarget", (modules / "gacha_sim.js").read_text(encoding="utf-8"))
+        self.assertIn("window.prefillGachaBannerTarget", (modules / "gacha_plan.js").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

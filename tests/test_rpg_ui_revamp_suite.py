@@ -14,7 +14,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
     """Testes de contrato e regressão do revamp UI/UX RPG Fosco de Alto Contraste."""
 
     # Arquivos já migrados para a escala --fs-*
-    TYPE_SCALE_FILES = ("style.css", "css/rpg_revamp.css", "css/rpg_motion.css", "css/endgame_strategy.css",
+    TYPE_SCALE_FILES = ("style.css", "css/rpg_revamp.css", "css/rpg_motion.css", "css/endgame_strategy.css", "css/gacha.css",
                         "js/modules/stage_header.js")
 
     @staticmethod
@@ -126,8 +126,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             "endgame-container-genshin",
             "endgame-container-hsr",
             "tab-gacha",
-            "gacha-view-sim",
-            "gacha-view-forecast",
+            "gacha-view-plan",
             "gacha-view-goals",
             "gacha-view-tracker",
             "tab-farm",
@@ -247,7 +246,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         soup = BeautifulSoup(html, "html.parser")
 
         self.assertIn("css/rpg_motion.css?v=2.12", html)
-        self.assertIn("css/rpg_revamp.css?v=6.5", html)
+        self.assertIn("css/rpg_revamp.css?v=6.6", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -322,6 +321,22 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             js = (MODULES_DIR / name).read_text(encoding="utf-8")
             self.assertIn("ChartFrame.draw", js)
             self.assertNotIn('preserveAspectRatio="none"', js)
+
+    def test_gacha_plan_replaces_simulator_and_forecast(self):
+        """UX-15: uma frase editável responde a chance; o resto fica recolhido."""
+        soup = BeautifulSoup((STATIC_DIR / "index.html").read_text(encoding="utf-8"), "html.parser")
+        subs = [el["data-stage-sub"] for el in soup.select('[data-stage-tabs="gacha"] [data-stage-sub]')]
+        self.assertEqual(subs, ["tracker", "plan", "collection", "analytics"])
+        self.assertIsNotNone(soup.select_one('[data-stage-actions="gacha"] #btn-gacha-import'))
+        for old_id in ("gacha-view-sim", "gacha-view-forecast"):
+            self.assertIsNone(soup.find(id=old_id))
+        folds = soup.select("#gacha-view-plan details.plan-fold")
+        self.assertEqual(len(folds), 5)
+        self.assertFalse(any(f.has_attr("open") for f in folds))
+        sim_js = (MODULES_DIR / "gacha_sim.js").read_text(encoding="utf-8")
+        self.assertIn('{ sim: "plan", forecast: "plan", goals: "plan" }', sim_js)
+        plan_js = (MODULES_DIR / "gacha_plan.js").read_text(encoding="utf-8")
+        self.assertIn("/api/gacha/forecast/calculate", plan_js)
 
     def test_fullscreen_inspector_diagonal_splash_strip(self):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
@@ -527,7 +542,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
     def test_inline_styles_never_grow(self):
         """Ao remover estilos inline, baixe o teto do arquivo; ele nunca sobe."""
         ceilings = {
-            "index.html": 521,
+            "index.html": 425,
             "api_client.js": 8,
             "build_comparator.js": 225,
             "card_exporter.js": 2,
@@ -537,7 +552,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             "endgame_tools.js": 2,
             "farming.js": 287,
             "gacha_analytics.js": 30,
-            "gacha_sim.js": 130,
+            "gacha_plan.js": 6,  # só variáveis CSS (--at, --w)
+            "gacha_sim.js": 125,
             "gacha_tracker.js": 37,
             "quick_search.js": 2,
             "roster.js": 43,

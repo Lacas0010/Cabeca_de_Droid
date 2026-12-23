@@ -280,7 +280,6 @@ function _syncLegacyNavBtn(tabName) {
 
 function _loadGachaTabReady(subview = null) {
     const onGachaReady = () => {
-        if (window.initGachaSimulator) window.initGachaSimulator();
         if (typeof window.syncGachaGameFromHud === "function") {
             window.syncGachaGameFromHud(window.activeGlobalGame);
         }

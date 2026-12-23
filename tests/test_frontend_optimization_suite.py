@@ -33,12 +33,11 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         self.assertIn("isOccluded", sakuga_btn)
 
     def test_gacha_simulator_one_time_guard_and_state_preservation(self):
-        gacha_js = _read(MODULES_DIR / "gacha_sim.js")
-        self.assertIn("_gachaSimulatorInitialized", gacha_js)
-        self.assertNotIn("#tab-btn-open-wish-anim", gacha_js)
-        # Deve inicializar a partir do estado/select atual, não sobrescrever para "genshin"/"character"
-        self.assertIn("const initGame = gameSelectHidden?.value || window.gachaState?.gameId", gacha_js)
-        self.assertIn("const initType = bannerTypeHidden?.value || window.gachaState?.bannerType", gacha_js)
+        plan_js = _read(MODULES_DIR / "gacha_plan.js")
+        self.assertIn("if (_plan.bound) return;", plan_js)
+        # Saldo, prazo e renda são lembrados por jogo
+        self.assertIn("gacha_plan_${gameId}", plan_js)
+        self.assertIn("PLAN_DEBOUNCE_MS = 400", plan_js)
 
     def test_lazy_imports_catch_rejections(self):
         app_js = _read(JS_DIR / "app.js")
@@ -56,9 +55,9 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         self.assertIn("_compareController", comp_js)
         self.assertIn("_compareReqId", comp_js)
 
-        gacha_js = _read(MODULES_DIR / "gacha_sim.js")
-        self.assertIn("_gachaCharController", gacha_js)
-        self.assertIn("_gachaCharReqId", gacha_js)
+        plan_js = _read(MODULES_DIR / "gacha_plan.js")
+        self.assertIn("_plan.controller?.abort()", plan_js)
+        self.assertIn("_plan.calcController?.abort()", plan_js)
 
     def test_concurrent_inspector_stats_and_breakpoints(self):
         roster_js = _read(MODULES_DIR / "roster.js")
@@ -167,13 +166,13 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         self.assertIsNotNone(modal_content_m)
         self.assertIn("overflow-y: auto", modal_content_m.group(1))
         self.assertIn("css/help_security.css?v=3.8", html)
-        self.assertIn("css/gacha.css?v=4.12", html)
+        self.assertIn("css/gacha.css?v=4.13", html)
         self.assertIn("css/endgame_strategy.css?v=4.8", html)
         self.assertIn("css/team_card.css?v=2.9", html)
-        self.assertIn("style.css?v=44.5", html)
-        self.assertIn("css/rpg_revamp.css?v=6.5", html)
+        self.assertIn("style.css?v=44.6", html)
+        self.assertIn("css/rpg_revamp.css?v=6.6", html)
         self.assertIn("css/rpg_motion.css?v=2.12", html)
-        self.assertIn("js/app.js?v=72.5", html)
+        self.assertIn("js/app.js?v=72.6", html)
 
         gacha_css = _read(CSS_DIR / "gacha.css")
         self.assertEqual(gacha_css.count("@keyframes wishCardPop"), 1)
@@ -188,12 +187,12 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
 
         app_js = _read(JS_DIR / "app.js")
         for mod_ver in [
-            "i18n.js?v=45.5",
+            "i18n.js?v=45.6",
             "ui_motion.js?v=2.4",
             "api_client.js?v=32.3",
-            "navigation.js?v=31.1",
+            "navigation.js?v=31.2",
             "config_manager.js?v=29.5",
-            "sync_manager.js?v=31.5",
+            "sync_manager.js?v=31.6",
             "endgame.js?v=37.2",
             "endgame_analytics.js?v=1.1",
             "endgame_tools.js?v=1.1",
@@ -203,8 +202,8 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
             "build_comparator.js?v=40.9",
             "team_builder.js?v=1.2",
             "farming.js?v=34.9",
-            "quick_search.js?v=3.2",
-            "gacha_sim.js?v=39.1",
+            "quick_search.js?v=3.3",
+            "gacha_sim.js?v=39.2",
             "gacha_tracker.js?v=31.5",
         ]:
             self.assertIn(mod_ver, app_js)

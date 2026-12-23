@@ -109,26 +109,20 @@ class TestResourceIconsSuite(unittest.TestCase):
             'id="daily-notes-slot-zzz"',
             "energy-strip-row",
             "gacha-pulls-ticket-icon",
-            "gacha-form-grid-2",
-            "gacha-action-grid-3",
-            "gacha-banner-header-row",
+            "gacha-btn-ticket-icon",
             "gacha-banner-countdown-badge",
         ):
             self.assertIn(token, html)
 
         self.assertIn(".energy-daily-notes-slot", style_css)
         self.assertIn(".energy-resource-icon-wrap", style_css)
-        self.assertIn(".gacha-currency-convert-chip", gacha_css)
         self.assertIn(".tracker-kpi-currency-sub", gacha_css)
         self.assertIn(".luck-resource-strip", gacha_css)
         self.assertIn(".gacha-banner-ingame-caption", gacha_css)
         self.assertIn(".gacha-banner-countdown-badge", gacha_css)
         self.assertIn(".gacha-banner-tab-cd", gacha_css)
-        self.assertIn(".gacha-form-grid-2", gacha_css)
-        self.assertIn(".gacha-action-grid-3", gacha_css)
         self.assertIn("function getResourceIconUrl", api_js)
         self.assertIn("function renderResourceIcon", api_js)
-        self.assertIn("window.syncGachaResourceIcons", gacha_sim)
         self.assertIn("function formatBannerScheduleBadge", gacha_sim)
         self.assertIn("function formatBannerCountdown", gacha_sim)
         self.assertIn("function ensureActiveBannerCountdownTicker", gacha_sim)

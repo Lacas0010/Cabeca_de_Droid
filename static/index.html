@@ -14,11 +14,11 @@
 <link href="/static/vendor/fontawesome/css/all.min.css" rel="stylesheet"/>
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
 <link href="css/help_security.css?v=3.8" rel="stylesheet"/>
-<link href="css/gacha.css?v=4.12" rel="stylesheet"/>
+<link href="css/gacha.css?v=4.13" rel="stylesheet"/>
 <link href="css/endgame_strategy.css?v=4.8" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.9" rel="stylesheet"/>
-<link href="style.css?v=44.5" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=6.5" rel="stylesheet"/>
+<link href="style.css?v=44.6" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=6.6" rel="stylesheet"/>
 <link href="css/rpg_motion.css?v=2.12" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
@@ -235,11 +235,9 @@
 </div>
 <div aria-label="Gacha" class="hud-subbar-tabs" data-stage-tabs="gacha" id="gacha-subnav-tabs" role="group" hidden="">
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="tracker" variant="secondary"><span data-i18n="gacha_subnav_tracker">Histórico</span></sakuga-button>
-<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="analytics" variant="secondary"><span data-i18n="gacha_subnav_analytics">Analytics</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="plan" variant="secondary"><span data-i18n="gacha_subnav_plan">Planejar</span><span class="hud-subtab-count" id="gacha-goals-count-badge">0</span></sakuga-button>
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="collection" variant="secondary"><span data-i18n="gacha_subnav_collection">Coleção</span></sakuga-button>
-<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="import" variant="secondary"><span data-i18n="gacha_subnav_import">Importar</span></sakuga-button>
-<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="sim" variant="secondary"><span data-i18n="gacha_subnav_sim">Simulador</span></sakuga-button>
-<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="forecast" variant="secondary"><span data-i18n="gacha_subnav_forecast">Forecast</span><span class="hud-subtab-count" id="gacha-goals-count-badge">0</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="analytics" variant="secondary"><span data-i18n="gacha_subnav_analytics">Analytics</span></sakuga-button>
 </div>
 <div aria-label="Farm" class="hud-subbar-tabs" data-stage-tabs="farm-gear" id="farm-gear-subbar" role="group" hidden="">
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="farm" variant="secondary"><span data-i18n="subnav_farm_daily">Farm Diário</span></sakuga-button>
@@ -320,7 +318,9 @@
 <div class="stage-actions-group" data-stage-actions="gacha" data-stage-subs="tracker" hidden="">
 <select class="tracker-select" id="tracker-uid-select" onchange="window.switchGachaTrackerUid && window.switchGachaTrackerUid(this.value)" style="display: none;" title="UID"></select>
 <sakuga-button class="sk-xs" onclick="window.exportGachaLogFormat && window.exportGachaLogFormat('uigf4')" variant="secondary"><i class="fa-solid fa-file-export"></i> <span data-i18n="tracker_btn_export">Exportar</span></sakuga-button>
-<sakuga-button class="is-primary sk-xs" onclick="window.switchGachaTab && window.switchGachaTab('import')" variant="secondary"><i class="fa-solid fa-rotate"></i> <span data-i18n="tracker_btn_go_sync">Sincronizar</span></sakuga-button>
+</div>
+<div class="stage-actions-group" data-stage-actions="gacha" hidden="">
+<sakuga-button class="sk-xs" id="btn-gacha-import" onclick="window.switchGachaTab && window.switchGachaTab('import')" variant="secondary"><i class="fa-solid fa-download"></i> <span data-i18n="gacha_subnav_import">Importar</span></sakuga-button>
 </div>
 <div class="stage-actions-group" data-stage-actions="farm-gear" data-stage-subs="luck" hidden="">
 <sakuga-tooltip class="sk-inline-tip" label="Como funciona o Roll Value" text="Mede quanto cada substatus útil rolou em relação ao máximo de uma peça 5★.">?</sakuga-tooltip>
@@ -1579,27 +1579,107 @@
 </div>
 </div>
 <!-- SUBVIEW 4: SIMULADOR RÁPIDO MONTE CARLO & ROADMAP -->
-<div class="gacha-subview" id="gacha-view-sim" style="display: none;">
-<div class="ga-sim-mode-bar">
-<div class="tracker-view-toggle">
-<sakuga-button class="sk-xs ga-sim-mode-btn active" data-mode="single" onclick="window.setSimMode && window.setSimMode('single')" variant="secondary">
-<i class="fa-solid fa-bullseye"></i> <span data-i18n="sim_mode_single">Alvo Único</span>
-</sakuga-button>
-<sakuga-button class="sk-xs ga-sim-mode-btn" data-mode="roadmap" onclick="window.setSimMode && window.setSimMode('roadmap')" variant="secondary">
-<i class="fa-solid fa-route"></i> <span data-i18n="sim_mode_roadmap">Roadmap (Fila)</span>
-</sakuga-button>
+<div class="gacha-subview" id="gacha-view-plan" style="display: none;">
+<div class="overview-card plan-card">
+<div class="plan-phrase">
+<img alt="" class="plan-target-icon" height="64" hidden="" id="plan-target-icon" onerror="this.hidden=true" width="64"/>
+<div class="plan-lines">
+<div class="plan-line">
+<span data-i18n="plan_want">Quero</span>
+<select aria-label="Alvo" class="plan-field is-target" data-i18n-label="plan_target_lbl" id="plan-target"></select>
+<select aria-label="Meta" class="plan-field" data-i18n-label="plan_goal_lbl" id="plan-target-rank"></select>
+<span data-i18n="plan_within">em</span>
+<select aria-label="Prazo" class="plan-field" data-i18n-label="plan_days_lbl" id="plan-days"></select>
+<div class="plan-type" id="plan-type" role="group">
+<sakuga-button aria-pressed="true" class="active sk-xs" data-plan-type="character" variant="secondary"><span data-i18n="gacha_type_chars">Personagens</span></sakuga-button>
+<sakuga-button aria-pressed="false" class="sk-xs" data-plan-type="weapon" variant="secondary"><span data-i18n="plan_type_weapons">Armas</span></sakuga-button>
 </div>
 </div>
-<div class="overview-card gacha-hub-card" id="gacha-roadmap-panel" style="display: none;">
-<div class="tracker-topbar">
+<div class="plan-line">
+<span data-i18n="plan_have">Tenho</span>
+<span id="gacha-pulls-ticket-icon"></span>
+<input aria-label="Tiros guardados" class="plan-field is-num" data-i18n-label="plan_pulls_lbl" id="plan-pulls" inputmode="numeric" max="9999" min="0" type="number" value="0"/>
+<span><span data-i18n="plan_pulls_plus">tiros +</span> <b id="plan-future">~0</b> <span data-i18n="plan_until">até lá</span></span>
+<span class="plan-pair"><span>pity</span>
+<input aria-label="Pity" class="plan-field is-num" id="plan-pity" inputmode="numeric" max="89" min="0" type="number" value="0"/></span>
+<select aria-label="50/50" class="plan-field" id="plan-guaranteed"><option value="false">50/50</option></select>
+<sakuga-button class="sk-xs" data-i18n-title="plan_pity_reset" hidden="" id="plan-pity-reset" title="Voltar ao pity do histórico" variant="secondary"><i class="fa-solid fa-rotate-left"></i></sakuga-button>
+<span class="plan-pair"><span data-i18n="plan_own">já tenho</span>
+<select aria-label="Cópias atuais" class="plan-field" data-i18n-label="plan_own_lbl" id="plan-current-rank"></select></span>
+</div>
+</div>
+</div>
+<div class="plan-result" id="plan-result">
+<div class="plan-result-main">
+<div class="plan-chance" id="tab-gacha-chance-lbl">—</div>
+<div class="plan-chance-sub"><span data-i18n="plan_chance">de chance</span> <span class="rpg-stamp is-muted" id="tab-gacha-verdict-stamp"><span>—</span></span></div>
+</div>
+<div class="plan-result-bar">
+<div id="plan-bar"></div>
+<div class="plan-result-foot"><span id="plan-note"></span>
+<sakuga-button class="sk-sm is-primary" disabled="" id="btn-save-forecast-goal" variant="secondary"><i class="fa-solid fa-bookmark"></i> <span data-i18n="plan_save_goal">Salvar meta</span></sakuga-button>
+</div>
+</div>
+</div>
+</div>
+<div class="plan-folds">
+<details class="plan-fold rpg-collapsible" id="plan-dist-fold">
+<summary data-i18n="plan_fold_dist">Distribuição</summary>
+<div class="plan-fold-body">
+<div id="tab-gacha-dist-list"></div>
+<p class="plan-muted" data-i18n="plan_pct_hint">Em que tiro a meta sai, nas simulações em que sai:</p>
+<div class="gacha-percentiles-strip" id="tab-gacha-percentiles-strip">
+<div class="rpg-telemetry-cell is-green"><span class="rpg-telemetry-lbl" data-i18n="gacha_pct_p25">P25</span><span class="rpg-telemetry-val" id="tab-gacha-p25">—</span></div>
+<div class="rpg-telemetry-cell is-accent"><span class="rpg-telemetry-lbl" data-i18n="gacha_pct_p50">P50</span><span class="rpg-telemetry-val" id="tab-gacha-p50">—</span></div>
+<div class="rpg-telemetry-cell is-amber"><span class="rpg-telemetry-lbl" data-i18n="gacha_pct_p75">P75</span><span class="rpg-telemetry-val" id="tab-gacha-p75">—</span></div>
+<div class="rpg-telemetry-cell is-red"><span class="rpg-telemetry-lbl" data-i18n="gacha_pct_p90">P90</span><span class="rpg-telemetry-val" id="tab-gacha-p90">—</span></div>
+</div>
+<p class="plan-muted" id="plan-avg"></p>
+</div>
+</details>
+<details class="plan-fold" id="plan-income-fold">
+<summary data-i18n="plan_fold_income">Fontes de renda e prazo</summary>
+<div class="plan-fold-body plan-income">
 <div>
-<h3 class="tracker-topbar-title"><i class="fa-solid fa-route" style="color: var(--game-accent, #F5B82E);"></i> <span data-i18n="roadmap_title">Simulador Multi-Alvo (Fila de Banners)</span></h3>
-<span class="tracker-topbar-desc" data-i18n="roadmap_desc">Monte 2 a 4 alvos propagando pity, garantido, renda e cashback.</span>
+<div class="plan-sources" id="plan-sources">
+<sakuga-checkbox data-plan-source="pass"><span data-i18n="plan_src_pass">Passe mensal (90/dia)</span></sakuga-checkbox>
+<sakuga-checkbox data-plan-source="bp"><span data-i18n="plan_src_bp">Passe de batalha</span></sakuga-checkbox>
+<sakuga-checkbox data-plan-source="shop"><span data-i18n="plan_src_shop">Loja mensal (5 tiros)</span></sakuga-checkbox>
+<sakuga-checkbox data-plan-source="events"><span data-i18n="plan_src_events">Eventos e Endgame</span></sakuga-checkbox>
 </div>
-<sakuga-button class="sk-xs" onclick="window.addRoadmapTarget && window.addRoadmapTarget()" variant="secondary">
-<i class="fa-solid fa-plus"></i> <span data-i18n="roadmap_btn_add">Adicionar Alvo</span>
-</sakuga-button>
+<div class="plan-dates">
+<label class="gacha-qcalc-field"><span data-i18n="plan_date_lbl">Data final</span><input class="search-input" id="plan-date" type="date"/></label>
+<label class="gacha-qcalc-field"><span data-i18n="plan_phase_lbl">Fase do banner</span><select class="search-input" id="plan-phase"><option data-i18n="plan_phase_1" value="1">1ª fase</option><option data-i18n="plan_phase_2" value="2">2ª fase</option></select></label>
 </div>
+</div>
+<div id="plan-income-list"></div>
+<div class="plan-convert">
+<div class="plan-sub-title"><span data-i18n="plan_convert_title">Converter recursos em tiros</span> <strong id="qcalc-total-pulls">0</strong> <span class="ga-cb-est-pill" id="qcalc-cb-est"></span></div>
+<div class="gacha-quick-calc-grid">
+<label class="gacha-qcalc-field">
+<span data-i18n="qcalc_currency">Gemas / Jades / Policromos</span>
+<input class="search-input" id="qcalc-currency" min="0" oninput="window.recalcQuickResources && window.recalcQuickResources()" type="number" value="0"/>
+</label>
+<label class="gacha-qcalc-field">
+<span data-i18n="qcalc_tickets">Tickets</span>
+<input class="search-input" id="qcalc-tickets" min="0" oninput="window.recalcQuickResources && window.recalcQuickResources()" type="number" value="0"/>
+</label>
+<label class="gacha-qcalc-field">
+<span data-i18n="qcalc_cashback">Brilho / Poeira / Sinal</span>
+<input class="search-input" id="qcalc-cashback" min="0" oninput="window.recalcQuickResources && window.recalcQuickResources()" type="number" value="0"/>
+</label>
+<label class="gacha-qcalc-field">
+<span data-i18n="qcalc_pass_days">Dias de Bênção / Passe</span>
+<input class="search-input" id="qcalc-pass-days" min="0" oninput="window.recalcQuickResources && window.recalcQuickResources()" type="number" value="0"/>
+</label>
+</div>
+<sakuga-button class="sk-xs" onclick="window.applyQuickResourcesToPlan()" variant="secondary"><i class="fa-solid fa-arrow-up"></i> <span data-i18n="plan_convert_use">Usar como saldo</span></sakuga-button>
+</div>
+</div>
+</details>
+<details class="plan-fold" id="gacha-roadmap-panel">
+<summary data-i18n="plan_fold_roadmap">Fila de banners</summary>
+<div class="plan-fold-body">
 <div class="ga-roadmap-settings">
 <label class="gacha-qcalc-field"><span data-i18n="roadmap_initial_pulls">Tiros atuais</span><input class="search-input" id="rm-initial-pulls" min="0" type="number" value="120"/></label>
 <label class="gacha-qcalc-field"><span data-i18n="roadmap_monthly_income">Renda/mês (tiros)</span><input class="search-input" id="rm-monthly-income" min="0" type="number" value="60"/></label>
@@ -1612,49 +1692,16 @@
 <sakuga-checkbox checked="" id="rm-include-cb"><span data-i18n="roadmap_include_cb">Incluir cashback automático</span></sakuga-checkbox>
 </div>
 <div id="rm-targets-list" class="ga-roadmap-targets"></div>
+<sakuga-button class="sk-xs" onclick="window.addRoadmapTarget && window.addRoadmapTarget()" variant="secondary"><i class="fa-solid fa-plus"></i> <span data-i18n="roadmap_btn_add">Adicionar Alvo</span></sakuga-button>
 <sakuga-button class="sk-sm sk-accent-amber" onclick="window.runRoadmapSimulation && window.runRoadmapSimulation()">
 <i class="fa-solid fa-dice"></i> <span data-i18n="roadmap_btn_run">Simular Fila (10k)</span>
 </sakuga-button>
 <div id="rm-results-box" class="ga-roadmap-results"></div>
 </div>
-<div class="gacha-dashboard-grid" id="gacha-single-sim-grid" style="margin-top: 14px;">
-<!-- COLUNA ESQUERDA: CONFIGURAÇÕES E SELEÇÃO DE PERSONAGEM -->
-<div class="overview-card" style="margin-top: 0;">
-<!-- Selector Pill de Jogo -->
-<label class="hud-synced-game-selector" data-i18n="gacha_lbl_target_game" style="font-size: 12px; color: #9BA1AE; margin-bottom: 6px; display: block; font-weight: 600;">Selecione o Jogo Alvo:</label>
-<div class="gacha-game-pill-container hud-synced-game-selector" id="gacha-game-pills">
-<sakuga-button class="gacha-game-pill active sk-xs" data-game="genshin" variant="secondary">
-<i class="fa-solid fa-wind"></i> Genshin Impact
-                                </sakuga-button>
-<sakuga-button class="gacha-game-pill sk-xs" data-game="hsr" variant="secondary">
-<i class="fa-solid fa-star"></i> Honkai: Star Rail
-                                </sakuga-button>
-<sakuga-button class="gacha-game-pill sk-xs" data-game="zzz" variant="secondary">
-<i class="fa-solid fa-bolt"></i> Zenless Zone Zero
-                                </sakuga-button>
-</div>
-<input id="tab-gacha-game-select" type="hidden" value="genshin"/>
-<!-- Categoria de Banner no Simulador: Personagens vs Armas/Cones/Motores -->
-<div class="gacha-type-pill-container" id="gacha-sim-type-pills">
-<sakuga-button class="gacha-type-pill active sim-type-btn sk-xs" data-type="character" variant="secondary">
-<i class="fa-solid fa-user-astronaut"></i> <span data-i18n="gacha_type_chars">Personagens</span>
-</sakuga-button>
-<sakuga-button class="gacha-type-pill sim-type-btn sk-xs" data-type="weapon" id="btn-gacha-type-weapon" variant="secondary">
-<i class="fa-solid fa-shield-halved"></i> <span data-i18n="gacha_type_weapons">Armas / Cones / Motores-W</span>
-</sakuga-button>
-</div>
-<input id="tab-gacha-banner-type" type="hidden" value="character"/>
-<!-- Banner Promocional Oficial In-Game em Destaque -->
-<div class="gacha-active-banner-wrapper" id="gacha-active-banner-container">
-<!-- Cabeçalho com Versão e Fase -->
-<div class="gacha-banner-header-row">
-<label style="font-size: 13px; color: #F2F4F8; font-weight: 700; display: flex; align-items: center; gap: 6px;">
-<i class="fa-solid fa-fire" style="color: #f59e0b;"></i> <span data-i18n="gacha_featured_banner_title">Banner Promocional In-Game</span>
-</label>
-<span class="gacha-banner-patch-badge" data-i18n="loading_text" id="gacha-banner-patch-badge">
-                                        Carregando...
-                                    </span>
-</div>
+</details>
+<details class="plan-fold" id="plan-banner-fold">
+<summary><span data-i18n="plan_fold_banner">Banner atual</span> <span class="gacha-banner-patch-badge" id="gacha-banner-patch-badge"></span></summary>
+<div class="plan-fold-body" id="gacha-active-banner-container">
 <!-- Seletor de Banners Ativos da Fase (Pills) -->
 <div class="gacha-banner-switcher" id="gacha-banner-switcher" style="display: none;">
 <!-- Populado via JS caso haja múltiplos banners na fase -->
@@ -1682,9 +1729,6 @@
                                                 Taxa Aumentada de 5★ no Banner Limitado
                                             </div>
 </div>
-<sakuga-button class="sk-sm sk-accent-amber" id="btn-select-active-banner-char" onclick="window.selectActiveBannerChar()" style="display: flex">
-<i class="fa-solid fa-bullseye"></i> <span data-i18n="gacha_sim_this_banner_btn">Simular Este Banner</span>
-</sakuga-button>
 </div>
 </div>
 <!-- Painel com Foto do 5★ e Fotos dos 4★ Ativos -->
@@ -1714,96 +1758,10 @@
 </div>
 </div>
 </div>
-<!-- Seleção de Personagem -->
-<div style="margin-bottom: 16px;">
-<label data-i18n="gacha_target_item_label" id="lbl-gacha-target-item" style="font-size: 12px; color: #9BA1AE; font-weight: 600;">Item Alvo do Banner:</label>
-<select class="search-input" id="tab-gacha-char-select" style="width: 100%; margin-top: 4px; padding: 10px;">
-<option data-i18n="gacha_loading_items" value="">Carregando lista de itens...</option>
-</select>
-</div>
-<!-- Card Hero de Previsualização do Personagem Selecionado -->
-<div class="gacha-char-hero-card" id="gacha-char-hero-preview">
-<div class="gacha-char-hero-bg" id="gacha-hero-bg"></div>
-<div class="gacha-char-avatar-frame" id="gacha-hero-avatar-frame">
-<img alt="Avatar" decoding="async" height="64" id="gacha-hero-avatar-img" loading="lazy" src="" style="display: none;" width="64"/>
-<div id="gacha-hero-avatar-fallback" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#f59e0b; font-size:24px;">
-<i class="fa-solid fa-user-astronaut"></i>
-</div>
-</div>
-<div class="gacha-char-info">
-<div class="gacha-char-name" data-i18n="gacha_hero_generic_5s" id="gacha-hero-name">Item Genérico 5★</div>
-<div class="gacha-rarity-stars" id="gacha-hero-stars">★★★★★</div>
-<div class="gacha-char-badge-unowned" data-i18n="gacha_hero_unowned" id="gacha-hero-badge">
-<i class="fa-solid fa-circle-plus"></i> Não possui (0 cópias)
-                                    </div>
-</div>
-</div>
-<!-- Grid de Controles de Rank/Constelação/Eidolon/Mindscape -->
-<div class="gacha-form-grid-2">
-<div class="gacha-form-field">
-<label data-i18n="gacha_current_rank_label" id="lbl-gacha-current-rank" style="font-size: 12px; color: #9BA1AE;">Constelação Atual:</label>
-<select class="search-input" id="tab-gacha-current-rank" style="width: 100%; margin-top: 4px;">
-<option data-i18n="gacha_hero_unowned" value="-1">Não possui (0 cópias)</option>
-<option data-i18n="gacha_rank_c0_base" value="0">C0 (Personagem Base)</option>
-<option value="1">C1</option>
-<option value="2">C2</option>
-<option value="3">C3</option>
-<option value="4">C4</option>
-<option value="5">C5</option>
-<option data-i18n="gacha_rank_c6_max" value="6">C6 (Máximo)</option>
-</select>
-</div>
-<div class="gacha-form-field">
-<label data-i18n="gacha_target_rank_label" id="lbl-gacha-target-rank" style="font-size: 12px; color: #9BA1AE;">Meta Desejada:</label>
-<select class="search-input" id="tab-gacha-target-rank" style="width: 100%; margin-top: 4px;">
-<option data-i18n="gacha_rank_c0_guarantee" value="0">C0 (Garantir 1º Personagem)</option>
-<option value="1">C1</option>
-<option value="2">C2</option>
-<option value="3">C3</option>
-<option value="4">C4</option>
-<option value="5">C5</option>
-<option data-i18n="gacha_rank_c6_max" selected="" value="6">C6 (Máximo)</option>
-</select>
-</div>
-</div>
-<!-- Estado do Pity e 50/50 -->
-<div class="gacha-form-grid-2">
-<div class="gacha-form-field">
-<div class="gacha-pity-label-row">
-<label data-i18n="gacha_pity_title" id="lbl-gacha-pity-title" style="font-size: 12px; color: #9BA1AE;">Pity Atual (0-89):</label>
-<sakuga-button class="sk-xs sk-accent-cyan" id="btn-use-synced-pity" onclick="window.applySyncedPityToSimulator && window.applySyncedPityToSimulator()" variant="secondary">
-<i class="fa-solid fa-rotate"></i> <span data-i18n="gacha_btn_use_pity">Usar meu Pity Atual</span>
-</sakuga-button>
-</div>
-<span data-i18n="gacha_pity_synced_badge" id="gacha-pity-source-badge" style="font-size: 11px; color: #38bdf8; font-weight: 600; display: block; margin-top: 2px;">Sincronizado da Conta</span>
-<sakuga-input class="sk-num-input" id="tab-gacha-pity" inputmode="numeric" label="Pity Atual" max="89" min="0" style="margin-top: 4px;" type="text" value="0"/>
-</div>
-<div class="gacha-form-field">
-<label data-i18n="gacha_5050_title" id="lbl-gacha-guaranteed-title" style="font-size: 12px; color: #9BA1AE;">Estado do 50/50:</label>
-<select class="search-input" id="tab-gacha-guaranteed" style="width: 100%; margin-top: 4px;">
-<option data-i18n="gacha_status_5050_active" value="false">50/50 Ativo (Normal)</option>
-<option data-i18n="gacha_status_guaranteed" value="true">Garantido (Perdeu 50/50 anterior)</option>
-</select>
-</div>
-</div>
-<!-- Invocações e Recursos Disponíveis -->
-<div style="margin-bottom: 20px;">
-<div class="gacha-pulls-label-row">
-<label class="gacha-pulls-label-inline" for="tab-gacha-pulls"><span id="gacha-pulls-ticket-icon"><img alt="" class="resource-icon-img" decoding="async" height="16" loading="lazy" onerror="this.style.display='none';" src="/assets/resources/genshin_ticket.png?v=2" width="16"/></span><span data-i18n="gacha_pulls_available">Invocações / Recursos Disponíveis:</span></label>
-<span class="gacha-currency-convert-chip" data-i18n="gacha_gems_equiv_sample" id="gacha-gems-convert-lbl"><img alt="" class="resource-icon-img" decoding="async" height="15" loading="lazy" onerror="this.style.display='none';" src="/assets/resources/genshin_currency.png?v=2" width="15"/> <span>(Equivale a 14.400 Gemas)</span></span>
-</div>
-<sakuga-input class="sk-num-input" id="tab-gacha-pulls" inputmode="numeric" label="Tiros Disponiveis" min="1" style="margin-top: 4px;" type="text" value="90"/>
-<div class="gacha-quick-pulls">
-<sakuga-button class="gacha-quick-btn sk-xs" onclick="addGachaPulls(10)" variant="secondary"><img alt="" class="gacha-btn-ticket-icon" decoding="async" height="14" loading="lazy" onerror="this.style.display='none';" src="/assets/resources/genshin_ticket.png?v=2" width="14"/> <span data-i18n="gacha_btn_plus_10">+10 Invocações</span></sakuga-button>
-<sakuga-button class="gacha-quick-btn sk-xs" onclick="addGachaPulls(50)" variant="secondary"><img alt="" class="gacha-btn-ticket-icon" decoding="async" height="14" loading="lazy" onerror="this.style.display='none';" src="/assets/resources/genshin_ticket.png?v=2" width="14"/> <span data-i18n="gacha_btn_plus_50">+50 Invocações</span></sakuga-button>
-<sakuga-button class="gacha-quick-btn sk-xs" onclick="addGachaPulls(90)" variant="secondary"><img alt="" class="gacha-btn-ticket-icon" decoding="async" height="14" loading="lazy" onerror="this.style.display='none';" src="/assets/resources/genshin_ticket.png?v=2" width="14"/> <span data-i18n="gacha_btn_plus_90">+90 Invocações</span></sakuga-button>
-<sakuga-button class="gacha-quick-btn sk-xs" onclick="addGachaPulls(180)" variant="secondary"><img alt="" class="gacha-btn-ticket-icon" decoding="async" height="14" loading="lazy" onerror="this.style.display='none';" src="/assets/resources/genshin_ticket.png?v=2" width="14"/> <span data-i18n="gacha_btn_plus_180">+180 Invocações</span></sakuga-button>
-</div>
-</div>
-<div class="gacha-action-grid-3">
-<sakuga-button class="sk-block sk-sm sk-accent-amber gacha-action-primary" id="tab-btn-run-gacha-sim">
-<i class="fa-solid fa-dice"></i> <span data-i18n="gacha_btn_monte_carlo">Simular (10 mil)</span>
-</sakuga-button>
+</details>
+<details class="plan-fold">
+<summary data-i18n="plan_fold_wish">Simular invocação</summary>
+<div class="plan-fold-body gacha-wish-actions">
 <sakuga-button class="sk-block sk-sm sk-accent-cyan" id="tab-btn-open-wish-single" onclick="window.startWishAnimation(1)" variant="secondary">
 <img alt="" class="gacha-btn-ticket-icon" decoding="async" height="15" loading="lazy" onerror="this.style.display='none';" src="/assets/resources/genshin_ticket.png?v=2" width="15"/> <span data-i18n="gacha_btn_single_wish">1 Invocação</span>
 </sakuga-button>
@@ -1811,265 +1769,7 @@
 <img alt="" class="gacha-btn-ticket-icon" decoding="async" height="15" loading="lazy" onerror="this.style.display='none';" src="/assets/resources/genshin_ticket.png?v=2" width="15"/> <span data-i18n="gacha_btn_multi_wish">10 Invocações</span>
 </sakuga-button>
 </div>
-</div>
-<!-- COLUNA DIREITA: RESULTADOS E PAINEL ESTATÍSTICO (STICKY NO DESKTOP) -->
-<div class="overview-card gacha-results-sticky" id="tab-gacha-results-box">
-<div class="gacha-results-head">
-<h3><i class="fa-solid fa-chart-pie"></i> <span data-i18n="gacha_sim_result_title">Resultado da Simulação</span></h3>
-<span class="rpg-stamp is-muted" id="tab-gacha-verdict-stamp"><span data-i18n="gacha_verdict_idle">AGUARDANDO</span></span>
-</div>
-<!-- Card de Gauge/Chance de Sucesso -->
-<div class="gacha-result-gauge-card">
-<div data-i18n="gacha_sim_gauge_title" class="gacha-gauge-kicker">Chance de Alcançar a Meta</div>
-<div class="gacha-gauge-val" id="tab-gacha-chance-lbl">—</div>
-<div id="tab-gacha-target-summary" class="gacha-gauge-summary">
-<span data-i18n="gacha_sim_calc_hint">Simule para calcular a probabilidade real</span>
-</div>
-</div>
-<!-- Métricas Secundárias -->
-<div class="gacha-kpi-grid-2">
-<div class="rpg-telemetry-cell is-accent">
-<div class="rpg-telemetry-lbl" data-i18n="gacha_avg_pulls_lbl">Média de Invocações Gastas</div>
-<div class="rpg-telemetry-val" id="tab-gacha-avg-lbl">—</div>
-</div>
-<div class="rpg-telemetry-cell is-gold">
-<div class="rpg-telemetry-lbl" data-i18n="gacha_est_gems_lbl">Custo Estimado em Gemas</div>
-<div class="rpg-telemetry-val" id="tab-gacha-gems-spent-lbl">—</div>
-</div>
-</div>
-<!-- Percentis Monte Carlo (P25 / P50 / P75 / P90) -->
-<div class="gacha-percentiles-strip" id="tab-gacha-percentiles-strip">
-<div class="rpg-telemetry-cell is-green"><span class="rpg-telemetry-lbl" data-i18n="gacha_pct_p25">P25</span><span class="rpg-telemetry-val" id="tab-gacha-p25">—</span></div>
-<div class="rpg-telemetry-cell is-accent"><span class="rpg-telemetry-lbl" data-i18n="gacha_pct_p50">P50</span><span class="rpg-telemetry-val" id="tab-gacha-p50">—</span></div>
-<div class="rpg-telemetry-cell is-amber"><span class="rpg-telemetry-lbl" data-i18n="gacha_pct_p75">P75</span><span class="rpg-telemetry-val" id="tab-gacha-p75">—</span></div>
-<div class="rpg-telemetry-cell is-red"><span class="rpg-telemetry-lbl" data-i18n="gacha_pct_p90">P90</span><span class="rpg-telemetry-val" id="tab-gacha-p90">—</span></div>
-</div>
-<!-- Lista Visual de Distribuição de Resultados -->
-<div class="gacha-dist-section">
-<div class="gacha-dist-section-head">
-<span data-i18n="gacha_dist_prob_title">Distribuição Probabilística de Resultados:</span>
-<span data-i18n="gacha_dist_iters_count">10.000 Iterações</span>
-</div>
-<div id="tab-gacha-dist-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
-</div>
-</div>
-</div>
-</div>
-<!-- SUBVIEW 5: FORECAST, CALCULADORA RÁPIDA & METAS SALVAS -->
-<div class="gacha-subview" id="gacha-view-forecast" style="display: none; margin-top: 14px;">
-<!-- Calculadora Rápida de Recursos / Cashback -->
-<div class="overview-card gacha-quick-calc-card">
-<div class="gacha-quick-calc-head">
-<h3 class="tracker-topbar-title"><i class="fa-solid fa-coins" style="color: #fbbf24;"></i> <span data-i18n="qcalc_title">Calculadora Rápida de Recursos</span></h3>
-<div class="gacha-quick-calc-total">
-<span data-i18n="qcalc_total_lbl">Total:</span>
-<strong id="qcalc-total-pulls">0</strong>
-<span data-i18n="qcalc_pulls_unit">tiros</span>
-<span class="ga-cb-est-pill" id="qcalc-cb-est"></span>
-</div>
-</div>
-<div class="gacha-quick-calc-grid">
-<label class="gacha-qcalc-field">
-<span data-i18n="qcalc_currency">Gemas / Jades / Policromos</span>
-<input class="search-input" id="qcalc-currency" min="0" oninput="window.recalcQuickResources && window.recalcQuickResources()" type="number" value="0"/>
-</label>
-<label class="gacha-qcalc-field">
-<span data-i18n="qcalc_tickets">Tickets</span>
-<input class="search-input" id="qcalc-tickets" min="0" oninput="window.recalcQuickResources && window.recalcQuickResources()" type="number" value="0"/>
-</label>
-<label class="gacha-qcalc-field">
-<span data-i18n="qcalc_cashback">Brilho / Poeira / Sinal</span>
-<input class="search-input" id="qcalc-cashback" min="0" oninput="window.recalcQuickResources && window.recalcQuickResources()" type="number" value="0"/>
-</label>
-<label class="gacha-qcalc-field">
-<span data-i18n="qcalc_pass_days">Dias de Bênção / Passe</span>
-<input class="search-input" id="qcalc-pass-days" min="0" oninput="window.recalcQuickResources && window.recalcQuickResources()" type="number" value="0"/>
-</label>
-</div>
-<div class="gacha-quick-calc-actions">
-<sakuga-button class="sk-xs sk-accent-amber" onclick="window.sendQuickResourcesToSim && window.sendQuickResourcesToSim()">
-<i class="fa-solid fa-dice"></i> <span data-i18n="qcalc_send_sim">Enviar para Simulador</span>
-</sakuga-button>
-<sakuga-button class="sk-xs sk-accent-emerald" onclick="window.applyQuickResourcesToForecast && window.applyQuickResourcesToForecast()" variant="secondary">
-<i class="fa-solid fa-arrow-down"></i> <span data-i18n="qcalc_apply_goal">Aplicar na Meta</span>
-</sakuga-button>
-</div>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; margin-top: 14px;">
-<!-- PAINEL DE CONFIGURAÇÃO DO FORECAST -->
-<div class="overview-card" style="margin-top: 0; background: var(--rpg-surface); border: 1px solid rgba(245, 158, 11, 0.25);">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
-<h3 style="margin: 0; font-size: 16px; color: #fbbf24; display: flex; align-items: center; gap: 8px;">
-<i class="fa-solid fa-calculator"></i> <span data-i18n="forecast_panel_title">Planejador de Banner</span>
-</h3>
-<div class="hud-synced-game-selector" style="display: flex; gap: 6px;">
-<sakuga-button class="filter-btn active forecast-game-btn sk-xs" data-game="genshin" variant="secondary">Genshin</sakuga-button>
-<sakuga-button class="filter-btn forecast-game-btn sk-xs" data-game="hsr" variant="secondary">HSR</sakuga-button>
-<sakuga-button class="filter-btn forecast-game-btn sk-xs" data-game="zzz" variant="secondary">ZZZ</sakuga-button>
-</div>
-</div>
-<!-- Categoria no Forecast: Personagens vs Armas/Cones -->
-<div class="gacha-type-pill-container" id="forecast-type-pills">
-<sakuga-button class="gacha-type-pill active forecast-type-btn sk-xs" data-i18n="gacha_filter_char" data-type="character" variant="secondary">
-<i class="fa-solid fa-user-astronaut"></i> Personagem
-                                </sakuga-button>
-<sakuga-button class="gacha-type-pill forecast-type-btn sk-xs" data-i18n="gacha_filter_weapon" data-type="weapon" id="btn-forecast-type-weapon" variant="secondary">
-<i class="fa-solid fa-shield-halved"></i> Arma / Cone / Motor-W
-                                </sakuga-button>
-</div>
-<input id="forecast-banner-type" type="hidden" value="character"/>
-<!-- Item Alvo -->
-<div style="margin-bottom: 14px;">
-<label data-i18n="forecast_target_item_lbl" id="lbl-forecast-target-item" style="font-size: 12px; color: #9BA1AE; font-weight: 600;">Item Alvo do Planejamento:</label>
-<select class="search-input" id="forecast-char-select" style="width: 100%; margin-top: 4px; padding: 10px;">
-<option data-i18n="gacha_loading_list" value="">Carregando lista...</option>
-</select>
-</div>
-<!-- Meta e Nível Atual -->
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
-<div>
-<label data-i18n="forecast_cur_level_lbl" id="lbl-forecast-current-rank" style="font-size: 12px; color: #9BA1AE;">Nível Atual:</label>
-<select class="search-input" id="forecast-current-rank" style="width: 100%; margin-top: 4px;">
-<option data-i18n="gacha_opt_unowned" value="-1">Não possui</option>
-<option data-i18n="gacha_opt_c0_e0_m0" value="0">C0 / E0 / M0</option>
-<option data-i18n="gacha_opt_c1_e1_m1" value="1">C1 / E1 / M1</option>
-<option data-i18n="gacha_opt_c2_e2_m2" value="2">C2 / E2 / M2</option>
-<option data-i18n="gacha_opt_c3_e3_m3" value="3">C3 / E3 / M3</option>
-<option data-i18n="gacha_opt_c4_e4_m4" value="4">C4 / E4 / M4</option>
-<option data-i18n="gacha_opt_c5_e5_m5" value="5">C5 / E5 / M5</option>
-<option data-i18n="gacha_opt_c6_e6_m6" value="6">C6 / E6 / M6</option>
-</select>
-</div>
-<div>
-<label data-i18n="forecast_target_goal_lbl" id="lbl-forecast-target-rank" style="font-size: 12px; color: #9BA1AE;">Meta Alvo:</label>
-<select class="search-input" id="forecast-target-rank" style="width: 100%; margin-top: 4px;">
-<option data-i18n="gacha_opt_c0_obtain" selected="" value="0">C0 / E0 (Obter 1º)</option>
-<option value="1">C1 / E1</option>
-<option value="2">C2 / E2</option>
-<option value="3">C3 / E3</option>
-<option value="4">C4 / E4</option>
-<option value="5">C5 / E5</option>
-<option data-i18n="gacha_opt_c6_max" value="6">C6 / E6 (Max)</option>
-</select>
-</div>
-</div>
-<!-- Recursos Atuais (Pity, Garantido, Saldo) -->
-<div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px;">
-<div>
-<label data-i18n="forecast_saved_pulls_lbl" style="font-size: 11px; color: #9BA1AE;">Invocações Acumuladas:</label>
-<sakuga-input class="sk-num-input" id="forecast-pulls-cur" inputmode="numeric" label="Tiros Disponiveis" min="0" style="margin-top: 4px;" type="text" value="30"/>
-</div>
-<div>
-<label data-i18n="forecast_cur_pity_lbl" style="font-size: 11px; color: #9BA1AE;">Pity Atual (0-89):</label>
-<sakuga-input class="sk-num-input" id="forecast-pity-cur" inputmode="numeric" label="Pity Atual" max="89" min="0" style="margin-top: 4px;" type="text" value="20"/>
-</div>
-<div>
-<label data-i18n="forecast_cur_5050_lbl" style="font-size: 11px; color: #9BA1AE;">50/50 Atual:</label>
-<select class="search-input" id="forecast-guaranteed-cur" style="width: 100%; margin-top: 4px; font-size: 11px;">
-<option value="false">50/50</option>
-<option data-i18n="gacha_opt_guaranteed_simple" value="true">Garantido</option>
-</select>
-</div>
-</div>
-<!-- Janela de Tempo (Dias até o término do Banner) -->
-<div style="margin-bottom: 16px;">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 4px;">
-<label data-i18n="forecast_time_window_lbl" style="font-size: 12px; color: #9BA1AE; font-weight: 600;">Janela de Tempo (Até o Banner / Atualização):</label>
-<div style="display: flex; align-items: center; gap: 6px;">
-<strong data-i18n="forecast_days_sample" id="forecast-days-val" style="color: #fbbf24; font-size: 13px;">21 dias</strong>
-<span id="forecast-target-date-lbl" style="font-size: 11px; color: #38bdf8; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); padding: 2px 8px; border-radius: 0; font-weight: 600;">--/--/----</span>
-</div>
-</div>
-<sakuga-slider id="forecast-days-slider" label="Janela de Tempo" max="120" min="1" step="1" unit="d" value="21"></sakuga-slider>
-<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
-<sakuga-button class="filter-btn forecast-quick-day-btn sk-xs" data-days="7" data-i18n="forecast_quick_7d" style="flex: 1" variant="secondary">7d (1 sem)</sakuga-button>
-<sakuga-button class="filter-btn active forecast-quick-day-btn sk-xs" data-days="21" data-i18n="forecast_quick_21d" style="flex: 1" variant="secondary">21d (1 banner)</sakuga-button>
-<sakuga-button class="filter-btn forecast-quick-day-btn sk-xs" data-days="42" data-i18n="forecast_quick_42d" style="flex: 1" variant="secondary">42d (1 patch)</sakuga-button>
-<sakuga-button class="filter-btn forecast-quick-day-btn sk-xs" data-days="63" data-i18n="forecast_quick_63d" style="flex: 1" variant="secondary">63d (1.5 patch)</sakuga-button>
-</div>
-<!-- Seletor de Fase do Banner (Horários Oficiais: Fase 1 às 23:30; Fase 2: Genshin 20h, HSR/ZZZ 14h) -->
-<div style="display: flex; gap: 8px; margin-top: 8px;">
-<sakuga-button class="filter-btn active forecast-phase-btn sk-xs" data-i18n="forecast_phase_1_btn" data-phase="1" style="flex: 1; display: flex" variant="secondary">
-<i class="fa-solid fa-bolt" style="color: #38bdf8;"></i> 1ª Fase (23:30)
-                                    </sakuga-button>
-<sakuga-button class="filter-btn forecast-phase-btn sk-xs" data-phase="2" style="flex: 1; display: flex" variant="secondary">
-<i class="fa-solid fa-clock" style="color: #fbbf24;"></i> <span data-i18n="forecast_phase_2_btn" id="forecast-phase-2-label">2ª Fase (20h)</span>
-</sakuga-button>
-</div>
-<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; background: rgba(0,0,0,0.25); padding: 6px 10px; border-radius: 0; border: 1px solid rgba(56, 189, 248, 0.2);">
-<span data-i18n="forecast_arrival_day_lbl" style="font-size: 11px; color: #9BA1AE;"><i class="fa-regular fa-calendar-check" style="color: #38bdf8;"></i> Dia da Atualização / Chegada do Banner:</span>
-<input class="search-input" id="forecast-target-date-input" style="padding: 3px 8px; font-size: 11px; width: auto; color: #F2F4F8; margin: 0;" type="date"/>
-</div>
-</div>
-<!-- Toggles de Renda Futura -->
-<div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 0; padding: 12px; margin-bottom: 16px;">
-<div data-i18n="forecast_income_sources_title" style="font-size: 11px; font-weight: 700; color: #9BA1AE; text-transform: uppercase; margin-bottom: 10px;">Fontes de Renda Ativas no Período:</div>
-<div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #F2F4F8;">
-<sakuga-checkbox checked="" disabled="" id="forecast-inc-daily"><span data-i18n="forecast_inc_daily">Missões Diárias (60 gemas/dia)</span></sakuga-checkbox>
-<sakuga-checkbox checked="" id="forecast-inc-pass"><span data-i18n="forecast_inc_pass">Passe da Lua / Express (+90 gemas/dia)</span></sakuga-checkbox>
-<sakuga-checkbox id="forecast-inc-bp"><span data-i18n="forecast_inc_bp">Passe de Batalha (Gnostic / Nameless)</span></sakuga-checkbox>
-<sakuga-checkbox checked="" id="forecast-inc-shop"><span data-i18n="forecast_inc_shop">Reset da Loja Mensal (5 invocações/mês)</span></sakuga-checkbox>
-<sakuga-checkbox checked="" id="forecast-inc-events"><span data-i18n="forecast_inc_events">Eventos &amp; Endgame (Abismo / MoC)</span></sakuga-checkbox>
-</div>
-</div>
-<sakuga-button class="sk-block sk-sm sk-accent-amber" id="btn-run-forecast-calc">
-<i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="forecast_btn_calc">Calcular Projeção</span>
-</sakuga-button>
-</div>
-<!-- PAINEL DE RESULTADOS DA PROJEÇÃO E PARECER ESTRATÉGICO -->
-<div class="overview-card" id="forecast-results-panel" style="margin-top: 0; background: var(--rpg-surface); border: 1px solid rgba(16, 185, 129, 0.25);">
-<h3 style="margin: 0 0 14px 0; font-size: 16px; color: #34d399; display: flex; align-items: center; gap: 8px;">
-<i class="fa-solid fa-chart-pie"></i> <span data-i18n="forecast_result_title">Projeção de Acúmulo &amp; Probabilidade</span>
-</h3>
-<!-- Card de Parecer Estratégico -->
-<div id="forecast-verdict-box" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 0; padding: 14px; margin-bottom: 16px;">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-<span data-i18n="forecast_waiting_calc" id="forecast-verdict-badge" style="font-size: 11px; font-weight: 800; background: rgba(16, 185, 129, 0.25); color: #34d399; padding: 3px 10px; border-radius: 0; text-transform: uppercase;">Aguardando Cálculo</span>
-<span data-i18n="forecast_10k_iter" id="forecast-conf-tag" style="font-size: 11px; color: var(--text-muted);">10.000 iterações</span>
-</div>
-<div id="forecast-verdict-text" style="font-size: 13px; color: #F2F4F8; line-height: 1.5;">
-<span data-i18n="forecast_initial_hint">Configure os dados ao lado e clique em Calcular Projeção para simular as chances da sua conta.</span>
-</div>
-</div>
-<!-- KPIs Principais da Projeção -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px;">
-<div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255, 255, 255, 0.06); padding: 12px; border-radius: 0; text-align: center;">
-<span data-i18n="forecast_kpi_chance_lbl" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Chance Projetada</span>
-<strong id="forecast-kpi-chance" style="font-size: 22px; color: #34d399; display: block; margin-top: 2px;">--%</strong>
-<span id="forecast-kpi-f2p-comp" style="font-size: 11px; color: #9BA1AE; display: block;">(F2P: --%)</span>
-</div>
-<div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255, 255, 255, 0.06); padding: 12px; border-radius: 0; text-align: center;">
-<span data-i18n="forecast_kpi_total_lbl" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Total de Invocações Projetadas</span>
-<strong id="forecast-kpi-total-pulls" style="font-size: 22px; color: #fbbf24; display: block; margin-top: 2px;">--</strong>
-<span id="forecast-kpi-future-add" style="font-size: 11px; color: #38bdf8; display: block;">+-- novos</span>
-</div>
-<div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255, 255, 255, 0.06); padding: 12px; border-radius: 0; text-align: center;">
-<span data-i18n="forecast_kpi_worst_lbl" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Garantia 100% (Worst-case)</span>
-<strong id="forecast-kpi-worst-case" style="font-size: 22px; color: #f87171; display: block; margin-top: 2px;">--</strong>
-<span data-i18n="forecast_missing_pulls_lbl" id="forecast-kpi-missing-pulls" style="font-size: 11px; color: #fca5a5; display: block;">Faltam -- invocações</span>
-</div>
-</div>
-<!-- Detalhamento da Renda (Income Breakdown) -->
-<div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 0; padding: 12px; margin-bottom: 16px;">
-<div style="font-size: 11px; font-weight: 700; color: #9BA1AE; text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between;">
-<span data-i18n="forecast_income_comp_lbl">Composição de Recursos Futuros:</span>
-<span data-i18n="forecast_total_pulls_lbl" id="forecast-breakdown-total-lbl" style="color: #fbbf24;">-- invocações</span>
-</div>
-<div id="forecast-income-breakdown-list" style="display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
-<div data-i18n="forecast_income_calc_hint" style="color: var(--text-muted); font-size: 11px; text-align: center; padding: 10px;">Execute a simulação para ver a composição detalhada.</div>
-</div>
-</div>
-<!-- Ações: Salvar Meta no SQLite + Prioridade -->
-<div style="display: flex; flex-direction: column; gap: 10px;">
-<div class="forecast-priority-row">
-<span data-i18n="forecast_goal_priority_lbl">Prioridade da Meta:</span>
-<sakuga-rating id="forecast-goal-priority-rating" label="Prioridade da Meta de Banner" value="4"></sakuga-rating>
-</div>
-<sakuga-button class="sk-block sk-sm sk-accent-emerald" id="btn-save-forecast-goal">
-<i class="fa-solid fa-bookmark"></i> <span data-i18n="forecast_btn_save_goal">Salvar Esta Meta de Banner</span>
-</sakuga-button>
-</div>
-</div>
+</details>
 </div>
 <!-- SEÇÃO INTEGRADA: METAS DE BANNERS SALVAS -->
 <div id="gacha-view-goals" style="margin-top: 16px;">
@@ -3822,6 +3522,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=72.5" type="module"></script>
+<script src="js/app.js?v=72.6" type="module"></script>
 </body>
 </html>

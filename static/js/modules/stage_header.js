@@ -38,6 +38,7 @@ function syncStageHeader() {
     const num = STAGE_NUMS[tab] || "";
 
     header.dataset.stageTab = tab;
+    header.dataset.stageView = sub;
     document.getElementById("stage-num").textContent = num;
     document.getElementById("stage-art").dataset.stageNum = num;
 
@@ -53,10 +54,8 @@ function syncStageHeader() {
             else btn.removeAttribute("aria-current");
             if (isActive) activeBtn = btn;
         });
-        if (activeBtn) {
-            window.UiMotion?.updateInkBar?.(group, activeBtn);
-            requestAnimationFrame(() => window.UiMotion?.updateInkBar?.(group, activeBtn));
-        }
+        window.UiMotion?.updateInkBar?.(group, activeBtn);
+        if (activeBtn) requestAnimationFrame(() => window.UiMotion?.updateInkBar?.(group, activeBtn));
     });
 
     header.querySelectorAll("[data-stage-actions]").forEach(group => {
