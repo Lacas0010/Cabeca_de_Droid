@@ -191,7 +191,7 @@ class TestCoreOptimizationSuite(unittest.TestCase):
 
         # DNS resolving to private IP must also be blocked
         with patch("routers.system.socket.getaddrinfo", return_value=[(2, 1, 6, "", ("192.168.0.10", 0))]):
-            dns_res = self.client.get("/api/proxy_image", params={"url": "https://evil.example.com/a.png"})
+            dns_res = self.client.get("/api/proxy_image", params={"url": "https://evil.prydwen.gg/a.png"})
             self.assertEqual(dns_res.status_code, 400)
 
         # Oversized Content-Length rejected with 413
@@ -199,7 +199,7 @@ class TestCoreOptimizationSuite(unittest.TestCase):
         oversized_resp.status_code = 200
         oversized_resp.headers = {"Content-Length": str(system_router.MAX_PROXY_IMAGE_BYTES + 1)}
         oversized_resp.content = b""
-        oversized_resp.url = "https://cdn.example.com/huge.png"
+        oversized_resp.url = "https://cdn.prydwen.gg/huge.png"
         fake_session = MagicMock()
         fake_session.get.return_value = oversized_resp
 
@@ -208,7 +208,7 @@ class TestCoreOptimizationSuite(unittest.TestCase):
             patch("routers.system.socket.getaddrinfo", return_value=[(2, 1, 6, "", ("93.184.216.34", 0))]),
             patch("routers.system._get_proxy_session", return_value=fake_session),
         ):
-            res_413 = self.client.get("/api/proxy_image", params={"url": "https://cdn.example.com/huge.png"})
+            res_413 = self.client.get("/api/proxy_image", params={"url": "https://cdn.prydwen.gg/huge.png"})
             self.assertEqual(res_413.status_code, 413)
 
         # Valid image (>100 bytes after WebP encode) caches atomically and hits on second request
@@ -225,7 +225,7 @@ class TestCoreOptimizationSuite(unittest.TestCase):
         ok_resp.status_code = 200
         ok_resp.headers = {"Content-Length": str(len(valid_png))}
         ok_resp.content = valid_png
-        ok_resp.url = "https://cdn.example.com/icon.png"
+        ok_resp.url = "https://cdn.prydwen.gg/icon.png"
         fake_session.get.return_value = ok_resp
 
         with (
@@ -233,11 +233,11 @@ class TestCoreOptimizationSuite(unittest.TestCase):
             patch("routers.system.socket.getaddrinfo", return_value=[(2, 1, 6, "", ("93.184.216.34", 0))]),
             patch("routers.system._get_proxy_session", return_value=fake_session),
         ):
-            miss_res = self.client.get("/api/proxy_image", params={"url": "https://cdn.example.com/icon.png"})
+            miss_res = self.client.get("/api/proxy_image", params={"url": "https://cdn.prydwen.gg/icon.png"})
             self.assertEqual(miss_res.status_code, 200)
             self.assertEqual(miss_res.headers.get("x-cache-status"), "MISS")
 
-            hit_res = self.client.get("/api/proxy_image", params={"url": "https://cdn.example.com/icon.png"})
+            hit_res = self.client.get("/api/proxy_image", params={"url": "https://cdn.prydwen.gg/icon.png"})
             self.assertEqual(hit_res.status_code, 200)
             self.assertEqual(hit_res.headers.get("x-cache-status"), "HIT")
 

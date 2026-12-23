@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 BASE_DIR = get_data_dir()
 DATABASE_NAME = os.path.join(BASE_DIR, "hoyo_app.db")
-CURRENT_DB_VERSION = 6
+CURRENT_DB_VERSION = 7
 
 _INIT_LOCK = threading.RLock()
 _INIT_STATE = threading.local()
@@ -767,6 +767,16 @@ def init_db() -> None:
                     cursor.execute(
                         "CREATE INDEX IF NOT EXISTS idx_endgame_history_lookup ON endgame_cycle_history(game_id, uid, mode_id, start_time DESC, synced_at DESC)"
                     )
+                    cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS sync_runs (
+                        game_id TEXT PRIMARY KEY,
+                        result TEXT NOT NULL,
+                        message TEXT NOT NULL DEFAULT '',
+                        finished_at TEXT NOT NULL,
+                        last_success_at TEXT,
+                        alert_pending INTEGER NOT NULL DEFAULT 0
+                    )
+                    """)
                     cursor.execute("CREATE INDEX IF NOT EXISTS idx_promo_history_lookup ON promo_code_history(game_id, uid, code)")
                     cursor.execute("CREATE INDEX IF NOT EXISTS idx_static_data_game ON static_data_manifests(game_id)")
                     cursor.execute("CREATE INDEX IF NOT EXISTS idx_farm_tasks_lookup ON daily_farm_tasks_completed(date, game_id)")
@@ -2154,6 +2164,7 @@ def reset_database() -> None:
                 "security_settings",
                 "promo_code_history",
                 "static_data_manifests",
+                "sync_runs",
                 "daily_farm_tasks_completed",
                 "gacha_forecast_goals",
                 "chat_history",
@@ -2664,6 +2675,39 @@ def get_code_redemption_history(
 # ==========================================
 # 10. GESTÃO DE MANIFESTOS DE DADOS ESTÁTICOS
 # ==========================================
+def record_sync_run(game_id: str, result: str, message: str = "", now: Optional[datetime] = None) -> None:
+    """Guarda o resultado do último sync. Falha nova, ou diferente da anterior, deixa um alerta pendente."""
+    finished_at = (now or datetime.now()).isoformat(timespec="seconds")
+    ok = result == "SUCCESS"
+    with get_connection() as conn:
+        prev = conn.execute("SELECT * FROM sync_runs WHERE game_id = ?", (game_id,)).fetchone()
+        if ok:
+            pending = 0
+        elif prev and (prev["result"], prev["message"]) == (result, message):
+            pending = prev["alert_pending"]
+        else:
+            pending = 1
+        last_success = finished_at if ok else (prev["last_success_at"] if prev else None)
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO sync_runs (game_id, result, message, finished_at, last_success_at, alert_pending)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (game_id, result, message, finished_at, last_success, pending),
+        )
+
+
+def get_sync_runs() -> Dict[str, Dict[str, Any]]:
+    """Último sync de cada jogo."""
+    with get_connection() as conn:
+        return {r["game_id"]: dict(r) for r in conn.execute("SELECT * FROM sync_runs")}
+
+
+def clear_sync_alert(game_id: str) -> None:
+    with get_connection() as conn:
+        conn.execute("UPDATE sync_runs SET alert_pending = 0 WHERE game_id = ?", (game_id,))
+
+
 def save_static_data_manifest(game_id: str, version: str, item_count: int, status: str, source: str) -> None:
     """Registra ou atualiza o status de sincronização de um manifesto de jogo no SQLite."""
     with get_connection() as conn:

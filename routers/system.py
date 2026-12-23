@@ -11,8 +11,9 @@ from fastapi.responses import JSONResponse
 import database
 from core.config import get_data_path
 from core.security import is_loopback_request
-from schemas.system import BrowserClientSignal
+from schemas.system import BrowserClientSignal, HealthResponse
 from services.browser_lifecycle_service import browser_lifecycle_manager
+from services.health_service import get_health
 from services.image_proxy_service import (
     MAX_PROXY_IMAGE_BYTES,
     build_guides_zip_bytes,
@@ -33,6 +34,13 @@ router = APIRouter(tags=["System & Utilities"])
 
 _IMAGE_CACHE_DIR = get_data_path(os.path.join("assets", "cache", "images"))
 _get_proxy_session = get_proxy_session
+
+
+@router.get("/healthz", response_model=HealthResponse)
+async def healthz(response: Response):
+    """Estado do banco e idade do último sync de cada jogo. 503 só quando o banco não responde."""
+    response.status_code, body = await asyncio.to_thread(get_health)
+    return body
 
 
 @router.get("/api/proxy_image")

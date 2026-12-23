@@ -152,16 +152,19 @@ class TestRosterTransaction(_TempDbCase):
 
 
 class TestSyncResult(_TempDbCase):
-    def _sync(self, *, extrair=None, guides_error=None, run_guides=True, warnings=()):
+    def _sync(self, *, extrair=None, guides_error=None, run_guides=True, warnings=(), chars=2, broken=0):
         ext = MagicMock(uid="600000002", warnings=list(warnings))
         ext.extrair_jogo = AsyncMock(side_effect=extrair, return_value="hsr/roster_hsr.md")
         scraper = MagicMock()
         scraper.return_value.get_character_list.side_effect = guides_error
-        scraper.return_value.get_character_list.return_value = []
+        scraper.return_value.get_character_list.return_value = [{"name": f"C{i}", "url": ""} for i in range(chars)]
+        guide_results = [RuntimeError("404")] * broken + [{}] * (chars - broken)
+        scraper.return_value.scrape_character_guide.side_effect = guide_results
         saved = dict(sync_service.sync_status)
         self.addCleanup(sync_service.sync_status.update, saved)
         with (
             patch.object(sync_service, "get_cookies", return_value=COOKIES),
+            patch.object(sync_service, "get_config", return_value={}),
             patch.object(sync_service, "MultiGameExtractor", return_value=ext),
             patch.object(sync_service, "PrydwenScraper", scraper),
             patch("static_data_manager.static_data_manager.sync_upstream_data", return_value={}),
@@ -187,6 +190,14 @@ class TestSyncResult(_TempDbCase):
         self.assertEqual(self._sync(extrair=RuntimeError("x"))["result"], "PARTIAL")
         self.assertEqual(self._sync(guides_error=RuntimeError("x"))["result"], "PARTIAL")
         self.assertEqual(self._sync(warnings=["personagem 1 não foi lido"], run_guides=False)["result"], "PARTIAL")
+
+    def test_scraper_without_results_is_a_failure(self):
+        self.assertEqual(self._sync(chars=0)["result"], "PARTIAL")
+        self.assertIn("guias falhou", self._sync(chars=4, broken=4)["message"])
+        self.assertIn("guias incompleto", self._sync(chars=4, broken=2)["message"])
+        self.assertEqual(self._sync(chars=4, broken=1)["result"], "SUCCESS")
+        run = database.get_sync_runs()["hsr"]
+        self.assertEqual((run["result"], run["alert_pending"]), ("SUCCESS", 0))
 
     def test_success_snapshots_the_synced_uid(self):
         database.save_character(

@@ -214,7 +214,7 @@ python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 # Linux / macOS:      source .venv/bin/activate
 
-pip install -r requirements.txt
+pip install -r requirements-desktop.txt
 playwright install chromium
 
 python main.py
@@ -234,34 +234,21 @@ python build.py
 
 ### 5.1 Systemd (Linux)
 
-Create `/etc/systemd/system/cabeca-de-droid.service` (template in [scripts/cabeca-de-droid.service](scripts/cabeca-de-droid.service)):
-
-```ini
-[Unit]
-Description=Cabeca de Droid
-After=network.target
-
-[Service]
-Type=simple
-User=ubuntu
-WorkingDirectory=/home/ubuntu/Cabeca_de_Droid
-ExecStart=/home/ubuntu/Cabeca_de_Droid/.venv/bin/python main.py --port 8000 --no-browser --no-tray
-Restart=always
-RestartSec=5
-Environment=PYTHONUNBUFFERED=1
-Environment=HOST=tailscale
-Environment=ALLOW_TAILSCALE=1
-
-[Install]
-WantedBy=multi-user.target
-```
+The script creates `venv`, installs `requirements.txt` and registers the service from [scripts/cabeca-de-droid.service](scripts/cabeca-de-droid.service). The project is expected in `~/Cabeca_de_Droid`:
 
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now cabeca-de-droid
+cd ~/Cabeca_de_Droid
+bash scripts/setup_service.sh --print-unit   # shows the unit without installing it
+bash scripts/setup_service.sh
 ```
 
-`HOST=tailscale` listens on `127.0.0.1` and the Tailscale IP. Other devices need a PIN to change data; set the first one from the server terminal with `python scripts/set_pin.py`, then restart the service.
+`HOST=tailscale` listens on `127.0.0.1` and the Tailscale IP. Other devices need a PIN to change data; set the first one from the server terminal with `venv/bin/python scripts/set_pin.py`, then restart the service.
+
+For HTTPS, use `sudo tailscale serve --bg 8000`. With your own domain, there is a proxy template in [scripts/nginx-cabeca-de-droid.conf](scripts/nginx-cabeca-de-droid.conf).
+
+`GET /healthz` reports the database state and the age of each game's last sync. It returns `503` when the database does not open and `"status": "degraded"` when a sync failed or is older than 36 hours.
+
+The server does not install a browser. Paste the HoYoLAB cookies in the Settings tab.
 
 ### 5.2 Docker
 
@@ -275,9 +262,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && \
-    playwright install-deps chromium && \
-    playwright install chromium
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 

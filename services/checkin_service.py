@@ -516,7 +516,12 @@ def start_energy_watchdog_scheduler() -> None:
         time.sleep(30)
         while True:
             try:
-                run_energy_watchdog(get_config())
+                config = get_config()
+                run_energy_watchdog(config)
+                # Falhas de sync da madrugada saem aqui, depois do horário de silêncio
+                from services.sync_service import dispatch_sync_alerts
+
+                dispatch_sync_alerts(config)
             except Exception as w_err:
                 print(f"[WATCHDOG] Erro no monitor de energia/notificações: {w_err}")
             time.sleep(1200)

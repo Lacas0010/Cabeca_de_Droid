@@ -10,7 +10,7 @@ import tempfile
 import threading
 import time
 import zipfile
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 from urllib.parse import urljoin, urlparse
 
 from fastapi import HTTPException
@@ -20,6 +20,29 @@ from core.config import get_data_path
 
 _PROXY_THREAD_LOCAL = threading.local()
 MAX_PROXY_IMAGE_BYTES = 15 * 1024 * 1024  # 15 MB
+
+# Origens das imagens que o app realmente usa. Subdomínios entram pelo sufixo com ponto.
+ALLOWED_IMAGE_HOSTS = (
+    ".hoyoverse.com",
+    ".hoyolab.com",
+    ".prydwen.gg",
+    ".yatta.moe",
+    ".jsdelivr.net",
+    ".wikia.nocookie.net",
+    ".ambr.top",
+    "enka.network",
+    "genshin.jmp.blue",
+    "raw.githubusercontent.com",
+)
+ALLOWED_IMAGE_WIDTHS = (48, 64, 80, 96, 128, 160, 256, 512, 1024)
+ALLOWED_IMAGE_FORMATS = ("webp", "png", "jpeg", "raw")
+
+DEFAULT_IMAGE_CACHE_MAX_MB = 1024
+_CACHE_PURGE_TARGET = 0.8
+_CACHE_TOUCH_SEC = 86400
+_CACHE_SUFFIXES = (".bin", ".raw", ".tmp")
+_CACHE_LOCK = threading.Lock()
+_cache_sizes: Dict[str, int] = {}
 
 
 def get_proxy_session():
@@ -46,8 +69,73 @@ def is_blocked_ip(ip_obj: ipaddress._BaseAddress) -> bool:
     )
 
 
+def is_allowed_image_host(hostname: str) -> bool:
+    clean = (hostname or "").lower().rstrip(".")
+    return any(clean.endswith(h) if h.startswith(".") else clean == h for h in ALLOWED_IMAGE_HOSTS)
+
+
+def normalize_image_request(w: Optional[int], fmt: Optional[str]) -> Tuple[Optional[int], str]:
+    """Encaixa largura e formato nas opções fixas, para uma imagem não gerar arquivos sem fim no cache."""
+    clean_fmt = (fmt or "raw").lower().strip()
+    clean_fmt = {"jpg": "jpeg"}.get(clean_fmt, clean_fmt)
+    if clean_fmt not in ALLOWED_IMAGE_FORMATS:
+        clean_fmt = "webp"
+    if not w or w <= 0:
+        return None, clean_fmt
+    return next((size for size in ALLOWED_IMAGE_WIDTHS if size >= w), ALLOWED_IMAGE_WIDTHS[-1]), clean_fmt
+
+
+def image_cache_limit_bytes() -> int:
+    """Teto do cache em bytes (IMAGE_CACHE_MAX_MB, padrão 1024)."""
+    try:
+        limit_mb = int(os.environ.get("IMAGE_CACHE_MAX_MB", "") or DEFAULT_IMAGE_CACHE_MAX_MB)
+    except ValueError:
+        limit_mb = DEFAULT_IMAGE_CACHE_MAX_MB
+    return max(1, limit_mb) * 1024 * 1024
+
+
+def _list_cache_files(cache_dir: str) -> List[Tuple[float, int, str]]:
+    files = []
+    with os.scandir(cache_dir) as entries:
+        for entry in entries:
+            if entry.name.endswith(_CACHE_SUFFIXES):
+                try:
+                    stat = entry.stat()
+                except OSError:
+                    continue
+                files.append((stat.st_mtime, stat.st_size, entry.path))
+    return files
+
+
+def enforce_cache_limit(cache_dir: str, added_bytes: int = 0) -> int:
+    """Soma o que entrou e, acima do teto, apaga os arquivos usados há mais tempo. Retorna quantos saíram."""
+    limit = image_cache_limit_bytes()
+    with _CACHE_LOCK:
+        # A pasta só é varrida na primeira gravação do processo e quando o teto estoura
+        known = _cache_sizes.get(cache_dir)
+        if known is not None:
+            _cache_sizes[cache_dir] = known + added_bytes
+            if _cache_sizes[cache_dir] <= limit:
+                return 0
+        files = sorted(_list_cache_files(cache_dir))
+        total = sum(size for _, size, _ in files)
+        removed = 0
+        if total > limit:
+            for _, size, path in files:
+                if total <= limit * _CACHE_PURGE_TARGET:
+                    break
+                try:
+                    os.remove(path)
+                except OSError:
+                    continue
+                total -= size
+                removed += 1
+        _cache_sizes[cache_dir] = total
+        return removed
+
+
 def validate_public_image_url(url: str, socket_mod=socket) -> str:
-    """Valida URL http/https e bloqueia endereços loopback, privados, link-local ou reservados (anti-SSRF)."""
+    """Aceita só http/https dos hosts permitidos que não resolvam para rede interna (anti-SSRF)."""
     if not url or not url.startswith(("http://", "https://")):
         raise HTTPException(status_code=400, detail="URL de imagem inválida.")
 
@@ -56,16 +144,8 @@ def validate_public_image_url(url: str, socket_mod=socket) -> str:
     if parsed.scheme not in ("http", "https") or not hostname:
         raise HTTPException(status_code=400, detail="URL de imagem inválida.")
 
-    if hostname in ("localhost", "localhost.localdomain") or hostname.endswith((".local", ".internal")):
-        raise HTTPException(status_code=400, detail="Acesso a endereços locais/privados não é permitido.")
-
-    try:
-        ip_obj = ipaddress.ip_address(hostname.strip("[]"))
-        if is_blocked_ip(ip_obj):
-            raise HTTPException(status_code=400, detail="Acesso a IPs privados ou de loopback não é permitido.")
-        return url
-    except ValueError:
-        pass
+    if not is_allowed_image_host(hostname):
+        raise HTTPException(status_code=400, detail="Origem de imagem não permitida.")
 
     try:
         addr_infos = socket_mod.getaddrinfo(hostname, None)
@@ -166,7 +246,11 @@ def read_cached_bytes(path: str) -> Optional[bytes]:
     if os.path.exists(path) and os.path.getsize(path) > 100:
         try:
             with open(path, "rb") as f:
-                return f.read()
+                content = f.read()
+            # A data de modificação marca o último uso, e a limpeza apaga o mais antigo primeiro
+            if time.time() - os.path.getmtime(path) > _CACHE_TOUCH_SEC:
+                os.utime(path)
+            return content
         except OSError:
             return None
     return None
@@ -265,6 +349,7 @@ def process_proxy_image(
 ) -> Tuple[bytes, str, str]:
     """Executa leitura de cache, download, otimização Pillow e escrita atômica."""
     os.makedirs(cache_dir, exist_ok=True)
+    w, target_fmt = normalize_image_request(w, target_fmt)
     cache_sig = f"{url}|w={w or 0}|fmt={target_fmt}"
     cache_key = hashlib.sha256(cache_sig.encode("utf-8")).hexdigest()
     cache_path = os.path.join(cache_dir, f"{cache_key}.bin")
@@ -276,10 +361,12 @@ def process_proxy_image(
     raw_key = hashlib.sha256(url.encode("utf-8")).hexdigest()
     raw_path = os.path.join(cache_dir, f"{raw_key}.raw")
     content_bytes = read_cached_bytes(raw_path)
+    written = 0
 
     if content_bytes is None:
         content_bytes = fetch_remote_image_bytes(url, socket_mod=socket_mod, session_getter=session_getter)
         atomic_write_cache_file(raw_path, content_bytes, fallback_dir=cache_dir)
+        written += len(content_bytes)
 
     if target_fmt != "raw" or (w and w > 0):
         content_bytes, content_type = optimize_image(content_bytes, w=w, fmt=target_fmt)
@@ -287,6 +374,7 @@ def process_proxy_image(
         content_type = detect_image_mime(content_bytes)
 
     atomic_write_cache_file(cache_path, content_bytes, fallback_dir=cache_dir)
+    enforce_cache_limit(cache_dir, written + len(content_bytes))
     return content_bytes, content_type, "MISS"
 
 

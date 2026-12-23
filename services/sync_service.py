@@ -12,6 +12,7 @@ import security_vault
 from core.atomic_io import atomic_write_text
 from core.config import get_cookies, get_config
 from log_sanitizer import sanitize_log
+from notifications import notifier
 from extractor import MultiGameExtractor
 from scrapers import (
     PrydwenScraper,
@@ -113,9 +114,19 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
         if error is None:
             done.append(label)
             return
-        traceback.print_exc()
+        traceback.print_exception(error)
         failed.append(label)
         log_game(game_id, f"Falha em {label}: {error}", "ERROR")
+
+    def finish_guides(total: int, errors: int) -> None:
+        if total == 0:
+            raise RuntimeError("a fonte devolveu uma lista de personagens vazia")
+        if errors == total:
+            raise RuntimeError(f"nenhum dos {total} guias foi baixado")
+        # Páginas isoladas quebram com frequência; metade delas já indica mudança no site
+        if errors * 2 >= total:
+            incomplete.append("guias")
+        finish_step("guias")
 
     try:
         # 0. ATUALIZAÇÃO AUTOMÁTICA UPSTREAM (Datamines & Manifestos Públicos)
@@ -183,6 +194,7 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
                         game_id, f"Encontrados {len(chars)} personagens. Baixando guias...", "INFO", progresso=0.32
                     )
                     total_chars = len(chars)
+                    guide_errors = 0
                     for idx, c in enumerate(chars, 1):
                         p_val = 0.32 + 0.50 * (idx / total_chars if total_chars > 0 else 1.0)
                         log_game(
@@ -192,11 +204,12 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
                             data = scraper.scrape_character_guide(c["name"], c["url"])
                             scraper.save_to_markdown(c["name"], data)
                         except Exception as child_err:
+                            guide_errors += 1
                             log_game(game_id, f"Aviso no guia de {c['name']}: {child_err}", "WARN", progresso=p_val)
                     log_game(game_id, "Guias de HSR baixados.", "SUCCESS", progresso=0.82)
                     log_game(game_id, "Consolidando biblioteca de guias de HSR...", "INFO", progresso=0.84)
                     bundle_guides("hsr/guias", "hsr/todos_os_guias_hsr.md", "Honkai: Star Rail")
-                    finish_step("guias")
+                    finish_guides(total_chars, guide_errors)
                 except Exception as scraper_err:
                     finish_step("guias", scraper_err)
 
@@ -207,6 +220,7 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
                     agents = scraper_zzz.get_agent_list()
                     log_game(game_id, f"Encontrados {len(agents)} agentes. Baixando guias...", "INFO", progresso=0.32)
                     total_agents = len(agents)
+                    guide_errors = 0
                     for idx, a in enumerate(agents, 1):
                         p_val = 0.32 + 0.50 * (idx / total_agents if total_agents > 0 else 1.0)
                         log_game(
@@ -216,11 +230,12 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
                             data = scraper_zzz.scrape_agent_guide(a["name"], a["url"])
                             scraper_zzz.save_to_markdown(a["name"], data)
                         except Exception as child_err:
+                            guide_errors += 1
                             log_game(game_id, f"Aviso no guia de {a['name']}: {child_err}", "WARN", progresso=p_val)
                     log_game(game_id, "Guias de ZZZ baixados.", "SUCCESS", progresso=0.82)
                     log_game(game_id, "Consolidando biblioteca de guias de ZZZ...", "INFO", progresso=0.84)
                     bundle_guides("zzz/guias", "zzz/todos_os_guias_zzz.md", "Zenless Zone Zero")
-                    finish_step("guias")
+                    finish_guides(total_agents, guide_errors)
                 except Exception as scraper_err:
                     finish_step("guias", scraper_err)
 
@@ -233,6 +248,7 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
                         game_id, f"Encontrados {len(chars)} personagens. Baixando guias...", "INFO", progresso=0.32
                     )
                     total_chars = len(chars)
+                    guide_errors = 0
                     for idx, c in enumerate(chars, 1):
                         p_val = 0.32 + 0.50 * (idx / total_chars if total_chars > 0 else 1.0)
                         log_game(
@@ -242,11 +258,12 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
                             data = scraper_genshin.scrape_character_guide(c["name"], c["url"])
                             scraper_genshin.save_to_markdown(c["name"], data)
                         except Exception as child_err:
+                            guide_errors += 1
                             log_game(game_id, f"Aviso no guia de {c['name']}: {child_err}", "WARN", progresso=p_val)
                     log_game(game_id, "Guias de Genshin baixados.", "SUCCESS", progresso=0.82)
                     log_game(game_id, "Consolidando biblioteca de guias de Genshin...", "INFO", progresso=0.84)
                     bundle_guides("genshin/guias", "genshin/todos_os_guias_genshin.md", "Genshin Impact")
-                    finish_step("guias")
+                    finish_guides(total_chars, guide_errors)
                 except Exception as scraper_err:
                     finish_step("guias", scraper_err)
 
@@ -402,7 +419,23 @@ def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) 
         status["result"] = "ERROR"
         log_game(game_id, f"Erro crítico na sincronização: {general_err}", "ERROR", progresso=0.0)
     finally:
-        sync_status[game_id]["running"] = False
+        try:
+            result = status["result"] or "ERROR"
+            database.record_sync_run(game_id, result, "" if result == "SUCCESS" else status["message"])
+            dispatch_sync_alerts(get_config())
+        except Exception as record_err:
+            print(f"[SYNC] Falha ao registrar o resultado de {game_id}: {sanitize_log(str(record_err))}")
+        status["running"] = False
+
+
+def dispatch_sync_alerts(config: Dict[str, Any]) -> None:
+    """Avisa sobre falhas de sync ainda não notificadas. No horário de silêncio, o aviso fica para depois."""
+    if not config.get("notifications_enabled") or notifier.is_in_quiet_hours(config):
+        return
+    for game_id, run in database.get_sync_runs().items():
+        if run["alert_pending"]:
+            notifier.notify_sync_problem(game_id, run, config)
+            database.clear_sync_alert(game_id)
 
 
 def _parse_schedule_time(raw: Any) -> datetime.time:

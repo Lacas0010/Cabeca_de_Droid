@@ -1,0 +1,13 @@
+# Tudo do servidor + desktop, build do .exe e login automático. Depois de editar, gere a trava:
+#   uv pip compile requirements-desktop.in --universal --python-version 3.10 -o requirements-desktop.txt
+-r requirements-server.in
+-c requirements.txt
+
+# Login automático com navegador
+playwright>=1.41.0
+
+# Bandeja do Windows
+pystray>=0.19.5
+
+# Empacotamento do .exe
+pyinstaller>=6.3.0

@@ -214,7 +214,7 @@ python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 # Linux / macOS:      source .venv/bin/activate
 
-pip install -r requirements.txt
+pip install -r requirements-desktop.txt
 playwright install chromium
 
 python main.py
@@ -234,34 +234,21 @@ python build.py
 
 ### 5.1 Systemd (Linux)
 
-Crie `/etc/systemd/system/cabeca-de-droid.service` (modelo em [scripts/cabeca-de-droid.service](scripts/cabeca-de-droid.service)):
-
-```ini
-[Unit]
-Description=Cabeca de Droid
-After=network.target
-
-[Service]
-Type=simple
-User=ubuntu
-WorkingDirectory=/home/ubuntu/Cabeca_de_Droid
-ExecStart=/home/ubuntu/Cabeca_de_Droid/.venv/bin/python main.py --port 8000 --no-browser --no-tray
-Restart=always
-RestartSec=5
-Environment=PYTHONUNBUFFERED=1
-Environment=HOST=tailscale
-Environment=ALLOW_TAILSCALE=1
-
-[Install]
-WantedBy=multi-user.target
-```
+O script cria o `venv`, instala `requirements.txt` e registra o serviço a partir de [scripts/cabeca-de-droid.service](scripts/cabeca-de-droid.service). Ele espera o projeto em `~/Cabeca_de_Droid`:
 
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now cabeca-de-droid
+cd ~/Cabeca_de_Droid
+bash scripts/setup_service.sh --print-unit   # mostra o serviço sem instalar
+bash scripts/setup_service.sh
 ```
 
-`HOST=tailscale` escuta em `127.0.0.1` e no IP do Tailscale. Outros aparelhos só alteram dados com PIN; defina o primeiro no terminal do servidor com `python scripts/set_pin.py` e reinicie o serviço.
+`HOST=tailscale` escuta em `127.0.0.1` e no IP do Tailscale. Outros aparelhos só alteram dados com PIN; defina o primeiro no terminal do servidor com `venv/bin/python scripts/set_pin.py` e reinicie o serviço.
+
+Para HTTPS, use `sudo tailscale serve --bg 8000`. Com domínio próprio, há um modelo de proxy em [scripts/nginx-cabeca-de-droid.conf](scripts/nginx-cabeca-de-droid.conf).
+
+`GET /healthz` informa o estado do banco e a idade do último sync de cada jogo. Ele responde `503` quando o banco não abre e `"status": "degraded"` quando um sync falhou ou tem mais de 36 horas.
+
+O servidor não instala navegador. Cole os cookies do HoYoLAB na aba Configurações.
 
 ### 5.2 Docker
 
@@ -275,9 +262,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && \
-    playwright install-deps chromium && \
-    playwright install chromium
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 

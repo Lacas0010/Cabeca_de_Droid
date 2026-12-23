@@ -384,6 +384,25 @@ $toast = [Windows.UI.Notifications.ToastNotification]::new($doc)
             elif pct < (threshold_pct - 15):
                 self._energy_alert_tracker[tracker_key] = False
 
+    def notify_sync_problem(self, game_id: str, run: Dict[str, Any], config: Dict[str, Any]) -> None:
+        """Alerta de sync que falhou ou terminou incompleto."""
+        partial = run.get("result") == "PARTIAL"
+        fields = [
+            {"name": "Horário", "value": str(run.get("finished_at", "")).replace("T", " "), "inline": True},
+            {
+                "name": "Último sync completo",
+                "value": str(run.get("last_success_at") or "nenhum registrado").replace("T", " "),
+                "inline": True,
+            },
+        ]
+        self.send_notification(
+            title=f"⚠️ Sync {'parcial' if partial else 'falhou'}: {game_id.upper()}",
+            message=str(run.get("message") or "Veja os logs do servidor."),
+            config=config,
+            color=0xF59E0B if partial else 0xEF4444,
+            fields=fields,
+        )
+
     def notify_promo_codes(self, game_id: str, redeemed_codes: List[Dict[str, Any]], config: Dict[str, Any]) -> None:
         """
         Envia notificação quando novos códigos promocionais são resgatados automaticamente na conta.

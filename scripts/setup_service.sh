@@ -1,18 +1,30 @@
 #!/usr/bin/env bash
-set -e
+# Instala o app como serviço systemd. O modelo é scripts/cabeca-de-droid.service.
+set -euo pipefail
 
-echo "=========================================================="
-echo "  Cabeça de Droid - Configuração de Serviço no Linux VM   "
-echo "=========================================================="
-
-CURRENT_USER=$(whoami)
+CURRENT_USER="$(id -un)"
+CURRENT_GROUP="$(id -gn)"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-cd "${PROJECT_DIR}"
 SERVICE_NAME="cabeca-de-droid"
 SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
+TEMPLATE_DIR="/home/ubuntu/Cabeca_de_Droid"
+cd "${PROJECT_DIR}"
 
-echo "[1/5] Atualizando pacotes do sistema e instalando Python venv..."
+# --print-unit mostra o arquivo que seria instalado e não altera nada
+render_unit() {
+    sed -e "s|${TEMPLATE_DIR}|${PROJECT_DIR}|g" \
+        -e "s|^User=.*|User=${CURRENT_USER}|" \
+        -e "s|^Group=.*|Group=${CURRENT_GROUP}|" \
+        -e "s|\"HOST=tailscale\"|\"HOST=${CABECA_HOST:-tailscale}\"|" \
+        "${SCRIPT_DIR}/${SERVICE_NAME}.service"
+}
+if [ "${1:-}" = "--print-unit" ]; then
+    render_unit
+    exit 0
+fi
+
+echo "[1/4] Instalando Python venv..."
 if command -v apt-get &> /dev/null; then
     sudo apt-get update -y
     sudo apt-get install -y python3-venv python3-pip curl
@@ -20,62 +32,24 @@ elif command -v dnf &> /dev/null; then
     sudo dnf install -y python3 python3-pip python3-virtualenv curl
 fi
 
-echo "[2/5] Criando ambiente virtual Python..."
-if [ ! -d ".venv" ]; then
-    python3 -m venv .venv
+echo "[2/4] Preparando ${PROJECT_DIR}/venv..."
+if [ -d ".venv" ] && [ ! -d "venv" ]; then
+    echo "[AVISO] A pasta .venv era a do serviço antigo. O serviço agora usa venv; apague .venv depois de conferir."
 fi
+[ -d "venv" ] || python3 -m venv venv
+venv/bin/pip install --upgrade pip
+venv/bin/pip install -r requirements.txt
 
-echo "[3/5] Instalando dependências..."
-source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
+echo "[3/4] Gravando ${SERVICE_FILE}..."
+render_unit | sudo tee "${SERVICE_FILE}" > /dev/null
 
-# Playwright (opcional/headless)
-if command -v playwright &> /dev/null || .venv/bin/python -c "import playwright" &> /dev/null; then
-    echo "[INFO] Instalando Chromium do Playwright..."
-    .venv/bin/playwright install --with-deps chromium || true
-fi
-
-echo "[4/5] Configurando o arquivo de serviço systemd (${SERVICE_FILE})..."
-sudo bash -c "cat <<EOF > ${SERVICE_FILE}
-[Unit]
-Description=Cabeça de Droid - Assistente HoYoLAB
-After=network.target tailscaled.service
-Wants=tailscaled.service
-
-[Service]
-Type=simple
-User=${CURRENT_USER}
-Group=${CURRENT_USER}
-WorkingDirectory=${PROJECT_DIR}
-Environment=\"PYTHONUNBUFFERED=1\"
-Environment=\"HOST=${CABECA_HOST:-tailscale}\"
-Environment=\"ALLOW_TAILSCALE=1\"
-Environment=\"PORT=8000\"
-ExecStart=${PROJECT_DIR}/.venv/bin/python main.py --no-browser --no-tray
-Restart=always
-RestartSec=5
-KillMode=mixed
-TimeoutStopSec=10
-
-[Install]
-WantedBy=multi-user.target
-EOF"
-
-echo "[5/5] Recarregando systemd e habilitando inicialização automática..."
+echo "[4/4] Ativando o serviço..."
 sudo systemctl daemon-reload
-sudo systemctl enable ${SERVICE_NAME}
-sudo systemctl restart ${SERVICE_NAME}
+sudo systemctl enable "${SERVICE_NAME}"
+sudo systemctl restart "${SERVICE_NAME}"
 
-echo "=========================================================="
-echo "  SUCESSO! O serviço foi instalado e iniciado."
-echo "=========================================================="
-echo "Defina o PIN antes de acessar de outro aparelho:"
-echo "  ${PROJECT_DIR}/.venv/bin/python scripts/set_pin.py && sudo systemctl restart ${SERVICE_NAME}"
-echo "Comandos úteis:"
-echo "  - Iniciar:    sudo systemctl start ${SERVICE_NAME}"
-echo "  - Parar:      sudo systemctl stop ${SERVICE_NAME}"
-echo "  - Reiniciar:  sudo systemctl restart ${SERVICE_NAME}"
-echo "  - Status:     sudo systemctl status ${SERVICE_NAME}"
-echo "  - Logs:       sudo journalctl -u ${SERVICE_NAME} -f"
-echo "=========================================================="
+echo
+echo "Serviço instalado. Defina o PIN antes de acessar de outro aparelho:"
+echo "  ${PROJECT_DIR}/venv/bin/python scripts/set_pin.py && sudo systemctl restart ${SERVICE_NAME}"
+echo "Estado: sudo systemctl status ${SERVICE_NAME}  |  curl -s http://127.0.0.1:8000/healthz"
+echo "Logs:   sudo journalctl -u ${SERVICE_NAME} -f"

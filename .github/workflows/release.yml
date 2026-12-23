@@ -29,12 +29,12 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
+          cache-dependency-path: requirements-desktop.txt
 
       - name: Install dependencies and PyInstaller
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pyinstaller
+          pip install -r requirements-desktop.txt
 
       - name: Stamp release version into version.py
         env:

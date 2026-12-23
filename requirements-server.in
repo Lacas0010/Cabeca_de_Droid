@@ -1,0 +1,20 @@
+# Dependências diretas do servidor (VM). Depois de editar, gere a trava:
+#   uv pip compile requirements-server.in --universal --python-version 3.10 -o requirements.txt
+fastapi>=0.109.0
+uvicorn>=0.27.0
+pydantic>=2.6.0
+httpx>=0.26.0
+packaging>=24.0
+
+# Scraping com perfil TLS de navegador (anti-403)
+curl_cffi>=0.7.0
+beautifulsoup4>=4.12.0
+
+# API do HoYoLAB
+genshin>=1.7.0
+
+# Resolução aproximada de nomes de personagens
+rapidfuzz>=3.0.0
+
+# Proxy de imagens (WebP)
+Pillow>=10.0.0

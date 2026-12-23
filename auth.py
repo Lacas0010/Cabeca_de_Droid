@@ -3,7 +3,17 @@ import sys
 import asyncio
 import subprocess
 from typing import Dict
-from playwright.async_api import async_playwright, Browser, Playwright, Error as PlaywrightError
+
+try:
+    from playwright.async_api import async_playwright, Browser, Playwright, Error as PlaywrightError
+except ImportError:
+    # requirements.txt (servidor) não traz o Playwright; lá os cookies entram pelo formulário manual
+    async_playwright = None
+    Browser = Playwright = object
+
+    class PlaywrightError(Exception):
+        """Substituto usado quando o Playwright não está instalado."""
+
 
 
 def _install_playwright_chromium_sync() -> None:
@@ -72,6 +82,11 @@ async def capturar_cookies_hoyolab() -> Dict[str, str]:
     Lança:
         Exception: Caso o usuário feche a janela ou ocorra falha na autenticação.
     """
+    if async_playwright is None:
+        raise RuntimeError(
+            "Login automático indisponível nesta instalação. Cole os cookies nas Configurações "
+            "ou instale requirements-desktop.txt."
+        )
     cookies_dict: Dict[str, str] = {}
 
     async with async_playwright() as p:

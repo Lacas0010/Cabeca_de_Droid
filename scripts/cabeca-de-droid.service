@@ -5,31 +5,31 @@ Wants=tailscaled.service
 
 [Service]
 Type=simple
-# Ajuste o User conforme sua distro na Oracle Cloud (ex: ubuntu ou opc)
+# scripts/setup_service.sh troca usuário e pasta pelos da máquina ao instalar
 User=ubuntu
 Group=ubuntu
+WorkingDirectory=/home/ubuntu/Cabeca_de_Droid
 
-# Caminho do projeto no servidor (ajuste se for diferente)
-WorkingDirectory=/home/ubuntu/cabeca-de-droid
-
-# Variáveis de ambiente
 Environment="PYTHONUNBUFFERED=1"
 # "tailscale" = 127.0.0.1 + IP do Tailscale. Use HOST=127.0.0.1 com nginx ou `tailscale serve`.
 # Não use 0.0.0.0 na VM: a porta fica exposta em todas as interfaces.
 Environment="HOST=tailscale"
 Environment="ALLOW_TAILSCALE=1"
 Environment="PORT=8000"
+# Teto do cache de imagens em assets/cache/images
+Environment="IMAGE_CACHE_MAX_MB=512"
 
-# Execução com o Python do ambiente virtual
-ExecStart=/home/ubuntu/cabeca-de-droid/.venv/bin/python main.py --no-browser --no-tray
+ExecStart=/home/ubuntu/Cabeca_de_Droid/venv/bin/python main.py --no-browser --no-tray
 
-# Reinicialização automática em caso de falha
 Restart=always
 RestartSec=5
-
-# Limites e segurança do serviço
 KillMode=mixed
 TimeoutStopSec=10
+
+# Um vazamento de memória reinicia só o app, sem derrubar o SSH da VM
+MemoryHigh=60%
+MemoryMax=75%
+NoNewPrivileges=true
 
 [Install]
 WantedBy=multi-user.target
