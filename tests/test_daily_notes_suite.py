@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from fastapi.testclient import TestClient
 
+import tests  # isola o banco real
 from server import app
 from services import checkin_service
 

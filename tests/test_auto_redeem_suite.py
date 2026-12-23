@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 import genshin
 
+import tests  # isola o banco real
 import database
 import extractor
 import server

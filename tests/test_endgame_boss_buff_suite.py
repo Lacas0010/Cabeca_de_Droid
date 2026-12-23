@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import endgame_extractor
+import tests  # isola o banco real
 from services import endgame_service
 
 

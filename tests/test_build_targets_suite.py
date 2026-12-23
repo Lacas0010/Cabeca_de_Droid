@@ -3,6 +3,7 @@
 import unittest
 from unittest.mock import patch
 
+import tests  # isola o banco real
 from calculators import stat_breakpoints
 from calculators.benchmark_radar import build_radar_benchmark_payload, parse_benchmark_spec
 from calculators.equipment_comparator import evaluate_build_comparison

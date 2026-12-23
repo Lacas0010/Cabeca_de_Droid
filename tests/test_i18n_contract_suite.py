@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import tests  # isola o banco real
 from core.messages import msg
 from scrapers import official_names_scraper
 from services import translation_service

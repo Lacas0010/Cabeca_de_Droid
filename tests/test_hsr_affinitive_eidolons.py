@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+import tests  # isola o banco real
 import database
 import extractor
 from services import roster_service

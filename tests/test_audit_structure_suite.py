@@ -13,6 +13,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from fastapi.testclient import TestClient
 
+import tests  # isola o banco real
 import auth
 import database
 import meta_comparator

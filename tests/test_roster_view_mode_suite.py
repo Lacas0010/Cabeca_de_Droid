@@ -1,6 +1,7 @@
 import unittest
 import os
 import re
+import tests  # isola o banco real
 
 class TestRosterViewModeSuite(unittest.TestCase):
     """

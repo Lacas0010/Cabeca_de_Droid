@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch, MagicMock
 from PIL import Image
 
+import tests  # isola o banco real
 from core.tray import SystemTrayManager
 
 

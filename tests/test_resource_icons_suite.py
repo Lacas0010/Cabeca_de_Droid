@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 from fastapi.testclient import TestClient
 
 from main import app
+import tests  # isola o banco real
 from scrapers import resource_icons_scraper as scraper
 
 

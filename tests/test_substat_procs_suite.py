@@ -5,6 +5,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import tests  # isola o banco real
 import database
 from build_calculator import compute_relic_substat_procs, extract_substat_upgrade_procs
 from services.roster_service import _format_build_pieces

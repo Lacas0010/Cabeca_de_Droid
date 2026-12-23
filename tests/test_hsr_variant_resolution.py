@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+import tests  # isola o banco real
 import extractor
 from services import roster_service
 

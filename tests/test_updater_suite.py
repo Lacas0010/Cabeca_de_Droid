@@ -11,6 +11,7 @@ from unittest.mock import MagicMock, patch
 import httpx
 from fastapi.testclient import TestClient
 
+import tests  # isola o banco real
 import server
 import updater
 import version as app_version

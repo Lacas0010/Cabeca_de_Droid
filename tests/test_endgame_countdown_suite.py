@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from genshin.models.model import parse_timestamp
 
 import endgame_extractor
+import tests  # isola o banco real
 from server import app
 from services import endgame_service
 

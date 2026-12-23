@@ -15,6 +15,7 @@ from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
 
+import tests  # isola o banco real
 import database
 from calculators.action_value import (
     CYCLE_0_AV,

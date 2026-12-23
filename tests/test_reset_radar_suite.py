@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
 
+import tests  # isola o banco real
 from server import app
 from services import endgame_service
 

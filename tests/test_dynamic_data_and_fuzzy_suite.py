@@ -7,6 +7,7 @@ import unittest
 import shutil
 import tempfile
 from unittest.mock import patch
+import tests  # isola o banco real
 from static_data_manager import static_data_manager
 from meta_comparator import resolve_character_canonical_slug, find_best_guide_file, parse_meta_target
 from services.ai_build_generator import AIBuildGenerator, sanitize_stat_name

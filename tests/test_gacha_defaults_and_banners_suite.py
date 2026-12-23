@@ -5,6 +5,7 @@ from unittest.mock import patch, MagicMock
 from fastapi.testclient import TestClient
 
 from main import app
+import tests  # isola o banco real
 from scrapers.scraper_prydwen import PrydwenScraper
 from services.gacha_service import get_current_banners, get_gacha_simulator_defaults
 from build_calculator import extract_weights_from_guide, score_relic

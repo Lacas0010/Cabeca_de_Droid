@@ -7,6 +7,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import tests  # isola o banco real
 import database
 import extractor
 from core import atomic_io

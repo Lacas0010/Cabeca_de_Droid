@@ -8,6 +8,7 @@ import unittest
 from contextlib import closing
 from unittest.mock import patch
 
+import tests  # isola o banco real
 import database
 from calculators import gacha_rules as rules
 from calculators.gacha_math import compute_theoretical_benchmarks, simulate_gacha_probabilities, simulate_gacha_roadmap

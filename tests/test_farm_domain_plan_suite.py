@@ -7,6 +7,7 @@ import unittest
 from datetime import date, datetime, timedelta, timezone
 from unittest.mock import patch
 
+import tests  # isola o banco real
 import database
 from calculators.account_strategy import craft_main_options, recommend_relic_crafting
 from services import endgame_service, farming_service

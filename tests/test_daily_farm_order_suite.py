@@ -8,6 +8,7 @@ from unittest.mock import patch, MagicMock
 from datetime import datetime
 from fastapi.testclient import TestClient
 
+import tests  # isola o banco real
 import server
 import database
 from services import roster_service

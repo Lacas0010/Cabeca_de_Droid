@@ -7,6 +7,7 @@ import unittest
 import tempfile
 from unittest.mock import patch, MagicMock
 from fastapi.testclient import TestClient
+import tests  # isola o banco real
 from server import app
 import database
 from services.gacha_tracker_service import (

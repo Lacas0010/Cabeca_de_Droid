@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 import unittest
 from fastapi.testclient import TestClient
+import tests  # isola o banco real
 from server import app
 from build_calculator import calculate_stat_breakpoints
 

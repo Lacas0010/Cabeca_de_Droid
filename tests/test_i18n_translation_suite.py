@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 
+import tests  # isola o banco real
 from server import app
 from services.translation_service import (
     traduzir_item,

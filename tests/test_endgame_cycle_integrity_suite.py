@@ -12,6 +12,7 @@ from unittest.mock import AsyncMock, patch
 
 from genshin.models.model import parse_timestamp
 
+import tests  # isola o banco real
 import database
 import endgame_extractor
 from services import endgame_service

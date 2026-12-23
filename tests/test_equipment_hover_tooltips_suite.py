@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import tests  # isola o banco real
 import database
 from scrapers import equipment_effects_scraper as eq_scraper
 from services import roster_service

@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 import core.security as core_security
 import core.static_cache as static_cache
+import tests  # isola o banco real
 import database
 import routers.system as system_router
 import security_vault

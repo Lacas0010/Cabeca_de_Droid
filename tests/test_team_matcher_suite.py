@@ -3,6 +3,7 @@ from unittest.mock import patch, MagicMock
 from fastapi.testclient import TestClient
 
 from main import app
+import tests  # isola o banco real
 from schemas.team_matcher import EndgameTeamMatchResponse
 from services.team_matcher_service import (
     match_endgame_teams,

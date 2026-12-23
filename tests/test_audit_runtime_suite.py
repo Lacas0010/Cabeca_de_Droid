@@ -11,6 +11,7 @@ from unittest.mock import AsyncMock, patch
 import httpx
 from fastapi.testclient import TestClient
 
+import tests  # isola o banco real
 import database
 import server
 from core.offload import run_off_loop

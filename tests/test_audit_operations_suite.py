@@ -13,6 +13,7 @@ from unittest.mock import MagicMock, patch
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
+import tests  # isola o banco real
 import database
 import server
 from services import image_proxy_service as proxy

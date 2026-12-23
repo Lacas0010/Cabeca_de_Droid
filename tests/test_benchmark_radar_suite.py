@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from fastapi.testclient import TestClient
 
+import tests  # isola o banco real
 import build_calculator
 from calculators.benchmark_radar import (
     build_radar_benchmark_payload,

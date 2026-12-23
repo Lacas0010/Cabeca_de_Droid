@@ -12,6 +12,7 @@ import tempfile
 import unittest
 
 # Importa módulos sob teste
+import tests  # isola o banco real
 import security_vault
 import log_sanitizer
 import database

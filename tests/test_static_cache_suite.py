@@ -2,6 +2,7 @@ import re
 import unittest
 from fastapi.testclient import TestClient
 
+import tests  # isola o banco real
 import server
 from version import __version__
 

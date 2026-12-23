@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch, MagicMock
 from fastapi.testclient import TestClient
 
+import tests  # isola o banco real
 import server
 from notifications import NotificationService, notifier
 import security_vault

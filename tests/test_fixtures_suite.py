@@ -4,6 +4,7 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import unittest
+import tests  # isola o banco real
 from tests.fixtures import load_fixture
 
 

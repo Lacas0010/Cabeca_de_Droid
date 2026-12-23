@@ -2111,13 +2111,35 @@ def _resolve_fallback_active_uid(cursor: sqlite3.Cursor, game_clean: str) -> Opt
     return str(fb["uid"]) if fb and fb["uid"] else None
 
 
+def _is_orphan_uid(cursor: sqlite3.Cursor, game_clean: str, uid: str) -> bool:
+    """UID sem conta cadastrada, sem personagens e sem histórico de gacha no banco local."""
+    cursor.execute(
+        """
+        SELECT EXISTS(SELECT 1 FROM game_accounts WHERE game_id = :g AND uid = :u)
+            OR EXISTS(SELECT 1 FROM characters WHERE game_id = :g AND uid = :u)
+            OR EXISTS(SELECT 1 FROM gacha_pulls_history WHERE game_id = :g AND uid = :u)
+        """,
+        {"g": game_clean, "u": uid},
+    )
+    return not cursor.fetchone()[0]
+
+
+def _resolve_active_uid(cursor: sqlite3.Cursor, game_clean: str, marked_uid: Any) -> Optional[str]:
+    """Usa o UID marcado; se ele for órfão e houver uma conta conhecida, cai nela."""
+    uid = str(marked_uid) if marked_uid else ""
+    if uid and not _is_orphan_uid(cursor, game_clean, uid):
+        return uid
+    return _resolve_fallback_active_uid(cursor, game_clean) or uid or None
+
+
 def get_selected_uid(game_id: str) -> Optional[str]:
-    """UID que o usuário marcou como ativo, ou None se ele nunca escolheu uma conta."""
+    """UID que o usuário marcou como ativo, ou None se ele nunca escolheu uma conta válida."""
+    game_clean = (game_id or "").lower().strip()
     with get_connection() as conn:
-        row = conn.execute(
-            "SELECT active_uid FROM active_accounts WHERE game_id = ?", ((game_id or "").lower().strip(),)
-        ).fetchone()
-        return str(row["active_uid"]) if row and row["active_uid"] else None
+        cursor = conn.cursor()
+        row = cursor.execute("SELECT active_uid FROM active_accounts WHERE game_id = ?", (game_clean,)).fetchone()
+        uid = str(row["active_uid"]) if row and row["active_uid"] else None
+        return uid if uid and _resolve_active_uid(cursor, game_clean, uid) == uid else None
 
 
 def get_active_uid(game_id: str) -> Optional[str]:
@@ -2127,9 +2149,7 @@ def get_active_uid(game_id: str) -> Optional[str]:
         cursor = conn.cursor()
         cursor.execute("SELECT active_uid FROM active_accounts WHERE game_id = ?", (game_clean,))
         row = cursor.fetchone()
-        if row and row["active_uid"]:
-            return str(row["active_uid"])
-        return _resolve_fallback_active_uid(cursor, game_clean)
+        return _resolve_active_uid(cursor, game_clean, row["active_uid"] if row else None)
 
 
 def get_active_accounts_map() -> Dict[str, str]:
@@ -2138,13 +2158,11 @@ def get_active_accounts_map() -> Dict[str, str]:
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("SELECT game_id, active_uid FROM active_accounts")
-        for row in cursor.fetchall():
-            res[row["game_id"]] = str(row["active_uid"])
-        for g in ["hsr", "genshin", "zzz"]:
-            if g not in res:
-                fb_uid = _resolve_fallback_active_uid(cursor, g)
-                if fb_uid:
-                    res[g] = fb_uid
+        marked = {row["game_id"]: row["active_uid"] for row in cursor.fetchall()}
+        for g in [*marked, *(g for g in ("hsr", "genshin", "zzz") if g not in marked)]:
+            uid = _resolve_active_uid(cursor, g, marked.get(g))
+            if uid:
+                res[g] = uid
     return res
 
 

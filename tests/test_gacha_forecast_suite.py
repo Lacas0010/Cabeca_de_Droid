@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 # Garante importação dos módulos locais da raiz
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+import tests  # isola o banco real
 import database
 from build_calculator import calculate_gacha_forecast, simulate_gacha_probabilities
 from server import app

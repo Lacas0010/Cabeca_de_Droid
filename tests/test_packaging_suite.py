@@ -7,6 +7,7 @@ import zipfile
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import tests  # isola o banco real
 import auth
 import build
 from core import paths

@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import tests  # isola o banco real
 import database
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
