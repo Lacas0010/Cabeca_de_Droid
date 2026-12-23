@@ -15,7 +15,9 @@ class TestRpgUiRevampSuite(unittest.TestCase):
 
     # Arquivos já migrados para a escala --fs-*
     TYPE_SCALE_FILES = ("style.css", "css/rpg_revamp.css", "css/rpg_motion.css", "css/endgame_strategy.css", "css/gacha.css",
-                        "js/modules/stage_header.js")
+                        "js/modules/stage_header.js", "js/modules/farming.js", "js/modules/gear_queue.js",
+                        "js/modules/account_timeline.js", "js/modules/build_comparator.js", "js/modules/gacha_sim.js",
+                        "js/modules/gacha_plan.js")
 
     @staticmethod
     def _own_sources():
@@ -116,9 +118,6 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             "view-endgame-zzz",
             "view-endgame-genshin",
             "view-endgame-hsr",
-            "view-charts-zzz",
-            "view-charts-genshin",
-            "view-charts-hsr",
             "view-teamcard-zzz",
             "view-teamcard-genshin",
             "view-teamcard-hsr",
@@ -246,7 +245,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         soup = BeautifulSoup(html, "html.parser")
 
         self.assertIn("css/rpg_motion.css?v=2.12", html)
-        self.assertIn("css/rpg_revamp.css?v=6.6", html)
+        self.assertIn("css/rpg_revamp.css?v=6.7", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -384,13 +383,13 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
 
-        # HUD enxuto em 1080p ("Farm", "Tier List")
+        # HUD enxuto em 1080p ("Farm", "Conta")
         farm_tab_lbl = soup.select_one('[data-hud-tab="farm-gear"] [data-i18n="hud_nav_farm_gear"]')
-        tier_tab_lbl = soup.select_one('[data-hud-tab="tier-history"] [data-i18n="hud_nav_tier_history"]')
+        tier_tab_lbl = soup.select_one('[data-hud-tab="tier-history"] [data-i18n="hud_nav_account"]')
         self.assertIsNotNone(farm_tab_lbl)
         self.assertIsNotNone(tier_tab_lbl)
         self.assertEqual(farm_tab_lbl.get_text(strip=True), "Farm")
-        self.assertEqual(tier_tab_lbl.get_text(strip=True), "Tier List")
+        self.assertEqual(tier_tab_lbl.get_text(strip=True), "Conta")
 
         # 01 Início: uma coluna por jogo
         energy_section = soup.find(id="home-energy-section")
@@ -542,22 +541,21 @@ class TestRpgUiRevampSuite(unittest.TestCase):
     def test_inline_styles_never_grow(self):
         """Ao remover estilos inline, baixe o teto do arquivo; ele nunca sobe."""
         ceilings = {
-            "index.html": 425,
+            "index.html": 422,
             "api_client.js": 8,
-            "build_comparator.js": 225,
+            "build_comparator.js": 94,
             "card_exporter.js": 2,
             "config_manager.js": 2,
             "endgame.js": 10,
             "endgame_analytics.js": 3,
             "endgame_tools.js": 2,
-            "farming.js": 287,
+            "farming.js": 215,
             "gacha_analytics.js": 30,
             "gacha_plan.js": 6,  # só variáveis CSS (--at, --w)
-            "gacha_sim.js": 125,
+            "gacha_sim.js": 108,
             "gacha_tracker.js": 37,
             "quick_search.js": 2,
             "roster.js": 43,
-            "roster_charts.js": 2,
             "sync_manager.js": 19,
             "team_builder.js": 3,
         }
@@ -582,6 +580,32 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         self.assertIn("pct >= 0.9", home_js)
         self.assertIn("isReducedMotion", home_js)
 
+
+    def test_farm_gear_and_account_tabs_open_on_the_decision(self):
+        """UX-07, 09, 16, 17 e 18: a primeira dobra responde o que fazer; inventário e repetição ficam recolhidos."""
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        soup = BeautifulSoup(html, "html.parser")
+        subs = [b["data-stage-sub"] for b in soup.select('[data-stage-tabs="tier-history"] .hud-subtab-btn')]
+        self.assertEqual(subs, ["tierlist", "gaps", "history"])
+        self.assertEqual(
+            [b["data-stage-sub"] for b in soup.select('[data-stage-tabs="characters"] .hud-subtab-btn')], ["gallery", "teamcard"]
+        )
+        self.assertNotIn("chart-rarity-", html)
+
+        read = {n: (MODULES_DIR / f"{n}.js").read_text(encoding="utf-8")
+                for n in ("farming", "gear_queue", "account_timeline", "gacha_sim", "quick_search")}
+        self.assertIn('=== "priority" ? "priority" : "domain"', read["farming"])
+        self.assertIn('ENDGAME_FOCUS = "__endgame__"', read["farming"])
+        discard = read["gear_queue"]
+        self.assertLess(discard.index("gear-discard-list"), discard.index("gear-keep-fold"))
+        self.assertIn("window.historyOnlyChanged ??= true", read["account_timeline"])
+        self.assertIn("LUCK_TOP = 10", read["gacha_sim"])
+        self.assertIn("LUCK_BOTTOM = 5", read["gacha_sim"])
+        # Nomes antigos continuam no Ctrl+K
+        gaps = next(line for line in read["quick_search"].splitlines() if 'tab: "gaps"' in line)
+        history = next(line for line in read["quick_search"].splitlines() if 'tab: "history"' in line)
+        self.assertIn("estatisticas", gaps)
+        self.assertIn("linha do tempo", history)
 
     def test_gallery_filters_in_one_row_and_piece_bars(self):
         soup = BeautifulSoup((STATIC_DIR / "index.html").read_text(encoding="utf-8"), "html.parser")

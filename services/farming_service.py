@@ -1,6 +1,7 @@
 """Serviço de planejamento diário de farm, materiais de ascensão e despacho de notificações."""
 
 import datetime
+import re
 import sys
 from typing import Any, Dict, List, Optional
 
@@ -8,6 +9,7 @@ import build_calculator
 import database
 from core.config import get_config
 from notifications import notifier
+from schemas.farming import FarmBeneficiary, FarmDomain, FarmDomainPlan, FarmEnergy, FarmFocus
 from services.translation_service import localize_farm_items
 
 
@@ -17,16 +19,146 @@ def calculate_ascension_materials(
     return build_calculator.calculate_ascension(game_id, current_level, target_level, char_name)
 
 
+ENDGAME_FOCUS = "__endgame__"
+ENDGAME_FOCUS_LIMIT = 12
+
+
+def get_endgame_focus_names(game_id: str, roster: List[Dict[str, Any]]) -> List[str]:
+    """Personagens do último ciclo de cada modo de endgame, dos mais usados para os menos (máx. 12)."""
+    history, _ = database.get_endgame_cycle_history(game_id, limit=20)
+    owned = {c.get("name") for c in roster or []}
+    uses: Dict[str, int] = {}
+    seen_modes = set()
+    for cycle in history:
+        if cycle["mode_id"] in seen_modes:
+            continue
+        cycle_names = [
+            char.get("name")
+            for side in cycle["sides"]
+            if isinstance(side, dict)
+            for char in side.get("characters") or []
+            if isinstance(char, dict)
+        ]
+        if not cycle_names:
+            continue
+        seen_modes.add(cycle["mode_id"])
+        for name in cycle_names:
+            if name in owned:
+                uses[name] = uses.get(name, 0) + 1
+    return sorted(uses, key=lambda name: -uses[name])[:ENDGAME_FOCUS_LIMIT]
+
+
+def _current_energy(game_id: str, energy_name: str) -> Optional[FarmEnergy]:
+    notes = (database.get_cached_daily_notes() or {}).get(game_id) or {}
+    current, maximum = notes.get("current_energy"), notes.get("max_energy")
+    if current is None or not maximum:
+        return None
+    return FarmEnergy(current=int(current), max=int(maximum), name=energy_name)
+
+
+def _recommended_set(game_id: str, char_name: str, lang: str) -> str:
+    from calculators.equipment_comparator import localize_equipment_name
+    from meta_comparator import find_best_guide_file, parse_meta_target
+
+    if not find_best_guide_file(game_id, char_name):
+        return ""
+    sets = [str(s) for s in (parse_meta_target(game_id, char_name) or {}).get("sets") or []]
+    sets = [s for s in sets if s and "não informado" not in s.lower()]
+    return localize_equipment_name(game_id, "sets", sets[0], lang=lang) if sets else ""
+
+
+def build_domain_plan(game_id: str, targets: List[Dict[str, Any]], lang: str = "pt") -> FarmDomainPlan:
+    """Agrupa as metas por domínio e distribui a energia de agora entre os que atendem mais gente."""
+    from services.translation_service import material_en
+    from static_data_manager import static_data_manager
+
+    is_en = lang == "en"
+    cfg = build_calculator.farm_energy_config(game_id, lang)
+    relic_place = {
+        "genshin": ("Domínio de Artefatos", "Artifact Domain"),
+        "hsr": ("Caverna da Corrosão", "Cavern of Corrosion"),
+        "zzz": ("Limpeza de Rotina", "Routine Cleanup"),
+    }[game_id][is_en]
+    domains: Dict[tuple, FarmDomain] = {}
+
+    def add(kind: str, title: str, material: str, cost: int, target: Dict[str, Any], open_today: bool = True) -> None:
+        domain = domains.setdefault(
+            (kind, title, material),
+            FarmDomain(kind=kind, title=title, material=material, cost_per_run=cost, open_today=open_today),
+        )
+        grade = str(target.get("grade") or "")
+        domain.beneficiaries.append(
+            FarmBeneficiary(
+                name=target["name"], icon=target.get("icon") or "", grade="" if grade.upper() == "N/A" else grade
+            )
+        )
+
+    for target in targets:
+        profile = static_data_manager.get_character_profile(game_id, target["name"]) or {}
+        if (target.get("items_needed") or {}).get("talent_upgrade_details"):
+            material = re.sub(r"\s*\(\d★\)$", "", profile.get("talent_tier4_name") or "")
+            if is_en and material:
+                material = material_en(game_id, material, profile.get("talent_tier4_icon", ""), "")
+            place = build_calculator.talent_farm_location(game_id, profile, lang)
+            # O chip do ZZZ depende do elemento, não da especialidade: um local só para todos
+            title = place.split(" (")[0] if game_id == "zzz" else place
+            add("talent", title, material, cfg["talent_run_cost"], target, bool(target.get("farmable_today", True)))
+        if target.get("level", 1) < target.get("max_level", cfg["max_level"]):
+            boss = profile.get("boss_mat") or profile.get("stagnant_shadow_mat") or profile.get("core_skill_mat") or ""
+            if is_en and boss:
+                boss = material_en(game_id, boss, profile.get("boss_mat_icon") or profile.get("boss_icon", ""), "")
+            add("boss", "Ascension Boss" if is_en else "Chefe de Ascensão", boss, cfg["boss_run_cost"], target)
+        elif str(target.get("grade") or "").upper() in ("A", "B", "C", "D"):
+            add(
+                "relic",
+                relic_place,
+                _recommended_set(game_id, target["name"], lang),
+                cfg["relic_run_cost"],
+                target,
+            )
+
+    ordered = sorted(domains.values(), key=lambda d: (not d.open_today, -len(d.beneficiaries), d.cost_per_run))
+    energy = _current_energy(game_id, cfg["energy_name"])
+    left = energy.current if energy else 0
+    # Uma corrida por domínio a cada volta: ninguém consome tudo antes dos demais (até 2 por personagem)
+    open_domains = [d for d in ordered if d.open_today]
+    progressed = True
+    while progressed:
+        progressed = False
+        for domain in open_domains:
+            if domain.cost_per_run <= left and domain.runs < 2 * len(domain.beneficiaries):
+                domain.runs += 1
+                left -= domain.cost_per_run
+                progressed = True
+    return FarmDomainPlan(energy=energy, leftover=left, domains=ordered)
+
+
+def get_craft_recommendations(game_id: str, roster: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Alvos de Síntese com a nota da peça atual; personagens do endgame recente vêm primeiro."""
+    return build_calculator.recommend_relic_crafting(
+        game_id, roster, focus_names=get_endgame_focus_names(game_id, roster)
+    )
+
+
 def get_today_farming_plan(
     game_id: str, roster: List[Dict[str, Any]], selected_chars: Optional[str] = None, lang: str = "pt"
 ) -> Dict[str, Any]:
-    selected_list = [s.strip() for s in selected_chars.split(",") if s.strip()] if selected_chars else None
+    if selected_chars == ENDGAME_FOCUS:
+        selected_list = get_endgame_focus_names(game_id, roster) or None
+        source = "endgame" if selected_list else "all"
+    else:
+        selected_list = [s.strip() for s in selected_chars.split(",") if s.strip()] if selected_chars else None
+        owned = {c.get("name") for c in roster or []}
+        source = "custom" if selected_list and not owned <= set(selected_list) else "all"
     plan = build_calculator.get_daily_farm_recommendations(
         game_id=game_id,
         roster=roster,
         selected_chars=selected_list,
         lang=lang or "pt",
     )
+    names = [n for n in plan.get("all_roster_names") or [] if not selected_list or n in set(selected_list)]
+    plan["focus"] = FarmFocus(source=source, names=names).model_dump()
+    plan["domain_plan"] = build_domain_plan(game_id, plan.get("priority_targets") or [], lang or "pt").model_dump()
     if lang == "en":
         for target in plan.get("priority_targets") or []:
             target["items_needed"] = localize_farm_items(game_id, target.get("items_needed") or {})

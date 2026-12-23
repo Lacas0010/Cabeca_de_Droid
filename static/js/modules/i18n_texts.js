@@ -68,6 +68,11 @@ export function translateSlotText(slot) {
         .replace("Esfera Plana", "Planar Sphere")
         .replace("Corda de Ligação", "Link Rope")
         .replace("Pés", "Feet")
+        .replace(/\bCopo\b/, "Goblet")
+        .replace(/\bAreia\b/, "Sands of Eon")
+        .replace(/\bBota\b/, "Boots")
+        .replace(/\bEsfera\b/, "Planar Sphere")
+        .replace(/\bCorda\b/, "Link Rope")
         .replace(/^Disco (?:Slot )?/, "Disc ");
 }
 

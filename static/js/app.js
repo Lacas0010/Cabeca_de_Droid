@@ -4,28 +4,29 @@
 
 // Importação ordenada dos módulos desacoplados
 import "./modules/html_safe.js?v=1.0";
-import "./modules/i18n.js?v=45.6";
+import "./modules/i18n.js?v=45.7";
 import "./modules/ui_motion.js?v=2.4";
-import "./modules/i18n_texts.js?v=1.0";
+import "./modules/i18n_texts.js?v=1.1";
 import "./modules/chart_frame.js?v=1.0";
 import "./modules/canvas_kit.js?v=1.0";
 import "./modules/api_client.js?v=32.3";
 import "./modules/modal.js?v=25.3";
-import "./modules/navigation.js?v=31.2";
+import "./modules/navigation.js?v=31.3";
 import "./modules/stage_header.js?v=1.1";
 import "./modules/home_now.js?v=1.2";
 import "./modules/config_manager.js?v=29.5";
 import "./modules/sync_manager.js?v=31.6";
 import "./modules/endgame.js?v=37.2";
 import "./modules/inspector_diagnosis.js?v=1.0";
-import "./modules/roster.js?v=39.8";
-import "./modules/roster_charts.js?v=1.1";
+import "./modules/roster.js?v=39.9";
 import "./modules/card_exporter.js?v=5.5";
-import "./modules/build_comparator.js?v=40.9";
+import "./modules/build_comparator.js?v=40.10";
+import "./modules/account_timeline.js?v=1.0";
 import "./modules/team_builder.js?v=1.2";
-import "./modules/farming.js?v=34.9";
+import "./modules/farming.js?v=34.10";
+import "./modules/gear_queue.js?v=1.0";
 import "./modules/updater_ui.js?v=3.0";
-import "./modules/quick_search.js?v=3.3";
+import "./modules/quick_search.js?v=3.4";
 
 // Módulos pesados carregados sob demanda via import() dinâmico:
 // endgame_analytics.js, endgame_tools.js e endgame_card_exporter.js carregados sob demanda na aba 03 Endgame
@@ -50,7 +51,7 @@ let _gachaModulesPromise = null;
 window.loadGachaModules = function() {
     if (!_gachaModulesPromise) {
         _gachaModulesPromise = Promise.all([
-            import("./modules/gacha_sim.js?v=39.2"),
+            import("./modules/gacha_sim.js?v=39.3"),
             import("./modules/gacha_plan.js?v=1.0"),
             import("./modules/gacha_tracker.js?v=31.5"),
             import("./modules/gacha_analytics.js?v=1.5"),

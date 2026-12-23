@@ -1191,11 +1191,77 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
     }
 
 
-def recommend_relic_crafting(game_id: str, roster: list) -> dict:
+_CRAFT_MAIN_SPLIT = re.compile(r"\s*(?:>=|<=|[>=/]|\bor\b|\bou\b)\s*", re.IGNORECASE)
+_MAIN_LABELS_PT = {
+    "atk": "ATQ%",
+    "hp": "PV%",
+    "def": "DEF%",
+    "spd": "Velocidade",
+    "crit_rate": "Taxa Crítica",
+    "crit_dmg": "Dano Crítico",
+    "em": "Proficiência Elemental",
+    "ehr": "Acerto de Efeito",
+    "break_effect": "Efeito de Quebra",
+    "healing": "Bônus de Cura",
+    "pen_pct": "Taxa de Perfuração",
+    "anomaly_prof": "Proficiência de Anomalia",
+    "impact": "Impacto",
+}
+_GENSHIN_SLOT_KEYS = {"1": "flower", "2": "plume", "3": "sands", "4": "goblet", "5": "circlet"}
+
+
+def craft_main_options(raw_main: Any) -> List[str]:
+    """Separa "ATK% >= Energy Regen Rate" nas opções do guia, sem repetir o mesmo atributo (máx. 2)."""
+    from calculators.equipment_comparator import normalize_main_stat_key
+
+    options: List[str] = []
+    seen = set()
+    for part in _CRAFT_MAIN_SPLIT.split(str(raw_main or "")):
+        label = part.strip(" .;,")
+        key = normalize_main_stat_key(label)
+        if not label or not key[0] or key in seen:
+            continue
+        seen.add(key)
+        options.append(label if key[0] == "elem_dmg" else _MAIN_LABELS_PT.get(key[0], label))
+    return options[:2]
+
+
+def _craft_slot_key(slot: Any, game_id: str) -> str:
+    from calculators.equipment_comparator import _unify_slot_key
+
+    raw = str(slot or "").strip()
+    if game_id == "genshin" and raw in _GENSHIN_SLOT_KEYS:
+        return _GENSHIN_SLOT_KEYS[raw]
+    return _unify_slot_key(raw, game_id)
+
+
+def _craft_current_piece(relics: list, slot: Any, options: List[str], game_id: str) -> Dict[str, Any] | None:
+    """Peça equipada no slot alvo, com nota e se o main já é um dos que o guia pede."""
+    from calculators.equipment_comparator import _main_stats_match, normalize_main_stat_key
+
+    target = _craft_slot_key(slot, game_id)
+    for relic in relics or []:
+        if not isinstance(relic, dict) or _craft_slot_key(relic.get("slot"), game_id) != target:
+            continue
+        main = str(relic.get("main") or relic.get("main_stat") or "")
+        player_key = normalize_main_stat_key(main)
+        return {
+            "name": relic.get("name") or "",
+            "icon": relic.get("icon") or "",
+            "main": main,
+            "grade": str(relic.get("grade") or ""),
+            "score": round(_safe_float(relic.get("score"), 0.0), 1),
+            "main_ok": any(_main_stats_match(player_key, normalize_main_stat_key(o)) for o in options),
+        }
+    return None
+
+
+def recommend_relic_crafting(game_id: str, roster: list, focus_names: list | None = None) -> dict:
     """
     Analisa os personagens de maior prioridade do Roster e identifica as piores peças equipadas
     (ou peças com atributos principais incorretos), recomendando os melhores alvos para uso
     de Resina Automodeladora (HSR), Elixir Santificador (Genshin) ou Calibrador de Discos (ZZZ).
+    Com `focus_names` (personagens do endgame recente), eles vêm antes do resto do roster.
     """
     g = game_id.lower().strip()
     game_names = {"genshin": "Genshin Impact", "hsr": "Honkai: Star Rail", "zzz": "Zenless Zone Zero"}
@@ -1229,13 +1295,26 @@ def recommend_relic_crafting(game_id: str, roster: list) -> dict:
                         "grade": c_grade,
                         "icon": c_icon,
                         "relics": relics,
+                        "substats_priority": item.get("substats_priority") or [],
                     }
                 )
 
     # Prioriza quem tem score baixo ou nota B/C/D mas é personagem forte
-    top_candidates.sort(key=lambda x: (x["rarity"], -x["score"]), reverse=True)
+    focus = set(focus_names or [])
+    top_candidates.sort(
+        key=lambda x: (x["name"] in focus, bool(x["relics"]), x["rarity"], -x["score"]), reverse=True
+    )
 
-    def _derive_dynamic_craft_cfg(cand_name: str, game_key: str) -> dict:
+    def _substat_label(stat_key: str) -> str:
+        from calculators.benchmark_radar import _STAT_DISPLAY_META
+
+        flat_pair = str(stat_key).replace("_pct", "_flat")
+        if stat_key in ("hp_pct", "atk_pct", "def_pct"):
+            label = "PV" if stat_key == "hp_pct" and g != "genshin" else _STAT_DISPLAY_META[flat_pair]["pt"]
+            return f"{label}%"
+        return (_STAT_DISPLAY_META.get(stat_key) or _STAT_DISPLAY_META.get(flat_pair) or {}).get("pt") or str(stat_key)
+
+    def _derive_dynamic_craft_cfg(cand: dict, game_key: str) -> dict:
         """Deriva alvo de síntese dinamicamente via guia consolidado e static_data/ (sem tabelas hardcoded)."""
         # Alvo padrão quando o personagem não tem guia: o main stat de menor drop natural de cada jogo
         default_by_game = {
@@ -1266,8 +1345,8 @@ def recommend_relic_crafting(game_id: str, roster: list) -> dict:
         try:
             from meta_comparator import find_best_guide_file, parse_meta_target
 
-            if find_best_guide_file(game_key, cand_name):
-                parsed = parse_meta_target(game_key, cand_name) or {}
+            if find_best_guide_file(game_key, cand["name"]):
+                parsed = parse_meta_target(game_key, cand["name"]) or {}
             else:
                 parsed = {}
         except Exception:
@@ -1296,13 +1375,21 @@ def recommend_relic_crafting(game_id: str, roster: list) -> dict:
                     return 4
                 return 5
 
+            # Primeiro o slot com main errado; se todos batem com o guia, a peça de menor nota
+            def _slot_need(item_pair: tuple[str, str]) -> tuple:
+                piece = _craft_current_piece(cand["relics"], item_pair[0], craft_main_options(item_pair[1]), game_key)
+                if piece and piece["main_ok"]:
+                    return (1, piece["score"], _slot_craft_priority(item_pair))
+                return (0, _slot_craft_priority(item_pair), 0)
+
             if slot_items:
-                slot_items.sort(key=_slot_craft_priority)
+                slot_items.sort(key=_slot_need)
                 best_slot, best_main = slot_items[0]
+                cfg["guided"] = True
                 cfg["slot"] = best_slot
                 cfg["main"] = best_main
 
-        subs_raw = parsed.get("substats") or []
+        subs_raw = parsed.get("substats") or [_substat_label(k) for k in cand["substats_priority"]]
         if isinstance(subs_raw, str):
             subs_list = [x.strip() for x in re.split(r"[>/=,]", subs_raw) if x.strip()]
         elif isinstance(subs_raw, list):
@@ -1316,9 +1403,14 @@ def recommend_relic_crafting(game_id: str, roster: list) -> dict:
 
     recommendations = []
     rank_counter = 1
+    # Sem guia só sobra um palpite genérico; esses entram apenas quando não há mais ninguém
+    configs = [(cand, _derive_dynamic_craft_cfg(cand, g)) for cand in top_candidates[:15]]
+    guided = [pair for pair in configs if pair[1].get("guided")] or configs
 
-    for cand in top_candidates:
-        cfg = _derive_dynamic_craft_cfg(cand["name"], g)
+    for cand, cfg in guided:
+        main_options = craft_main_options(cfg["main"]) or [cfg["main"]]
+        main_label = " ou ".join(main_options)
+        piece = _craft_current_piece(cand["relics"], cfg["slot"], main_options, g)
 
         grade = "" if str(cand["grade"]).upper() == "N/A" else str(cand["grade"])
         has_score = cand["score"] > 0
@@ -1340,12 +1432,13 @@ def recommend_relic_crafting(game_id: str, roster: list) -> dict:
                 "target_set_name": cfg["set"],
                 "slot_name": cfg["slot"],
                 "slot_icon": cfg["icon"],
-                "recommended_main_stat": cfg["main"],
+                "recommended_main_stat": main_label,
                 "recommended_substats": cfg["substats"],
+                "current_piece": piece,
                 "current_piece_status": piece_status,
                 "current_piece_status_msg": status_msg,
-                "expected_gain": f"Fecha {cfg['main']} em {cfg['slot']}",
-                "expected_gain_msg": msg("craft_gain", main=cfg["main"], slot=cfg["slot"]),
+                "expected_gain": f"Fecha {main_label} em {cfg['slot']}",
+                "expected_gain_msg": msg("craft_gain", main=main_label, slot=cfg["slot"]),
                 "urgency": "MÁXIMA" if rank_counter <= 2 else "ALTA",
                 "urgency_msg": msg("craft_urgency_max" if rank_counter <= 2 else "craft_urgency_high"),
             }

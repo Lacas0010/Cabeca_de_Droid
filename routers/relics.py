@@ -5,23 +5,19 @@ from fastapi import APIRouter, HTTPException
 import database
 from core.config import validate_game_id
 from build_calculator import (
-    recommend_relic_crafting,
     find_trash_relics,
     calculate_stat_breakpoints,
     optimize_character_relics,
     get_meta_data,
 )
+from services.farming_service import get_craft_recommendations
+from services.roster_service import get_roster
 from services.simulation_service import simulate_relic_swap
 from schemas.stats import BreakpointRequest, BreakpointResponse
 from schemas.relics import TrashRelicsResponse
 from schemas.simulation import SimulateSwapRequest, SimulateSwapResponse
 
 router = APIRouter(tags=["Relics & Optimization"])
-
-
-def _craft_recommendations_sync(game_id: str):
-    roster_data = database.get_roster_data(game_id)
-    return recommend_relic_crafting(game_id, roster_data)
 
 
 @router.get("/api/relics/craft-recommendations/{game_id}")
@@ -32,7 +28,8 @@ async def get_relic_craft_recommendations(game_id: str):
     """
     clean_game = validate_game_id(game_id)
     try:
-        return await asyncio.to_thread(_craft_recommendations_sync, clean_game)
+        roster_data = await get_roster(clean_game)
+        return await asyncio.to_thread(get_craft_recommendations, clean_game, roster_data)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

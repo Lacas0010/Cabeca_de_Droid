@@ -14,11 +14,11 @@
 <link href="/static/vendor/fontawesome/css/all.min.css" rel="stylesheet"/>
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
 <link href="css/help_security.css?v=3.8" rel="stylesheet"/>
-<link href="css/gacha.css?v=4.13" rel="stylesheet"/>
-<link href="css/endgame_strategy.css?v=4.8" rel="stylesheet"/>
+<link href="css/gacha.css?v=4.14" rel="stylesheet"/>
+<link href="css/endgame_strategy.css?v=4.9" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.9" rel="stylesheet"/>
-<link href="style.css?v=44.6" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=6.6" rel="stylesheet"/>
+<link href="style.css?v=44.7" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=6.7" rel="stylesheet"/>
 <link href="css/rpg_motion.css?v=2.12" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
@@ -130,7 +130,7 @@
 <sakuga-button class="hud-nav-btn sk-xs" data-hud-tab="tier-history" variant="secondary">
 <span class="hud-skew-inner">
 <span class="hud-nav-num">06</span>
-<span data-i18n="hud_nav_tier_history">Tier List</span>
+<span data-i18n="hud_nav_account">Conta</span>
 </span>
 </sakuga-button>
 </nav>
@@ -225,7 +225,6 @@
 <strong class="stage-title" data-i18n="hud_nav_home" data-stage-tabs="home" hidden="">Início</strong>
 <div aria-label="Personagens" class="hud-subbar-tabs" data-stage-tabs="characters" role="group" hidden="">
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="gallery" variant="secondary"><span data-i18n="subnav_gallery">Galeria</span></sakuga-button>
-<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="charts" variant="secondary"><span data-i18n="subnav_stats">Estatísticas</span></sakuga-button>
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="teamcard" variant="secondary"><span data-i18n="subnav_teamcard">Card de Time</span></sakuga-button>
 </div>
 <div aria-label="Endgame" class="hud-subbar-tabs" data-stage-tabs="endgame" role="group" hidden="">
@@ -245,7 +244,7 @@
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="craft" variant="secondary"><span data-i18n="subnav_craft">Síntese</span></sakuga-button>
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="luck" variant="secondary"><span data-i18n="subnav_luck">Luck Index</span></sakuga-button>
 </div>
-<div aria-label="Tier List" class="hud-subbar-tabs" data-stage-tabs="tier-history" id="tier-history-subbar" role="group" hidden="">
+<div aria-label="Conta" data-i18n-label="hud_nav_account" class="hud-subbar-tabs" data-stage-tabs="tier-history" id="tier-history-subbar" role="group" hidden="">
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="tierlist" variant="secondary"><span data-i18n="subnav_tierlist">Tier List</span></sakuga-button>
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="gaps" variant="secondary"><span data-i18n="subnav_gaps">Lacunas</span></sakuga-button>
 <sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="history" variant="secondary"><span data-i18n="subnav_timeline">Linha do Tempo</span></sakuga-button>
@@ -608,28 +607,6 @@
 </div>
 </div>
 <!-- SUBVIEW 3: Estatísticas do Roster ZZZ -->
-<div class="game-subview" id="view-charts-zzz">
-<div class="overview-card charts-card game-charts-card" id="charts-zzz" style="display: block;">
-<h3 data-i18n="roster_stats_title_zzz"><i class="fa-solid fa-chart-pie"></i> Estatísticas do Roster (Zenless Zone Zero)</h3>
-<p class="section-desc" data-i18n="roster_stats_desc_zzz">Distribuição de elementos e especialidades/raridade dos seus agentes ativos (Nv &gt;= 50)</p>
-<div class="charts-container">
-<div class="chart-box">
-<h4 data-i18n="roster_stats_attr_zzz">Atributos/Elementos (Agentes ZZZ)</h4>
-<div class="chart-visual-wrapper">
-<svg height="150" id="chart-elements-zzz" viewbox="0 0 200 200" width="100%"></svg>
-<div class="chart-legend" id="legend-elements-zzz"></div>
-</div>
-</div>
-<div class="chart-box">
-<h4 data-i18n="roster_stats_rarity_zzz">Raridade/Classe (Classe S vs Classe A)</h4>
-<div class="chart-visual-wrapper">
-<svg height="150" id="chart-rarity-zzz" viewbox="0 0 200 200" width="100%"></svg>
-<div class="chart-legend" id="legend-rarity-zzz"></div>
-</div>
-</div>
-</div>
-</div>
-</div>
 <!-- SUBVIEW 4: Montar Card de Time ZZZ (3 Slots) -->
 <div class="game-subview" id="view-teamcard-zzz">
 <div class="team-builder-panel" data-game="zzz">
@@ -859,28 +836,6 @@
 </div>
 </div>
 <!-- SUBVIEW 3: Estatísticas do Roster Genshin -->
-<div class="game-subview" id="view-charts-genshin">
-<div class="overview-card charts-card game-charts-card" id="charts-genshin" style="display: block;">
-<h3 data-i18n="roster_stats_title_genshin"><i class="fa-solid fa-chart-pie"></i> Estatísticas do Roster (Genshin Impact)</h3>
-<p class="section-desc" data-i18n="roster_stats_desc_genshin">Distribuição de elementos e raridade em seus personagens ativos (Nv &gt;= 70)</p>
-<div class="charts-container">
-<div class="chart-box">
-<h4 data-i18n="roster_stats_attr_genshin">Elementos (Personagens Genshin)</h4>
-<div class="chart-visual-wrapper">
-<svg height="150" id="chart-elements-genshin" viewbox="0 0 200 200" width="100%"></svg>
-<div class="chart-legend" id="legend-elements-genshin"></div>
-</div>
-</div>
-<div class="chart-box">
-<h4 data-i18n="roster_stats_rarity_genshin">Raridade (Personagens 5★ vs 4★)</h4>
-<div class="chart-visual-wrapper">
-<svg height="150" id="chart-rarity-genshin" viewbox="0 0 200 200" width="100%"></svg>
-<div class="chart-legend" id="legend-rarity-genshin"></div>
-</div>
-</div>
-</div>
-</div>
-</div>
 <!-- SUBVIEW 4: Montar Card de Time Genshin (4 Slots) -->
 <div class="game-subview" id="view-teamcard-genshin">
 <div class="team-builder-panel" data-game="genshin">
@@ -1087,28 +1042,6 @@
 </div>
 </div>
 <!-- SUBVIEW 3: Estatísticas do Roster HSR -->
-<div class="game-subview" id="view-charts-hsr">
-<div class="overview-card charts-card game-charts-card" id="charts-hsr" style="display: block;">
-<h3 data-i18n="roster_stats_title_hsr"><i class="fa-solid fa-chart-pie"></i> Estatísticas do Roster (Honkai: Star Rail)</h3>
-<p class="section-desc" data-i18n="roster_stats_desc_genshin">Distribuição de elementos e raridade em seus personagens ativos (Nv &gt;= 70)</p>
-<div class="charts-container">
-<div class="chart-box">
-<h4 data-i18n="roster_stats_attr_hsr">Elementos (Personagens HSR)</h4>
-<div class="chart-visual-wrapper">
-<svg height="150" id="chart-elements-hsr" viewbox="0 0 200 200" width="100%"></svg>
-<div class="chart-legend" id="legend-elements-hsr"></div>
-</div>
-</div>
-<div class="chart-box">
-<h4 data-i18n="roster_stats_rarity_genshin">Raridade (Personagens 5★ vs 4★)</h4>
-<div class="chart-visual-wrapper">
-<svg height="150" id="chart-rarity-hsr" viewbox="0 0 200 200" width="100%"></svg>
-<div class="chart-legend" id="legend-rarity-hsr"></div>
-</div>
-</div>
-</div>
-</div>
-</div>
 <!-- SUBVIEW 4: Montar Card de Time HSR (4 Slots) -->
 <div class="game-subview" id="view-teamcard-hsr">
 <div class="team-builder-panel" data-game="hsr">
@@ -3522,6 +3455,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=72.6" type="module"></script>
+<script src="js/app.js?v=72.7" type="module"></script>
 </body>
 </html>

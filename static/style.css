@@ -1008,11 +1008,6 @@ border-radius: 2px;
     aspect-ratio: 0.85;
 }
 
-.timeline-item {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 240px;
-}
-
 .char-card:hover {
     transform: translateY(-2px);
     background: var(--surface-elevated);
@@ -2699,16 +2694,6 @@ sakuga-button.ins-tab-btn.active::part(button) {
     box-sizing: border-box;
 }
 
-.skeleton-timeline-card {
-    background: var(--rpg-surface);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-top: 3px solid rgba(56, 189, 248, 0.4);
-    border-radius: 2px;
-    padding: 20px;
-    min-height: 210px;
-    box-sizing: border-box;
-}
-
 .skeleton-luck-hero {
     background: var(--rpg-surface);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -2726,7 +2711,6 @@ sakuga-button.ins-tab-btn.active::part(button) {
 .skeleton-row,
 .skeleton-box,
 .skeleton-code-card,
-.skeleton-timeline-card,
 .skeleton-luck-hero {
     border-radius: 0;
     clip-path: var(--chamfer-sm);
@@ -2764,19 +2748,6 @@ sakuga-button.ins-tab-btn.active::part(button) {
 /* ==========================================================================
    ENERGY MONITOR & CHARTS & COMPARATOR STYLES
    ========================================================================== */
-.charts-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 2px;
-    padding: 24px;
-    margin-bottom: 24px;
-transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
-}
-
-.charts-card:hover {
-    background: var(--bg-card-hover);
-    border-color: var(--border-color-active);
-}
 
 .energy-resource-icon-wrap {
     width: 28px;
@@ -2871,55 +2842,6 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     color: #fbbf24;
     align-items: center;
     justify-content: center;
-}
-
-.charts-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 24px;
-    margin-top: 20px;
-}
-
-.chart-box {
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid var(--border-color);
-    border-radius: 2px;
-    padding: 16px;
-}
-
-.chart-box h4 {
-    font-size: var(--fs-body);
-    font-weight: 600;
-    margin-bottom: 16px;
-    color: var(--text-secondary);
-}
-
-.chart-visual-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.chart-legend {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: var(--fs-label);
-    flex-grow: 1;
-}
-
-.chart-legend-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--text-secondary);
-}
-
-.chart-legend-color {
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
-    flex-shrink: 0;
 }
 
 /* Comparator Styles */
@@ -3841,92 +3763,8 @@ z-index: 99;
     /* BANNERS DE JOGO E TIMELINE NO MOBILE */
 
     /* AJUSTES RESPONSIVOS DA ABA LINHA DO TEMPO (TIMELINE) */
-    .timeline-stepper {
-        padding-left: 18px !important;
-        border-left-width: 2px;
-        gap: 18px !important;
-        margin-left: 4px !important;
-    }
-
-    .timeline-bullet {
-        left: -25px !important;
-        top: 16px !important;
-        width: 12px !important;
-        height: 12px !important;
-        border-width: 2px;
-    }
-
-    .timeline-card {
-        padding: 12px 14px !important;
-        border-radius: 2px !important;
-        box-sizing: border-box;
-        width: 100% !important;
-    }
-
-    .timeline-card-header {
-        flex-direction: column;
-        align-items: stretch !important;
-        gap: 12px !important;
-    }
-
-    .timeline-stats-boxes {
-        width: 100% !important;
-        display: grid !important;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 6px !important;
-        box-sizing: border-box;
-    }
-
-    .timeline-stat-box {
-        padding: 6px 4px !important;
-        min-width: 0 !important;
-        flex: 1 1 0 !important;
-        box-sizing: border-box;
-    }
-
-    .timeline-stat-box strong {
-        font-size: var(--fs-body) !important;
-    }
-
-    .timeline-stat-box span {
-        font-size: var(--fs-label);
-    }
 
     /* PAINEL E REGISTRO DE COMPARATIVO DE SNAPSHOTS NO MOBILE */
-    .history-compare-card {
-        padding: 12px 14px !important;
-        border-radius: 2px !important;
-        box-sizing: border-box;
-        width: 100% !important;
-        overflow: hidden !important;
-    }
-
-    .history-compare-row {
-        flex-direction: column;
-        align-items: stretch !important;
-        gap: 12px;
-        width: 100% !important;
-    }
-
-    .history-selects-group {
-        flex-direction: column;
-        align-items: stretch !important;
-        gap: 10px;
-        width: 100% !important;
-        box-sizing: border-box;
-    }
-
-    .snap-select-item {
-        flex-direction: column;
-        align-items: stretch !important;
-        width: 100% !important;
-        gap: 4px !important;
-        box-sizing: border-box;
-    }
-
-    .snap-arrow-icon {
-        display: none !important;
-    }
 
     .snap-select {
         width: 100% !important;
@@ -3937,24 +3775,6 @@ z-index: 99;
         text-overflow: ellipsis;
         overflow: hidden;
         white-space: nowrap;
-    }
-
-    .history-compare-btn {
-        width: 100% !important;
-        justify-content: center;
-    }
-
-    .history-status-badge {
-        width: 100% !important;
-        box-sizing: border-box;
-        text-align: center;
-    }
-
-    .timeline-diff-grid {
-        grid-template-columns: 1fr !important;
-        gap: 10px !important;
-        width: 100% !important;
-        box-sizing: border-box;
     }
 
     .diff-card-clickable {

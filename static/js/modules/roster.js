@@ -783,10 +783,8 @@ async function _loadRosterImpl(gameId) {
             });
         }
         
-        // Salva no estado global e atualiza os gráficos SVG e endgame
+        // Salva no estado global e atualiza o endgame
         globalRoster[gameId] = roster || [];
-        // Renderiza só os gráficos deste jogo (antes redesenhava os 3 jogos a cada roster carregado)
-        if (typeof window.renderGameCharts === "function") window.renderGameCharts(gameId);
         loadEndgame(gameId);
         if (globalRoster[gameId].length > 0) {
             window.dispatchEvent(new CustomEvent("app:rosterLoaded", { detail: { gameId } }));

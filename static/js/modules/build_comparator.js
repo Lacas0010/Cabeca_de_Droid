@@ -148,7 +148,7 @@ function renderMetaRadarChart(metaRadar, gameId) {
         const col = _getRadarStatusColor(axis.status);
         const diffTxt = axis.diff_display ? axis.diff_display : "";
         const noteHtml = axis.tooltip_note
-            ? `<span style="width:100%; font-size:11px; color:var(--text-muted); line-height:1.35;">${escapeHtml(axis.tooltip_note)}</span>`
+            ? `<span style="width:100%; font-size:var(--fs-label); color:var(--text-muted); line-height:1.35;">${escapeHtml(axis.tooltip_note)}</span>`
             : "";
         readoutEl.innerHTML = `
             <strong style="color:${col};">${escapeHtml(lbl)}</strong>
@@ -490,8 +490,8 @@ async function loadBuildComparison() {
                     <td colspan="3" style="padding: 30px 15px; text-align: center;">
                         <div style="max-width: 440px; margin: 0 auto; color: var(--text-secondary);">
                             <i class="fa-solid fa-code-compare fa-2x" style="color: #38bdf8; margin-bottom: 10px;"></i>
-                            <h4 style="margin: 0 0 6px 0; font-size: 14px; color: var(--text-primary);">${isEn ? "No Build Data Found" : "Nenhum Dado de Build Encontrado"}</h4>
-                            <p style="font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-bottom: 14px;">
+                            <h4 style="margin: 0 0 6px 0; font-size: var(--fs-body); color: var(--text-primary);">${isEn ? "No Build Data Found" : "Nenhum Dado de Build Encontrado"}</h4>
+                            <p style="font-size: var(--fs-body); color: var(--text-muted); line-height: 1.4; margin-bottom: 14px;">
                                 ${isEn ? "The Metagame Comparator matches your character's weapons, sets, and benchmarks against community guidelines. Sync your roster to populate your build." : "O Comparador de Metagame avalia armas, relíquias e atributos contra referências oficiais do meta. Sincronize seu roster com o HoYoLAB para carregar as builds da sua conta."}
                             </p>
                             <sakuga-button class="sk-sm" onclick="document.querySelector('.sync-game-btn[data-game=\\'${activeInspectGame}\\']')?.click() || (window.syncRoster && window.syncRoster('${activeInspectGame}'))">
@@ -671,7 +671,7 @@ async function loadBuildComparison() {
                 </td>
                 <td class="comparison-val-target">
                     <strong style="color: var(--text-primary);">${escapeHtml(displayTargetWeapon)}</strong>
-                    ${recommendedWeapons.length > 1 ? `<div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">+ ${recommendedWeapons.length - 1} ${isEn ? "viable options" : "opções viáveis"}</div>` : ''}
+                    ${recommendedWeapons.length > 1 ? `<div style="font-size: var(--fs-label); color: var(--text-muted); margin-top: 2px;">+ ${recommendedWeapons.length - 1} ${isEn ? "viable options" : "opções viáveis"}</div>` : ''}
                 </td>
             </tr>
         `;
@@ -744,7 +744,7 @@ async function loadBuildComparison() {
                 </td>
                 <td class="comparison-val-target">
                     <strong style="color: var(--text-primary);">${targetSetsStr}</strong>
-                    ${recommendedSets.length > 1 ? `<div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">+ ${isEn ? "viable 2p/planar options" : "combinações 2p/planares"}</div>` : ''}
+                    ${recommendedSets.length > 1 ? `<div style="font-size: var(--fs-label); color: var(--text-muted); margin-top: 2px;">+ ${isEn ? "viable 2p/planar options" : "combinações 2p/planares"}</div>` : ''}
                 </td>
             </tr>
         `;
@@ -959,8 +959,8 @@ async function loadBuildComparison() {
                 <td colspan="3" style="padding: 30px 15px; text-align: center;">
                     <div style="max-width: 420px; margin: 0 auto; color: var(--text-secondary);">
                         <i class="fa-solid fa-circle-exclamation fa-2x" style="color: #ef4444; margin-bottom: 10px;"></i>
-                        <h4 style="margin: 0 0 6px 0; font-size: 14px; color: #f87171;">${isEn ? "Failed to Load Metagame Comparison" : "Não foi possível carregar o comparativo de metagame"}</h4>
-                        <p style="font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-bottom: 14px;">
+                        <h4 style="margin: 0 0 6px 0; font-size: var(--fs-body); color: #f87171;">${isEn ? "Failed to Load Metagame Comparison" : "Não foi possível carregar o comparativo de metagame"}</h4>
+                        <p style="font-size: var(--fs-body); color: var(--text-muted); line-height: 1.4; margin-bottom: 14px;">
                             ${isEn ? "Could not retrieve meta targets or player build. Please check your connection." : "Não foi possível consultar os alvos do meta ou os dados do personagem. Verifique sua conexão e tente novamente."}
                         </p>
                         <sakuga-button class="sk-sm sk-accent-danger" onclick="loadBuildComparison()">
@@ -994,7 +994,7 @@ window.generateAndOpenDiffCardModal = async function() {
     if (!modal || !container) return;
 
     modal.style.display = "flex";
-    container.innerHTML = `<p style="color: var(--text-muted); padding: 40px; font-size: 14px;"><i class="fa-solid fa-spinner fa-spin fa-2x" style="color: var(--game-accent); margin-bottom: 12px; display: block;"></i> ${window.isEn ? "Rendering card..." : "Gerando card..."}</p>`;
+    container.innerHTML = `<p style="color: var(--text-muted); padding: 40px; font-size: var(--fs-body);"><i class="fa-solid fa-spinner fa-spin fa-2x" style="color: var(--game-accent); margin-bottom: 12px; display: block;"></i> ${window.isEn ? "Rendering card..." : "Gerando card..."}</p>`;
 
     try {
         const canvas = await generateDiffCardCanvas(cData);
@@ -1173,437 +1173,6 @@ function listUniqueDictKeys(dictA, dictB) {
     return Array.from(set);
 }
 
-window.loadSnapshotCharacters = async (detailsEl) => {
-    if (!detailsEl.open || detailsEl.dataset.loaded) return;
-    detailsEl.dataset.loaded = "true";
-    const isEn = Boolean(window.isEn);
-    const grid = detailsEl.querySelector(".snapshot-chars-grid");
-    grid.innerHTML = `<div style="font-size: 12px; color: var(--text-secondary);"><i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Loading characters..." : "Carregando personagens..."}</div>`;
-    try {
-        const { gameId, snapId } = detailsEl.dataset;
-        const res = await fetch(`/api/history/${encodeURIComponent(gameId)}/snapshots/${encodeURIComponent(snapId)}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        let chars = (await res.json()).characters || [];
-        if (detailsEl.dataset.onlyChanged === "true") {
-            const item = (window.historySnapshotsCache || []).find(s => String(s.id) === snapId);
-            const changed = new Set(((item && item.char_diffs) || []).map(d => d.name));
-            chars = chars.filter(c => changed.has(c.name));
-        }
-        grid.innerHTML = chars.map(c => `
-            <div style="background: #1B1E24; border: 1px solid #2B303B; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; gap: 10px;">
-                <img src="${escapeHtml(c.icon || '/assets/logo.png')}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid ${c.rarity >= 5 ? '#f59e0b' : 'var(--game-accent)'};" onerror="this.src='/assets/logo.png'">
-                <div style="overflow: hidden; flex: 1; min-width: 0;">
-                    <strong style="display: block; font-size: 12px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(formatCharacterName(c.name))}</strong>
-                    <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
-                        <span>${window.t("lvl_short")} ${c.level} • ${escapeHtml(c.rank_str || 'E0/C0')}</span>
-                        <span style="color: #10b981; font-weight: 700;">${c.score || 0}% (${escapeHtml(c.grade || 'D')})</span>
-                    </div>
-                </div>
-            </div>
-        `).join('');
-    } catch (err) {
-        console.error("Erro ao carregar personagens do snapshot:", err);
-        delete detailsEl.dataset.loaded;
-        grid.innerHTML = `<div style="font-size: 12px; color: #ef4444;">${isEn ? "Could not load this snapshot. Close and reopen to try again." : "Falha ao carregar o snapshot. Feche e abra de novo para tentar outra vez."}</div>`;
-    }
-};
-
-window.loadAccountHistory = async (gameId = "hsr") => {
-    const isEn = Boolean(window.isEn || (window.getCurrentLanguage && window.getCurrentLanguage() === "en"));
-    window.currentGameIdHistory = gameId;
-    const container = document.getElementById("tab-history-body");
-    if (!container) return;
-
-    const btnSnapshot = document.getElementById("btn-create-snapshot-now");
-    if (btnSnapshot && !btnSnapshot.dataset.bound) {
-        btnSnapshot.dataset.bound = "true";
-        btnSnapshot.addEventListener("click", async () => {
-            const historyTabs = document.getElementById("history-game-tabs");
-            const activeTabBtn = document.querySelector(".tab-history-game-btn.active");
-            const targetGame = historyTabs?.value || (activeTabBtn && activeTabBtn.dataset.game) || window.currentGameIdHistory || gameId || "hsr";
-            btnSnapshot.disabled = true;
-            btnSnapshot.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${window.t ? window.t("history_btn_creating") : "Gerando Snapshot..."}`;
-            try {
-                const res = await fetch(`/api/history/${encodeURIComponent(targetGame)}/snapshot`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ refresh_from_hoyolab: true })
-                });
-                const resData = await res.json().catch(() => ({}));
-                if (res.ok && resData.success) {
-                    if (typeof btnSnapshot.done === "function") btnSnapshot.done();
-                    showToast(window.t ? window.t("history_toast_created") : "Snapshot de evolução criado com sucesso!", "success");
-                    window.loadAccountHistory(targetGame);
-                } else {
-                    showToast("Erro ao criar snapshot: " + (resData.detail || resData.message || "Erro desconhecido"), "error");
-                }
-            } catch (e) {
-                showToast("Erro de rede ao criar snapshot.", "error");
-            } finally {
-                btnSnapshot.disabled = false;
-                btnSnapshot.innerHTML = `<i class="fa-solid fa-camera-retro"></i> ${window.t ? window.t("history_btn_create") : "Criar Novo Snapshot Agora"}`;
-            }
-        });
-    }
-
-    container.innerHTML = `
-        <div class="history-compare-card" style="background: #14161A; border: 1px solid #2B303B; border-radius: 8px; padding: 16px 20px; margin-bottom: 24px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
-                    <div class="skeleton-line" style="width: 140px; height: 16px;"></div>
-                    <div class="skeleton-box" style="width: 160px; height: 32px; "></div>
-                    <div class="skeleton-line" style="width: 20px; height: 16px;"></div>
-                    <div class="skeleton-box" style="width: 160px; height: 32px; "></div>
-                </div>
-                <div class="skeleton-box" style="width: 130px; height: 32px; "></div>
-            </div>
-        </div>
-        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
-            <div class="skeleton-line" style="width: 220px; height: 16px;"></div>
-        </div>
-        <div class="timeline-stepper" style="position: relative; padding-left: 24px; border-left: 3px solid var(--game-accent-border); display: flex; flex-direction: column; gap: 28px; margin-left: 10px;">
-            ${[1, 2].map(() => `
-                <div class="timeline-item" style="position: relative;">
-                    <div style="position: absolute; left: -33px; top: 18px; width: 16px; height: 16px; border-radius: 50%; background: rgba(56, 189, 248, 0.5); border: 3px solid #0D0E11;"></div>
-                    <div class="skeleton-timeline-card">
-                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 16px; margin-bottom: 16px;">
-                            <div style="width: 45%;">
-                                <div class="skeleton-line" style="width: 120px; height: 16px; margin-bottom: 8px;"></div>
-                                <div class="skeleton-line" style="width: 180px; height: 20px;"></div>
-                            </div>
-                            <div style="display: flex; gap: 12px; flex: 1; justify-content: flex-end;">
-                                <div class="skeleton-box" style="width: 90px; height: 50px; "></div>
-                                <div class="skeleton-box" style="width: 90px; height: 50px; "></div>
-                                <div class="skeleton-box" style="width: 90px; height: 50px; "></div>
-                            </div>
-                        </div>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px;">
-                            <div class="skeleton-box" style="height: 60px; "></div>
-                            <div class="skeleton-box" style="height: 60px; "></div>
-                            <div class="skeleton-box" style="height: 60px; "></div>
-                        </div>
-                    </div>
-                </div>
-            `).join("")}
-        </div>
-    `;
-
-    try {
-        const res = await fetch(`/api/history/${gameId}`);
-        const data = await res.json();
-        const rawHistory = data.history || [];
-
-        if (!rawHistory.length) {
-            container.innerHTML = `
-                <div class="overview-card" style="padding: 40px; text-align: center; color: var(--text-secondary); border-left: 4px solid var(--game-accent);">
-                    <i class="fa-solid fa-clock-rotate-left fa-3x" style="color: var(--game-accent); margin-bottom: 14px;"></i>
-                    <h3 style="color: var(--text-primary); font-size: 18px; margin-bottom: 8px;">${window.t ? window.t("history_empty_title") : "Nenhum Snapshot de Evolução Registrado"}</h3>
-                    <p style="font-size: 13px; color: var(--text-muted); max-width: 500px; margin: 0 auto 18px auto; line-height: 1.5;">
-                        ${window.t ? window.t("history_empty_desc") : "A Linha do Tempo fotografa a progressão e builds da sua conta para comparar evolução com o passar das semanas. Crie seu primeiro snapshot agora!"}
-                    </p>
-                    <sakuga-button id="btn-empty-create-snapshot" class="sk-sm sk-accent-pink" onclick="document.getElementById('btn-create-snapshot-now')?.click()">
-                        <i class="fa-solid fa-camera-retro"></i> ${window.t ? window.t("history_btn_create") : "Criar Primeiro Snapshot Agora"}
-                    </sakuga-button>
-                </div>
-            `;
-            return;
-        }
-
-        const totalSnapshots = Number(data.total_count || rawHistory.length);
-        const startSnapNum = Math.max(1, totalSnapshots - rawHistory.length + 1);
-        // Inverte para cronológico reverso
-        const history = rawHistory.slice().reverse();
-        window.historySnapshotsCache = history;
-
-        // Renderiza Barra Superior de Comparativo Customizado
-        let compareHeaderHtml = `
-            <div class="overview-card history-compare-card" style="background: #14161A; border: 1px solid #2B303B; border-left: 4px solid var(--game-accent, #F5B82E); border-radius: 0; padding: 14px 18px; margin-bottom: 18px;">
-                <div class="history-compare-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                    <div class="history-selects-group" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%;">
-                        <span class="rpg-stamp is-accent"><span><i class="fa-solid fa-code-compare"></i> ${isEn ? "BASE // COMPARE" : "BASE // COMPARADO"}</span></span>
-                        <div class="snap-select-item" style="display: flex; align-items: center; gap: 6px;">
-                            <label class="rpg-stamp is-muted" style="font-size:11px;"><span>Base</span></label>
-                            <select id="select-snap-base" class="snap-select">
-                                ${rawHistory.map((s, i) => `
-                                    <option value="${s.id}" ${i === Math.max(0, rawHistory.length - 2) ? 'selected' : ''}>
-                                        Snapshot #${startSnapNum + i} (${s.created_at})
-                                    </option>
-                                `).join('')}
-                            </select>
-                        </div>
-                        <span style="color: var(--game-accent); font-weight: 900;" class="snap-arrow-icon">//</span>
-                        <div class="snap-select-item" style="display: flex; align-items: center; gap: 6px;">
-                            <label class="rpg-stamp is-gold" style="font-size:11px;"><span>${isEn ? "Target" : "Comparado"}</span></label>
-                            <select id="select-snap-target" class="snap-select">
-                                ${rawHistory.map((s, i) => `
-                                    <option value="${s.id}" ${i === rawHistory.length - 1 ? 'selected' : ''}>
-                                        Snapshot #${startSnapNum + i} (${s.created_at}) ${i === rawHistory.length - 1 ? ' (Mais Recente)' : ''}
-                                    </option>
-                                `).join('')}
-                            </select>
-                        </div>
-                        <sakuga-button id="btn-run-snap-compare" class="history-compare-btn sk-sm">
-                            <i class="fa-solid fa-code-compare"></i> Comparar Diffs
-                        </sakuga-button>
-                    </div>
-                    <div id="snap-compare-status-badge" class="diff-badge-gain history-status-badge" style="font-size: 11px; padding: 4px 10px; white-space: nowrap;">
-                        <i class="fa-solid fa-check"></i> ${isEn ? "Comparing selected snapshots" : "Comparando snapshots selecionados"}
-                    </div>
-                </div>
-            </div>
-            <div id="custom-compare-results-container"></div>
-        `;
-
-        let timelineHtml = `
-            <div style="margin-top: 10px; margin-bottom: 14px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #F2F4F8; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-clock-rotate-left" style="color: var(--game-accent, #38BDF8);"></i> ${window.t("hist_full_title")} (${totalSnapshots})
-            </div>
-            <div class="timeline-stepper" style="position: relative; padding-left: 24px; border-left: 2px solid var(--game-accent-border, rgba(245, 184, 46, 0.35)); display: flex; flex-direction: column; gap: 20px; margin-left: 10px;">
-                ${history.map((item, idx) => {
-                    const details = item.details || {};
-                    const readiness = details.endgame_readiness_pct || 0.0;
-                    const rawDiffs = item.char_diffs || [];
-                    const onlyChanged = window.historyOnlyChanged || false;
-
-                    const diffs = onlyChanged 
-                        ? rawDiffs.filter(d => d.is_new || d.is_modified || (d.score_diff && d.score_diff !== 0) || (d.diffs && (d.diffs.score_diff !== 0 || d.diffs.level_diff > 0 || d.diffs.rank_changed)))
-                        : rawDiffs;
-
-                    const changedCharNames = new Set(rawDiffs.map(d => d.name));
-
-                    const isLatest = idx === 0;
-                    const snapshotNum = totalSnapshots - idx;
-
-                    return `
-                        <div class="timeline-item" style="position: relative;">
-                            <div class="timeline-bullet" style="position: absolute; left: -33px; top: 18px; width: 14px; height: 14px; border-radius: 0; transform: rotate(45deg); background: ${isLatest ? 'var(--game-accent, #F5B82E)' : '#38D6FF'}; border: 2px solid #0D0E11;"></div>
-
-                            <div class="overview-card timeline-card" style="background: #14161A; border: 1px solid #2B303B; border-top: 3px solid ${isLatest ? 'var(--game-accent, #F5B82E)' : '#2B303B'}; border-radius: 0; padding: 20px; font-variant-numeric: tabular-nums;">
-                                
-                                <div class="timeline-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-bottom: 1px solid #2B303B; padding-bottom: 16px; margin-bottom: 16px;">
-                                    <div>
-                                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                            <span style="font-size: 11px; font-weight: 800; background: ${isLatest ? 'var(--game-accent, #F5B82E)' : '#1B1E24'}; color: ${isLatest ? 'var(--game-accent-fg, #0D0E11)' : '#F2F4F8'}; border: 1px solid ${isLatest ? 'var(--game-accent, #F5B82E)' : '#2B303B'}; padding: 3px 10px; border-radius: 0;">
-                                                Snapshot #${snapshotNum} ${isLatest ? ' (Mais Recente)' : ''}
-                                            </span>
-                                            <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> ${escapeHtml(item.created_at)}</span>
-                                        </div>
-                                        <h3 style="margin: 8px 0 0 0; color: var(--text-primary); font-size: 17px; font-weight: 700;">
-                                            ${window.t("hist_progress")} <span style="font-size: 13px; color: var(--text-secondary); font-weight: 400;">(UID: ${escapeHtml(item.uid)})</span>
-                                        </h3>
-                                    </div>
-
-                                    <div class="timeline-stats-boxes" style="display: flex; gap: 14px; flex-wrap: wrap;">
-                                        <div class="timeline-stat-box" style="background: #1B1E24; border: 1px solid #2B303B; padding: 8px 14px; border-radius: 0; text-align: center; flex: 1; min-width: 90px;">
-                                            <span style="display: block; font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">${isEn ? "Characters" : "Personagens"}</span>
-                                            <strong style="font-size: 15px; color: var(--game-accent, #38D6FF);">${item.character_count}</strong>
-                                            <span style="font-size: 11px; color: var(--text-muted); display: block;"> (${details.five_stars || 0}★ 5★ / ${details.four_stars || 0}★ 4★)</span>
-                                            ${item.delta_chars > 0 ? `<span style="font-size: 11px; color: #10b981; font-weight: 700; display: block;">+${item.delta_chars} ${isEn ? "new" : "novos"}</span>` : ''}
-                                        </div>
-                                        <div class="timeline-stat-box" style="background: #1B1E24; border: 1px solid #2B303B; padding: 8px 14px; border-radius: 0; text-align: center; flex: 1; min-width: 90px;">
-                                            <span style="display: block; font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">${window.t("hist_avg_rv")}</span>
-                                            <strong style="font-size: 15px; color: #10b981;">${item.average_build_score}%</strong>
-                                            ${item.delta_avg_score > 0 ? `<span style="font-size: 11px; color: #10b981; font-weight: 700; display: block;">+${item.delta_avg_score}%</span>` : (item.delta_avg_score < 0 ? `<span style="font-size: 11px; color: #ef4444; font-weight: 700; display: block;">${item.delta_avg_score}%</span>` : '')}
-                                        </div>
-                                        <div class="timeline-stat-box" style="background: #1B1E24; border: 1px solid #2B303B; padding: 8px 14px; border-radius: 0; text-align: center; flex: 1; min-width: 90px;">
-                                            <span style="display: block; font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">${window.t("hist_endgame_ready")}</span>
-                                            <strong style="font-size: 15px; color: #F5B82E;">${readiness}%</strong>
-                                            <span style="font-size: 11px; color: var(--text-muted); display: block;">${details.endgame_ready_count || 0} ${isEn ? "ready" : "prontos"}</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                ${diffs.length > 0 ? `
-                                    <div style="background: #1B1E24; border: 1px solid #2B303B; border-left: 3px solid var(--game-accent, #F5B82E); border-radius: 0; padding: 14px; margin-bottom: 16px;">
-                                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
-                                            <span style="font-size: 13px; font-weight: 800; color: var(--game-accent, #F5B82E); display: flex; align-items: center; gap: 6px;">
-                                                <i class="fa-solid fa-chart-line"></i> ${window.t("hist_changes")} (${diffs.length})
-                                            </span>
-                                            <span style="font-size: 11px; color: var(--text-muted);">${window.t("hist_expand_hint")}</span>
-                                        </div>
-
-                                        <div class="timeline-diff-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px;">
-                                            ${diffs.map((d, dIdx) => {
-                                                const dJson = escapeHtml(JSON.stringify(d));
-                                                return `
-                                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" role="button" tabindex="0" style="background: #14161A; border: 1px solid ${d.is_new ? '#F5B82E' : '#2B303B'}; border-radius: 0; padding: 12px; display: flex; gap: 12px; align-items: center;">
-                                                        <div style="position: relative; flex-shrink: 0;">
-                                                            <img src="${escapeHtml(d.icon || '/assets/logo.png')}" width="46" height="46" loading="lazy" decoding="async" style="width: 46px; height: 46px; border-radius: 0; object-fit: cover; border: 2px solid ${d.is_new ? '#F5B82E' : 'var(--game-accent, #38D6FF)'}; background: #0D0E11;" onerror="this.src='/assets/logo.png'">
-                                                            ${d.is_new ? `<span style="position: absolute; bottom: -4px; right: -4px; background: #F5B82E; color: #0D0E11; font-size: 11px; font-weight: 900; padding: 1px 5px; border-radius: 0;">NEW</span>` : ''}
-                                                        </div>
-
-                                                        <div style="flex: 1; min-width: 0;">
-                                                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                                                <strong style="display: block; font-size: 13px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(formatCharacterName(d.name))}</strong>
-                                                            </div>
-
-                                                            <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
-                                                                <span>${window.t("lvl_short")} ${d.level_curr || d.level_prev || '?'}</span>
-                                                                <span>•</span>
-                                                                <span style="color: #f59e0b; font-weight: 600;">${d.rank_curr || 'E0/C0'}</span>
-                                                            </div>
-
-                                                            <div style="margin-top: 4px; display: flex; align-items: center; gap: 6px;">
-                                                                ${d.is_new ? `
-                                                                    <span style="font-size: 11px; font-weight: 700; background: rgba(16, 185, 129, 0.2); color: #10b981; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.4);">
-                                                                        Score: ${d.score_curr}% (${d.grade_curr})
-                                                                    </span>
-                                                                ` : `
-                                                                    ${d.score_diff > 0 ? `
-                                                                        <span style="font-size: 11px; font-weight: 700; background: rgba(16, 185, 129, 0.2); color: #10b981; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.4);">
-                                                                            Score +${d.score_diff}% ➔ ${d.score_curr}%
-                                                                        </span>
-                                                                    ` : `
-                                                                        <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);">
-                                                                            Score: ${d.score_curr}% (${d.grade_curr})
-                                                                        </span>
-                                                                    `}
-                                                                `}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                `;
-                                            }).join('')}
-                                        </div>
-                                    </div>
-                                ` : (idx > 0 ? `<p style="font-size: 12px; color: var(--text-muted); font-style: italic; margin-bottom: 12px;"><i class="fa-solid fa-check-circle" style="color: #10b981;"></i> ${isEn ? "No attribute changes or new characters detected compared to previous snapshot." : "Nenhuma alteração de atributos ou novos personagens detectados em relação ao snapshot anterior."}</p>` : '')}
-
-                                <details data-game-id="${gameId}" data-snap-id="${item.id}" data-only-changed="${onlyChanged}" ontoggle="window.loadSnapshotCharacters(this)" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 10px 14px;">
-                                    <summary style="font-size: 12px; font-weight: 600; color: #38bdf8; cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px;">
-                                        <i class="fa-solid fa-users"></i> ${onlyChanged ? (isEn ? `View ${changedCharNames.size} Changed Character(s)` : `Ver ${changedCharNames.size} Personagem(ns) Alterado(s)`) : (isEn ? `View All ${item.character_count} Characters` : `Ver Todos os ${item.character_count} Personagens`)} ${isEn ? "from Snapshot #" : "do Snapshot #"}${snapshotNum}
-                                    </summary>
-                                    <div class="snapshot-chars-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; margin-top: 14px;">
-                                    </div>
-                                </details>
-                            </div>
-                        </div>
-                    `;
-                }).join('')}
-            </div>
-        `;
-
-        container.innerHTML = compareHeaderHtml + timelineHtml;
-
-        // Função interna para executar comparativo customizado entre quaisquer dois snapshots
-        const runCustomCompare = async () => {
-            const selBase = document.getElementById("select-snap-base");
-            const selTarget = document.getElementById("select-snap-target");
-            const resContainer = document.getElementById("custom-compare-results-container");
-
-            if (!selBase || !selTarget || !resContainer) return;
-
-            const idA = selBase.value;
-            const idB = selTarget.value;
-
-            if (idA === idB) {
-                resContainer.innerHTML = `<div style="padding: 14px; border-radius: 10px; background: rgba(245,158,11,0.1); border: 1px solid #f59e0b; color: #f59e0b; font-size: 13px; margin-bottom: 20px;"><i class="fa-solid fa-triangle-exclamation"></i> Selecione dois snapshots diferentes para visualizar as diferenças.</div>`;
-                return;
-            }
-
-            resContainer.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-secondary);"><i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Comparing snapshots..." : "Comparando snapshots..."}</div>`;
-
-            try {
-                const cRes = await fetch(`/api/history/${gameId}/compare/${idA}/${idB}`);
-                const cData = await cRes.json();
-                const sumDiff = cData.summary_diff || {};
-                const rawCDiffs = cData.char_diffs || [];
-                const cDiffs = window.historyOnlyChanged
-                    ? rawCDiffs.filter(d => d.is_new || d.is_modified || (d.diffs && (d.diffs.score_diff !== 0 || d.diffs.level_diff > 0 || d.diffs.rank_changed)))
-                    : rawCDiffs;
-
-                let resHtml = `
-                    <div style="background: #14161A; border: 1px solid #2B303B; border-left: 4px solid var(--game-accent, #F5B82E); border-radius: 0; padding: 18px; margin-bottom: 24px; font-variant-numeric: tabular-nums;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
-                            <h3 style="margin: 0; font-size: 15px; color: var(--game-accent, #F5B82E); display: flex; align-items: center; gap: 8px; word-break: break-word;">
-                                <i class="fa-solid fa-code-compare"></i> ${isEn ? "BASE // COMPARED" : "BASE // COMPARADO"} (Snapshot #${cData.snap_a.id} ➔ #${cData.snap_b.id})
-                            </h3>
-                            <span style="font-size: 11px; color: var(--text-muted); display: block;">${escapeHtml(cData.snap_a.created_at)} ➔ ${escapeHtml(cData.snap_b.created_at)}</span>
-                        </div>
-
-                        <!-- KPIs Comparativos -->
-                        <div class="diff-modal-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 10px; margin-bottom: 16px;">
-                            <div style="background: #1B1E24; border: 1px solid #2B303B; padding: 10px 6px; border-radius: 0; text-align: center;">
-                                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; display: block;">${isEn ? "Characters" : "Personagens"}</span>
-                                <strong style="display: block; font-size: 13px; color: var(--game-accent, #38D6FF);">${cData.snap_a.character_count} ➔ ${cData.snap_b.character_count}</strong>
-                                ${sumDiff.delta_chars > 0 ? `<span class="diff-badge-gain" style="font-size: 11px;">+${sumDiff.delta_chars} ${isEn ? "new" : "novos"}</span>` : ''}
-                            </div>
-                            <div style="background: #1B1E24; border: 1px solid #2B303B; padding: 10px 6px; border-radius: 0; text-align: center;">
-                                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; display: block;">${window.t("hist_avg_score")}</span>
-                                <strong style="display: block; font-size: 13px; color: #10b981;">${cData.snap_a.average_build_score}% ➔ ${cData.snap_b.average_build_score}%</strong>
-                                ${sumDiff.delta_avg_score > 0 ? `<span class="diff-badge-gain" style="font-size: 11px;">+${sumDiff.delta_avg_score}%</span>` : (sumDiff.delta_avg_score < 0 ? `<span class="diff-badge-loss" style="font-size: 11px;">${sumDiff.delta_avg_score}%</span>` : '')}
-                            </div>
-                            <div style="background: #1B1E24; border: 1px solid #2B303B; padding: 10px 6px; border-radius: 0; text-align: center;">
-                                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; display: block;">${window.t("hist_endgame_ready")}</span>
-                                <strong style="display: block; font-size: 13px; color: #F5B82E;">${cData.snap_a.endgame_readiness_pct}% ➔ ${cData.snap_b.endgame_readiness_pct}%</strong>
-                                ${sumDiff.delta_readiness > 0 ? `<span class="diff-badge-gain" style="font-size: 11px;">+${sumDiff.delta_readiness}%</span>` : ''}
-                            </div>
-                        </div>
-
-                        <!-- Lista de Cards de Personagens para Abrir Modal -->
-                        <div style="font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px;">
-                            <span><i class="fa-solid fa-users-gear"></i> ${window.t("hist_all_chars")} (${cDiffs.length})</span>
-                            <span style="font-size: 11px; color: var(--game-accent, #F5B82E); font-weight: 400;">★ ${window.t("hist_expand_hint")}</span>
-                        </div>
-                        <div class="timeline-diff-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px;">
-                            ${cDiffs.map(d => {
-                                const dJson = escapeHtml(JSON.stringify(d));
-                                const scoreD = d.diffs ? d.diffs.score_diff : 0;
-                                const lvlD = d.diffs ? d.diffs.level_diff : 0;
-                                const rankChg = d.diffs ? d.diffs.rank_changed : false;
-                                return `
-                                    <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" role="button" tabindex="0" style="background: #1B1E24; border: 1px solid ${d.is_new ? '#F5B82E' : (d.is_modified ? 'var(--game-accent, #38D6FF)' : '#2B303B')}; border-radius: 0; padding: 12px; display: flex; gap: 12px; align-items: center;">
-                                        <img src="${escapeHtml(d.icon || '/assets/logo.png')}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 0; object-fit: cover; border: 2px solid ${d.is_new ? '#F5B82E' : 'var(--game-accent, #38D6FF)'}; background: #0D0E11;" onerror="this.src='/assets/logo.png'">
-                                        <div style="flex: 1; min-width: 0;">
-                                            <strong style="display: block; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(formatCharacterName(d.name))}</strong>
-                                            <div style="display: flex; gap: 6px; font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
-                                                <span>${window.t("lvl_short")} ${(d.target || d.base || {}).level || '?'}</span>
-                                                <span>•</span>
-                                                <span style="color: #f59e0b;">${(d.target || d.base || {}).rank_str || 'E0/C0'}</span>
-                                            </div>
-                                            <div style="margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px;">
-                                                ${d.is_new ? `<span class="diff-badge-gain">${isEn ? "New!" : "Novo!"}</span>` : ''}
-                                                ${scoreD > 0 ? `<span class="diff-badge-gain">+${scoreD}% RV</span>` : ''}
-                                                ${rankChg ? `<span class="diff-badge-gain">${isEn ? "Rank up" : "Cópia+"}</span>` : ''}
-                                            </div>
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                `;
-
-                resContainer.innerHTML = resHtml;
-            } catch (err) {
-                console.error("Erro ao executar comparativo:", err);
-                resContainer.innerHTML = `<div style="padding: 14px; color: #ef4444;">Erro ao comparar os snapshots selecionados.</div>`;
-            }
-        };
-
-        // Vincula evento no botão de comparar
-        const btnCompare = document.getElementById("btn-run-snap-compare");
-        if (btnCompare) {
-            btnCompare.addEventListener("click", runCustomCompare);
-        }
-
-        // Executa comparativo inicial com os selecionados por padrão
-        runCustomCompare();
-
-    } catch (err) {
-        console.error("Erro ao carregar histórico:", err);
-        container.innerHTML = `
-            <div style="padding: 30px 20px; text-align: center; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; max-width: 460px; margin: 20px auto;">
-                <i class="fa-solid fa-triangle-exclamation fa-2x" style="color: #ef4444; margin-bottom: 10px;"></i>
-                <h4 style="color: #f87171; margin: 0 0 6px 0; font-size: 15px;">${isEn ? "Failed to Load Timeline" : "Falha ao carregar a linha do tempo"}</h4>
-                <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 14px 0;">${isEn ? "Could not retrieve account snapshots. Please try again." : "Não foi possível carregar os snapshots de evolução da conta."}</p>
-                <sakuga-button class="sk-sm sk-accent-danger" onclick="window.loadAccountHistory && window.loadAccountHistory('${gameId}')">
-                    <i class="fa-solid fa-arrow-rotate-right"></i> ${isEn ? "Try Again" : "Tentar de novo"}
-                </sakuga-button>
-            </div>
-        `;
-    }
-};
-
 window.loadPromoCodes = async (gameId = "hsr") => {
     const container = document.getElementById("tab-codes-body");
     if (!container) return;
@@ -1706,7 +1275,7 @@ window.loadPromoCodes = async (gameId = "hsr") => {
                         `;
                     }).join('')}
                 </div>
-                <div id="codes-redeem-status" style="margin-top: 16px; font-size: 12px;"></div>
+                <div id="codes-redeem-status" style="margin-top: 16px; font-size: var(--fs-body);"></div>
             </div>
 
             <!-- HISTÓRICO DE RESGATES AUTO-REDEEM -->
@@ -1720,14 +1289,14 @@ window.loadPromoCodes = async (gameId = "hsr") => {
                         ${history.map(h => {
                             const isOk = h.status === 'success' || h.status === 'claimed';
                             return `
-                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--rpg-surface-2); border-left: 3px solid ${isOk ? '#10b981' : '#ef4444'}; font-size: 12px; flex-wrap: wrap; gap: 6px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--rpg-surface-2); border-left: 3px solid ${isOk ? '#10b981' : '#ef4444'}; font-size: var(--fs-body); flex-wrap: wrap; gap: 6px;">
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <strong style="color: #fff; font-family: monospace;">${escapeHtml(h.code)}</strong>
-                                        <span style="color: var(--text-muted); font-size: 11px;">(UID: ${escapeHtml(h.uid)})</span>
+                                        <span style="color: var(--text-muted); font-size: var(--fs-label);">(UID: ${escapeHtml(h.uid)})</span>
                                     </div>
                                     <div style="display: flex; align-items: center; gap: 10px;">
-                                        <span style="color: ${isOk ? '#34d399' : '#f87171'}; font-size: 11px;">${escapeHtml(tText(h.message))}</span>
-                                        <span style="color: var(--text-muted); font-size: 11px;">${h.redeemed_at.replace('T', ' ').substring(0, 19)}</span>
+                                        <span style="color: ${isOk ? '#34d399' : '#f87171'}; font-size: var(--fs-label);">${escapeHtml(tText(h.message))}</span>
+                                        <span style="color: var(--text-muted); font-size: var(--fs-label);">${h.redeemed_at.replace('T', ' ').substring(0, 19)}</span>
                                     </div>
                                 </div>
                             `;
@@ -1774,8 +1343,8 @@ window.loadPromoCodes = async (gameId = "hsr") => {
         container.innerHTML = `
             <div style="padding: 30px 20px; text-align: center; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; max-width: 460px; margin: 20px auto;">
                 <i class="fa-solid fa-circle-exclamation fa-2x" style="color: #ef4444; margin-bottom: 10px;"></i>
-                <h4 style="color: #f87171; margin: 0 0 6px 0; font-size: 15px;">${isEn ? "Failed to Load Promo Codes" : "Falha ao carregar códigos promocionais"}</h4>
-                <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 14px 0;">${isEn ? "Could not connect to server to fetch promo codes." : "Não foi possível conectar ao servidor para buscar os códigos promocionais ativos."}</p>
+                <h4 style="color: #f87171; margin: 0 0 6px 0; font-size: var(--fs-title);">${isEn ? "Failed to Load Promo Codes" : "Falha ao carregar códigos promocionais"}</h4>
+                <p style="color: var(--text-muted); font-size: var(--fs-body); margin: 0 0 14px 0;">${isEn ? "Could not connect to server to fetch promo codes." : "Não foi possível conectar ao servidor para buscar os códigos promocionais ativos."}</p>
                 <sakuga-button class="sk-sm sk-accent-danger" onclick="window.loadPromoCodes && window.loadPromoCodes('${gameId}')">
                     <i class="fa-solid fa-arrow-rotate-right"></i> ${isEn ? "Try Again" : "Tentar de novo"}
                 </sakuga-button>
@@ -2062,9 +1631,9 @@ window.onSandboxSlotChanged = function() {
 
     if (currentRelic) {
         currentBox.innerHTML = `
-            <div style="font-weight: 700; color: #fff; font-size: 13px;">${escapeHtml(currentRelic.name || 'Peça Atual')}</div>
-            <div style="color: #fbbf24; font-size: 11px; margin-top: 2px;">Main: <strong>${escapeHtml(currentRelic.main || currentRelic.main_stat || 'N/A')}</strong></div>
-            <div style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">${isEn ? "Substats:" : "Substatus:"} ${escapeHtml(currentRelic.sub || currentRelic.sub_stats || (isEn ? "None" : "Nenhum"))}</div>
+            <div style="font-weight: 700; color: #fff; font-size: var(--fs-body);">${escapeHtml(currentRelic.name || 'Peça Atual')}</div>
+            <div style="color: #fbbf24; font-size: var(--fs-label); margin-top: 2px;">Main: <strong>${escapeHtml(currentRelic.main || currentRelic.main_stat || 'N/A')}</strong></div>
+            <div style="color: var(--text-muted); font-size: var(--fs-label); margin-top: 2px;">${isEn ? "Substats:" : "Substatus:"} ${escapeHtml(currentRelic.sub || currentRelic.sub_stats || (isEn ? "None" : "Nenhum"))}</div>
         `;
     } else {
         currentBox.innerHTML = `<span style="color: #9BA1AE; font-style: italic;">${isEn ? "No relic currently equipped in this slot." : "Nenhuma relíquia equipada neste slot atualmente."}</span>`;
@@ -2245,7 +1814,7 @@ window.executeRelicSwapSimulation = async function() {
         const statContainer = document.getElementById("sandbox-stat-diffs-container");
         if (statContainer) {
             if (!data.stat_diffs || data.stat_diffs.length === 0) {
-                statContainer.innerHTML = `<span style="font-size: 11px; color: var(--text-muted);">Sem variação numérica nos atributos mapeados.</span>`;
+                statContainer.innerHTML = `<span style="font-size: var(--fs-label); color: var(--text-muted);">Sem variação numérica nos atributos mapeados.</span>`;
             } else {
                 statContainer.innerHTML = data.stat_diffs.map(d => {
                     const isPositive = d.diff > 0;
@@ -2253,7 +1822,7 @@ window.executeRelicSwapSimulation = async function() {
                     const color = isZero ? "#94a3b8" : (isPositive ? "#34d399" : "#f87171");
                     const bg = isZero ? "rgba(255,255,255,0.05)" : (isPositive ? "rgba(52, 211, 153, 0.15)" : "rgba(239, 68, 68, 0.15)");
                     return `
-                        <div style="background: ${bg}; border: 1px solid ${color}40; padding: 3px 8px; border-radius: 6px; font-size: 11px; color: #fff; display: inline-flex; align-items: center; gap: 4px;">
+                        <div style="background: ${bg}; border: 1px solid ${color}40; padding: 3px 8px; border-radius: 6px; font-size: var(--fs-label); color: #fff; display: inline-flex; align-items: center; gap: 4px;">
                             <span>${escapeHtml(d.stat_name)}:</span>
                             <strong style="color: ${color};">${escapeHtml(d.formatted_diff)}</strong>
                         </div>
@@ -2272,7 +1841,7 @@ window.executeRelicSwapSimulation = async function() {
                 bpContainer.innerHTML = data.breakpoint_feedback.map(fb => {
                     const isSuccess = fb.startsWith("✓") || fb.includes("AV/turno");
                     const iconColor = isSuccess ? "#34d399" : "#fbbf24";
-                    return `<div style="display: flex; align-items: flex-start; gap: 6px; line-height: 1.3;"><i class="fa-solid fa-circle-check" style="color: ${iconColor}; font-size: 11px; margin-top: 3px;"></i><span>${fb}</span></div>`;
+                    return `<div style="display: flex; align-items: flex-start; gap: 6px; line-height: 1.3;"><i class="fa-solid fa-circle-check" style="color: ${iconColor}; font-size: var(--fs-label); margin-top: 3px;"></i><span>${fb}</span></div>`;
                 }).join("");
             }
         }

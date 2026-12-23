@@ -1,3 +1,5 @@
+from typing import List, Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -16,3 +18,36 @@ class MaterialsCalculateRequest(BaseModel):
     char_name: str = Field(description="Nome do personagem selecionado para a projeção de materiais")
     current_level: int = Field(description="Nível atual do personagem")
     target_level: int = Field(description="Nível alvo desejado para a ascensão")
+
+
+class FarmBeneficiary(BaseModel):
+    name: str = Field(description="Personagem que usa o drop deste domínio")
+    icon: str = Field(default="", description="URL do retrato")
+    grade: str = Field(default="", description="Nota atual da build; vazia quando não há nota")
+
+
+class FarmDomain(BaseModel):
+    kind: str = Field(description="'talent', 'boss' ou 'relic'")
+    title: str = Field(description="Local onde a energia é gasta")
+    material: str = Field(default="", description="Material ou conjunto que cai no domínio")
+    open_today: bool = Field(default=True, description="Se o domínio está aberto hoje")
+    cost_per_run: int = Field(description="Energia por corrida")
+    runs: int = Field(default=0, description="Corridas que cabem na energia de agora")
+    beneficiaries: List[FarmBeneficiary] = Field(default_factory=list)
+
+
+class FarmEnergy(BaseModel):
+    current: int
+    max: int
+    name: str
+
+
+class FarmDomainPlan(BaseModel):
+    energy: Optional[FarmEnergy] = Field(default=None, description="Ausente quando a HoYoLAB não sincronizou energia")
+    leftover: int = Field(default=0, description="Energia que sobra depois das corridas sugeridas")
+    domains: List[FarmDomain] = Field(default_factory=list)
+
+
+class FarmFocus(BaseModel):
+    source: str = Field(description="'endgame', 'custom' ou 'all'")
+    names: List[str] = Field(default_factory=list)

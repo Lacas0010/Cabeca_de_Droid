@@ -18,7 +18,7 @@ Branch `ux/overhaul-2026-12`. O hash de cada bloco entra no commit do bloco segu
 - [x] **X4** Filtros em uma linha e card com peça fraca (UX-03, UX-04) · `1140230`
 - [x] **X5** Inspetor por diagnóstico (UX-13) · `85917d4`
 - [x] **X6** Endgame: retrato, Montar times e gráficos (UX-10, UX-14, UX-06) · `c5732cc`
-- [ ] **X7** Gacha: Planejar em uma tela (UX-15)
+- [x] **X7** Gacha: Planejar em uma tela (UX-15) · `2098147`
 - [ ] **X8** Farm, Descarte, Linha do Tempo, Luck Index e Conta (UX-16, UX-17, UX-07, UX-09, UX-18)
 - [ ] **X9** Assinatura Action-Cut (UX-20, UX-21, UX-22, UX-23)
 

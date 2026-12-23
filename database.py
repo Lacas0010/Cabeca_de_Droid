@@ -1196,6 +1196,15 @@ def save_account_snapshot(
         return int(cursor.lastrowid) if cursor.lastrowid is not None else None
 
 
+def _without_cosmetics(value: Any) -> Any:
+    """Tira o que muda sem a build mudar: URLs de ícone, descrições e procs (calculados; ausentes em snapshots antigos)."""
+    if isinstance(value, dict):
+        return {k: _without_cosmetics(v) for k, v in value.items() if k not in ("icon", "desc", "gacha_art", "sub_procs")}
+    if isinstance(value, list):
+        return [_without_cosmetics(v) for v in value]
+    return value
+
+
 def compare_two_snapshots(game_id: str, snap_id_a: int, snap_id_b: int) -> Dict[str, Any]:
     """Compara minuciosamente dois snapshots quaisquer pelo ID para exibir diffs de personagens, atributos, armas e relíquias."""
     game_clean = (game_id or "").lower().strip()
@@ -1313,11 +1322,11 @@ def compare_two_snapshots(game_id: str, snap_id_a: int, snap_id_b: int) -> Dict[
 
                 relics_a = ca.get("relics", [])
                 relics_b = cb.get("relics", [])
-                relics_changed = json.dumps(relics_a, sort_keys=True) != json.dumps(relics_b, sort_keys=True)
+                relics_changed = _without_cosmetics(relics_a) != _without_cosmetics(relics_b)
 
                 skills_a = ca.get("skills", [])
                 skills_b = cb.get("skills", [])
-                skills_changed = json.dumps(skills_a, sort_keys=True) != json.dumps(skills_b, sort_keys=True)
+                skills_changed = _without_cosmetics(skills_a) != _without_cosmetics(skills_b)
 
                 stats_a = (
                     ca.get("stats")
@@ -1331,7 +1340,8 @@ def compare_two_snapshots(game_id: str, snap_id_a: int, snap_id_b: int) -> Dict[
                 )
                 ca["stats"] = stats_a
                 cb["stats"] = stats_b
-                stats_changed = json.dumps(stats_a, sort_keys=True) != json.dumps(stats_b, sort_keys=True)
+                # Só os valores: o rótulo de um atributo já foi corrigido entre versões ("Impactoo" → "Impacto")
+                stats_changed = sorted(map(str, stats_a.values())) != sorted(map(str, stats_b.values()))
 
                 is_modified = (
                     lvl_diff != 0

@@ -4196,47 +4196,8 @@ def fetch_active_promo_codes(game_id: str) -> List[Dict[str, Any]]:
 # ==========================================
 # 6. GERADOR DE ORDEM DE SERVIÇO DIÁRIA
 # ==========================================
-def generate_daily_farm_order(
-    game_id: str,
-    roster: Optional[List[Dict[str, Any]]] = None,
-    meta_data: Optional[Dict[str, Any]] = None,
-    current_energy: Optional[int] = None,
-    max_energy: Optional[int] = None,
-    weekday: Optional[int] = None,
-    selected_chars: Optional[List[str]] = None,
-    lang: str = "pt",
-) -> Dict[str, Any]:
-    """
-    Gera a 'Ordem de Serviço do Dia' inteligente e otimizada.
-    Cruza o saldo de energia atual, os domínios abertos hoje, os personagens do Roster
-    e os materiais prioritários para alocar os pontos de resina/energia com máxima eficiência.
-    """
-    g = (game_id or "genshin").lower().strip()
-    if g not in ["genshin", "hsr", "zzz"]:
-        g = "genshin"
-
-    from services.translation_service import material_en, traduzir_caminho
-
-    now_dt = datetime.now()
-    if weekday is None:
-        weekday = now_dt.weekday()
-    today_str = now_dt.strftime("%Y-%m-%d")
-
-    if lang == "en":
-        weekday_names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-    else:
-        weekday_names = [
-            "Segunda-feira",
-            "Terça-feira",
-            "Quarta-feira",
-            "Quinta-feira",
-            "Sexta-feira",
-            "Sábado",
-            "Domingo",
-        ]
-    weekday_name = weekday_names[weekday]
-
-    # Configurações de Energia e Custos por Jogo
+def farm_energy_config(game_id: str, lang: str = "pt") -> Dict[str, Any]:
+    """Nome, teto e custo por corrida da energia de cada jogo."""
     game_configs = {
         "genshin": {
             "energy_name": "Original Resin" if lang == "en" else "Resina Original",
@@ -4284,8 +4245,71 @@ def generate_daily_farm_order(
             "max_level": 60,
         },
     }
+    return game_configs[game_id]
 
-    cfg = game_configs[g]
+
+def talent_farm_location(game_id: str, profile: Optional[Dict[str, Any]], lang: str = "pt") -> str:
+    """Onde se farma o material de talento, rastro ou habilidade do personagem."""
+    from services.translation_service import traduzir_caminho
+
+    if lang == "en":
+        if profile and profile.get("region"):
+            return f"{profile['region']} Region Domain"
+        if game_id == "hsr":
+            return f"Crimson Calyx ({traduzir_caminho(profile.get('path', ''), 'en') if profile else 'Traces'})"
+        if game_id == "zzz":
+            return f"Skill Training ({traduzir_caminho(profile.get('specialty', ''), 'en') or 'Agent' if profile else 'Agent'})"
+        return "Talent Book Domain"
+    if profile and profile.get("region"):
+        return f"Domínio da Região de {profile['region']}"
+    if game_id == "hsr":
+        return f"Cálice Rubro ({traduzir_caminho(profile.get('path', ''), 'pt') if profile else 'Rastros'})"
+    if game_id == "zzz":
+        return f"Treinamento de Habilidades ({traduzir_caminho(profile.get('specialty', ''), 'pt') or 'Agente' if profile else 'Agente'})"
+    return "Domínio de Livros de Talento"
+
+
+def generate_daily_farm_order(
+    game_id: str,
+    roster: Optional[List[Dict[str, Any]]] = None,
+    meta_data: Optional[Dict[str, Any]] = None,
+    current_energy: Optional[int] = None,
+    max_energy: Optional[int] = None,
+    weekday: Optional[int] = None,
+    selected_chars: Optional[List[str]] = None,
+    lang: str = "pt",
+) -> Dict[str, Any]:
+    """
+    Gera a 'Ordem de Serviço do Dia' inteligente e otimizada.
+    Cruza o saldo de energia atual, os domínios abertos hoje, os personagens do Roster
+    e os materiais prioritários para alocar os pontos de resina/energia com máxima eficiência.
+    """
+    g = (game_id or "genshin").lower().strip()
+    if g not in ["genshin", "hsr", "zzz"]:
+        g = "genshin"
+
+    from services.translation_service import material_en
+
+    now_dt = datetime.now()
+    if weekday is None:
+        weekday = now_dt.weekday()
+    today_str = now_dt.strftime("%Y-%m-%d")
+
+    if lang == "en":
+        weekday_names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    else:
+        weekday_names = [
+            "Segunda-feira",
+            "Terça-feira",
+            "Quarta-feira",
+            "Quinta-feira",
+            "Sexta-feira",
+            "Sábado",
+            "Domingo",
+        ]
+    weekday_name = weekday_names[weekday]
+
+    cfg = farm_energy_config(g, lang)
 
     # Obtenção de Roster e Meta se não fornecidos
     if roster is None:
@@ -4396,28 +4420,15 @@ def generate_daily_farm_order(
 
         runs = cfg["talent_runs_default"]
         cost = runs * cfg["talent_run_cost"]
+        location = talent_farm_location(g, profile, lang)
 
         if lang == "en":
-            location = "Talent Book Domain"
-            if profile and profile.get("region"):
-                location = f"{profile['region']} Region Domain"
-            elif g == "hsr":
-                location = f"Crimson Calyx ({traduzir_caminho(profile.get('path', ''), 'en') if profile else 'Traces'})"
-            elif g == "zzz":
-                location = f"Skill Training ({traduzir_caminho(profile.get('specialty', ''), 'en') or 'Agent' if profile else 'Agent'})"
             t_label = "Talent Books"
             p_badge = "Open Today"
             desc_text = f"{runs}x {location}"
             desc_text += f" for {talent_mat_label}" if talent_mat_label else ""
             desc_text += f" — {c_name} (Grade {grade_label})." if grade_label else f" — {c_name}."
         else:
-            location = "Domínio de Livros de Talento"
-            if profile and profile.get("region"):
-                location = f"Domínio da Região de {profile['region']}"
-            elif g == "hsr":
-                location = f"Cálice Rubro ({traduzir_caminho(profile.get('path', ''), 'pt') if profile else 'Rastros'})"
-            elif g == "zzz":
-                location = f"Treinamento de Habilidades ({traduzir_caminho(profile.get('specialty', ''), 'pt') or 'Agente' if profile else 'Agente'})"
             t_label = "Livros de Talento"
             p_badge = "Aberto Hoje"
             desc_text = f"{runs}x {location}"

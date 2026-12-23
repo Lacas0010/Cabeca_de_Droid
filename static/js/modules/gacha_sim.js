@@ -638,7 +638,7 @@ window.renderActiveBannerCard = function(defaultsData, selectedIndex = 0, banner
                 fourStarsGrid.appendChild(pill);
             });
         } else {
-            fourStarsGrid.innerHTML = `<span style="font-size: 11px; color: var(--text-muted); font-style: italic;">Pool oficial da fase</span>`;
+            fourStarsGrid.innerHTML = `<span style="font-size: var(--fs-label); color: var(--text-muted); font-style: italic;">Pool oficial da fase</span>`;
         }
     }
 };
@@ -1000,9 +1000,9 @@ window.loadGachaGoals = async function(gameFilter = "all") {
             }
             grid.innerHTML = `
                 <div style="text-align: center; color: var(--text-muted); padding: 45px 20px; grid-column: 1 / -1; background: rgba(0,0,0,0.2); border-radius: 14px; border: 1px dashed rgba(255,255,255,0.1); max-width: 520px; margin: 0 auto;">
-                    <i class="fa-solid fa-bullseye" style="font-size: 36px; color: #9BA1AE; margin-bottom: 12px;"></i>
-                    <h4 style="margin: 0 0 6px 0; color: #e2e8f0; font-size: 15px;">${isEn ? "No Saved Gacha Goals" : "Nenhuma Meta Salva no Momento"}</h4>
-                    <p style="margin: 0 0 16px 0; font-size: 12px; color: #94a3b8; line-height: 1.5;">
+                    <i class="fa-solid fa-bullseye" style="font-size: var(--fs-hero); color: #9BA1AE; margin-bottom: 12px;"></i>
+                    <h4 style="margin: 0 0 6px 0; color: #e2e8f0; font-size: var(--fs-title);">${isEn ? "No Saved Gacha Goals" : "Nenhuma Meta Salva no Momento"}</h4>
+                    <p style="margin: 0 0 16px 0; font-size: var(--fs-body); color: #94a3b8; line-height: 1.5;">
                         ${isEn ? "The Gacha Goal Tracker calculates pulls needed, countdown, and success probability for future banners. Plan a banner to track it here." : "O Rastreador de Metas acompanha a economia de Gemas/Jades, contagem regressiva e chance de sucesso dos seus próximos banners planejados."}
                     </p>
                     <sakuga-button class="sk-sm" onclick="window.scrollTo({ top: 0 }); document.getElementById('plan-target')?.focus()">
@@ -1052,8 +1052,8 @@ window.loadGachaGoals = async function(gameFilter = "all") {
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 ${charIconHtml}
                                 <div>
-                                    <span style="font-size: 11px; font-weight: 800; color: #9BA1AE; text-transform: uppercase; letter-spacing: 0.08em; display: block;">${escapeHtml(gameTitle)}</span>
-                                    <h4 style="margin: 2px 0 0 0; color: #F2F4F8; font-size: 16px; font-weight: 800; line-height: 1.2;">${escapeHtml(g.character_name)}</h4>
+                                    <span style="font-size: var(--fs-label); font-weight: 800; color: #9BA1AE; text-transform: uppercase; letter-spacing: 0.08em; display: block;">${escapeHtml(gameTitle)}</span>
+                                    <h4 style="margin: 2px 0 0 0; color: #F2F4F8; font-size: var(--fs-title); font-weight: 800; line-height: 1.2;">${escapeHtml(g.character_name)}</h4>
                                 </div>
                             </div>
                             <div class="goal-strip-badges">
@@ -1105,7 +1105,7 @@ window.loadGachaGoals = async function(gameFilter = "all") {
                             </div>
                             <div class="rpg-telemetry-cell is-muted">
                                 <span class="rpg-telemetry-lbl">${isEn ? "Arrival" : "Chegada"}</span>
-                                <span class="rpg-telemetry-val" style="font-size: 12px;">${escapeHtml(targetFormatted)}</span>
+                                <span class="rpg-telemetry-val" style="font-size: var(--fs-body);">${escapeHtml(targetFormatted)}</span>
                                 <span class="rpg-telemetry-sub">${targetDays}${isEn ? "d plan" : "d plano"} · ${escapeHtml(createdFormatted)}</span>
                             </div>
                         </div>
@@ -1128,8 +1128,8 @@ window.loadGachaGoals = async function(gameFilter = "all") {
         grid.innerHTML = `
             <div style="text-align: center; padding: 30px 20px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; grid-column: 1 / -1; max-width: 480px; margin: 20px auto;">
                 <i class="fa-solid fa-triangle-exclamation fa-2x" style="color: #ef4444; margin-bottom: 10px;"></i>
-                <h4 style="color: #f87171; margin: 0 0 6px 0; font-size: 15px;">${isEn ? "Failed to Load Goals" : "Falha ao carregar metas de gacha"}</h4>
-                <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 14px 0;">${isEn ? "Could not retrieve saved goals. Please try again." : "Não foi possível consultar as metas de gacha salvas."}</p>
+                <h4 style="color: #f87171; margin: 0 0 6px 0; font-size: var(--fs-title);">${isEn ? "Failed to Load Goals" : "Falha ao carregar metas de gacha"}</h4>
+                <p style="color: var(--text-muted); font-size: var(--fs-body); margin: 0 0 14px 0;">${isEn ? "Could not retrieve saved goals. Please try again." : "Não foi possível consultar as metas de gacha salvas."}</p>
                 <sakuga-button class="sk-sm" onclick="window.loadGachaGoals && window.loadGachaGoals('${gameFilter}')">
                     <i class="fa-solid fa-arrow-rotate-right"></i> ${isEn ? "Try Again" : "Tentar de novo"}
                 </sakuga-button>
@@ -1255,8 +1255,8 @@ window.loadLuckDashboard = async function(gameId) {
         bodyEl.innerHTML = `
             <div style="text-align: center; padding: 40px 20px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; max-width: 480px; margin: 20px auto;">
                 <i class="fa-solid fa-triangle-exclamation fa-2x" style="color: #ef4444; margin-bottom: 12px;"></i>
-                <h4 style="color: #f87171; margin: 0 0 6px 0; font-size: 15px;">${isEn ? "Failed to Load Luck Index" : "Falha ao carregar o Índice de Sorte"}</h4>
-                <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 16px 0;">${isEn ? "Could not calculate relic roll efficiency. Please try again." : "Não foi possível calcular a eficiência das rolagens das relíquias. Verifique a conexão com a API."}</p>
+                <h4 style="color: #f87171; margin: 0 0 6px 0; font-size: var(--fs-title);">${isEn ? "Failed to Load Luck Index" : "Falha ao carregar o Índice de Sorte"}</h4>
+                <p style="color: var(--text-muted); font-size: var(--fs-body); margin: 0 0 16px 0;">${isEn ? "Could not calculate relic roll efficiency. Please try again." : "Não foi possível calcular a eficiência das rolagens das relíquias. Verifique a conexão com a API."}</p>
                 <sakuga-button class="sk-sm sk-accent-emerald" onclick="window.loadLuckDashboard && window.loadLuckDashboard('${gameId}')">
                     <i class="fa-solid fa-arrow-rotate-right"></i> ${isEn ? "Try Again" : "Tentar de novo"}
                 </sakuga-button>
@@ -1270,9 +1270,9 @@ function renderSubstatsPillList(substatsAnalyzed, rawFallbackStr) {
         return `
             <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
                 ${substatsAnalyzed.map(sub => `
-                    <div style="background: #14161A; border: 1px solid #2B303B; border-left: 2px solid ${sub.status_color}; border-radius: 0; padding: 4px 8px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums;">
+                    <div style="background: #14161A; border: 1px solid #2B303B; border-left: 2px solid ${sub.status_color}; border-radius: 0; padding: 4px 8px; font-size: var(--fs-label); display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums;">
                         <span style="color: #F2F4F8; font-weight: 700;">${escapeHtml(statLabel(sub.raw_text))}</span>
-                        <span style="color: ${sub.status_color}; font-weight: 800; background: #0D0E11; padding: 2px 6px; border-radius: 0; font-size: 11px; border: 1px solid ${sub.status_color}; font-variant-numeric: tabular-nums;">
+                        <span style="color: ${sub.status_color}; font-weight: 800; background: #0D0E11; padding: 2px 6px; border-radius: 0; font-size: var(--fs-label); border: 1px solid ${sub.status_color}; font-variant-numeric: tabular-nums;">
                             ${escapeHtml(window.translateLuckBadgeText(sub.status_badge))}
                         </span>
                     </div>
@@ -1280,7 +1280,7 @@ function renderSubstatsPillList(substatsAnalyzed, rawFallbackStr) {
             </div>
         `;
     }
-    return `<div style="font-size: 11px; color: #cbd5e1; margin-top: 4px;">${escapeHtml(String(rawFallbackStr || "").split(/\s*[|•]\s*/).map(statLabel).join(" | "))}</div>`;
+    return `<div style="font-size: var(--fs-label); color: #cbd5e1; margin-top: 4px;">${escapeHtml(String(rawFallbackStr || "").split(/\s*[|•]\s*/).map(statLabel).join(" | "))}</div>`;
 }
 
 
@@ -1303,6 +1303,61 @@ window.translateLuckBadgeText = function(badge) {
         .replace("Lixo", "Trash");
 };
 
+const LUCK_TOP = 10;
+const LUCK_BOTTOM = 5;
+
+// Ranking em linhas de 36px: 10 primeiros e 5 últimos; o meio fica atrás do botão. O traço na barra é a média da conta
+function _renderLuckRanking(data) {
+    const chars = [...(data.character_breakdown || [])].sort((a, b) => b.avg_luck - a.avg_luck);
+    if (!chars.length) return "";
+    const fold = chars.length > LUCK_TOP + LUCK_BOTTOM;
+    const avg = Number(data.overall_account_luck) || 0;
+    const row = (c, i) => {
+        const middle = fold && i >= LUCK_TOP && i < chars.length - LUCK_BOTTOM;
+        const tier = c.avg_luck >= 75 ? "high" : (c.avg_luck >= 50 ? "mid" : "low");
+        return `
+            <li class="luck-row ${middle ? "is-middle" : ""}">
+                <span class="luck-row-pos">${i + 1}</span>
+                <img src="${escapeHtml(c.character_icon || "/assets/logo.png")}" width="28" height="28" loading="lazy" decoding="async" alt="" onerror="this.src='/assets/logo.png'">
+                <strong>${escapeHtml(formatCharacterName(c.character_name))}</strong>
+                <span class="luck-row-bar ${tier}" style="--fill:${(c.avg_luck / 100).toFixed(3)};--avg:${avg}%" aria-hidden="true"></span>
+                <b>${Number(c.avg_luck).toLocaleString(window.isEn ? "en-US" : "pt-BR", { minimumFractionDigits: 1 })}</b>
+            </li>`;
+    };
+    const hidden = chars.length - LUCK_TOP - LUCK_BOTTOM;
+    return `
+        <section class="overview-card luck-list">
+            <header class="gear-queue-head">
+                <h3>${window.isEn ? "Luck by character" : "Sorte por personagem"}</h3>
+                <span>${window.isEn ? `mark on the bar = account average, ${avg}` : `traço na barra = média da conta, ${avg.toLocaleString("pt-BR")}`}</span>
+            </header>
+            <ol class="luck-rows">${chars.map(row).join("")}</ol>
+            ${fold ? `<sakuga-button class="sk-sm farm-list-more" variant="secondary" data-luck-expand>${window.isEn ? `Show the ${hidden} in between` : `Mostrar os ${hidden} do meio`}</sakuga-button>` : ""}
+        </section>`;
+}
+
+function _renderLuckRelics(data) {
+    const relics = data.all_relics || [];
+    if (!relics.length) return "";
+    const pieces = relics.map((r, i) => `
+        <li class="gear-row is-luck ${i >= LUCK_TOP ? "is-middle" : ""}">
+            <img src="${escapeHtml(r.relic_icon || r.character_icon || "/assets/logo.png")}" width="32" height="32" loading="lazy" decoding="async" alt="" onerror="this.src='/assets/logo.png'">
+            <div class="gear-row-id">
+                <strong>${escapeHtml(window.translateSlotText(String(r.slot_display || r.slot || "").replace(/^[^\p{L}\d]+/u, "")))} · ${escapeHtml(statLabel(r.main_stat))}</strong>
+                <span>${escapeHtml(gameName(r.relic_name))}</span>
+            </div>
+            <span class="gear-row-stats">${(r.substats_analyzed || []).map((s) => escapeHtml(statLabel(s.raw_text))).join(" · ") || escapeHtml(r.substats_str || "")}</span>
+            <span class="gear-row-why"><b>${Number(r.luck_score).toLocaleString(window.isEn ? "en-US" : "pt-BR")}</b> · ${escapeHtml(window.translateLuckBadgeText(r.luck_badge))}</span>
+            <span class="gear-row-who">${escapeHtml(formatCharacterName(r.character_name))}</span>
+        </li>`).join("");
+    return `
+        <section class="overview-card luck-list">
+            <header class="gear-queue-head"><h3>${window.isEn ? "Luckiest pieces" : "Peças mais sortudas"}</h3></header>
+            <ol class="gear-queue">${pieces}</ol>
+            ${relics.length > LUCK_TOP ? `<sakuga-button class="sk-sm farm-list-more" variant="secondary" data-luck-expand>${window.isEn ? "Show" : "Mostrar"} +${relics.length - LUCK_TOP}</sakuga-button>` : ""}
+        </section>`;
+}
+
 window.renderLuckDashboard = function(data) {
     const bodyEl = document.getElementById("tab-luck-body");
     if (!bodyEl) return;
@@ -1310,7 +1365,7 @@ window.renderLuckDashboard = function(data) {
     if (!data || data.total_relics_analyzed === 0) {
         bodyEl.innerHTML = `
             <div style="text-align: center; padding: 60px 20px;" class="overview-card">
-                <i class="fa-solid fa-shield-halved" style="font-size: 40px; color: #10b981; margin-bottom: 16px;"></i>
+                <i class="fa-solid fa-shield-halved" style="font-size: var(--fs-hero); color: #10b981; margin-bottom: 16px;"></i>
                 <h3 style="color: #f8fafc; margin-bottom: 8px;">${isEn ? "No Relics Found" : "Nenhuma Relíquia Encontrada"}</h3>
                 <p style="color: #94a3b8; max-width: 520px; margin: 0 auto 20px auto; line-height: 1.5;">
                     ${isEn ? "The Luck Index analyzes the statistical efficiency of every relic roll on your characters. Sync your Roster with HoYoLAB to calculate your account luck ranking." : "O Índice de Sorte analisa a eficiência matemática das rolagens de cada relíquia equipada nos seus personagens. Sincronize seu Roster com o HoYoLAB para calcular o ranking de sorte da sua conta."}
@@ -1408,7 +1463,7 @@ window.renderLuckDashboard = function(data) {
             </div>
             <div class="rpg-telemetry-cell is-accent">
                 <span class="rpg-telemetry-lbl">${isEn ? "Relics Analyzed" : "Peças Analisadas"}</span>
-                <span class="rpg-telemetry-val" style="font-size: 26px;">${data.total_relics_analyzed}</span>
+                <span class="rpg-telemetry-val" style="font-size: var(--fs-stage);">${data.total_relics_analyzed}</span>
                 <span class="rpg-telemetry-sub">${(data.character_breakdown || []).length} ${isEn ? "characters" : "personagens"}</span>
             </div>
             ${data.luckiest_character ? `
@@ -1416,7 +1471,7 @@ window.renderLuckDashboard = function(data) {
                 <img src="${escapeHtml(data.luckiest_character.character_icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" style="width:42px;height:42px;border-radius:0;border:2px solid #22C55E;object-fit:cover;background:#0D0E11;" alt="${escapeHtml(formatCharacterName(data.luckiest_character.character_name))}">
                 <div>
                     <span class="rpg-telemetry-lbl">${isEn ? "Luckiest Character" : "Mais Sortudo"}</span>
-                    <strong class="rpg-telemetry-val" style="font-size:14px;">${escapeHtml(formatCharacterName(data.luckiest_character.character_name))}</strong>
+                    <strong class="rpg-telemetry-val" style="font-size:var(--fs-body);">${escapeHtml(formatCharacterName(data.luckiest_character.character_name))}</strong>
                     <span class="rpg-telemetry-sub" style="color:#4ADE80;">${data.luckiest_character.avg_luck}% (${data.luckiest_character.relic_count})</span>
                 </div>
             </div>
@@ -1426,73 +1481,22 @@ window.renderLuckDashboard = function(data) {
                 <img src="${escapeHtml(data.cursed_character.character_icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" style="width:42px;height:42px;border-radius:0;border:2px solid #EF4444;object-fit:cover;background:#0D0E11;" alt="${escapeHtml(formatCharacterName(data.cursed_character.character_name))}">
                 <div>
                     <span class="rpg-telemetry-lbl">${isEn ? "Most Cursed" : "Mais Azarado"}</span>
-                    <strong class="rpg-telemetry-val" style="font-size:14px;">${escapeHtml(formatCharacterName(data.cursed_character.character_name))}</strong>
+                    <strong class="rpg-telemetry-val" style="font-size:var(--fs-body);">${escapeHtml(formatCharacterName(data.cursed_character.character_name))}</strong>
                     <span class="rpg-telemetry-sub" style="color:#F87171;">${data.cursed_character.avg_luck}% (${data.cursed_character.relic_count})</span>
                 </div>
             </div>
             ` : ''}
         </div>
 
-        <!-- LISTA DE SORTE POR PERSONAGEM -->
-        <div class="overview-card" style="margin-bottom: 18px;">
-            <h3 style="margin: 0 0 14px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: #F2F4F8; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-users-gear" style="color: var(--game-accent);"></i> ${isEn ? "Roster Character Luck Ranking" : "Ranking de Sorte dos Personagens do Roster"}
-            </h3>
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-                ${(data.character_breakdown || []).map(c => {
-                    const luckClass = c.avg_luck >= 75 ? 'high' : (c.avg_luck >= 50 ? 'mid' : 'low');
-                    const color = c.avg_luck >= 75 ? '#34d399' : (c.avg_luck >= 50 ? '#fbbf24' : '#f87171');
-                    return `
-                    <div class="luck-char-row" style="border-radius: 0;">
-                        <img src="${escapeHtml(c.character_icon || '/assets/logo.png')}" width="40" height="40" loading="lazy" decoding="async" style="width: 40px; height: 40px; border-radius: 0; object-fit: cover; border: 2px solid ${color}; background: #0D0E11;" alt="${escapeHtml(formatCharacterName(c.character_name))}">
-                        <div style="flex: 1;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px; font-variant-numeric: tabular-nums;">
-                                <span style="font-weight: 700; color: #F2F4F8; font-size: 13.5px;">${escapeHtml(formatCharacterName(c.character_name))} <small style="color: #9BA1AE; font-weight: normal;">(${isEn ? "Lv." : "Nv."} ${c.level} · ${escapeHtml(c.rank_str)})</small></span>
-                                <strong style="color: ${color}; font-size: 14px;">${c.avg_luck}%</strong>
-                            </div>
-                            <div class="luck-bar-bg">
-                                <div class="luck-bar-fill ${luckClass}" style="width: ${c.avg_luck}%;"></div>
-                            </div>
-                        </div>
-                    </div>
-                    `;
-                }).join('')}
-            </div>
-        </div>
-
-        <!-- TABELA DAS MELHORES RELÍQUIAS DO INVENTÁRIO -->
-        <div class="overview-card">
-            <h3 style="margin: 0 0 14px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: #F2F4F8; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-gem" style="color: #F5B82E;"></i> ${isEn ? "Top Luckiest Inventory Relics (Roll Value)" : "Top Relíquias mais Sortudas do Inventário (Roll Value)"}
-            </h3>
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-                ${(data.all_relics || []).map((r, idx) => `
-                <div class="rpg-op-row ${idx < 3 ? 'is-gold' : 'is-cyan'}">
-                    <div class="luck-rank-num ${idx < 3 ? 'is-top' : ''}">#${idx + 1}</div>
-                    <img src="${escapeHtml(r.character_icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" style="width: 42px; height: 42px; border-radius: 0; border: 1px solid #2B303B; object-fit: cover; flex-shrink: 0; background: #0D0E11;" alt="${escapeHtml(formatCharacterName(r.character_name))}">
-                    <div class="op-relic-body">
-                        <div class="op-relic-head">
-                            <div class="op-relic-title">
-                                ${r.relic_icon ? `<img src="${escapeHtml(r.relic_icon)}" width="26" height="26" loading="lazy" decoding="async" style="width: 26px; height: 26px; object-fit: contain; background: #0D0E11; border-radius: 0; border: 1px solid rgba(245, 184, 46, 0.35); padding: 2px;" alt="">` : ''}
-                                <span class="rpg-stamp is-gold"><span>${escapeHtml(window.translateSlotText(r.slot_display || r.slot))}</span></span>
-                                <strong>${escapeHtml(gameName(r.relic_name))}</strong>
-                                <span class="op-relic-slot">(${escapeHtml(formatCharacterName(r.character_name))})</span>
-                            </div>
-                        </div>
-                        ${renderSubstatsPillList(r.substats_analyzed, r.substats_str)}
-                    </div>
-                    <div class="op-verdict-col">
-                        <span class="luck-poster-score" style="font-size: 18px; color: ${r.luck_score >= 75 ? '#4ADE80' : '#F5B82E'};">${r.luck_score}%</span>
-                        <span class="rpg-stamp is-muted"><span>${escapeHtml(window.translateLuckBadgeText(r.luck_badge))}</span></span>
-                    </div>
-                </div>
-                `).join('')}
-            </div>
-        </div>
+        ${_renderLuckRanking(data)}
+        ${_renderLuckRelics(data)}
     `;
 
     bodyEl.innerHTML = html;
-    window.UiMotion?.applyStagger?.(bodyEl, ".luck-char-row", 12);
+    bodyEl.querySelectorAll("[data-luck-expand]").forEach((btn) => btn.addEventListener("click", () => {
+        btn.closest(".luck-list").classList.add("is-open");
+        btn.remove();
+    }));
     const luckValEl = document.getElementById("luck-gauge-overall-val");
     const luckNum = Number(data.overall_account_luck);
     if (luckValEl && window.UiMotion?.animateCountUp && Number.isFinite(luckNum)) {
@@ -1949,8 +1953,8 @@ window.showWishSummaryGrid = function() {
                     <div style="width: 72px; height: 92px; border-radius: 10px; overflow: hidden; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.2);">
                         <img src="${escapeHtml(artUrl)}" width="72" height="92" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/assets/logo.png'">
                     </div>
-                    <span style="font-size: 11px; font-weight: 800; color: #ffffff; line-height: 1.2; margin-bottom: 4px; max-width: 95px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(r.name)}</span>
-                    <div style="font-size: 12px; color: ${borderCol}; font-weight: bold;">${'★'.repeat(r.rarity)}</div>
+                    <span style="font-size: var(--fs-label); font-weight: 800; color: #ffffff; line-height: 1.2; margin-bottom: 4px; max-width: 95px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(r.name)}</span>
+                    <div style="font-size: var(--fs-body); color: ${borderCol}; font-weight: bold;">${'★'.repeat(r.rarity)}</div>
                 </div>
             `;
         }).join('');
@@ -2009,8 +2013,8 @@ window.openRoastModal = async function(gameId) {
             <div class="roast-flame-spinner">
                 <i class="fa-solid fa-fire-flame-curved"></i>
             </div>
-            <h3 style="color: #ff4b2b; margin: 0; font-size: 18px;">Consultando a Herta e o Aeon Nous...</h3>
-            <p style="color: #94a3b8; font-size: 13px; margin: 0;">Analisando suas relíquias lixo e rindo dos seus atributos flat...</p>
+            <h3 style="color: #ff4b2b; margin: 0; font-size: var(--fs-title);">Consultando a Herta e o Aeon Nous...</h3>
+            <p style="color: #94a3b8; font-size: var(--fs-body); margin: 0;">Analisando suas relíquias lixo e rindo dos seus atributos flat...</p>
         </div>
     `;
     

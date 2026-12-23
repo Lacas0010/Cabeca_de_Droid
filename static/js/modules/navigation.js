@@ -16,7 +16,7 @@ const HUD_TAB_ORDER = {
     config: 7,
     help: 8,
 };
-const CHAR_SUBVIEW_ORDER = { gallery: 0, charts: 1, teamcard: 2, endgame: 3 };
+const CHAR_SUBVIEW_ORDER = { gallery: 0, teamcard: 1, endgame: 2 };
 const FARM_GEAR_SUB_ORDER = { farm: 0, finder: 1, craft: 2, luck: 3 };
 const TIER_HIST_SUB_ORDER = { tierlist: 0, gaps: 1, history: 2 };
 
@@ -409,7 +409,7 @@ function _activateCharactersTab(gameId, subview = "gallery") {
     if (window._flushDirtyRosterLang) {
         window._flushDirtyRosterLang(gameId);
     }
-    const targetSubview = ["gallery", "charts", "teamcard"].includes(subview) ? subview : "gallery";
+    const targetSubview = ["gallery", "teamcard"].includes(subview) ? subview : "gallery";
     activateGameSubview(gameId, targetSubview);
     return pane;
 }
@@ -641,9 +641,6 @@ function activateGameSubview(gameId, targetView) {
         }
     }
 
-    if (targetView === "charts" && typeof renderRosterCharts === "function") {
-        renderRosterCharts();
-    }
     if (targetView === "teamcard" && window.renderTeamBuilderView) {
         window.renderTeamBuilderView(gameId);
     }
