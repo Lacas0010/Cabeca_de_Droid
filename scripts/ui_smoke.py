@@ -16,6 +16,17 @@ ORIGIN = "http://ui-smoke.local"
 VIEWPORTS = {"1920": (1920, 1080), "1366": (1366, 768), "390": (390, 844)}
 GAMES = ("hsr", "genshin", "zzz")
 TABS = ("home", "characters", "endgame", "gacha", "farm-gear", "tier-history")
+# Cabeçalho único: 56px, só o grupo da aba aberta e tokens de tipografia resolvidos
+HEADER_JS = """(tab) => {
+    const header = document.getElementById("stage-header");
+    const groups = [...header.querySelectorAll("[data-stage-tabs]:not([hidden])")].map(g => g.dataset.stageTabs);
+    const label = getComputedStyle(document.documentElement).getPropertyValue("--fs-label").trim();
+    const problems = [];
+    if (header.offsetHeight !== 56) problems.push(`cabeçalho com ${header.offsetHeight}px`);
+    if (groups.join() !== tab) problems.push(`sub-abas de ${groups.join() || "nenhuma aba"}`);
+    if (label !== "11px") problems.push("sem token --fs-label");
+    return problems;
+}"""
 OVERFLOW_JS = """() => {
     const main = document.querySelector(".main-content");
     return Math.max(document.documentElement.scrollWidth - innerWidth, main.scrollWidth - main.clientWidth);
@@ -56,6 +67,7 @@ def main() -> int:
                     active = page.evaluate("window.activeHudTab")
                     if active != tab:
                         failures.append(f"{label} {game} {tab}: abriu {active}")
+                    failures += [f"{label} {game} {tab}: {p}" for p in page.evaluate(HEADER_JS, tab)]
                     overflow = page.evaluate(OVERFLOW_JS)
                     if overflow > 0:
                         failures.append(f"{label} {game} {tab}: {overflow}px de excesso horizontal")

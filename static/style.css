@@ -279,7 +279,7 @@ h6 {
 .lang-btn {
     background: transparent;
     border: none;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     color: var(--text-muted);
     cursor: pointer;
@@ -304,7 +304,7 @@ h6 {
     color: #38bdf8;
     padding: 5px 10px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     cursor: pointer;
     display: flex;
@@ -345,7 +345,7 @@ h6 {
     border-radius: 6px;
     text-align: left;
     font-family: 'Outfit', sans-serif;
-    font-size: 15px;
+    font-size: var(--fs-title);
     font-weight: 500;
     cursor: pointer;
     display: flex;
@@ -445,7 +445,7 @@ h6 {
 }
 
 .version-badge {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     letter-spacing: 0.04em;
     color: var(--text-secondary, #9BA1AE);
@@ -577,7 +577,7 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
 }
 
 .uid-label {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-muted);
 }
 
@@ -602,14 +602,14 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
 }
 
 .stat-title {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-secondary);
     display: block;
     margin-bottom: 2px;
 }
 
 .stat-number {
-    font-size: 18px;
+    font-size: var(--fs-title);
     font-family: 'Outfit', sans-serif;
     font-weight: 700;
 }
@@ -628,7 +628,7 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
 
 .card-action-btn {
     width: 100%;
-    font-size: 12px;
+    font-size: var(--fs-body);
     padding: 10px;
     text-align: center;
     justify-content: center;
@@ -638,79 +638,10 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
 }
 
 /* Home banner custom styling */
-.home-banner {
-    background-image: linear-gradient(135deg, var(--rpg-surface) 0%, #311042 100%);
-}
 
 /* ==========================================================================
    GAME SCREEN STYLES
    ========================================================================== */
-.game-banner {
-    height: 180px;
-    border-radius: 2px;
-    position: relative;
-    overflow: visible;
-    margin-bottom: 24px;
-    border: 1px solid var(--border-color);
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
-}
-
-.banner-overlay {
-    position: absolute;
-    inset: 0;
-    border-radius: 2px;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.85) 45%, rgba(0, 0, 0, 0.1) 100%);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 0 32px;
-}
-
-.banner-title-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 6px;
-}
-
-.banner-logo {
-    width: 36px;
-    height: 36px;
-    object-fit: contain;
-}
-
-.banner-overlay h2 {
-    font-size: 28px;
-    font-weight: 800;
-    margin: 0;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-.banner-overlay p {
-    font-size: 14px;
-    color: var(--text-secondary);
-}
-
-.banner-zzz {
-    background-image: url('/assets/zzz_banner.png');
-    background-image: url('/assets/zzz_banner.webp');
-    background-size: cover;
-    background-position: center right;
-}
-
-.banner-genshin {
-    background-image: url('/assets/genshin_banner.png');
-    background-image: url('/assets/genshin_banner.webp');
-    background-size: cover;
-    background-position: center right;
-}
-
-.banner-hsr {
-    background-image: url('/assets/hsr_banner.png');
-    background-image: url('/assets/hsr_banner.webp');
-    background-size: cover;
-    background-position: center right;
-}
 
 /* Control Panel */
 .control-panel {
@@ -725,27 +656,6 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
     border: 1px solid var(--border-color);
 }
 
-.sync-config {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.sync-config label {
-    font-size: 13px;
-    color: var(--text-secondary);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-}
-
-.sync-config input[type="checkbox"] {
-    accent-color: #3b82f6;
-    width: 15px;
-    height: 15px;
-}
-
 .action-btn {
     background-color: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--border-color);
@@ -754,7 +664,7 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
     border-radius: 6px;
     font-family: 'Outfit', sans-serif;
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--fs-body);
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
@@ -775,7 +685,7 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
     color: var(--text-primary);
     padding: 8px 14px;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: var(--fs-body);
     outline: none;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
@@ -812,7 +722,7 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
+    font-size: var(--fs-body);
     transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -833,7 +743,7 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-secondary);
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -864,7 +774,7 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
     color: var(--text-primary);
     border-radius: 6px;
     padding: 7px 12px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 500;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
@@ -891,7 +801,7 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
     color: var(--text-secondary);
     border-radius: 6px;
     padding: 7px 12px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
@@ -921,7 +831,7 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
     border-radius: 6px;
     background: #f59e0b;
     color: #000;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
 }
 
@@ -934,7 +844,7 @@ transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.
     color: #ef4444;
     border-radius: 6px;
     padding: 7px 12px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
@@ -968,7 +878,7 @@ border-radius: 2px;
 }
 
 .audit-group-title {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -988,7 +898,7 @@ border-radius: 2px;
 }
 
 .audit-label {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 600;
     color: var(--text-secondary);
     display: inline-flex;
@@ -1016,7 +926,7 @@ border-radius: 2px;
     color: #9BA1AE;
     border-radius: 4px;
     padding: 4px 9px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 500;
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
@@ -1057,7 +967,7 @@ border-radius: 2px;
     color: var(--text-primary);
     border-radius: 4px;
     padding: 4px 10px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 500;
     cursor: pointer;
     outline: none;
@@ -1087,7 +997,7 @@ border-radius: 2px;
     justify-content: space-between;
     font-family: 'Outfit', sans-serif;
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--fs-body);
 }
 
 .logger-title {
@@ -1107,12 +1017,12 @@ border-radius: 2px;
 }
 
 .logger-message {
-    font-size: 13px;
+    font-size: var(--fs-body);
     color: var(--text-secondary);
 }
 
 .logger-details summary {
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: var(--text-muted);
     cursor: pointer;
     margin-top: 4px;
@@ -1128,7 +1038,7 @@ border-radius: 2px;
     border: 1px solid var(--border-color);
     border-radius: 6px;
     font-family: 'Consolas', monospace;
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: #10b981;
     /* Verde estilo matrix */
     padding: 12px;
@@ -1207,7 +1117,7 @@ border-radius: 2px;
     background-color: rgba(0, 0, 0, 0.65);
     border: 1px solid var(--border-color);
     color: var(--text-primary);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
@@ -1220,7 +1130,7 @@ border-radius: 2px;
 }
 
 .char-name {
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 600;
     color: var(--text-primary);
     white-space: nowrap;
@@ -1230,7 +1140,7 @@ border-radius: 2px;
 }
 
 .char-lvl {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-secondary);
 }
 
@@ -1459,7 +1369,7 @@ border-radius: 2px;
     right: 2px;
     background: rgba(0, 0, 0, 0.85);
     color: var(--text-primary);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     padding: 0 4px;
     border-radius: 3px;
@@ -1483,7 +1393,7 @@ border-radius: 2px;
 
 .char-list-name {
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--fs-body);
     color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
@@ -1494,12 +1404,12 @@ border-radius: 2px;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-secondary);
 }
 
 .char-list-rarity-badge {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     padding: 1px 5px;
     border-radius: 4px;
@@ -1520,7 +1430,7 @@ border-radius: 2px;
     color: #0D0E11;
     font-family: 'Rajdhani', sans-serif;
     font-weight: 800;
-    font-size: 11px;
+    font-size: var(--fs-label);
     padding: 1px 6px;
     border-radius: 4px;
 }
@@ -1529,7 +1439,7 @@ border-radius: 2px;
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: var(--text-muted);
     flex-wrap: wrap;
 }
@@ -1606,7 +1516,7 @@ border-radius: 2px;
 .char-list-weapon-name {
     color: var(--text-primary);
     font-weight: 600;
-    font-size: 12px;
+    font-size: var(--fs-body);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1614,7 +1524,7 @@ border-radius: 2px;
 
 .char-list-weapon-detail {
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 500;
 }
 
@@ -1623,7 +1533,7 @@ border-radius: 2px;
     align-items: center;
     gap: 6px;
     color: #9BA1AE;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-style: italic;
 }
 
@@ -1705,7 +1615,7 @@ border-radius: 2px;
     position: absolute;
     top: 1px;
     right: 2px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     line-height: 1;
     font-family: 'Rajdhani', sans-serif;
@@ -1727,7 +1637,7 @@ border-radius: 2px;
 }
 
 .slot-empty-num {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     color: var(--text-muted);
     opacity: 0.5;
@@ -1754,7 +1664,7 @@ border-radius: 2px;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 600;
     color: #9BA1AE;
     background: var(--rpg-surface-2);
@@ -1769,7 +1679,7 @@ border-radius: 2px;
 
 .char-set-tag i {
     color: #f59e0b;
-    font-size: 11px;
+    font-size: var(--fs-label);
 }
 
 .char-set-tag.set-empty {
@@ -1804,7 +1714,7 @@ border-radius: 2px;
 }
 
 .char-relic-slots-text {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-muted);
     font-weight: 600;
 }
@@ -1826,7 +1736,7 @@ border-radius: 2px;
 }
 
 .char-list-score-sub {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-muted);
     font-weight: 600;
 }
@@ -1841,7 +1751,7 @@ border-radius: 2px;
     background: var(--game-accent-soft, rgba(56, 214, 255, 0.1));
     border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.4));
     color: var(--game-accent, #38D6FF);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -1856,7 +1766,7 @@ border-radius: 2px;
 
 .char-list-chevron {
     color: inherit;
-    font-size: 11px;
+    font-size: var(--fs-label);
     transition: transform 0.2s ease;
 }
 
@@ -1879,7 +1789,7 @@ border-radius: 2px;
 }
 
 .config-container h2 {
-    font-size: 24px;
+    font-size: var(--fs-stage);
     margin-bottom: 6px;
 }
 
@@ -1897,7 +1807,6 @@ border-radius: 2px;
     padding: 20px;
     background-color: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 3px solid var(--game-accent);
     border-radius: 0;
     clip-path: var(--rpg-cut-md);
     display: flex;
@@ -1932,12 +1841,12 @@ border-radius: 2px;
 }
 
 .config-section h3 {
-    font-size: 16px;
+    font-size: var(--fs-title);
     margin-bottom: 6px;
 }
 
 .section-desc {
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: var(--text-secondary);
     margin-bottom: 12px;
 }
@@ -1949,7 +1858,7 @@ border-radius: 2px;
     color: var(--text-primary);
     padding: 10px 14px;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: var(--fs-body);
     outline: none;
     transition: border 0.2s ease;
 }
@@ -1962,7 +1871,7 @@ border-radius: 2px;
     height: 90px;
     resize: none;
     font-family: monospace;
-    font-size: 12px;
+    font-size: var(--fs-body);
     line-height: 1.5;
 }
 
@@ -1980,7 +1889,7 @@ border-radius: 2px;
     padding: 8px 14px;
     border-radius: 4px;
     font-family: inherit;
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 500;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
@@ -1991,7 +1900,7 @@ border-radius: 2px;
 }
 
 .btn-info {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-muted);
 }
 
@@ -2018,7 +1927,7 @@ border-radius: 2px;
 }
 
 .status-msg {
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 500;
 }
 
@@ -2097,7 +2006,7 @@ transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: var(--text-secondary);
-    font-size: 16px;
+    font-size: var(--fs-title);
     cursor: pointer;
     width: 34px;
     height: 34px;
@@ -2140,7 +2049,7 @@ transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
 sakuga-button.ins-tab-btn::part(button) {
     padding: 6px 14px;
     min-height: 32px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     border-radius: 6px;
     border-color: transparent;
     background: transparent;
@@ -2224,7 +2133,7 @@ sakuga-button.ins-tab-btn.active::part(button) {
 }
 
 .inspector-card h4 {
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-family: 'Outfit', sans-serif;
     color: var(--text-muted);
     text-transform: uppercase;
@@ -2275,18 +2184,18 @@ sakuga-button.ins-tab-btn.active::part(button) {
 
 .weapon-detail strong {
     display: block;
-    font-size: 14px;
+    font-size: var(--fs-body);
     font-weight: 600;
     color: var(--text-primary);
 }
 
 .weapon-detail span {
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: var(--text-secondary);
 }
 
 .equip-hover-hint {
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: var(--text-muted);
     opacity: 0.65;
     flex-shrink: 0;
@@ -2307,7 +2216,7 @@ sakuga-button.ins-tab-btn.active::part(button) {
 }
 
 .set-item {
-    font-size: 13px;
+    font-size: var(--fs-body);
     color: var(--color-success);
     font-weight: 500;
 }
@@ -2339,7 +2248,7 @@ sakuga-button.ins-tab-btn.active::part(button) {
 }
 
 .set-item-spark {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--color-hsr);
     flex-shrink: 0;
 }
@@ -2405,7 +2314,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 
 .stat-label {
     display: block;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 600;
     color: #9BA1AE;
     text-transform: uppercase;
@@ -2418,7 +2327,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .stat-value {
-    font-size: 15px;
+    font-size: var(--fs-title);
     font-family: 'Outfit', sans-serif;
     font-weight: 700;
     color: #F2F4F8;
@@ -2466,7 +2375,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 .relic-piece-title {
     display: flex;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 600;
     margin-bottom: 4px;
 }
@@ -2480,7 +2389,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .piece-main {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-secondary);
     font-weight: 500;
     margin-bottom: 6px;
@@ -2507,7 +2416,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .piece-subs {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-secondary);
     line-height: 1.4;
 }
@@ -2569,7 +2478,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     line-height: 1;
     padding: 2px 4px;
@@ -2620,7 +2529,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .overall-build-title {
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 600;
     color: var(--text-primary);
     display: flex;
@@ -2631,7 +2540,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 .overall-badge {
     padding: 3px 8px;
     border-radius: var(--radius-badge);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     letter-spacing: 0.4px;
     text-transform: uppercase;
@@ -2691,7 +2600,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
     position: absolute;
     top: 6px;
     left: 6px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
@@ -2733,7 +2642,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
     padding: 6px 12px;
     border-radius: 6px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: var(--fs-body);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -2799,7 +2708,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
     background: var(--rpg-surface);
     border: 1px solid var(--border-color);
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 600;
     line-height: 1.2;
     max-width: 100%;
@@ -2821,7 +2730,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .role-icon-fallback {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-secondary);
     align-items: center;
     justify-content: center;
@@ -2847,7 +2756,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 .char-role-chip {
     padding: 1px 6px;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 600;
     background: rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.1);
@@ -2862,7 +2771,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 
 .char-role-pill {
     padding: 2px 8px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     background: rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.1);
     color: var(--text-primary);
@@ -2883,7 +2792,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
     gap: 5px;
     padding: 3px 9px;
     border-radius: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: 0.2px;
@@ -3164,7 +3073,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
 }
 
 .energy-resource-fallback {
-    font-size: 13px;
+    font-size: var(--fs-body);
     color: var(--text-primary);
     align-items: center;
     justify-content: center;
@@ -3172,21 +3081,21 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
 
 .energy-value {
     position: absolute;
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 700;
     font-family: 'Outfit', sans-serif;
     color: var(--text-primary);
 }
 
 .energy-label {
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 700;
     color: var(--text-primary);
     line-height: 1.25;
 }
 
 .energy-time {
-    font-size: 11.5px;
+    font-size: var(--fs-label);
     color: var(--text-muted);
     line-height: 1.35;
     display: flex;
@@ -3206,7 +3115,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     padding: 2px 8px;
@@ -3250,7 +3159,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     gap: 4px;
     padding: 3px 8px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     line-height: 1.25;
     background: var(--rpg-surface);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -3266,7 +3175,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
 }
 
 .dn-pill-icon {
-    font-size: 11px;
+    font-size: var(--fs-label);
     opacity: 0.9;
     flex-shrink: 0;
 }
@@ -3335,7 +3244,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     }
 
     .dn-pill {
-        font-size: 11px;
+        font-size: var(--fs-label);
         padding: 3px 7px;
     }
 }
@@ -3357,7 +3266,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
 }
 
 .resource-icon-fallback {
-    font-size: 13px;
+    font-size: var(--fs-body);
     color: #fbbf24;
     align-items: center;
     justify-content: center;
@@ -3378,7 +3287,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
 }
 
 .chart-box h4 {
-    font-size: 14px;
+    font-size: var(--fs-body);
     font-weight: 600;
     margin-bottom: 16px;
     color: var(--text-secondary);
@@ -3394,7 +3303,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     display: flex;
     flex-direction: column;
     gap: 6px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     flex-grow: 1;
 }
 
@@ -3423,7 +3332,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     font-weight: 600;
     color: var(--text-muted);
     border-bottom: 1px solid var(--border-color);
-    font-size: 11px;
+    font-size: var(--fs-label);
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
@@ -3438,7 +3347,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     padding: 12px 0 6px 0;
     font-weight: 700;
     color: var(--text-primary);
-    font-size: 11px;
+    font-size: var(--fs-label);
     letter-spacing: 0.5px;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     background: transparent;
@@ -3478,7 +3387,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
@@ -3559,7 +3468,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
-    font-size: 13px;
+    font-size: var(--fs-body);
     color: var(--text-primary);
     display: inline-flex;
     align-items: center;
@@ -3567,7 +3476,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
 }
 
 .meta-radar-summary-pill {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 4px;
@@ -3580,7 +3489,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-secondary);
 }
 
@@ -3649,7 +3558,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
 
 .meta-radar-axis-label {
     font-family: 'Inter', sans-serif;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 600;
     fill: var(--text-secondary);
     cursor: pointer;
@@ -3663,7 +3572,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
 
 .meta-radar-axis-pct {
     font-family: 'Outfit', sans-serif;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
 }
 
@@ -3674,7 +3583,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     border-radius: 6px;
     background: rgba(0, 0, 0, 0.28);
     border: 1px solid rgba(255, 255, 255, 0.06);
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-secondary);
     display: flex;
     align-items: center;
@@ -3722,7 +3631,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 600;
     color: var(--text-primary);
 }
@@ -3744,7 +3653,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 11.5px;
+    font-size: var(--fs-label);
     font-variant-numeric: tabular-nums;
 }
 
@@ -3755,12 +3664,12 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
 
 .meta-radar-val-sep {
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: var(--fs-label);
 }
 
 .meta-radar-val-target {
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--fs-label);
 }
 
 .meta-radar-row-bottom {
@@ -3802,7 +3711,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
 }
 
 .meta-radar-tag {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     padding: 1px 6px;
     border-radius: 4px;
@@ -3861,7 +3770,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
 .meta-radar-gauge-head {
     display: flex;
     justify-content: space-between;
-    font-size: 11.5px;
+    font-size: var(--fs-label);
     font-weight: 600;
     color: var(--text-primary);
 }
@@ -3895,7 +3804,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-secondary);
 }
 
@@ -3908,7 +3817,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     background: rgba(56, 189, 248, 0.1);
     border: 1px solid rgba(56, 189, 248, 0.28);
     color: #bae6fd;
-    font-size: 11px;
+    font-size: var(--fs-label);
 }
 
 /* Relic Scorer Badges */
@@ -3916,7 +3825,7 @@ transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
     display: inline-block;
     padding: 2px 6px;
     border-radius: var(--radius-badge);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     text-align: center;
     text-transform: uppercase;
@@ -4028,7 +3937,7 @@ z-index: 99;
         width: 38px;
         height: 38px;
         border-radius: 6px;
-        font-size: 16px;
+        font-size: var(--fs-title);
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -4051,15 +3960,6 @@ z-index: 99;
         padding: 16px;
         overflow-y: auto;
         overflow-x: hidden;
-    }
-
-    .game-banner {
-        padding: 20px 16px;
-        margin-bottom: 20px;
-    }
-
-    .banner-title-row h2 {
-        font-size: 20px;
     }
 
     /* ==========================================================================
@@ -4107,7 +4007,7 @@ z-index: 99;
 
     .inspector-header-actions sakuga-button.inspector-action-btn::part(button) {
         padding: 5px 8px;
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 
     .inspector-tabs {
@@ -4129,7 +4029,7 @@ z-index: 99;
         width: 100%;
         justify-content: center;
         padding: 6px 8px;
-        font-size: 11.5px;
+        font-size: var(--fs-label);
     }
 
     .meta-radar-layout {
@@ -4145,7 +4045,7 @@ z-index: 99;
     .close-inspector-btn {
         width: 36px;
         height: 36px;
-        font-size: 20px;
+        font-size: var(--fs-stage);
         background: rgba(255, 255, 255, 0.08);
         border: 1px solid var(--border-color);
         border-radius: 6px;
@@ -4168,11 +4068,11 @@ z-index: 99;
     }
 
     .stat-label {
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 
     .stat-value {
-        font-size: 13px;
+        font-size: var(--fs-body);
     }
 
     /* SUBSTATUS E PEÇAS NO MOBILE */
@@ -4183,11 +4083,11 @@ z-index: 99;
 
     .sub-item {
         padding: 4px 6px;
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 
     .sub-proc-badge {
-        font-size: 11px;
+        font-size: var(--fs-label);
         padding: 1px 3px;
     }
 
@@ -4216,12 +4116,6 @@ z-index: 99;
         padding: 12px 14px;
     }
 
-    .sync-config {
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 8px;
-    }
-
     .control-panel-right {
         width: 100%;
         display: flex;
@@ -4232,7 +4126,7 @@ z-index: 99;
 
     .roster-results-counter {
         order: 1;
-        font-size: 11px;
+        font-size: var(--fs-label);
         padding: 5px 8px;
     }
 
@@ -4251,19 +4145,19 @@ z-index: 99;
     .roster-sort-select {
         width: 100%;
         padding: 6px 8px;
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 
     .btn-toggle-audit {
         order: 4;
         padding: 6px 10px;
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 
     .btn-clear-filters {
         order: 5;
         padding: 6px 10px;
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 
     .view-mode-toggle {
@@ -4313,11 +4207,11 @@ z-index: 99;
     }
 
     .char-list-name {
-        font-size: 13px !important;
+        font-size: var(--fs-body) !important;
     }
 
     .char-list-details-row {
-        font-size: 11px !important;
+        font-size: var(--fs-label) !important;
         gap: 6px !important;
     }
 
@@ -4334,7 +4228,7 @@ z-index: 99;
 
     .filter-btn {
         padding: 6px 10px;
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 
     .character-gallery {
@@ -4348,7 +4242,7 @@ z-index: 99;
     }
 
     .char-name {
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 
     /* DASHBOARD / DAILY NOTES / ENERGIA NO MOBILE */
@@ -4412,32 +4306,6 @@ z-index: 99;
     }
 
     /* BANNERS DE JOGO E TIMELINE NO MOBILE */
-    .game-banner {
-        height: auto;
-        min-height: 120px;
-        padding: 0;
-    }
-
-    .banner-overlay {
-        position: relative;
-        inset: auto;
-        padding: 16px;
-        height: auto;
-    }
-
-    .banner-overlay h2 {
-        font-size: 18px;
-    }
-
-    .banner-overlay p {
-        font-size: 12px;
-    }
-
-    #btn-create-snapshot-now {
-        width: 100% !important;
-        justify-content: center;
-        margin-top: 8px;
-    }
 
     /* AJUSTES RESPONSIVOS DA ABA LINHA DO TEMPO (TIMELINE) */
     .timeline-stepper {
@@ -4484,11 +4352,11 @@ z-index: 99;
     }
 
     .timeline-stat-box strong {
-        font-size: 13px !important;
+        font-size: var(--fs-body) !important;
     }
 
     .timeline-stat-box span {
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 
     /* PAINEL E REGISTRO DE COMPARATIVO DE SNAPSHOTS NO MOBILE */
@@ -4531,7 +4399,7 @@ z-index: 99;
         width: 100% !important;
         max-width: 100%;
         box-sizing: border-box;
-        font-size: 11px !important;
+        font-size: var(--fs-label) !important;
         padding: 8px 10px !important;
         text-overflow: ellipsis;
         overflow: hidden;
@@ -4584,7 +4452,7 @@ z-index: 99;
     }
 
     .diff-modal-kpi-grid strong {
-        font-size: 12px !important;
+        font-size: var(--fs-body) !important;
     }
 }
 
@@ -4595,7 +4463,7 @@ z-index: 99;
     color: #F2F4F8;
     padding: 8px 14px;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 500;
     outline: none;
     cursor: pointer;
@@ -4615,7 +4483,7 @@ z-index: 99;
     border: 1px solid rgba(16, 185, 129, 0.3);
     padding: 2px 8px;
     border-radius: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
 }
 
@@ -4625,7 +4493,7 @@ z-index: 99;
     border: 1px solid rgba(239, 68, 68, 0.3);
     padding: 2px 8px;
     border-radius: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
 }
 
@@ -4635,7 +4503,7 @@ z-index: 99;
     border: 1px solid rgba(255, 255, 255, 0.1);
     padding: 2px 8px;
     border-radius: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
 }
 
 .diff-card-clickable {
@@ -4650,7 +4518,7 @@ z-index: 99;
 }
 
 .diff-section-title {
-    font-size: 14px;
+    font-size: var(--fs-body);
     font-weight: 700;
     color: #38bdf8;
     margin: 18px 0 10px 0;
@@ -4729,7 +4597,7 @@ z-index: 99;
 }
 
 .diff-relic-box-header {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -4768,7 +4636,7 @@ z-index: 99;
 }
 
 .diff-relic-name-text {
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 700;
     color: #fff;
     line-height: 1.3;
@@ -4777,7 +4645,7 @@ z-index: 99;
 
 .diff-relic-mainstat-pill {
     display: inline-block;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     color: #f59e0b;
     background: rgba(245, 158, 11, 0.12);
@@ -4798,7 +4666,7 @@ z-index: 99;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     padding: 2px 6px;
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.06);
@@ -4820,12 +4688,12 @@ z-index: 99;
     align-items: center;
     justify-content: center;
     color: #ec4899;
-    font-size: 16px;
+    font-size: var(--fs-title);
     padding: 0 4px;
 }
 
 .diff-arrow-badge {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     text-transform: uppercase;
     background: var(--game-accent-soft);
@@ -4856,7 +4724,6 @@ z-index: 99;
     align-items: center;
     gap: 8px;
 }
-
 
 /* ==========================================================================
    MOBILE & RESPONSIVE POLISH SUITE V5.0 (GLOBAL ENHANCEMENTS)
@@ -4890,7 +4757,7 @@ z-index: 99;
     .tier-grade-badge {
         width: 100% !important;
         height: 38px !important;
-        font-size: 14px !important;
+        font-size: var(--fs-body) !important;
     }
 
     .tier-characters-pool {
@@ -4918,7 +4785,7 @@ z-index: 99;
     }
 
     .modal-card-header h3 {
-        font-size: 14.5px !important;
+        font-size: var(--fs-title) !important;
     }
 
     .modal-card-footer {
@@ -4943,14 +4810,9 @@ z-index: 99;
     }
 
     .char-name {
-        font-size: 11px;
-    }
-
-    .banner-title-row h2 {
-        font-size: 16px;
+        font-size: var(--fs-label);
     }
 }
-
 
 /* ==========================================================================
    INSPECTOR: CONSTELLATIONS / EIDOLONS / MINDSCAPES & TALENTS / SKILLS
@@ -4960,8 +4822,6 @@ z-index: 99;
 .skills-card {
     transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
 }
-
-
 
 .ranks-grid {
     display: grid;
@@ -5073,7 +4933,7 @@ z-index: 99;
 }
 
 .rank-node-pos {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     color: #fbbf24;
     line-height: 1.2;
@@ -5084,7 +4944,7 @@ z-index: 99;
 }
 
 .rank-node-name {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 500;
     color: #F2F4F8;
     white-space: nowrap;
@@ -5097,7 +4957,7 @@ z-index: 99;
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 600;
     padding: 1px 5px;
     border-radius: 4px;
@@ -5190,7 +5050,7 @@ z-index: 99;
 }
 
 .skill-name {
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 600;
     color: #F2F4F8;
     white-space: nowrap;
@@ -5201,7 +5061,7 @@ z-index: 99;
 }
 
 .skill-type-tag {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     padding: 1px 6px;
     border-radius: 0;
@@ -5226,7 +5086,7 @@ z-index: 99;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     color: var(--char-element-accent, var(--game-accent, #38D6FF));
@@ -5316,7 +5176,7 @@ z-index: 99;
 }
 
 .hoyo-hover-tooltip__type {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -5325,7 +5185,7 @@ z-index: 99;
 }
 
 .hoyo-hover-tooltip__title {
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 700;
     color: #F2F4F8;
     line-height: 1.3;
@@ -5335,7 +5195,7 @@ z-index: 99;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     padding: 2px 7px;
     border-radius: 4px;
@@ -5362,13 +5222,12 @@ z-index: 99;
 }
 
 .hoyo-hover-tooltip__body {
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: #9BA1AE;
     line-height: 1.55;
     white-space: pre-line;
     word-break: break-word;
 }
-
 
 /* ==========================================================================
    AFFINITIVE EIDOLONS (HSR ex_ranks) - ROSTER, INSPECTOR & TEAM CARD
@@ -5387,7 +5246,7 @@ z-index: 99;
     background: linear-gradient(135deg, rgba(14, 116, 144, 0.92), rgba(2, 132, 199, 0.35));
     border: 1px solid var(--affinitive-border);
     color: var(--affinitive-accent-strong);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     padding: 1px 5px;
     border-radius: 4px;
@@ -5400,7 +5259,7 @@ z-index: 99;
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 4px;
@@ -5414,7 +5273,7 @@ z-index: 99;
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     padding: 1px 8px;
     border-radius: 4px;
@@ -5468,7 +5327,7 @@ z-index: 99;
 }
 
 .rank-node-name--affinitive {
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 700;
     color: var(--text-primary);
     white-space: normal;
@@ -5476,7 +5335,7 @@ z-index: 99;
 }
 
 .rank-affinitive-desc-preview {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-secondary);
     line-height: 1.4;
     margin-top: 4px;
@@ -5535,7 +5394,7 @@ sakuga-button::part(button) {
     font-family: var(--font-ui);
     font-style: normal;
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--fs-body);
     line-height: 1.2;
     padding: 9px 16px;
     border-radius: var(--radius-control);
@@ -5553,13 +5412,13 @@ sakuga-button.sk-block::part(button) {
 
 sakuga-button.sk-sm::part(button) {
     padding: 7px 13px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     border-radius: var(--radius-control);
 }
 
 sakuga-button.sk-xs::part(button) {
     padding: 5px 10px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     border-radius: var(--radius-badge);
 }
 
@@ -5658,17 +5517,6 @@ sakuga-button.endgame-empty-action-btn {
     --sk-sh: 0 3px 10px rgba(0, 0, 0, 0.28);
 }
 
-sakuga-button.sync-all-btn {
-    --sk-card: var(--game-accent, #F5B82E);
-    --sk-btn-line: var(--game-accent, #F5B82E);
-    --sk-btn-sh: none;
-}
-sakuga-button.sync-all-btn::part(button) {
-    background: var(--game-accent, #F5B82E);
-    color: var(--game-accent-fg, #0D0E11);
-    border-color: var(--game-accent, #F5B82E);
-}
-
 sakuga-button.filter-btn::part(button),
 sakuga-button.audit-pill::part(button),
 sakuga-button.gacha-game-pill::part(button),
@@ -5693,7 +5541,7 @@ sakuga-button.ins-tab-btn::part(button) {
     border: 1px solid var(--rpg-border);
     color: #9BA1AE;
     padding: 5px 11px;
-    font-size: 11.5px;
+    font-size: var(--fs-label);
     font-weight: 700;
     border-radius: 0;
     clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
@@ -5717,9 +5565,9 @@ sakuga-button.endgame-view-toggle-btn.active::part(button),
 sakuga-button.endgame-mode-tab-btn.active::part(button),
 sakuga-button.view-mode-btn.active::part(button),
 sakuga-button.lang-btn.active::part(button) {
-    background: var(--game-accent, #F5B82E);
-    border-color: var(--game-accent, #F5B82E);
-    color: var(--game-accent-fg, #0D0E11);
+    background: var(--rpg-surface-3);
+    border-color: var(--game-accent-border);
+    color: #F2F4F8;
     font-weight: 800;
     box-shadow: none;
 }
@@ -5735,7 +5583,7 @@ sakuga-button.ins-tab-btn.active::part(button) {
 .inspector-tabs-segmented sakuga-button.ins-tab-btn::part(button) {
     padding: 6px 14px;
     min-height: 32px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     border-radius: 0;
     clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
     background: transparent;
@@ -5761,7 +5609,7 @@ sakuga-button.ins-tab-btn.active::part(button) {
         width: 100%;
         justify-content: center;
         padding: 6px 10px;
-        font-size: 11.5px;
+        font-size: var(--fs-label);
     }
 }
 
@@ -5780,7 +5628,7 @@ sakuga-button.mobile-menu-btn::part(button) {
 
 sakuga-button.lang-btn::part(button) {
     padding: 2px 8px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     background: transparent;
     border-color: transparent;
     box-shadow: none;
@@ -5794,7 +5642,7 @@ sakuga-button.lang-btn.active::part(button) {
 }
 
 sakuga-input.sk-pin-input::part(input) {
-    font-size: 22px;
+    font-size: var(--fs-stage);
     text-align: center;
     letter-spacing: 12px;
     padding: 10px 16px;
@@ -5812,7 +5660,7 @@ sakuga-progress.sk-sync-progress::part(bar) {
 }
 sakuga-progress.sk-sync-progress::part(label) {
     margin-top: 26px;
-    font-size: 15px;
+    font-size: var(--fs-title);
     padding: 2px 10px;
 }
 
@@ -5844,7 +5692,7 @@ sakuga-input::part(input) {
     border: 1px solid var(--rpg-border);
     border-radius: 0;
     padding: 9px 14px;
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 500;
     box-shadow: none;
     box-sizing: border-box;
@@ -5880,7 +5728,7 @@ sakuga-tabs::part(tab) {
     min-height: 32px;
     padding: 6px 13px;
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 700;
     line-height: 1.2;
     color: #9BA1AE;
@@ -5898,9 +5746,9 @@ sakuga-tabs::part(tab):hover {
 
 sakuga-tabs::part(tab-active),
 sakuga-tabs::part(tab-active):hover {
-    background: var(--game-accent);
-    border-color: var(--game-accent);
-    color: var(--game-accent-fg);
+    background: var(--rpg-surface-3);
+    border-color: var(--game-accent-border);
+    color: #F2F4F8;
     font-weight: 800;
 }
 
@@ -5912,7 +5760,7 @@ sakuga-checkbox {
     display: inline-flex;
     align-items: center;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--fs-body);
 }
 
 sakuga-checkbox::part(box) {
@@ -5925,7 +5773,7 @@ sakuga-checkbox::part(box) {
 }
 
 sakuga-checkbox::part(label) {
-    font-size: 12.5px;
+    font-size: var(--fs-body);
     color: var(--text-secondary);
     font-weight: 500;
 }
@@ -5946,7 +5794,7 @@ sakuga-toggle.sk-toggle-inline {
 }
 
 .sk-toggle-row-label {
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 600;
     color: var(--sk-ink);
 }
@@ -5954,7 +5802,7 @@ sakuga-toggle.sk-toggle-inline {
 sakuga-radio {
     display: block;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--fs-body);
 }
 
 sakuga-slider {
@@ -5980,7 +5828,7 @@ sakuga-tooltip.sk-inline-tip {
 sakuga-tooltip.sk-inline-tip::part(button) {
     width: 22px;
     height: 22px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     border-width: 1.5px;
     box-shadow: none;
@@ -6009,7 +5857,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     min-width: 260px;
     max-width: min(380px, calc(100vw - 32px));
     white-space: normal;
-    font-size: 13px;
+    font-size: var(--fs-body);
     line-height: 1.35;
 }
 
@@ -6049,7 +5897,6 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 
 .tab-pane,
 .control-panel,
-.sync-config,
 .overview-card,
 .config-section,
 .config-container,
@@ -6094,13 +5941,13 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     align-items: center;
     justify-content: center;
     color: var(--game-accent, #F5B82E);
-    font-size: 18px;
+    font-size: var(--fs-title);
     flex-shrink: 0;
 }
 
 .updater-title {
     margin: 0 0 4px 0;
-    font-size: 17px;
+    font-size: var(--fs-title);
     color: #F2F4F8;
 }
 
@@ -6109,7 +5956,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: var(--text-secondary, #9BA1AE);
 }
 
@@ -6137,7 +5984,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     padding: 12px 14px;
     max-height: 190px;
     overflow-y: auto;
-    font-size: 13px;
+    font-size: var(--fs-body);
     line-height: 1.55;
     color: #9BA1AE;
     white-space: pre-wrap;
@@ -6153,7 +6000,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 12.5px;
+    font-size: var(--fs-body);
     color: #F2F4F8;
     margin-bottom: 6px;
 }
@@ -6170,7 +6017,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     border-radius: 6px;
     background: rgba(56, 189, 248, 0.1);
     border: 1px solid rgba(56, 189, 248, 0.28);
-    font-size: 13px;
+    font-size: var(--fs-body);
     color: #e0f2fe;
     line-height: 1.45;
 }
@@ -6188,7 +6035,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     border: 1px solid var(--game-accent-border);
     color: #c7d2fe;
     text-decoration: none;
-    font-size: 12.5px;
+    font-size: var(--fs-body);
     font-weight: 600;
 }
 
@@ -6231,7 +6078,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 
     .char-role-chip {
         padding: 1px 5px;
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 
     #ins-meta.ins-meta-chips {
@@ -6240,7 +6087,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 
     .ins-meta-chip {
         padding: 2px 7px;
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 }
 
@@ -6256,7 +6103,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     justify-content: flex-start;
     gap: 8px;
     padding: 8px 11px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: var(--text-muted, #9BA1AE);
 }
 
@@ -6276,7 +6123,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 .quick-search-esc-kbd,
 .quick-search-hints kbd {
     font-family: 'Outfit', monospace;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
@@ -6297,7 +6144,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     background: var(--rpg-surface);
     border: 1px solid rgba(56, 189, 248, 0.35);
     color: #38bdf8;
-    font-size: 13px;
+    font-size: var(--fs-body);
     cursor: pointer;
     transition: background 0.18s ease, border-color 0.18s ease;
 }
@@ -6370,7 +6217,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 
 .quick-search-icon {
     color: #38bdf8;
-    font-size: 15px;
+    font-size: var(--fs-title);
     flex-shrink: 0;
 }
 
@@ -6381,7 +6228,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     background: transparent;
     color: var(--text-primary, #F2F4F8);
     font-family: inherit;
-    font-size: 14.5px;
+    font-size: var(--fs-title);
     font-weight: 500;
     outline: none;
 }
@@ -6419,7 +6266,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 }
 
 .qs-group-label {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.6px;
@@ -6496,7 +6343,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 
 .qs-item-icon.is-fa i,
 .qs-icon-fallback {
-    font-size: 14px;
+    font-size: var(--fs-body);
     align-items: center;
     justify-content: center;
 }
@@ -6510,7 +6357,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 }
 
 .qs-item-title {
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 700;
     color: var(--text-primary, #F2F4F8);
     white-space: nowrap;
@@ -6519,7 +6366,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 }
 
 .qs-item-sub {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-muted, #9BA1AE);
     white-space: nowrap;
     overflow: hidden;
@@ -6534,7 +6381,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 }
 
 .qs-item-badge {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     padding: 2px 7px;
     border-radius: 4px;
@@ -6559,7 +6406,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 }
 
 .qs-item-enter {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: #38bdf8;
     opacity: 0;
     flex-shrink: 0;
@@ -6581,20 +6428,20 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 }
 
 .qs-empty-state i {
-    font-size: 22px;
+    font-size: var(--fs-stage);
     color: #9BA1AE;
     margin-bottom: 2px;
 }
 
 .qs-empty-state p {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 700;
     color: var(--text-primary, #F2F4F8);
 }
 
 .qs-empty-state span {
-    font-size: 11.5px;
+    font-size: var(--fs-label);
     max-width: 380px;
     line-height: 1.4;
 }
@@ -6607,7 +6454,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     padding: 9px 14px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     background: var(--rpg-surface);
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--text-muted, #9BA1AE);
 }
 

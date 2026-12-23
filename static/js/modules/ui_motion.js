@@ -102,11 +102,11 @@ function animateTabTransition(paneEl, direction = 1, stageIdx = 0) {
     void paneEl.offsetWidth;
     paneEl.classList.add(direction < 0 ? "is-tab-enter-left" : "is-tab-enter-right");
 
-    const banner = paneEl.querySelector(".game-banner");
-    if (banner) {
-        banner.classList.remove("is-banner-reveal");
-        void banner.offsetWidth;
-        banner.classList.add("is-banner-reveal");
+    const art = document.getElementById("stage-art");
+    if (art) {
+        art.classList.remove("is-banner-reveal");
+        void art.offsetWidth;
+        art.classList.add("is-banner-reveal");
     }
 }
 

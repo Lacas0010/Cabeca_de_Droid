@@ -849,69 +849,30 @@ async function _loadEndgameImpl(gameId) {
     }
 }
 
-function _buildEndgameSubtabBar(gameId, activeSub, isEn) {
-    const tabs = [
-        { id: "current", icon: "fa-flag-checkered", label: isEn ? "Current Cycle" : "Ciclo Atual" },
-        { id: "analytics", icon: "fa-chart-line", label: isEn ? "Analytics & MVPs" : "Analytics & MVPs" },
-        { id: "tools", icon: "fa-screwdriver-wrench", label: gameId === "hsr" ? (isEn ? "Planner & AV" : "Planejador & AV") : (isEn ? "Draft Planner" : "Planejador") },
-        { id: "team_matcher", icon: "fa-people-group", label: "Team Matcher" },
-    ];
-    return `
-        <div class="eg-subtab-bar-wrap">
-            <div class="eg-subtab-bar" role="tablist" data-game="${gameId}">
-                ${tabs.map(t => `
-                    <button type="button" role="tab" aria-selected="${activeSub === t.id ? "true" : "false"}"
-                        class="eg-subtab-btn ${activeSub === t.id ? "active" : ""}" data-eg-subtab="${t.id}" data-game="${gameId}">
-                        <i class="fa-solid ${t.icon}"></i>
-                        <span>${escapeHtml(t.label)}</span>
-                    </button>
-                `).join("")}
-            </div>
-            <div class="eg-subtab-actions">
-                <button type="button" class="eg-export-hd-btn" data-eg-open-export="single" data-game="${gameId}">
-                    <i class="fa-solid fa-image"></i>
-                    <span>${isEn ? "Export Clear Card HD" : "Exportar Clear Card HD"}</span>
-                </button>
-            </div>
-        </div>
-    `;
-}
-
-function _bindEndgameSubtabBar(container, gameId) {
-    const bar = container.querySelector(".eg-subtab-bar");
-    const activeBtn = bar?.querySelector(".eg-subtab-btn.active");
-    if (bar && window.UiMotion?.updateInkBar) {
-        window.UiMotion.updateInkBar(bar, activeBtn);
-        requestAnimationFrame(() => window.UiMotion.updateInkBar(bar, activeBtn));
+window.openEndgameExport = function(gameId, mode = "single") {
+    const openModal = () => window.openEndgameCardExportModal?.(gameId, mode);
+    if (typeof window.loadEndgameModules === "function") {
+        window.loadEndgameModules().then(openModal).catch(() => {});
+    } else {
+        openModal();
     }
+};
+
+function _bindEndgameBoard(container, gameId) {
     const modeBar = container.querySelector(".endgame-mode-selector-bar");
     requestAnimationFrame(() => window.UiMotion?.revealActiveTab?.(modeBar, modeBar?.querySelector(".endgame-mode-tab-btn.active")));
-    container.querySelectorAll(".eg-subtab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            _switchEndgameSubtab(gameId, btn.getAttribute("data-eg-subtab"));
-        });
-    });
     container.querySelectorAll("[data-eg-open-export]").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const mode = btn.getAttribute("data-eg-open-export") || "single";
-            const openModal = () => window.openEndgameCardExportModal?.(gameId, mode);
-            if (typeof window.loadEndgameModules === "function") {
-                window.loadEndgameModules().then(openModal).catch(() => {});
-            } else {
-                openModal();
-            }
-        });
+        btn.addEventListener("click", () => window.openEndgameExport(gameId, btn.getAttribute("data-eg-open-export")));
     });
 }
 
 function renderEndgame(gameId, data) {
     const container = document.getElementById(`endgame-container-${gameId}`);
-    const badgeEl = document.getElementById(`endgame-badge-${gameId}`);
     if (!container) return;
 
     const isEn = Boolean(window.isEn);
     const activeSub = activeEndgameSubtab[gameId] || (activeEndgameView[gameId] === "team_matcher" ? "team_matcher" : "current");
-    const subtabBarHtml = _buildEndgameSubtabBar(gameId, activeSub, isEn);
+    window.StageHeader?.sync();
 
     if (data && Array.isArray(data.reset_schedules)) {
         cachedEndgameData[gameId] = data;
@@ -919,8 +880,8 @@ function renderEndgame(gameId, data) {
 
     // Sub-abas que funcionam mesmo sem clear salvo no ciclo atual
     if (activeSub === "analytics") {
-        container.innerHTML = `<div class="endgame-mission-board is-fullwidth">${subtabBarHtml}<div id="endgame-analytics-root-${gameId}"><div class="endgame-loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Loading analytics..." : "Carregando analytics..."}</div></div></div>`;
-        _bindEndgameSubtabBar(container, gameId);
+        container.innerHTML = `<div class="endgame-mission-board is-fullwidth"><div id="endgame-analytics-root-${gameId}"><div class="endgame-loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Loading analytics..." : "Carregando analytics..."}</div></div></div>`;
+        _bindEndgameBoard(container, gameId);
         const runAnalytics = () => window.loadEndgameAnalytics?.(gameId);
         if (typeof window.loadEndgameModules === "function") {
             window.loadEndgameModules().then(runAnalytics).catch(() => {});
@@ -931,8 +892,8 @@ function renderEndgame(gameId, data) {
     }
 
     if (activeSub === "tools") {
-        container.innerHTML = `<div class="endgame-mission-board is-fullwidth">${subtabBarHtml}<div id="endgame-tools-root-${gameId}"></div></div>`;
-        _bindEndgameSubtabBar(container, gameId);
+        container.innerHTML = `<div class="endgame-mission-board is-fullwidth"><div id="endgame-tools-root-${gameId}"></div></div>`;
+        _bindEndgameBoard(container, gameId);
         const runTools = () => window.renderEndgameTools?.(gameId);
         if (typeof window.loadEndgameModules === "function") {
             window.loadEndgameModules().then(runTools).catch(() => {});
@@ -943,14 +904,13 @@ function renderEndgame(gameId, data) {
     }
 
     if (activeSub === "team_matcher") {
-        container.innerHTML = `<div class="endgame-mission-board is-fullwidth">${subtabBarHtml}<div id="team-matcher-container-${gameId}"><div class="endgame-loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Loading team compatibility..." : "Carregando compatibilidade de equipes..."}</div></div></div>`;
-        _bindEndgameSubtabBar(container, gameId);
+        container.innerHTML = `<div class="endgame-mission-board is-fullwidth"><div id="team-matcher-container-${gameId}"><div class="endgame-loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Loading team compatibility..." : "Carregando compatibilidade de equipes..."}</div></div></div>`;
+        _bindEndgameBoard(container, gameId);
         renderTeamMatcher(gameId);
         return;
     }
 
     if (!data || !data.has_data || !data.modes || data.modes.length === 0) {
-        if (badgeEl) badgeEl.innerText = isEn ? "No Data" : "Sem Dados";
         const gameNames = { hsr: "Honkai: Star Rail", genshin: "Genshin Impact", zzz: "Zenless Zone Zero" };
         const modeExamples = isEn ? {
             hsr: "Memory of Chaos (MoC), Pure Fiction or Apocalyptic Shadow",
@@ -964,7 +924,6 @@ function renderEndgame(gameId, data) {
         const emptyResetStripHtml = renderEndgameResetStrip(data?.reset_schedules || [], gameId);
         container.innerHTML = `
             <div class="endgame-mission-board is-fullwidth">
-                ${subtabBarHtml}
                 ${emptyResetStripHtml}
                 <div class="endgame-empty-state">
                     <i class="fa-solid fa-hourglass-half"></i>
@@ -981,7 +940,7 @@ function renderEndgame(gameId, data) {
                 </div>
             </div>
         `;
-        _bindEndgameSubtabBar(container, gameId);
+        _bindEndgameBoard(container, gameId);
         if (emptyResetStripHtml) ensureEndgameCountdownTicker();
         return;
     }
@@ -1000,14 +959,6 @@ function renderEndgame(gameId, data) {
 
     const totalStars = data.modes ? data.modes.reduce((acc, m) => acc + (typeof m.stars === 'number' && !m.cycle_ended ? m.stars : 0), 0) : 0;
     const maxTotalStars = data.modes ? data.modes.reduce((acc, m) => acc + (typeof m.max_stars === 'number' ? m.max_stars : 0), 0) : 0;
-
-    if (badgeEl) {
-        if (totalStars > 0) {
-            badgeEl.innerHTML = `<i class="fa-solid fa-star" style="color: #facc15;"></i> ${totalStars}★ (${data.modes.length} ${isEn ? "Modes" : "Modos"})`;
-        } else {
-            badgeEl.innerText = `${(data.modes || []).length} ${isEn ? "Modes" : "Modos"}`;
-        }
-    }
 
     const currentView = activeEndgameView[gameId] === "all" ? "all" : "single";
     const currentIdx = Math.min(activeEndgameModeIdx[gameId] || 0, Math.max(0, (data.modes ? data.modes.length - 1 : 0)));
@@ -1203,8 +1154,8 @@ function renderEndgame(gameId, data) {
         `;
     }
 
-    container.innerHTML = `<div class="endgame-mission-board is-fullwidth">${subtabBarHtml}${modePillsHtml}<div class="endgame-mission-stage">${heroHtml}${contentHtml}</div></div>`;
-    _bindEndgameSubtabBar(container, gameId);
+    container.innerHTML = `<div class="endgame-mission-board is-fullwidth">${modePillsHtml}<div class="endgame-mission-stage">${heroHtml}${contentHtml}</div></div>`;
+    _bindEndgameBoard(container, gameId);
     window.UiMotion?.applyStagger(container, ".rpg-vs-card, .endgame-overview-mode-card", 12);
     ensureEndgameCountdownTicker();
 

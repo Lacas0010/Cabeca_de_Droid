@@ -25,6 +25,7 @@ function setupSyncControls() {
     if (syncAllBtn) {
         syncAllBtn.addEventListener("click", () => {
             syncAllBtn.disabled = true;
+            syncAllBtn.classList.add("is-running");
             syncAllBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span class="btn-text">${window.isEn ? "Syncing..." : "Sincronizando..."}</span>`;
             
             triggerSync("zzz", true, true, true);
@@ -33,6 +34,7 @@ function setupSyncControls() {
             
             setTimeout(() => {
                 syncAllBtn.disabled = false;
+                syncAllBtn.classList.remove("is-running", "is-stale");
                 const label = window.t ? window.t("hud_btn_sync_short", "Sincronizar") : "Sincronizar";
                 syncAllBtn.innerHTML = `<i class="fa-solid fa-rotate"></i> <span class="btn-text" data-i18n="hud_btn_sync_short">${escapeHtml(label)}</span>`;
                 if (typeof syncAllBtn.done === "function") syncAllBtn.done();
@@ -40,6 +42,19 @@ function setupSyncControls() {
         });
     }
 }
+
+const SYNC_STALE_MS = 24 * 3600 * 1000;
+
+/** Acende "Sincronizar" quando a conta mais antiga em uso passa de 24h sem sincronizar. */
+function updateSyncStaleness(accounts) {
+    const btn = document.getElementById("btn-sync-all");
+    if (!btn) return;
+    const times = (accounts || []).filter(a => Number(a.char_count) > 0).map(a => Date.parse(a.updated_at)).filter(Number.isFinite);
+    const isStale = times.length > 0 && Date.now() - Math.min(...times) > SYNC_STALE_MS;
+    btn.classList.toggle("is-stale", isStale);
+    btn.title = isStale ? window.t("hud_sync_stale") : window.t("btn_sync_all");
+}
+window.updateSyncStaleness = updateSyncStaleness;
 
 async function triggerSync(gameId, run_roster, run_guides, run_meta) {
     const loggerDiv = document.getElementById(`sync-logger-${gameId}`);
@@ -1048,9 +1063,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.initHelpHubHandlers();
     if (window.initGachaSimulator) {
         window.initGachaSimulator();
-    }
-    if (window.initGachaNavigation) {
-        window.initGachaNavigation();
     }
     if (window.updateGoalsCountBadge) {
         window.updateGoalsCountBadge();

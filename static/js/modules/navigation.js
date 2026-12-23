@@ -5,7 +5,6 @@
 // ==========================================================================
 
 const VALID_GAMES = ["zzz", "genshin", "hsr"];
-const GAME_BADGE_LABELS = { zzz: "ZZZ", genshin: "GENSHIN", hsr: "HSR" };
 const HUD_TAB_ORDER = {
     home: 0,
     characters: 1,
@@ -277,26 +276,12 @@ function _setActiveTabPane(paneId) {
     return targetPane;
 }
 
-function _syncSubbarInkBar(subbarId) {
-    const subbar = document.getElementById(subbarId);
-    if (!subbar) return;
-    const tabsWrap = subbar.querySelector(".hud-subbar-tabs");
-    const activeBtn = tabsWrap?.querySelector(".hud-subtab-btn.active");
-    if (tabsWrap && window.UiMotion?.updateInkBar) {
-        window.UiMotion.updateInkBar(tabsWrap, activeBtn);
-        requestAnimationFrame(() => window.UiMotion?.updateInkBar(tabsWrap, activeBtn));
-    }
-}
-
 function _setHudNavActive(hudTab) {
     window.activeHudTab = hudTab;
     document.querySelectorAll(".hud-nav-btn, .hud-sys-btn[data-hud-tab]").forEach(btn => {
         btn.classList.toggle("active", btn.getAttribute("data-hud-tab") === hudTab);
     });
-    const fgSubbar = document.getElementById("farm-gear-subbar");
-    const thSubbar = document.getElementById("tier-history-subbar");
-    if (fgSubbar) fgSubbar.classList.toggle("active", hudTab === "farm-gear");
-    if (thSubbar) thSubbar.classList.toggle("active", hudTab === "tier-history");
+    window.StageHeader?.sync();
     const nav = document.getElementById("hud-main-nav");
     window.UiMotion?.revealActiveTab?.(nav, nav?.querySelector(".hud-nav-btn.active"));
 }
@@ -307,17 +292,8 @@ function _syncLegacyNavBtn(tabName) {
     });
 }
 
-function _updateSubbarGamePills(gameId) {
-    const label = GAME_BADGE_LABELS[gameId] || gameId.toUpperCase();
-    const fgPill = document.getElementById("farm-gear-game-pill");
-    const thPill = document.getElementById("tier-history-game-pill");
-    if (fgPill) fgPill.textContent = label;
-    if (thPill) thPill.textContent = label;
-}
-
 function _loadGachaTabReady(subview = null) {
     const onGachaReady = () => {
-        if (window.initGachaNavigation) window.initGachaNavigation();
         if (window.initGachaSimulator) window.initGachaSimulator();
         if (typeof window.syncGachaGameFromHud === "function") {
             window.syncGachaGameFromHud(window.activeGlobalGame);
@@ -384,11 +360,7 @@ function switchFarmGearSubtab(sub, gameId = window.activeGlobalGame) {
     const dir = nextOrder >= prevOrder ? 1 : -1;
 
     window.activeFarmGearSub = cleanSub;
-    document.querySelectorAll("[data-farm-gear-sub]").forEach(btn => {
-        btn.classList.toggle("active", btn.getAttribute("data-farm-gear-sub") === cleanSub);
-    });
     _setHudNavActive("farm-gear");
-    _syncSubbarInkBar("farm-gear-subbar");
 
     if (cleanSub === "farm") {
         const pane = _setActiveTabPane("tab-farm");
@@ -421,11 +393,7 @@ function switchTierHistorySubtab(sub, gameId = window.activeGlobalGame) {
     const dir = nextOrder >= prevOrder ? 1 : -1;
 
     window.activeTierHistorySub = cleanSub;
-    document.querySelectorAll("[data-tier-history-sub]").forEach(btn => {
-        btn.classList.toggle("active", btn.getAttribute("data-tier-history-sub") === cleanSub);
-    });
     _setHudNavActive("tier-history");
-    _syncSubbarInkBar("tier-history-subbar");
 
     if (cleanSub === "tierlist" || cleanSub === "gaps") {
         _setActiveTabPane("tab-audit");
@@ -451,10 +419,6 @@ function switchTierHistorySubtab(sub, gameId = window.activeGlobalGame) {
 
 function _activateCharactersTab(gameId, subview = "gallery") {
     const pane = _setActiveTabPane(`tab-${gameId}`);
-    if (pane) {
-        const banner = pane.querySelector(".game-banner");
-        if (banner) banner.setAttribute("data-stage-num", "02");
-    }
     _syncLegacyNavBtn(gameId);
     _setHudNavActive("characters");
     if (window._flushDirtyRosterLang) {
@@ -467,11 +431,7 @@ function _activateCharactersTab(gameId, subview = "gallery") {
 
 function _activateEndgameTab(gameId) {
     const pane = _setActiveTabPane(`tab-${gameId}`);
-    if (pane) {
-        pane.classList.add("mode-endgame");
-        const banner = pane.querySelector(".game-banner");
-        if (banner) banner.setAttribute("data-stage-num", "03");
-    }
+    pane?.classList.add("mode-endgame");
     _syncLegacyNavBtn(gameId);
     _setHudNavActive("endgame");
     activateGameSubview(gameId, "endgame");
@@ -578,7 +538,6 @@ function setGlobalGame(gameId, opts = {}) {
         document.querySelectorAll(".hud-game-btn[data-global-game]").forEach(btn => {
             btn.classList.toggle("active", btn.getAttribute("data-global-game") === gameId);
         });
-        _updateSubbarGamePills(gameId);
         syncAllGameSelectorsTo(gameId);
 
         if (opts.refreshActiveTab !== false && changed) {
@@ -604,6 +563,7 @@ function setGlobalGame(gameId, opts = {}) {
                 }
             }
         }
+        window.StageHeader?.sync();
     };
 
     if (changed && opts.animate !== false) {
@@ -663,26 +623,7 @@ function setupTabSwitching() {
         });
     });
 
-    // 3. Sub-barras contextuais (05 Farm & Peças / 06 Tier List & Histórico)
-    document.querySelectorAll("[data-farm-gear-sub]").forEach(btn => {
-        if (btn.dataset.bound === "true") return;
-        btn.dataset.bound = "true";
-        btn.addEventListener("click", () => {
-            const sub = btn.getAttribute("data-farm-gear-sub");
-            if (sub) switchFarmGearSubtab(sub, window.activeGlobalGame);
-        });
-    });
-
-    document.querySelectorAll("[data-tier-history-sub]").forEach(btn => {
-        if (btn.dataset.bound === "true") return;
-        btn.dataset.bound = "true";
-        btn.addEventListener("click", () => {
-            const sub = btn.getAttribute("data-tier-history-sub");
-            if (sub) switchTierHistorySubtab(sub, window.activeGlobalGame);
-        });
-    });
-
-    // 4. Bridge Legado (.nav-btn[data-tab])
+    // 3. Bridge Legado (.nav-btn[data-tab])
     document.querySelectorAll(".nav-btn").forEach(btn => {
         if (btn.dataset.bound === "true") return;
         btn.dataset.bound = "true";
@@ -705,12 +646,9 @@ function activateGameSubview(gameId, targetView) {
     const section = document.getElementById(`tab-${gameId}`);
     if (!section) return;
 
-    // A barra acompanha a sub-aba mesmo quando a troca não veio de um clique nela
-    const tabsEl = section.querySelector("sakuga-tabs.sk-game-subnav");
-    const tabIdx = tabsEl ? [...tabsEl.querySelectorAll("option")].findIndex(o => o.value === targetView) : -1;
-    if (tabIdx >= 0) {
+    if (targetView !== "endgame") {
         window.activeCharactersSub = targetView;
-        if (tabsEl.selected !== tabIdx) tabsEl.selected = tabIdx;
+        window.StageHeader?.sync();
     }
 
     const prevActive = section.querySelector(".game-subview.active");
@@ -734,36 +672,10 @@ function activateGameSubview(gameId, targetView) {
     }
 }
 
-function setupSubnavTabs() {
-    document.querySelectorAll("sakuga-tabs.sk-game-subnav").forEach(tabsEl => {
-        tabsEl.addEventListener("change", (e) => {
-            const gameId = tabsEl.getAttribute("data-game");
-            const targetView = e?.detail?.value || tabsEl.value;
-            activateGameSubview(gameId, targetView);
-        });
-    });
-
-    document.querySelectorAll(".game-subnav-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const gameId = btn.getAttribute("data-game");
-            const targetView = btn.getAttribute("data-view");
-            if (!gameId || !targetView) return;
-
-            const section = document.getElementById(`tab-${gameId}`);
-            if (!section) return;
-
-            section.querySelectorAll(".game-subnav-btn").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            activateGameSubview(gameId, targetView);
-        });
-    });
-}
-
 // Exposição explícita para compatibilidade com handlers inline HTML e outros módulos
 window.activateGameSubview = activateGameSubview;
 window.closeInspector = closeInspector;
 window.setupSidebarToggle = setupSidebarToggle;
-window.setupSubnavTabs = setupSubnavTabs;
 window.setupTabSwitching = setupTabSwitching;
 window.setGlobalGame = setGlobalGame;
 window.navigateToHudTab = navigateToHudTab;

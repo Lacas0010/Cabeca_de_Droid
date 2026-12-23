@@ -13,13 +13,13 @@
 <!-- FontAwesome 6 Premium Icons -->
 <link href="/static/vendor/fontawesome/css/all.min.css" rel="stylesheet"/>
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
-<link href="css/help_security.css?v=3.7" rel="stylesheet"/>
-<link href="css/gacha.css?v=4.11" rel="stylesheet"/>
-<link href="css/endgame_strategy.css?v=4.5" rel="stylesheet"/>
-<link href="css/team_card.css?v=2.8" rel="stylesheet"/>
-<link href="style.css?v=43.9" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=5.10" rel="stylesheet"/>
-<link href="css/rpg_motion.css?v=2.8" rel="stylesheet"/>
+<link href="css/help_security.css?v=3.8" rel="stylesheet"/>
+<link href="css/gacha.css?v=4.12" rel="stylesheet"/>
+<link href="css/endgame_strategy.css?v=4.6" rel="stylesheet"/>
+<link href="css/team_card.css?v=2.9" rel="stylesheet"/>
+<link href="style.css?v=44.0" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=6.0" rel="stylesheet"/>
+<link href="css/rpg_motion.css?v=2.9" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
 (function(){
@@ -211,38 +211,125 @@
 <sakuga-button class="nav-btn sk-xs" data-tab="config" variant="secondary">config</sakuga-button>
 <sakuga-button class="nav-btn sk-xs" data-tab="help" variant="secondary">help</sakuga-button>
 </nav>
+<!-- CABEÇALHO ÚNICO: número da aba, sub-abas e ações da tela, sempre nesta ordem -->
+<section aria-label="Cabeçalho da aba" class="stage-header" id="stage-header">
+<div aria-hidden="true" class="stage-art" id="stage-art"></div>
+<span aria-hidden="true" class="stage-num" id="stage-num">01</span>
+<div class="stage-tabs">
+<strong class="stage-title" data-i18n="hud_nav_home" data-stage-tabs="home" hidden="">Início</strong>
+<div aria-label="Personagens" class="hud-subbar-tabs" data-stage-tabs="characters" role="group" hidden="">
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="gallery" variant="secondary"><span data-i18n="subnav_gallery">Galeria</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="charts" variant="secondary"><span data-i18n="subnav_stats">Estatísticas</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="teamcard" variant="secondary"><span data-i18n="subnav_teamcard">Card de Time</span></sakuga-button>
+</div>
+<div aria-label="Endgame" class="hud-subbar-tabs" data-stage-tabs="endgame" role="group" hidden="">
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="current" variant="secondary"><span data-i18n="subnav_eg_current">Ciclo Atual</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="analytics" variant="secondary"><span data-i18n="subnav_eg_analytics">Analytics</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="tools" variant="secondary"><span data-i18n="subnav_eg_tools">Planejador</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="team_matcher" variant="secondary"><span data-i18n="subnav_eg_matcher">Team Matcher</span></sakuga-button>
+</div>
+<div aria-label="Gacha" class="hud-subbar-tabs" data-stage-tabs="gacha" id="gacha-subnav-tabs" role="group" hidden="">
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="tracker" variant="secondary"><span data-i18n="gacha_subnav_tracker">Histórico</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="analytics" variant="secondary"><span data-i18n="gacha_subnav_analytics">Analytics</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="collection" variant="secondary"><span data-i18n="gacha_subnav_collection">Coleção</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="import" variant="secondary"><span data-i18n="gacha_subnav_import">Importar</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="sim" variant="secondary"><span data-i18n="gacha_subnav_sim">Simulador</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="forecast" variant="secondary"><span data-i18n="gacha_subnav_forecast">Forecast</span><span class="hud-subtab-count" id="gacha-goals-count-badge">0</span></sakuga-button>
+</div>
+<div aria-label="Farm" class="hud-subbar-tabs" data-stage-tabs="farm-gear" id="farm-gear-subbar" role="group" hidden="">
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="farm" variant="secondary"><span data-i18n="subnav_farm_daily">Farm Diário</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="finder" variant="secondary"><span data-i18n="subnav_discard">Descarte</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="craft" variant="secondary"><span data-i18n="subnav_craft">Síntese</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="luck" variant="secondary"><span data-i18n="subnav_luck">Luck Index</span></sakuga-button>
+</div>
+<div aria-label="Tier List" class="hud-subbar-tabs" data-stage-tabs="tier-history" id="tier-history-subbar" role="group" hidden="">
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="tierlist" variant="secondary"><span data-i18n="subnav_tierlist">Tier List</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="gaps" variant="secondary"><span data-i18n="subnav_gaps">Lacunas</span></sakuga-button>
+<sakuga-button class="hud-subtab-btn sk-xs" data-stage-sub="history" variant="secondary"><span data-i18n="subnav_timeline">Linha do Tempo</span></sakuga-button>
+</div>
+<strong class="stage-title" data-i18n="nav_codes" data-stage-tabs="codes" hidden="">Códigos Promocionais</strong>
+<strong class="stage-title" data-i18n="nav_config" data-stage-tabs="config" hidden="">Configurações</strong>
+<strong class="stage-title" data-i18n="nav_help" data-stage-tabs="help" hidden="">Como Usar</strong>
+</div>
+<div class="stage-actions">
+<div class="stage-actions-group" data-stage-actions="characters" data-stage-game="zzz" hidden="">
+<div class="sync-scope-wrap">
+<sakuga-button class="sync-scope-toggle-btn sk-xs" data-game="zzz" type="button" variant="secondary"><i class="fa-solid fa-sliders"></i> <span data-i18n="sync_scope_btn">Escopo</span></sakuga-button>
+<div class="sync-scope-popover" id="sync-scope-popover-zzz">
+<sakuga-checkbox checked="" id="sync-roster-zzz"><span data-i18n="sync_cb_roster">Roster</span></sakuga-checkbox>
+<sakuga-checkbox checked="" id="sync-guides-zzz"><span data-i18n="sync_cb_guides">Guias</span></sakuga-checkbox>
+<sakuga-checkbox checked="" id="sync-meta-zzz"><span data-i18n="sync_cb_meta">Metagame</span></sakuga-checkbox>
+</div>
+</div>
+<a class="stage-link-btn" data-i18n-title="dl_zip_title_zzz" download="" href="/api/download/guides-zip?game_id=zzz" title="Baixar todos os guias de ZZZ em .zip"><i class="fa-solid fa-file-zipper"></i> <span data-i18n="btn_dl_zip">Baixar ZIP</span></a>
+<sakuga-button class="sync-game-btn is-primary sk-xs" variant="secondary" data-game="zzz"><i class="fa-solid fa-rotate"></i> <span data-i18n="sync_btn_zzz">Sincronizar ZZZ</span></sakuga-button>
+</div>
+<div class="stage-actions-group" data-stage-actions="characters" data-stage-game="genshin" hidden="">
+<div class="sync-scope-wrap">
+<sakuga-button class="sync-scope-toggle-btn sk-xs" data-game="genshin" type="button" variant="secondary"><i class="fa-solid fa-sliders"></i> <span data-i18n="sync_scope_btn">Escopo</span></sakuga-button>
+<div class="sync-scope-popover" id="sync-scope-popover-genshin">
+<sakuga-checkbox checked="" id="sync-roster-genshin"><span data-i18n="sync_cb_roster">Roster</span></sakuga-checkbox>
+<sakuga-checkbox checked="" id="sync-guides-genshin"><span data-i18n="sync_cb_guides">Guias</span></sakuga-checkbox>
+<sakuga-checkbox checked="" id="sync-meta-genshin"><span data-i18n="sync_cb_meta">Metagame</span></sakuga-checkbox>
+</div>
+</div>
+<a class="stage-link-btn" data-i18n-title="dl_zip_title_genshin" download="" href="/api/download/guides-zip?game_id=genshin" title="Baixar todos os guias de Genshin em .zip"><i class="fa-solid fa-file-zipper"></i> <span data-i18n="btn_dl_zip">Baixar ZIP</span></a>
+<sakuga-button class="sync-game-btn is-primary sk-xs" variant="secondary" data-game="genshin"><i class="fa-solid fa-rotate"></i> <span data-i18n="sync_btn_genshin">Sincronizar Genshin</span></sakuga-button>
+</div>
+<div class="stage-actions-group" data-stage-actions="characters" data-stage-game="hsr" hidden="">
+<div class="sync-scope-wrap">
+<sakuga-button class="sync-scope-toggle-btn sk-xs" data-game="hsr" type="button" variant="secondary"><i class="fa-solid fa-sliders"></i> <span data-i18n="sync_scope_btn">Escopo</span></sakuga-button>
+<div class="sync-scope-popover" id="sync-scope-popover-hsr">
+<sakuga-checkbox checked="" id="sync-roster-hsr"><span data-i18n="sync_cb_roster">Roster</span></sakuga-checkbox>
+<sakuga-checkbox checked="" id="sync-guides-hsr"><span data-i18n="sync_cb_guides">Guias</span></sakuga-checkbox>
+<sakuga-checkbox checked="" id="sync-meta-hsr"><span data-i18n="sync_cb_meta">Metagame</span></sakuga-checkbox>
+</div>
+</div>
+<a class="stage-link-btn" data-i18n-title="dl_zip_title_hsr" download="" href="/api/download/guides-zip?game_id=hsr" title="Baixar todos os guias de HSR em .zip"><i class="fa-solid fa-file-zipper"></i> <span data-i18n="btn_dl_zip">Baixar ZIP</span></a>
+<sakuga-button class="sync-game-btn is-primary sk-xs" variant="secondary" data-game="hsr"><i class="fa-solid fa-rotate"></i> <span data-i18n="sync_btn_hsr">Sincronizar HSR</span></sakuga-button>
+</div>
+<div class="stage-actions-group" data-stage-actions="endgame" hidden="">
+<sakuga-button class="is-primary sk-xs" id="btn-export-clear-card" variant="secondary"><i class="fa-solid fa-image"></i> <span data-i18n="stage_btn_clear_card">Exportar Clear Card</span></sakuga-button>
+</div>
+<div class="stage-actions-group" data-stage-actions="gacha" data-stage-subs="tracker" hidden="">
+<select class="tracker-select" id="tracker-uid-select" onchange="window.switchGachaTrackerUid && window.switchGachaTrackerUid(this.value)" style="display: none;" title="UID"></select>
+<sakuga-button class="sk-xs" onclick="window.exportGachaLogFormat && window.exportGachaLogFormat('uigf4')" variant="secondary"><i class="fa-solid fa-file-export"></i> <span data-i18n="tracker_btn_export">Exportar</span></sakuga-button>
+<sakuga-button class="is-primary sk-xs" onclick="window.switchGachaTab && window.switchGachaTab('import')" variant="secondary"><i class="fa-solid fa-rotate"></i> <span data-i18n="tracker_btn_go_sync">Sincronizar</span></sakuga-button>
+</div>
+<div class="stage-actions-group" data-stage-actions="farm-gear" data-stage-subs="luck" hidden="">
+<sakuga-tooltip class="sk-inline-tip" label="Como funciona o Roll Value" text="Mede quanto cada substatus útil rolou em relação ao máximo de uma peça 5★.">?</sakuga-tooltip>
+</div>
+<div class="stage-actions-group" data-stage-actions="tier-history" data-stage-subs="tierlist" hidden="">
+<sakuga-button class="sk-sm sk-accent-pink" id="btn-trigger-roast-tab" onclick="window.openRoastModal()" style="display: none;">
+<i class="fa-solid fa-fire-flame-curved"></i> <span data-i18n="audit_btn_roast">🔥 Roast da Conta (Herta IA)</span>
+</sakuga-button>
+<sakuga-button class="is-primary sk-xs trigger-export-tierlist" id="btn-export-tierlist-card" variant="secondary">
+<i class="fa-solid fa-camera"></i> <span data-i18n="modal_audit_generate_img">Gerar Imagem HD da Tier List</span>
+</sakuga-button>
+</div>
+<div class="stage-actions-group" data-stage-actions="tier-history" data-stage-subs="gaps" hidden="">
+<sakuga-button class="sk-sm sk-accent-cyan" id="btn-ask-ai-gaps-action" onclick="window.consultAiAccountGaps()" style="display: none;">
+<i class="fa-solid fa-brain"></i> <span data-i18n="audit_btn_ai_opinion">Parecer Estratégico da IA</span>
+</sakuga-button>
+</div>
+<div class="stage-actions-group" data-stage-actions="tier-history" data-stage-subs="history" hidden="">
+<sakuga-button class="sk-xs" id="btn-toggle-changed-only" variant="secondary"><i class="fa-solid fa-filter"></i> <span data-i18n="history_btn_changed_only">Só alterações</span></sakuga-button>
+<sakuga-button class="is-primary sk-xs" id="btn-create-snapshot-now" variant="secondary"><i class="fa-solid fa-camera-retro"></i> <span data-i18n="history_btn_create">Criar snapshot</span></sakuga-button>
+</div>
+<div class="stage-actions-group" data-stage-actions="codes" hidden="">
+<sakuga-button class="is-primary sk-xs" id="btn-redeem-all-codes" variant="secondary"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="codes_btn_redeem_all">Resgatar todos</span></sakuga-button>
+</div>
+<div class="stage-actions-group" data-stage-actions="config" hidden="">
+<span class="security-vault-badge" id="cfg-vault-badge">
+<i class="fa-solid fa-shield-halved"></i> <span data-i18n="cfg_crypto_active">Proteção Criptográfica Ativa</span>
+</span>
+</div>
+</div>
+</section>
 <!-- CONTEÚDO PRINCIPAL -->
 <main class="main-content">
-<!-- SUB-BARRA UNIFICADA: 05 FARM & PEÇAS -->
-<div class="hud-context-subbar" id="farm-gear-subbar">
-<div class="hud-subbar-tabs">
-<sakuga-button class="hud-subtab-btn active sk-xs" data-farm-gear-sub="farm" variant="secondary"><i class="fa-solid fa-wheat-awn"></i> <span data-i18n="subnav_farm_daily">Farm Diário</span></sakuga-button>
-<sakuga-button class="hud-subtab-btn sk-xs" data-farm-gear-sub="finder" variant="secondary"><i class="fa-solid fa-trash-can"></i> <span data-i18n="subnav_discard">Descarte</span></sakuga-button>
-<sakuga-button class="hud-subtab-btn sk-xs" data-farm-gear-sub="craft" variant="secondary"><i class="fa-solid fa-cube"></i> <span data-i18n="subnav_craft">Síntese</span></sakuga-button>
-<sakuga-button class="hud-subtab-btn sk-xs" data-farm-gear-sub="luck" variant="secondary"><i class="fa-solid fa-clover"></i> <span data-i18n="subnav_luck">Luck Index</span></sakuga-button>
-</div>
-<span class="hud-subbar-game-pill" id="farm-gear-game-pill">HSR</span>
-</div>
-<!-- SUB-BARRA UNIFICADA: 06 TIER LIST & HISTÓRICO -->
-<div class="hud-context-subbar" id="tier-history-subbar">
-<div class="hud-subbar-tabs">
-<sakuga-button class="hud-subtab-btn active sk-xs" data-tier-history-sub="tierlist" variant="secondary"><i class="fa-solid fa-trophy"></i> <span data-i18n="subnav_tierlist">Tier List</span></sakuga-button>
-<sakuga-button class="hud-subtab-btn sk-xs" data-tier-history-sub="gaps" variant="secondary"><i class="fa-solid fa-puzzle-piece"></i> <span data-i18n="subnav_gaps">Lacunas</span></sakuga-button>
-<sakuga-button class="hud-subtab-btn sk-xs" data-tier-history-sub="history" variant="secondary"><i class="fa-solid fa-chart-line"></i> <span data-i18n="subnav_timeline">Linha do Tempo</span></sakuga-button>
-</div>
-<span class="hud-subbar-game-pill" id="tier-history-game-pill">HSR</span>
-</div>
 <!-- ABA INÍCIO (DASHBOARD GLOBAL) -->
 <section class="tab-pane active" id="tab-home">
-<div class="game-banner home-banner" data-stage-num="01">
-<div class="banner-overlay">
-<div class="banner-title-row">
-<img alt="Logo" class="banner-logo" decoding="async" height="40" loading="eager" src="/assets/logo.webp" width="40"/>
-<h2 data-i18n="home_header_title">Cabeça de Droid</h2>
-</div>
-<p data-i18n="home_header_desc">Visão geral unificada das suas contas da HoYoverse e otimização IA</p>
-</div>
-</div>
 <!-- O que fazer agora: energia cheia, expedições prontas e resets em menos de 48h -->
 <section class="home-now" id="home-now-strip" aria-live="polite">
 <h3 class="home-now-title" data-i18n="home_now_title">O que fazer agora</h3>
@@ -535,25 +622,7 @@
 </section>
 <!-- ABA ZZZ -->
 <section class="tab-pane" id="tab-zzz">
-<div class="game-banner banner-zzz" data-stage-num="02">
-<div class="banner-overlay">
-<h2>Zenless Zone Zero</h2>
-<p data-i18n="banner_desc_zzz">Perfil de Agentes e análise de discos em tempo real</p>
-</div>
-</div>
 <div class="control-panel">
-<div class="sync-config">
-<div class="sync-scope-wrap">
-<sakuga-button class="sync-scope-toggle-btn sk-xs" data-game="zzz" type="button" variant="secondary"><i class="fa-solid fa-sliders"></i> <span data-i18n="sync_scope_btn">Escopo</span></sakuga-button>
-<div class="sync-scope-popover" id="sync-scope-popover-zzz">
-<sakuga-checkbox checked="" id="sync-roster-zzz"><span data-i18n="sync_cb_roster">Roster</span></sakuga-checkbox>
-<sakuga-checkbox checked="" id="sync-guides-zzz"><span data-i18n="sync_cb_guides">Guias</span></sakuga-checkbox>
-<sakuga-checkbox checked="" id="sync-meta-zzz"><span data-i18n="sync_cb_meta">Metagame</span></sakuga-checkbox>
-</div>
-</div>
-<sakuga-button class="action-btn sync-game-btn sk-sm sk-accent-amber" data-game="zzz" data-i18n="sync_btn_zzz">Sincronizar ZZZ</sakuga-button>
-<a class="action-btn" data-i18n-title="dl_zip_title_zzz" download="" href="/api/download/guides-zip?game_id=zzz" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #10b981; font-weight: 600;" title="Baixar todos os guias de ZZZ em .zip"><i class="fa-solid fa-file-zipper"></i> <span data-i18n="btn_dl_zip">Baixar ZIP</span></a>
-</div>
 <div class="control-panel-right">
 <div class="roster-results-counter" data-game="zzz" id="roster-counter-zzz">
 <span class="counter-label" data-i18n="counter_showing">Exibindo</span> <strong class="counter-num">0</strong>/<span class="counter-total">0</span>
@@ -599,18 +668,6 @@
 <summary data-i18n="logger_view_logs">Ver logs de execução</summary>
 <pre class="logger-terminal"></pre>
 </details>
-</div>
-<!-- Sub-Navegação da Aba ZZZ -->
-<div class="game-subnav-bar" style="align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-<sakuga-tabs class="sk-game-subnav" data-game="zzz" label="Sub-navegação Zenless Zone Zero" selected="0">
-<option data-i18n="subnav_gallery" value="gallery">Galeria</option>
-<option data-i18n="subnav_stats" value="charts">Estatísticas</option>
-<option data-i18n="subnav_teamcard" value="teamcard">Montar Card de Time</option>
-</sakuga-tabs>
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-<span class="subnav-badge" data-i18n="endgame_badge_zzz" id="endgame-badge-zzz">Defesa Shiyu</span>
-<span class="subnav-badge" id="team-badge-count-zzz">0/3</span>
-</div>
 </div>
 <!-- SUBVIEW 1: Galeria de Agentes (Padrão) -->
 <div class="game-subview active" id="view-gallery-zzz">
@@ -818,25 +875,7 @@
 </section>
 <!-- ABA GENSHIN -->
 <section class="tab-pane" id="tab-genshin">
-<div class="game-banner banner-genshin" data-stage-num="02">
-<div class="banner-overlay">
-<h2>Genshin Impact</h2>
-<p data-i18n="banner_desc_genshin">Visualização de artefatos e builds ativas da Enka Network</p>
-</div>
-</div>
 <div class="control-panel">
-<div class="sync-config">
-<div class="sync-scope-wrap">
-<sakuga-button class="sync-scope-toggle-btn sk-xs" data-game="genshin" type="button" variant="secondary"><i class="fa-solid fa-sliders"></i> <span data-i18n="sync_scope_btn">Escopo</span></sakuga-button>
-<div class="sync-scope-popover" id="sync-scope-popover-genshin">
-<sakuga-checkbox checked="" id="sync-roster-genshin"><span data-i18n="sync_cb_roster">Roster</span></sakuga-checkbox>
-<sakuga-checkbox checked="" id="sync-guides-genshin"><span data-i18n="sync_cb_guides">Guias</span></sakuga-checkbox>
-<sakuga-checkbox checked="" id="sync-meta-genshin"><span data-i18n="sync_cb_meta">Metagame</span></sakuga-checkbox>
-</div>
-</div>
-<sakuga-button class="action-btn sync-game-btn sk-sm sk-accent-emerald" data-game="genshin" data-i18n="sync_btn_genshin">Sincronizar Genshin</sakuga-button>
-<a class="action-btn" data-i18n-title="dl_zip_title_genshin" download="" href="/api/download/guides-zip?game_id=genshin" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #10b981; font-weight: 600;" title="Baixar todos os guias de Genshin em .zip"><i class="fa-solid fa-file-zipper"></i> <span data-i18n="btn_dl_zip">Baixar ZIP</span></a>
-</div>
 <div class="control-panel-right">
 <div class="roster-results-counter" data-game="genshin" id="roster-counter-genshin">
 <span class="counter-label" data-i18n="counter_showing">Exibindo</span> <strong class="counter-num">0</strong>/<span class="counter-total">0</span>
@@ -882,18 +921,6 @@
 <summary data-i18n="logger_view_logs">Ver logs de execução</summary>
 <pre class="logger-terminal"></pre>
 </details>
-</div>
-<!-- Sub-Navegação da Aba Genshin -->
-<div class="game-subnav-bar" style="align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-<sakuga-tabs class="sk-game-subnav" data-game="genshin" label="Sub-navegação Genshin Impact" selected="0">
-<option data-i18n="subnav_gallery" value="gallery">Galeria</option>
-<option data-i18n="subnav_stats" value="charts">Estatísticas</option>
-<option data-i18n="subnav_teamcard" value="teamcard">Montar Card de Time</option>
-</sakuga-tabs>
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-<span class="subnav-badge" data-i18n="endgame_badge_genshin" id="endgame-badge-genshin">Abismo &amp; Teatro</span>
-<span class="subnav-badge" id="team-badge-count-genshin">0/4</span>
-</div>
 </div>
 <!-- SUBVIEW 1: Galeria de Personagens (Padrão) -->
 <div class="game-subview active" id="view-gallery-genshin">
@@ -1098,25 +1125,7 @@
 </section>
 <!-- ABA HSR -->
 <section class="tab-pane" id="tab-hsr">
-<div class="game-banner banner-hsr" data-stage-num="02">
-<div class="banner-overlay">
-<h2>Honkai: Star Rail</h2>
-<p data-i18n="banner_desc_hsr">Metagame, Cones de Luz e status do Caos da Memória</p>
-</div>
-</div>
 <div class="control-panel">
-<div class="sync-config">
-<div class="sync-scope-wrap">
-<sakuga-button class="sync-scope-toggle-btn sk-xs" data-game="hsr" type="button" variant="secondary"><i class="fa-solid fa-sliders"></i> <span data-i18n="sync_scope_btn">Escopo</span></sakuga-button>
-<div class="sync-scope-popover" id="sync-scope-popover-hsr">
-<sakuga-checkbox checked="" id="sync-roster-hsr"><span data-i18n="sync_cb_roster">Roster</span></sakuga-checkbox>
-<sakuga-checkbox checked="" id="sync-guides-hsr"><span data-i18n="sync_cb_guides">Guias</span></sakuga-checkbox>
-<sakuga-checkbox checked="" id="sync-meta-hsr"><span data-i18n="sync_cb_meta">Metagame</span></sakuga-checkbox>
-</div>
-</div>
-<sakuga-button class="action-btn sync-game-btn sk-sm sk-accent-cyan" data-game="hsr" data-i18n="sync_btn_hsr">Sincronizar HSR</sakuga-button>
-<a class="action-btn" data-i18n-title="dl_zip_title_hsr" download="" href="/api/download/guides-zip?game_id=hsr" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #10b981; font-weight: 600;" title="Baixar todos os guias de HSR em .zip"><i class="fa-solid fa-file-zipper"></i> <span data-i18n="btn_dl_zip">Baixar ZIP</span></a>
-</div>
 <div class="control-panel-right">
 <div class="roster-results-counter" data-game="hsr" id="roster-counter-hsr">
 <span class="counter-label" data-i18n="counter_showing">Exibindo</span> <strong class="counter-num">0</strong>/<span class="counter-total">0</span>
@@ -1162,18 +1171,6 @@
 <summary data-i18n="logger_view_logs">Ver logs de execução</summary>
 <pre class="logger-terminal"></pre>
 </details>
-</div>
-<!-- Sub-Navegação da Aba HSR -->
-<div class="game-subnav-bar" style="align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-<sakuga-tabs class="sk-game-subnav" data-game="hsr" label="Sub-navegação Honkai: Star Rail" selected="0">
-<option data-i18n="subnav_gallery" value="gallery">Galeria</option>
-<option data-i18n="subnav_stats" value="charts">Estatísticas</option>
-<option data-i18n="subnav_teamcard" value="teamcard">Montar Card de Time</option>
-</sakuga-tabs>
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-<span class="subnav-badge" data-i18n="endgame_badge_hsr" id="endgame-badge-hsr">MoC / PF / AS</span>
-<span class="subnav-badge" id="team-badge-count-hsr">0/4</span>
-</div>
 </div>
 <!-- SUBVIEW 1: Galeria de Personagens (Padrão) -->
 <div class="game-subview active" id="view-gallery-hsr">
@@ -1355,54 +1352,13 @@
 </section>
 <!-- ABA SIMULADOR DE GACHA & FORECAST -->
 <section class="tab-pane" id="tab-gacha">
-<div class="game-banner" data-stage-num="04" style="background: var(--rpg-surface); border-bottom: 1px solid rgba(245, 158, 11, 0.3);">
-<div class="banner-overlay">
-<h2><i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b;"></i> <span data-i18n="gacha_banner_title_tracker" id="gacha-banner-title">Histórico de Invocações</span></h2>
-<p data-i18n="gacha_banner_desc_tracker" id="gacha-banner-desc">Pity atual, 50/50 e últimos 5★ de cada banner</p>
-</div>
-</div>
-<!-- Sub-Navegação da Aba Gacha (6 Sub-Abas) -->
-<div class="game-subnav-bar gacha-hub-subnav-bar">
-<sakuga-tabs id="gacha-subnav-tabs" label="Modos da Central de Gacha" selected="0">
-<option data-i18n="gacha_subnav_tracker" value="tracker">Histórico</option>
-<option data-i18n="gacha_subnav_analytics" value="analytics">Analytics &amp; Cruzamentos</option>
-<option data-i18n="gacha_subnav_collection" value="collection">Coleção</option>
-<option data-i18n="gacha_subnav_import" value="import">Importar &amp; Scripts</option>
-<option data-i18n="gacha_subnav_sim" value="sim">Simulador 10k</option>
-<option data-i18n="gacha_subnav_forecast" value="forecast">Forecast &amp; Metas</option>
-</sakuga-tabs>
-<div class="gacha-subnav-badges">
-<span class="subnav-badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">UIGF v4</span>
-<span class="subnav-badge" data-i18n="gacha_subnav_forecast_badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">10k sim.</span>
-<span class="subnav-badge" id="gacha-goals-count-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">0</span>
-<sakuga-tooltip class="sk-inline-tip" data-i18n-tip="gacha_hub_tip" label="Sobre a Central de Gacha" text="Histórico local com pity real, percentis de sorte, scripts somente leitura e simulador 10k.">?</sakuga-tooltip>
-</div>
-</div>
 <!-- SUBVIEW 1: HISTÓRICO REAL & ANALYTICS (PAIMON.MOE / STARDB) -->
 <div class="gacha-subview active" id="gacha-view-tracker">
 <div class="overview-card gacha-hub-card">
-<!-- Cabeçalho do Histórico -->
-<div class="tracker-topbar">
-<div>
-<h3 class="tracker-topbar-title">
-<i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="tracker_section_title">Histórico &amp; Pity Oficial</span>
-</h3>
-<span data-i18n="tracker_section_desc" class="tracker-topbar-desc">Pity real, 50/50, streaks e percentis calculados localmente.</span>
-</div>
-<div class="tracker-topbar-actions">
-<select class="tracker-select" id="tracker-uid-select" onchange="window.switchGachaTrackerUid && window.switchGachaTrackerUid(this.value)" style="display: none;" title="UID"></select>
 <div class="hud-synced-game-selector tracker-game-pills-inline">
 <sakuga-button class="filter-btn active tracker-game-btn sk-xs" data-game="hsr" onclick="window.switchGachaTrackerGame('hsr')" variant="secondary">HSR</sakuga-button>
 <sakuga-button class="filter-btn tracker-game-btn sk-xs" data-game="genshin" onclick="window.switchGachaTrackerGame('genshin')" variant="secondary">Genshin</sakuga-button>
 <sakuga-button class="filter-btn tracker-game-btn sk-xs" data-game="zzz" onclick="window.switchGachaTrackerGame('zzz')" variant="secondary">ZZZ</sakuga-button>
-</div>
-<sakuga-button class="sk-xs sk-accent-cyan" onclick="window.switchGachaTab && window.switchGachaTab('import')">
-<i class="fa-solid fa-rotate"></i> <span data-i18n="tracker_btn_go_sync">Sincronizar</span>
-</sakuga-button>
-<sakuga-button class="sk-xs" onclick="window.exportGachaLogFormat && window.exportGachaLogFormat('uigf4')" variant="secondary">
-<i class="fa-solid fa-file-export"></i> <span data-i18n="tracker_btn_export">Exportar</span>
-</sakuga-button>
-</div>
 </div>
 <!-- Faixa de KPIs Globais & Percentis de Sorte -->
 <div class="tracker-global-kpi-bar tracker-kpi-strip-5">
@@ -2329,14 +2285,8 @@
 </section>
 <!-- ABA CENTRAL DE FARM DIÁRIO -->
 <section class="tab-pane" id="tab-farm">
-<div class="game-banner" data-stage-num="05" style="background: var(--rpg-surface); border-bottom: 1px solid rgba(16, 185, 129, 0.3);">
-<div class="banner-overlay">
-<h2><i class="fa-solid fa-wheat-awn" style="color: #10b981;"></i> <span data-i18n="farm_banner_title">Planejador de Cultivo Diário</span></h2>
-<p data-i18n="farm_banner_desc">Calendário de rotação de domínios e recomendação personalizada de gasto de energia</p>
-</div>
-</div>
-<div style="margin-top: 20px;">
-<div class="hud-synced-game-selector" style="margin-bottom: 16px;">
+<div>
+<div class="hud-synced-game-selector">
 <sakuga-tabs id="farm-game-tabs" label="Jogo da Central de Farm" selected="0">
 <option value="genshin">Genshin Impact</option>
 <option value="hsr">Honkai: Star Rail</option>
@@ -2350,25 +2300,15 @@
 </section>
 <!-- ABA RELÍQUIAS LIXO & CONSELHEIRO DE SÍNTESE -->
 <section class="tab-pane" id="tab-trash">
-<div class="game-banner" data-stage-num="05" style="background: var(--rpg-surface); border-bottom: 1px solid rgba(239, 68, 68, 0.3);">
-<div class="banner-overlay">
-<h2><i class="fa-solid fa-trash-can" style="color: #ef4444;"></i> <span data-i18n="trash_banner_title">Filtro de Descarte &amp; Síntese</span></h2>
-<p data-i18n="trash_banner_desc">Peças com substatus fracos para reciclar e recomendações de síntese.</p>
-</div>
-</div>
 <!-- SUB-NAVEGAÇÃO: LIXO vs SÍNTESE -->
-<div class="gacha-subnav hud-synced-game-selector" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; margin-bottom: 8px; flex-wrap: wrap;">
-<sakuga-tabs id="trash-subnav-tabs" label="Modos de Descarte e Síntese" selected="0">
-<option data-i18n="trash_subnav_salvage" value="finder">Peças para Desmanche / Conversão</option>
-<option data-i18n="trash_subnav_craft" value="craft">Conselheiro de Síntese &amp; Resina</option>
-</sakuga-tabs>
+<div class="hud-synced-game-selector">
 <sakuga-tabs id="trash-game-tabs" label="Jogo do Filtro de Descarte" selected="0">
 <option value="hsr">Honkai: Star Rail</option>
 <option value="genshin">Genshin Impact</option>
 <option value="zzz">Zenless Zone Zero</option>
 </sakuga-tabs>
 </div>
-<div style="margin-top: 10px;">
+<div>
 <!-- SUBVIEW 1: IDENTIFICADOR DE LIXO -->
 <div class="trash-subview" id="trash-view-finder">
 <div class="overview-card" id="tab-trash-relics-body">
@@ -2385,22 +2325,13 @@
 </section>
 <!-- ABA ÍNDICE DE SORTE & EFICIÊNCIA -->
 <section class="tab-pane" id="tab-luck">
-<div class="game-banner" data-stage-num="05" style="background: var(--rpg-surface); border-bottom: 1px solid rgba(16, 185, 129, 0.35);">
-<div class="banner-overlay">
-<h2><i class="fa-solid fa-clover" style="color: #10b981;"></i> <span data-i18n="luck_banner_title">Índice de Sorte &amp; Eficiência de Rolagens</span></h2>
-<p data-i18n="luck_banner_desc">Qualidade média das rolagens 5★, God Roll e Cursed Roll da conta</p>
-</div>
-</div>
-<div style="margin-top: 20px;">
+<div>
 <!-- Game Filter Tabs -->
-<div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
 <sakuga-tabs class="hud-synced-game-selector" id="luck-game-tabs" label="Jogo do Índice de Sorte" selected="0">
 <option value="genshin">Genshin Impact</option>
 <option value="hsr">Honkai: Star Rail</option>
 <option value="zzz">Zenless Zone Zero</option>
 </sakuga-tabs>
-<sakuga-tooltip class="sk-inline-tip" label="Como funciona o Roll Value" text="Mede quanto cada substatus útil rolou em relação ao máximo de uma peça 5★.">?</sakuga-tooltip>
-</div>
 <!-- Main Luck Dashboard Body -->
 <div id="tab-luck-body">
 <div style="text-align: center; padding: 60px 20px;">
@@ -2412,54 +2343,24 @@
 </section>
 <!-- ABA TIER LIST & AUDIT -->
 <section class="tab-pane" id="tab-audit">
-<div class="game-banner" data-stage-num="06">
-<div class="banner-overlay">
-<h2><i class="fa-solid fa-trophy" style="color: var(--game-accent, #F5B82E);"></i> <span data-i18n="audit_banner_title">Tier List do Roster</span></h2>
-<p data-i18n="audit_banner_desc">Tier list do elenco por Roll Value (RV) e lacunas de elementos ou funções</p>
-</div>
-</div>
-<!-- SUB-NAVEGAÇÃO: TIER LIST vs LACUNAS -->
-<div class="gacha-subnav hud-synced-game-selector" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; margin-bottom: 8px; flex-wrap: wrap;">
-<sakuga-tabs id="audit-subnav-tabs" label="Visualizações" selected="0">
-<option data-i18n="audit_subnav_tierlist" value="tierlist">Tier List &amp; Builds</option>
-<option data-i18n="audit_subnav_gaps" value="gaps">Lacunas &amp; Estratégia de Banners</option>
-</sakuga-tabs>
-</div>
 <!-- SUBVIEW 1: TIER LIST TRADICIONAL -->
-<div class="audit-subview" id="audit-view-tierlist" style="margin-top: 10px;">
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+<div class="audit-subview" id="audit-view-tierlist">
 <sakuga-tabs class="hud-synced-game-selector" id="audit-game-tabs" label="Jogo da Tier List" selected="0">
 <option value="hsr">Honkai: Star Rail</option>
 <option value="genshin">Genshin Impact</option>
 <option value="zzz">Zenless Zone Zero</option>
 </sakuga-tabs>
-<div style="display: flex; gap: 10px; flex-wrap: wrap;">
-<sakuga-button class="sk-sm sk-accent-pink" id="btn-trigger-roast-tab" onclick="window.openRoastModal()" style="display: none;">
-<i class="fa-solid fa-fire-flame-curved"></i> <span data-i18n="audit_btn_roast">🔥 Roast da Conta (Herta IA)</span>
-</sakuga-button>
-<sakuga-button class="sk-sm trigger-export-tierlist" id="btn-export-tierlist-card">
-<i class="fa-solid fa-camera"></i> <span data-i18n="modal_audit_generate_img">Gerar Imagem HD da Tier List</span>
-</sakuga-button>
-</div>
-</div>
 <div class="overview-card" id="tab-audit-report-body">
 <!-- Preenchido via JS -->
 </div>
 </div>
 <!-- SUBVIEW 2: DIAGNÓSTICO DE LACUNAS & ESTRATÉGIA DE BANNERS -->
-<div class="audit-subview" id="audit-view-gaps" style="display: none; margin-top: 10px;">
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+<div class="audit-subview" id="audit-view-gaps" style="display: none;">
 <sakuga-tabs class="hud-synced-game-selector" id="gaps-game-tabs" label="Jogo do Diagnóstico de Lacunas" selected="0">
 <option value="hsr">Honkai: Star Rail</option>
 <option value="genshin">Genshin Impact</option>
 <option value="zzz">Zenless Zone Zero</option>
 </sakuga-tabs>
-<div style="display: flex; gap: 10px; flex-wrap: wrap;">
-<sakuga-button class="sk-sm sk-accent-cyan" id="btn-ask-ai-gaps-action" onclick="window.consultAiAccountGaps()" style="display: none;">
-<i class="fa-solid fa-brain"></i> <span data-i18n="audit_btn_ai_opinion">Parecer Estratégico da IA</span>
-</sakuga-button>
-</div>
-</div>
 <div id="tab-gaps-content-body">
 <div style="text-align: center; color: var(--text-muted); padding: 40px;">
 <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
@@ -2470,17 +2371,6 @@
 </section>
 <!-- ABA CONFIGURAÇÕES -->
 <section class="tab-pane" id="tab-config">
-<div class="game-banner" data-stage-num="08">
-<div class="banner-overlay banner-overlay--split">
-<div>
-<h2><i class="fa-solid fa-sliders"></i> <span data-i18n="cfg_section_title">Configurações do Aplicativo</span></h2>
-<p data-i18n="cfg_desc">Todas as chaves de API, cookies de sessão e dados de contas são armazenados exclusivamente no seu computador com criptografia local (Windows DPAPI / AES-256).</p>
-</div>
-<div class="security-vault-badge" id="cfg-vault-badge">
-<i class="fa-solid fa-shield-halved"></i> <span data-i18n="cfg_crypto_active">Proteção Criptográfica Ativa</span>
-</div>
-</div>
-</div>
 <div class="config-container">
 <div class="config-sections-grid">
 <!-- 0. IDIOMA DO SISTEMA / SYSTEM LANGUAGE -->
@@ -2821,24 +2711,12 @@
 </section>
 <!-- ABA TIMELINE DE EVOLUÇÃO -->
 <section class="tab-pane" id="tab-history">
-<div class="game-banner" data-stage-num="06">
-<div class="banner-overlay banner-overlay--split">
 <div>
-<h2><i class="fa-solid fa-chart-line"></i> <span data-i18n="history_banner_title">Linha do Tempo (Evolução da Conta)</span></h2>
-<p data-i18n="history_banner_desc">Snapshots periódicos com histórico de métricas, evolução de atributos e novos personagens obtidos</p>
-</div>
-<sakuga-button class="sk-sm sk-accent-pink" id="btn-create-snapshot-now"><i class="fa-solid fa-camera-retro"></i> <span data-i18n="history_btn_create">Criar Novo Snapshot Agora</span></sakuga-button>
-</div>
-</div>
-<div style="margin-top: 20px;">
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
 <sakuga-tabs class="hud-synced-game-selector" id="history-game-tabs" label="Jogo da Linha do Tempo" selected="0">
 <option value="hsr">Honkai: Star Rail</option>
 <option value="genshin">Genshin Impact</option>
 <option value="zzz">Zenless Zone Zero</option>
 </sakuga-tabs>
-<sakuga-button class="sk-sm sk-accent-pink" id="btn-toggle-changed-only" variant="secondary"><i class="fa-solid fa-filter"></i> <span data-i18n="history_btn_changed_only">Apenas Personagens com Alterações</span></sakuga-button>
-</div>
 <div id="tab-history-body" style="padding: 0;">
 <!-- Preenchido via JS com Timeline Stepper e Grids de Cards -->
 </div>
@@ -2846,24 +2724,13 @@
 </section>
 <!-- ABA CÓDIGOS PROMOCIONAIS -->
 <section class="tab-pane" id="tab-codes">
-<div class="game-banner" data-stage-num="07">
-<div class="banner-overlay banner-overlay--split">
 <div>
-<h2><i class="fa-solid fa-gift" style="color: #f59e0b;"></i> <span data-i18n="codes_banner_title">Gerenciador e Resgate de Códigos Promocionais</span></h2>
-<p data-i18n="codes_banner_desc">Busca e resgate automático de códigos de Gemas, Jades Estelares e Polychromes via API da HoYoverse</p>
-</div>
-<span class="rpg-stamp is-amber"><span data-i18n="codes_auto_badge">Auto-Redeem em Segundo Plano Ativo (a cada 3h)</span></span>
-</div>
-</div>
-<div style="margin-top: 20px;">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
 <sakuga-tabs class="hud-synced-game-selector" id="codes-game-tabs" label="Jogo dos Códigos Promocionais" selected="0">
 <option value="hsr">Honkai: Star Rail</option>
 <option value="genshin">Genshin Impact</option>
 <option value="zzz">Zenless Zone Zero</option>
 </sakuga-tabs>
-<sakuga-button class="sk-sm sk-accent-amber" id="btn-redeem-all-codes"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="codes_btn_redeem_all">Resgatar Todos os Códigos</span></sakuga-button>
-</div>
+<p class="codes-auto-note"><span class="rpg-stamp"><span data-i18n="codes_auto_badge">Resgate automático a cada 3h</span></span></p>
 <div id="tab-codes-body">
 <!-- Preenchido via JS -->
 </div>
@@ -4186,6 +4053,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=71.11" type="module"></script>
+<script src="js/app.js?v=72.0" type="module"></script>
 </body>
 </html>

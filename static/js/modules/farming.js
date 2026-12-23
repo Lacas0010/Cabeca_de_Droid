@@ -1467,17 +1467,6 @@ function formatFarmingNote(noteStr) {
         }
     };
 
-    const trashSubnavTabs = document.getElementById("trash-subnav-tabs");
-    if (trashSubnavTabs && !trashSubnavTabs.dataset.bound) {
-        trashSubnavTabs.dataset.bound = "true";
-        trashSubnavTabs.addEventListener("change", (e) => {
-            const view = e.detail?.value || trashSubnavTabs.value || "finder";
-            if (typeof window.switchTrashSubView === "function") {
-                window.switchTrashSubView(view);
-            }
-        });
-    }
-
     const trashGameTabs = document.getElementById("trash-game-tabs");
     if (trashGameTabs && !trashGameTabs.dataset.bound) {
         trashGameTabs.dataset.bound = "true";
@@ -1635,17 +1624,6 @@ function formatFarmingNote(noteStr) {
             `;
         }
     };
-
-    const auditSubnavTabs = document.getElementById("audit-subnav-tabs");
-    if (auditSubnavTabs && !auditSubnavTabs.dataset.bound) {
-        auditSubnavTabs.dataset.bound = "true";
-        auditSubnavTabs.addEventListener("change", (e) => {
-            const view = e.detail?.value || auditSubnavTabs.value || "tierlist";
-            if (typeof window.switchAuditSubView === "function") {
-                window.switchAuditSubView(view);
-            }
-        });
-    }
 
     const auditGameTabs = document.getElementById("audit-game-tabs");
     if (auditGameTabs && !auditGameTabs.dataset.bound) {
@@ -2188,8 +2166,6 @@ window.currentGapsGame = "hsr";
 window.lastGapsAnalysis = null;
 
 window.switchAuditSubView = function(viewName) {
-    const auditTabs = document.getElementById("audit-subnav-tabs");
-    if (auditTabs) auditTabs.selected = viewName === "gaps" ? 1 : 0;
     const viewTierlist = document.getElementById("audit-view-tierlist");
     const viewGaps = document.getElementById("audit-view-gaps");
 
@@ -2759,8 +2735,6 @@ window.currentTrashGame = "hsr";
 
 window.switchTrashSubView = function(viewName) {
     window.currentTrashSubView = viewName;
-    const trashTabs = document.getElementById("trash-subnav-tabs");
-    if (trashTabs) trashTabs.selected = viewName === "craft" ? 1 : 0;
     const viewFinder = document.getElementById("trash-view-finder");
     const viewCraft = document.getElementById("trash-view-craft");
 

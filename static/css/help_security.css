@@ -18,7 +18,6 @@
 .help-quickstart-panel {
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-top: 2px solid var(--game-accent, #38bdf8);
     border-radius: 4px;
     padding: 24px 26px;
     display: flex;
@@ -419,8 +418,6 @@
     text-decoration: underline;
 }
 
-
-
 /* ==========================================================================
    ROAST MY ACCOUNT MODAL STYLES (HERTA & NOUS IA)
    ========================================================================== */
@@ -500,7 +497,6 @@
         filter: drop-shadow(0 0 25px rgba(255, 65, 108, 0.9));
     }
 }
-
 
 /* ==========================================
    ESTILOS DE BLINDAGEM & SEGURANÇA (V4.0)

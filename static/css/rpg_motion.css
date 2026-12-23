@@ -118,7 +118,7 @@
     }
 }
 
-.game-banner.is-banner-reveal {
+.stage-art.is-banner-reveal {
     animation: rpgBannerReveal 240ms var(--motion-ease-out) both;
 }
 

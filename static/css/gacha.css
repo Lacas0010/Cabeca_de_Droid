@@ -188,7 +188,6 @@
     clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 3px solid var(--game-accent, #F5B82E);
     padding: 18px 20px;
     display: flex;
     align-items: center;
@@ -313,7 +312,6 @@
 .gacha-result-gauge-card {
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-top: 3px solid var(--game-accent, #F5B82E);
     border-radius: 0;
     clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
     padding: 22px;
@@ -350,7 +348,6 @@
     background: var(--rpg-surface-2);
     border-radius: 0;
     border: 1px solid var(--rpg-border);
-    border-left: 2px solid var(--game-accent-border, rgba(245, 184, 46, 0.45));
     margin-bottom: 8px;
 }
 
@@ -374,7 +371,6 @@
     background: #22C55E;
     box-shadow: none;
 }
-
 
 /* ==========================================
    PAINEL DE ÍNDICE DE SORTE & ROLL EFFICIENCY
@@ -469,7 +465,6 @@
     padding: 10px 14px;
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 3px solid var(--game-accent-border, rgba(245, 184, 46, 0.45));
     border-radius: 0;
     margin-bottom: 8px;
     transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
@@ -790,7 +785,6 @@
 .tracker-banner-card {
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-top: 2px solid var(--game-accent, #38D6FF);
     border-radius: 0;
     clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
     padding: 16px;
@@ -926,7 +920,6 @@
 .gacha-active-banner-wrapper {
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 3px solid var(--game-accent, #F5B82E);
     border-radius: 0;
     clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
     padding: 16px;
@@ -1401,7 +1394,6 @@
     }
 }
 
-
 /* Metas de Banners Salvas - Cronômetro em Tempo Real */
 .gacha-goal-live-card {
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -1741,7 +1733,6 @@
     padding: 9px 12px;
     background: var(--rpg-bg);
     border: 1px solid var(--rpg-border);
-    border-left: 3px solid var(--game-accent, #F5B82E);
 }
 
 .forecast-priority-row > span {
@@ -1766,7 +1757,6 @@
     gap: 0;
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 4px solid var(--game-accent, #F5B82E);
     border-radius: 0;
     clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
     padding: 12px 14px;
@@ -1788,7 +1778,6 @@
 .goal-strip-timer-box {
     background: var(--rpg-bg);
     border: 1px solid var(--rpg-border);
-    border-left: 3px solid var(--game-accent);
     padding: 9px 12px;
     margin: 10px 0;
     display: flex;
@@ -1868,7 +1857,6 @@
     margin-bottom: 16px;
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 4px solid var(--game-accent);
 }
 
 .tracker-global-kpi-cells {
@@ -1888,7 +1876,6 @@
 .tracker-pity-gauge-card {
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-top: 2px solid var(--game-accent);
     border-radius: 0;
     clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
     padding: 14px;
@@ -2208,22 +2195,6 @@
    04 GACHA HUB COMPLETO — ACTION-CUT MATTE (HISTÓRICO, SCRIPTS, GRADE, COLEÇÃO)
    Zero glassmorphism/blur / Roxo restrito a raridade 4★ / tabular-nums
    ========================================================================== */
-
-.gacha-hub-subnav-bar {
-    margin-top: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.gacha-subnav-badges {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
 
 .gacha-hub-card {
     min-width: 0;
@@ -2740,7 +2711,6 @@
     margin-top: 0;
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 3px solid var(--game-accent, #F5B82E);
     border-radius: 0;
     clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
 }

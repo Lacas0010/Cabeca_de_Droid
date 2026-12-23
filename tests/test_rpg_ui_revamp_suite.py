@@ -13,6 +13,9 @@ MODULES_DIR = STATIC_DIR / "js" / "modules"
 class TestRpgUiRevampSuite(unittest.TestCase):
     """Testes de contrato e regressão do revamp UI/UX RPG Fosco de Alto Contraste."""
 
+    # Arquivos já migrados para a escala --fs-*
+    TYPE_SCALE_FILES = ("style.css", "css/rpg_revamp.css", "css/rpg_motion.css", "js/modules/stage_header.js")
+
     @staticmethod
     def _own_sources():
         """CSS, HTML e JS do projeto, sem os arquivos de terceiros em vendor/."""
@@ -58,6 +61,31 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             "legacy-nav-bridge",
         ):
             self.assertIsNotNone(soup.find(id=required_id), f"Missing HUD/shell element #{required_id}")
+
+    def test_single_stage_header_owns_tabs_subtabs_and_actions(self):
+        """UX-11: uma faixa de 56px, fora da rolagem, com número, sub-abas e ações nesta ordem."""
+        soup = BeautifulSoup((STATIC_DIR / "index.html").read_text(encoding="utf-8"), "html.parser")
+        header = soup.select_one("div.app-container > #stage-header")
+        self.assertIsNotNone(header)
+        self.assertEqual(
+            [" ".join(c.get("class", [])) for c in header.find_all(recursive=False)],
+            ["stage-art", "stage-num", "stage-tabs", "stage-actions"],
+        )
+        tabs = [g["data-stage-tabs"] for g in header.select("[data-stage-tabs]")]
+        nav = [b["data-hud-tab"] for b in soup.select("#hud-main-nav [data-hud-tab]")]
+        self.assertEqual(tabs, nav + ["codes", "config", "help"])
+        self.assertEqual(soup.select(".game-banner, .game-subnav-bar, .hud-context-subbar"), [])
+        for group in header.select("[data-stage-actions]"):
+            self.assertLessEqual(len(group.select(".is-primary")), 1, group["data-stage-actions"])
+
+    def test_type_scale_tokens_and_migrated_stylesheets(self):
+        """UX-02: cinco degraus; nos arquivos migrados, px solto só em marca-d'água (> 60px)."""
+        css = (CSS_DIR / "rpg_revamp.css").read_text(encoding="utf-8")
+        for token in ("--fs-label: 11px", "--fs-body: 13px", "--fs-title: 16px", "--fs-stage: 22px", "--fs-hero: 40px"):
+            self.assertIn(token, css)
+        for path in self.TYPE_SCALE_FILES:
+            sizes = re.findall(r"font-size: *([0-9.]+)px", (STATIC_DIR / path).read_text(encoding="utf-8"))
+            self.assertEqual([s for s in sizes if float(s) <= 60], [], path)
 
     def test_all_critical_dom_ids_preserved(self):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
@@ -203,8 +231,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
 
-        self.assertIn("css/rpg_motion.css?v=2.8", html)
-        self.assertIn("css/rpg_revamp.css?v=5.10", html)
+        self.assertIn("css/rpg_motion.css?v=2.9", html)
+        self.assertIn("css/rpg_revamp.css?v=6.0", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -218,8 +246,6 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         self.assertIsNotNone(soup.find(id="ins-element-slash"))
         for g in ("genshin", "hsr", "zzz"):
             self.assertIsNotNone(soup.find(id=f"energy-bar-fill-{g}"))
-        for b in soup.select(".game-banner[data-stage-num]"):
-            self.assertTrue(len(b.get("data-stage-num", "").strip()) > 0)
         self.assertGreaterEqual(len(soup.select(".hud-skew-inner")), 9)
 
         ui_motion = (MODULES_DIR / "ui_motion.js").read_text(encoding="utf-8")
@@ -240,7 +266,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             self.assertIn(fn, ui_motion)
 
         app_js = (STATIC_DIR / "js" / "app.js").read_text(encoding="utf-8")
-        self.assertIn('import "./modules/ui_motion.js?v=2.3";', app_js)
+        self.assertIn('import "./modules/ui_motion.js?v=2.4";', app_js)
 
         comp_js = (MODULES_DIR / "build_comparator.js").read_text(encoding="utf-8")
         self.assertIn("meta-radar-player-poly", comp_js)
@@ -451,7 +477,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
     def test_inline_styles_never_grow(self):
         """Ao remover estilos inline, baixe o teto do arquivo; ele nunca sobe."""
         ceilings = {
-            "index.html": 634,
+            "index.html": 596,
             "api_client.js": 8,
             "build_comparator.js": 240,
             "card_exporter.js": 2,

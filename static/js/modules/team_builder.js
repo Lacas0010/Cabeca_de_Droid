@@ -195,9 +195,6 @@ function updateTeamUI(gameId) {
     const currentCount = team.members.length;
 
     // Atualiza contadores
-    const badgeSubnav = document.getElementById(`team-badge-count-${gameId}`);
-    if (badgeSubnav) badgeSubnav.textContent = `${currentCount}/${maxSlots}`;
-
     const counterPanel = document.getElementById(`team-counter-${gameId}`);
     if (counterPanel) counterPanel.textContent = `${currentCount} / ${maxSlots}`;
 

@@ -3,57 +3,6 @@
 /* ==========================================================================
    SUB-NAVEGAÇÃO DE ABAS DE JOGO (GALERIA / ENDGAME / ESTATÍSTICAS)
    ========================================================================== */
-.game-subnav-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 20px;
-    background: var(--rpg-surface);
-    padding: 6px;
-    border-radius: 2px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-overflow-x: auto;
-}
-
-.game-subnav-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 18px;
-    border-radius: 6px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--text-secondary);
-    font-family: 'Outfit', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    white-space: nowrap;
-}
-
-.game-subnav-btn:hover {
-    color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.06);
-}
-
-.game-subnav-btn.active {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text-primary);
-    border-color: rgba(255, 255, 255, 0.16);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-
-.subnav-badge {
-    font-size: 11px;
-    padding: 2px 10px;
-    border-radius: 0;
-    clip-path: var(--chamfer-badge);
-    background: rgba(255, 255, 255, 0.08);
-    color: #F2F4F8;
-    font-weight: 700;
-    margin-left: 2px;
-}
 
 .game-subview {
     display: none !important;
@@ -1129,7 +1078,6 @@ overflow-x: auto;
     transform: translateY(-1px);
 }
 
-
 /* ==========================================
    SELETOR VISUAL DE PERSONAGENS ALVO DO FARM
    ========================================== */
@@ -1278,7 +1226,6 @@ overflow-x: auto;
     color: #ef4444;
 }
 
-
 /* ==========================================================================
    ENDGAME TEAM MATCHER (METAGAME X ROSTER REAL)
    ========================================================================== */
@@ -1297,7 +1244,6 @@ overflow-x: auto;
     flex-wrap: wrap;
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 3px solid var(--game-accent);
     border-radius: 0;
     padding: 10px 14px;
 }
@@ -2347,92 +2293,6 @@ overflow-x: auto;
    ENDGAME 2.0 — 4 SUB-ABAS, COST/RV INLINE, ANALYTICS SVG, PLANEJADOR & AV
    Superfícies grafite foscas (var(--rpg-bg)–var(--rpg-surface-3)), zero glassmorphism
    ========================================================================== */
-.eg-subtab-bar-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    background: var(--rpg-surface);
-    border: 1px solid var(--rpg-border);
-    border-top: 2px solid var(--game-accent, #F5B82E);
-    padding: 8px 12px;
-}
-
-.eg-subtab-bar {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    overflow-x: auto;
-    max-width: 100%;
-    scrollbar-width: none;
-}
-
-.eg-subtab-bar::-webkit-scrollbar {
-    display: none;
-}
-
-.eg-subtab-btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: 6px 13px;
-    background: var(--rpg-surface-2);
-    border: 1px solid var(--rpg-border);
-    clip-path: var(--chamfer-badge);
-    color: #9BA1AE;
-    font-family: var(--font-ui);
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: color 0.16s ease, background-color 0.16s ease;
-}
-
-.eg-subtab-btn:hover {
-    color: #F2F4F8;
-    background: var(--rpg-surface-3);
-}
-
-.eg-subtab-btn.active {
-    color: var(--game-accent-fg);
-    background: var(--game-accent);
-    border-color: var(--game-accent);
-    font-weight: 800;
-}
-
-.eg-subtab-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-}
-
-.eg-export-hd-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 14px;
-    background: var(--game-accent-soft, rgba(245, 184, 46, 0.14));
-    border: 1px solid var(--game-accent, #F5B82E);
-    color: #F2F4F8;
-    font-family: 'Outfit', sans-serif;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
-    white-space: nowrap;
-    transition: transform 0.15s ease, background-color 0.15s ease;
-}
-
-.eg-export-hd-btn:hover {
-    background: var(--game-accent, #F5B82E);
-    color: #0D0E11;
-}
 
 .eg-export-mini-btn {
     margin-left: auto;
@@ -3475,13 +3335,6 @@ overflow-x: auto;
 }
 
 @media (max-width: 768px) {
-    .eg-subtab-bar-wrap {
-        padding: 8px;
-    }
-    .eg-subtab-btn {
-        padding: 7px 10px;
-        font-size: 12px;
-    }
     .ega-kpi-grid {
         grid-template-columns: 1fr;
     }
@@ -3490,5 +3343,4 @@ overflow-x: auto;
         min-width: 0;
     }
 }
-
 

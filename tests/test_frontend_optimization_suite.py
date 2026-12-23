@@ -166,14 +166,14 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         modal_content_m = re.search(r"(?:^|\n)\.modal-card-content\s*\{([^}]*)\}", style_no_comments)
         self.assertIsNotNone(modal_content_m)
         self.assertIn("overflow-y: auto", modal_content_m.group(1))
-        self.assertIn("css/help_security.css?v=3.7", html)
-        self.assertIn("css/gacha.css?v=4.11", html)
-        self.assertIn("css/endgame_strategy.css?v=4.5", html)
-        self.assertIn("css/team_card.css?v=2.8", html)
-        self.assertIn("style.css?v=43.9", html)
-        self.assertIn("css/rpg_revamp.css?v=5.10", html)
-        self.assertIn("css/rpg_motion.css?v=2.8", html)
-        self.assertIn("js/app.js?v=71.11", html)
+        self.assertIn("css/help_security.css?v=3.8", html)
+        self.assertIn("css/gacha.css?v=4.12", html)
+        self.assertIn("css/endgame_strategy.css?v=4.6", html)
+        self.assertIn("css/team_card.css?v=2.9", html)
+        self.assertIn("style.css?v=44.0", html)
+        self.assertIn("css/rpg_revamp.css?v=6.0", html)
+        self.assertIn("css/rpg_motion.css?v=2.9", html)
+        self.assertIn("js/app.js?v=72.0", html)
 
         gacha_css = _read(CSS_DIR / "gacha.css")
         self.assertEqual(gacha_css.count("@keyframes wishCardPop"), 1)
@@ -188,23 +188,23 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
 
         app_js = _read(JS_DIR / "app.js")
         for mod_ver in [
-            "i18n.js?v=44.7",
-            "ui_motion.js?v=2.3",
+            "i18n.js?v=45.0",
+            "ui_motion.js?v=2.4",
             "api_client.js?v=32.3",
-            "navigation.js?v=30.6",
-            "config_manager.js?v=29.3",
-            "sync_manager.js?v=31.3",
-            "endgame.js?v=36.5",
+            "navigation.js?v=31.0",
+            "config_manager.js?v=29.4",
+            "sync_manager.js?v=31.4",
+            "endgame.js?v=37.0",
             "endgame_analytics.js?v=1.0",
             "endgame_tools.js?v=1.0",
             "endgame_card_exporter.js?v=1.3",
             "roster.js?v=39.5",
             "card_exporter.js?v=5.3",
             "build_comparator.js?v=40.8",
-            "team_builder.js?v=1.1",
-            "farming.js?v=34.6",
+            "team_builder.js?v=1.2",
+            "farming.js?v=34.7",
             "quick_search.js?v=3.1",
-            "gacha_sim.js?v=38.6",
+            "gacha_sim.js?v=39.0",
             "gacha_tracker.js?v=31.4",
         ]:
             self.assertIn(mod_ver, app_js)

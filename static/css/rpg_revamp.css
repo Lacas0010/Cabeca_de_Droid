@@ -32,6 +32,13 @@
     --chamfer-tab: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
     --chamfer-badge: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 
+    /* Escala tipográfica: 5 degraus. Cada bloco tem no máximo um hero; marca-d'água fica fora. */
+    --fs-label: 11px;
+    --fs-body: 13px;
+    --fs-title: 16px;
+    --fs-stage: 22px;
+    --fs-hero: 40px;
+
     /* Escala de camadas. Teto de 200000, sempre abaixo de canvas.sakuga-fx (2147483000) */
     --z-hud: 40;
     --z-drawer: 2100;
@@ -216,7 +223,7 @@ body {
 
 .hud-brand-title {
     font-family: 'Outfit', var(--font-ui);
-    font-size: 14px;
+    font-size: var(--fs-body);
     font-weight: 800;
     color: #F2F4F8;
     letter-spacing: -0.01em;
@@ -225,7 +232,7 @@ body {
 
 .hud-brand-sub {
     display: none;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 600;
     color: #9BA1AE;
     text-transform: uppercase;
@@ -257,7 +264,7 @@ sakuga-button.hud-game-btn::part(button) {
     min-height: 28px;
     font-family: var(--font-ui);
     font-style: normal;
-    font-size: 11.5px;
+    font-size: var(--fs-label);
     font-weight: 800;
     letter-spacing: 0.03em;
     border: 1px solid transparent;
@@ -275,10 +282,9 @@ sakuga-button.hud-game-btn:hover::part(button) {
 }
 
 sakuga-button.hud-game-btn.active::part(button) {
-    background: var(--game-accent);
-    color: var(--game-accent-fg);
-    border-color: var(--game-accent);
-    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+    background: var(--rpg-surface-2);
+    color: #F2F4F8;
+    box-shadow: inset 0 -2px 0 var(--game-accent);
 }
 
 .hud-skew-inner {
@@ -321,7 +327,7 @@ sakuga-button.hud-nav-btn::part(button) {
     min-height: 32px;
     font-family: var(--font-ui);
     font-style: normal;
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 700;
     border-radius: 0;
     background: var(--rpg-surface-2);
@@ -349,7 +355,7 @@ sakuga-button.hud-nav-btn.active::part(button) {
 
 .hud-nav-num {
     font-variant-numeric: tabular-nums;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 900;
     opacity: 0.78;
     letter-spacing: 0.04em;
@@ -378,7 +384,7 @@ sakuga-button.hud-nav-btn.active .hud-nav-num {
     border-radius: 0;
     clip-path: var(--chamfer-sm);
     font-style: normal;
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 600;
     color: #9BA1AE;
     gap: 7px;
@@ -406,7 +412,7 @@ sakuga-button.hud-sys-btn::part(button) {
     clip-path: var(--chamfer-sm);
     font-family: var(--font-ui);
     font-style: normal;
-    font-size: 11.5px;
+    font-size: var(--fs-label);
     font-weight: 700;
     color: #9BA1AE;
     box-shadow: none;
@@ -431,7 +437,7 @@ sakuga-button.hud-sys-btn.active::part(button) {
     min-width: 16px;
     height: 16px;
     padding: 0 4px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     background: #F59E0B;
@@ -445,17 +451,28 @@ sakuga-button.hud-sync-btn {
     border: none;
 }
 
-.hud-sync-btn::part(button) {
-    min-height: 32px !important;
-    padding: 4px 10px !important;
-    border-radius: 0 !important;
+sakuga-button.sync-all-btn.hud-sync-btn::part(button) {
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 0;
     clip-path: var(--chamfer-sm);
-    font-style: normal !important;
-    font-size: 11.5px !important;
-    font-weight: 800 !important;
-    background: var(--game-accent) !important;
-    border-color: var(--game-accent) !important;
-    color: var(--game-accent-fg) !important;
+    font-style: normal;
+    font-size: var(--fs-label);
+    font-weight: 700;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
+    color: #9BA1AE;
+}
+
+sakuga-button.sync-all-btn.hud-sync-btn:hover::part(button) {
+    background: var(--rpg-surface-3);
+    color: #F2F4F8;
+}
+
+/* Acende só enquanto roda ou quando os dados passam de 24h */
+sakuga-button.sync-all-btn.hud-sync-btn:is(.is-running, .is-stale)::part(button) {
+    border-color: var(--game-accent);
+    color: var(--game-accent);
 }
 
 .hud-conn-pill {
@@ -466,7 +483,7 @@ sakuga-button.hud-sync-btn {
     min-height: 32px;
     background: var(--rpg-bg);
     border: 1px solid var(--rpg-border);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 600;
     color: #9BA1AE;
     white-space: nowrap;
@@ -500,7 +517,7 @@ sakuga-button.hud-sync-btn {
 .hud-lang-pill sakuga-button.lang-btn::part(button) {
     min-height: 26px;
     padding: 2px 7px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     font-style: normal;
     border-radius: 0;
@@ -508,9 +525,9 @@ sakuga-button.hud-sync-btn {
 }
 
 .hud-lang-pill sakuga-button.lang-btn.active::part(button) {
-    background: var(--game-accent);
-    border-color: var(--game-accent);
-    color: var(--game-accent-fg);
+    background: var(--rpg-surface-3);
+    border-color: var(--rpg-border-strong);
+    color: #F2F4F8;
 }
 
 sakuga-button.hud-version-btn::part(button) {
@@ -521,7 +538,7 @@ sakuga-button.hud-version-btn::part(button) {
     border-radius: 0;
     clip-path: var(--chamfer-sm);
     font-style: normal;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     color: #9BA1AE;
 }
@@ -588,7 +605,7 @@ sakuga-button.hud-version-btn:hover::part(button) {
     justify-content: flex-start;
     padding: 9px 12px;
     font-style: normal;
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 700;
     background: var(--rpg-surface-2);
     border: 1px solid var(--rpg-border);
@@ -612,14 +629,151 @@ sakuga-button.hud-version-btn:hover::part(button) {
 }
 
 .hud-drawer-lang sakuga-button.lang-btn.active::part(button) {
-    background: var(--game-accent);
-    border-color: var(--game-accent);
-    color: var(--game-accent-fg);
+    background: var(--rpg-surface-3);
+    border-color: var(--rpg-border-strong);
+    color: #F2F4F8;
 }
 
 /* ==========================================================================
    MAIN CONTENT AREA & CONTEXTUAL SUB-BARS
    ========================================================================== */
+.stage-header {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    flex: 0 0 56px;
+    align-items: center;
+    gap: 14px;
+    height: 56px;
+    padding: 0 24px;
+    background: var(--rpg-surface);
+    border-bottom: 1px solid var(--rpg-border);
+}
+
+.stage-header [hidden] {
+    display: none;
+}
+
+/* Tarja e número atrás das ações. O recorte fica aqui: clip-path no cabeçalho cortaria o popover de Escopo */
+.stage-art {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.stage-art::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 108px;
+    bottom: 0;
+    width: 12px;
+    background: var(--game-stripe);
+    opacity: 0.45;
+    transform: skewX(-18deg);
+}
+
+.stage-art::after {
+    content: attr(data-stage-num);
+    position: absolute;
+    right: 18px;
+    bottom: -12px;
+    font-family: 'Outfit', var(--font-ui);
+    font-size: 72px;
+    font-weight: 900;
+    font-style: italic;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--game-accent);
+    opacity: 0.16;
+}
+
+.stage-num {
+    position: relative;
+    flex-shrink: 0;
+    font-size: var(--fs-stage);
+    font-weight: 900;
+    font-style: italic;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--game-accent);
+}
+
+.stage-tabs {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.stage-title {
+    font-size: var(--fs-title);
+    font-weight: 800;
+    color: #F2F4F8;
+}
+
+.stage-actions,
+.stage-actions-group {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+.stage-actions sakuga-button::part(button),
+.stage-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 5px 11px;
+    font-family: var(--font-ui);
+    font-size: var(--fs-label);
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    color: #C5CAD4;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
+    border-radius: 0;
+    clip-path: var(--chamfer-sm);
+    box-shadow: none;
+}
+
+.stage-actions sakuga-button:hover::part(button),
+.stage-link-btn:hover {
+    background: var(--rpg-surface-3);
+    color: #F2F4F8;
+}
+
+.stage-actions sakuga-button.active::part(button) {
+    border-color: var(--game-accent-border);
+    color: #F2F4F8;
+}
+
+/* Uma ação principal por tela */
+sakuga-button.is-primary::part(button),
+.stage-actions sakuga-button.is-primary::part(button),
+.stage-actions sakuga-button.is-primary:hover::part(button) {
+    font-weight: 800;
+    color: var(--game-accent-fg);
+    background: var(--game-accent);
+    border-color: var(--game-accent);
+}
+
+.stage-actions .tracker-select {
+    max-width: 160px;
+    min-height: 32px;
+}
+
+.codes-auto-note {
+    margin: 0 0 14px;
+}
+
 .main-content {
     flex: 1 1 auto;
     min-height: 0;
@@ -631,23 +785,6 @@ sakuga-button.hud-version-btn:hover::part(button) {
     position: relative;
     z-index: 1;
     background: transparent;
-}
-
-.hud-context-subbar {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    background: var(--rpg-surface);
-    border: 1px solid var(--rpg-border);
-    border-left: 3px solid var(--game-accent);
-    padding: 8px 12px;
-    margin-bottom: 16px;
-}
-
-.hud-context-subbar.active {
-    display: flex;
 }
 
 .hud-subbar-tabs {
@@ -662,15 +799,15 @@ sakuga-button.hud-subtab-btn::part(button) {
     align-items: center;
     gap: 6px;
     padding: 6px 13px;
-    min-height: 32px;
+    min-height: 36px;
     font-family: var(--font-ui);
     font-style: normal;
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 700;
+    white-space: nowrap;
+    border: 0;
     border-radius: 0;
-    clip-path: var(--chamfer-badge);
-    background: var(--rpg-surface-2);
-    border: 1px solid var(--rpg-border);
+    background: transparent;
     color: #9BA1AE;
     box-shadow: none;
 }
@@ -681,25 +818,20 @@ sakuga-button.hud-subtab-btn:hover::part(button) {
 }
 
 sakuga-button.hud-subtab-btn.active::part(button) {
-    background: var(--game-accent);
-    border-color: var(--game-accent);
-    color: var(--game-accent-fg);
+    background: var(--rpg-surface-3);
+    color: #F2F4F8;
     font-weight: 800;
 }
 
-.hud-subbar-game-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
+.hud-subtab-count {
+    min-width: 16px;
+    padding: 1px 4px;
+    font-size: var(--fs-label);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    text-align: center;
+    color: #9BA1AE;
     background: var(--rpg-bg);
-    border: 1px solid var(--game-accent-border);
-    color: var(--game-accent);
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    clip-path: var(--chamfer-badge);
 }
 
 .hud-synced-game-selector {
@@ -733,73 +865,6 @@ sakuga-button.hud-subtab-btn.active::part(button) {
 .endgame-active-mode-pane,
 .endgame-overview-mode-card {
     clip-path: var(--rpg-cut-md);
-}
-
-.game-banner {
-    position: relative;
-    overflow: hidden;
-    background: var(--rpg-surface) !important;
-    border: 1px solid var(--rpg-border) !important;
-    border-left: 4px solid var(--game-accent) !important;
-    border-radius: 0;
-    clip-path: var(--rpg-cut-lg);
-    padding: 16px 24px;
-    min-height: 0;
-    height: auto;
-    margin-bottom: 14px;
-    box-shadow: var(--rpg-shadow-hard);
-}
-
-.game-banner::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: 88px;
-    width: 14px;
-    background: var(--game-stripe);
-    opacity: 0.45;
-    transform: skewX(-18deg);
-    pointer-events: none;
-}
-
-.game-banner[data-stage-num]::after {
-    content: attr(data-stage-num);
-    position: absolute;
-    right: 18px;
-    bottom: -14px;
-    font-family: 'Outfit', 'Inter', sans-serif;
-    font-size: clamp(3.6rem, 6vw, 5.4rem);
-    font-weight: 900;
-    font-style: italic;
-    line-height: 0.85;
-    letter-spacing: -0.03em;
-    color: var(--game-accent);
-    opacity: 0.085;
-    pointer-events: none;
-    user-select: none;
-    font-variant-numeric: tabular-nums;
-}
-
-.game-banner .banner-overlay {
-    position: relative;
-    z-index: 2;
-    background: transparent;
-    padding: 0;
-}
-
-.game-banner h2 {
-    font-size: 20px;
-    font-weight: 900;
-    color: #F2F4F8;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-}
-
-.game-banner p {
-    font-size: 12.5px;
-    color: #9BA1AE;
-    margin-top: 3px;
 }
 
 .char-grade-badge,
@@ -885,7 +950,6 @@ sakuga-button.action-btn::part(button) {
     background: var(--rpg-surface-2) !important;
     border: 1px solid var(--rpg-border) !important;
     border-top: 1px solid var(--rpg-border) !important;
-    border-left: 4px solid var(--game-accent-border) !important;
     border-radius: 0;
     clip-path: var(--chamfer-sm);
     padding: 12px 14px;
@@ -958,7 +1022,7 @@ sakuga-button.action-btn::part(button) {
 .energy-strip-row .energy-value {
     position: static;
     transform: none !important;
-    font-size: 20px;
+    font-size: var(--fs-stage);
     font-weight: 900;
     color: #F2F4F8;
     line-height: 1;
@@ -966,7 +1030,7 @@ sakuga-button.action-btn::part(button) {
 }
 
 .energy-strip-row .energy-time {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: #9BA1AE;
     display: inline-flex !important;
     align-items: center;
@@ -1071,7 +1135,6 @@ sakuga-button.action-btn::part(button) {
 .control-panel {
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 3px solid var(--game-accent);
     padding: 10px 14px;
     margin-bottom: 12px;
     border-radius: 2px;
@@ -1134,10 +1197,8 @@ sakuga-button.action-btn::part(button) {
 /* ==========================================================================
    03 ENDGAME — CLEAN TOP MISSION BOARD (LEFT RAIL + VS MAIN STAGE)
    ========================================================================== */
-.tab-pane.mode-endgame > .game-banner,
 .tab-pane.mode-endgame > .control-panel,
-.tab-pane.mode-endgame > .sync-logger,
-.tab-pane.mode-endgame > .game-subnav-bar {
+.tab-pane.mode-endgame > .sync-logger {
     display: none !important;
 }
 
@@ -1298,7 +1359,7 @@ sakuga-button.action-btn::part(button) {
     align-items: center;
     justify-content: center;
     min-width: 38px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     padding: 3px 10px;
 }
 
@@ -1309,7 +1370,7 @@ sakuga-button.action-btn::part(button) {
     background: var(--rpg-surface-2);
     border: 1px solid var(--rpg-border-strong);
     color: var(--game-accent);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 900;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1404,7 +1465,7 @@ sakuga-button.inspector-back-btn::part(button) {
     color: #F2F4F8;
     font-family: var(--font-ui);
     font-style: normal;
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 800;
 }
 
@@ -1491,7 +1552,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 }
 
 .ins-strip-name {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 700;
     color: #F2F4F8;
     max-width: 90px;
@@ -1501,7 +1562,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 }
 
 .ins-roster-counter {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     color: #9BA1AE;
     padding: 0 6px;
@@ -1633,7 +1694,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
     margin-bottom: 10px;
     border-bottom: 1px solid var(--rpg-border);
     color: #F2F4F8;
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -1678,7 +1739,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 
 #build-inspector .rank-node-pos {
     color: var(--char-element-accent, var(--game-accent));
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1724,7 +1785,6 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 .team-matcher-card {
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border) !important;
-    border-left: 3px solid var(--game-accent) !important;
     clip-path: var(--rpg-cut-md);
 }
 
@@ -1742,7 +1802,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
     padding: 1px 7px;
     background: var(--game-accent);
     color: var(--game-accent-fg);
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 900;
     font-variant-numeric: tabular-nums;
     transform: skewX(-10deg);
@@ -1770,7 +1830,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 
 /* 04 GACHA TRACKER SOFT PITY GAUGE, SLANTED STAMP & TIER CHIPS */
 .tracker-status-stamp {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 900;
     padding: 3px 9px;
     transform: skewX(-10deg);
@@ -1889,12 +1949,12 @@ html[data-motion="reduced"] *::after {
 
     sakuga-button.hud-nav-btn::part(button) {
         padding: 5px 8px;
-        font-size: 11.5px;
+        font-size: var(--fs-label);
     }
 
     sakuga-button.hud-game-btn::part(button) {
         padding: 4px 7px;
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 
     .hud-main-nav {
@@ -1995,12 +2055,12 @@ html[data-motion="reduced"] *::after {
 
     sakuga-button.hud-game-btn::part(button) {
         padding: 4px 8px;
-        font-size: 11px;
+        font-size: var(--fs-label);
     }
 
     sakuga-button.hud-nav-btn::part(button) {
         padding: 5px 10px;
-        font-size: 11.5px;
+        font-size: var(--fs-label);
     }
 
     .inspector-topbar {
@@ -2047,7 +2107,6 @@ html[data-motion="reduced"] *::after {
     margin-bottom: 14px;
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 4px solid var(--game-accent);
     clip-path: var(--rpg-cut-lg);
     box-shadow: var(--rpg-shadow-hard);
 }
@@ -2106,7 +2165,7 @@ html[data-motion="reduced"] *::after {
 
 .rpg-stage-hero-sub {
     margin: 4px 0 0 0;
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: #9BA1AE;
     line-height: 1.4;
 }
@@ -2144,7 +2203,7 @@ html[data-motion="reduced"] *::after {
 .rpg-hero-kpi-val.is-cyan { color: #38BDF8; }
 
 .rpg-hero-kpi-lbl {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -2178,7 +2237,7 @@ html[data-motion="reduced"] *::after {
 .rpg-telemetry-cell.is-cyan { border-top-color: #38BDF8; }
 
 .rpg-telemetry-lbl {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.07em;
@@ -2190,7 +2249,7 @@ html[data-motion="reduced"] *::after {
 
 .rpg-telemetry-val {
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 16px;
+    font-size: var(--fs-title);
     font-weight: 900;
     color: #F2F4F8;
     line-height: 1.15;
@@ -2198,7 +2257,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .rpg-telemetry-sub {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: #9BA1AE;
     font-variant-numeric: tabular-nums;
 }
@@ -2210,7 +2269,7 @@ html[data-motion="reduced"] *::after {
     justify-content: center;
     padding: 3px 10px;
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 900;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -2296,7 +2355,6 @@ html[data-motion="reduced"] *::after {
     overflow: visible;
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-top: 2px solid var(--game-accent);
     box-shadow: var(--rpg-shadow-hard);
 }
 
@@ -2320,7 +2378,7 @@ html[data-motion="reduced"] *::after {
     align-items: center;
     gap: 8px;
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 900;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -2376,7 +2434,7 @@ html[data-motion="reduced"] *::after {
     width: 30px;
     height: 30px;
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 900;
     font-style: italic;
     color: var(--game-accent-fg, #0D0E11);
@@ -2469,7 +2527,6 @@ html[data-motion="reduced"] *::after {
     padding: 12px 14px;
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 4px solid var(--game-accent);
     transition: border-color 0.16s ease, background-color 0.16s ease;
     min-width: 0;
 }
@@ -2507,7 +2564,7 @@ html[data-motion="reduced"] *::after {
     background: var(--rpg-surface-2);
     border-bottom: 1px solid transparent;
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -2580,7 +2637,6 @@ html[data-motion="reduced"] *::after {
 .farm-calendar-deck {
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 4px solid var(--game-accent);
     margin-bottom: 14px;
     padding: 12px 14px;
     display: flex;
@@ -2603,7 +2659,7 @@ html[data-motion="reduced"] *::after {
     border: 1px solid var(--rpg-border);
     color: #9BA1AE;
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 900;
     letter-spacing: 0.08em;
     transform: skewX(-10deg);
@@ -2633,7 +2689,7 @@ html[data-motion="reduced"] *::after {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 16px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: #cbd5e1;
 }
 
@@ -2680,7 +2736,7 @@ html[data-motion="reduced"] *::after {
     background: rgba(239, 68, 68, 0.08);
     border: 1px dashed rgba(239, 68, 68, 0.45);
     color: #FCA5A5;
-    font-size: 12px;
+    font-size: var(--fs-body);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2715,7 +2771,7 @@ html[data-motion="reduced"] *::after {
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     color: #F5B82E;
     background: var(--rpg-bg);
@@ -2752,7 +2808,7 @@ html[data-motion="reduced"] *::after {
 
 .farm-op-title-group strong {
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 16px;
+    font-size: var(--fs-title);
     color: #F2F4F8;
 }
 
@@ -2760,7 +2816,7 @@ html[data-motion="reduced"] *::after {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: #9BA1AE;
     font-variant-numeric: tabular-nums;
 }
@@ -2783,7 +2839,7 @@ html[data-motion="reduced"] *::after {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--fs-body);
 }
 
 /* Trash Finder / Craft Advisor aligned with #build-inspector .relic-piece-row */
@@ -2812,11 +2868,11 @@ html[data-motion="reduced"] *::after {
 
 .op-relic-title strong {
     color: #F2F4F8;
-    font-size: 13.5px;
+    font-size: var(--fs-body);
 }
 
 .op-relic-slot {
-    font-size: 11.5px;
+    font-size: var(--fs-label);
     color: #9BA1AE;
 }
 
@@ -2829,7 +2885,7 @@ html[data-motion="reduced"] *::after {
 
 .op-main-stat-pill {
     padding: 2px 8px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 800;
     background: var(--rpg-bg);
     border: 1px solid #3C4352;
@@ -2851,7 +2907,7 @@ html[data-motion="reduced"] *::after {
     padding: 4px 7px;
     background: var(--rpg-bg);
     border: 1px solid var(--rpg-border);
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: #cbd5e1;
     white-space: nowrap;
     overflow: hidden;
@@ -2866,7 +2922,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .op-verdict-line {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: #9BA1AE;
     display: flex;
     align-items: center;
@@ -2914,7 +2970,7 @@ html[data-motion="reduced"] *::after {
 
 @media (max-width: 480px) {
     .farm-week-tab {
-        font-size: 11px;
+        font-size: var(--fs-label);
         padding: 5px 2px;
     }
 }
@@ -2949,7 +3005,7 @@ html[data-motion="reduced"] *::after {
     margin: 0;
     color: var(--game-accent, #38D6FF);
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 14px;
+    font-size: var(--fs-body);
     font-weight: 900;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -2994,7 +3050,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .audit-tier-count {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 900;
     margin-top: 3px;
     opacity: 0.8;
@@ -3011,7 +3067,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .audit-tier-empty {
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: #9BA1AE;
     font-style: italic;
 }
@@ -3071,7 +3127,7 @@ html[data-motion="reduced"] *::after {
 
 .audit-char-info strong {
     color: #F2F4F8;
-    font-size: 12.5px;
+    font-size: var(--fs-body);
     font-weight: 800;
     line-height: 1.2;
     white-space: nowrap;
@@ -3086,12 +3142,12 @@ html[data-motion="reduced"] *::after {
 }
 
 .audit-char-rv {
-    font-size: 12px;
+    font-size: var(--fs-body);
     font-weight: 800;
 }
 
 .audit-char-grade {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: #F2F4F8;
     font-weight: 900;
     background: var(--rpg-bg);
@@ -3100,7 +3156,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .is-unequipped {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: #9BA1AE;
 }
 
@@ -3144,7 +3200,7 @@ html[data-motion="reduced"] *::after {
 
 .luck-poster-piece-info > strong {
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 18px;
+    font-size: var(--fs-title);
     font-weight: 900;
     color: #F2F4F8;
     line-height: 1.05;
@@ -3155,7 +3211,7 @@ html[data-motion="reduced"] *::after {
     align-items: center;
     flex-wrap: wrap;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: #cbd5e1;
 }
 
@@ -3171,7 +3227,7 @@ html[data-motion="reduced"] *::after {
 .luck-poster-relic-img.is-red { border-color: rgba(239, 68, 68, 0.45); }
 
 .luck-poster-mainstat {
-    font-size: 11.5px;
+    font-size: var(--fs-label);
     color: #9BA1AE;
 }
 
@@ -3185,7 +3241,7 @@ html[data-motion="reduced"] *::after {
 
 .luck-poster-score {
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 30px;
+    font-size: var(--fs-hero);
     font-weight: 900;
     font-style: italic;
     line-height: 1;
@@ -3211,7 +3267,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .luck-telemetry-strip .luck-gauge-value {
-    font-size: 28px;
+    font-size: var(--fs-stage);
     line-height: 1;
     margin: 0;
 }
@@ -3234,7 +3290,7 @@ html[data-motion="reduced"] *::after {
     justify-content: center;
     width: 34px;
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 16px;
+    font-size: var(--fs-title);
     font-weight: 900;
     font-style: italic;
     color: #9BA1AE;
@@ -3254,7 +3310,7 @@ html[data-motion="reduced"] *::after {
 .gaps-section-title {
     margin: 0 0 10px 0;
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 13.5px;
+    font-size: var(--fs-body);
     font-weight: 900;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -3304,20 +3360,20 @@ html[data-motion="reduced"] *::after {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: #F2F4F8;
 }
 
 .gaps-elem-count {
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 24px;
+    font-size: var(--fs-stage);
     font-weight: 900;
     color: #F2F4F8;
     line-height: 1;
 }
 
 .gaps-elem-count > span {
-    font-size: 13px;
+    font-size: var(--fs-body);
     color: #9BA1AE;
     font-weight: 700;
 }
@@ -3330,7 +3386,7 @@ html[data-motion="reduced"] *::after {
 
 .gaps-row-desc {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: #cbd5e1;
     line-height: 1.4;
 }
@@ -3341,7 +3397,7 @@ html[data-motion="reduced"] *::after {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
-    font-size: 11px;
+    font-size: var(--fs-label);
     padding: 6px 8px;
     background: var(--rpg-bg);
     border: 1px solid var(--rpg-border);
@@ -3385,7 +3441,7 @@ html[data-motion="reduced"] *::after {
 .rpg-empty-state > i,
 .endgame-empty-state > i {
     margin-bottom: 2px;
-    font-size: 26px;
+    font-size: var(--fs-stage);
     color: var(--game-accent);
 }
 
@@ -3393,7 +3449,7 @@ html[data-motion="reduced"] *::after {
 .rpg-empty-state h4,
 .endgame-empty-state p {
     margin: 0;
-    font-size: 15px;
+    font-size: var(--fs-title);
     font-weight: 700;
     color: #F2F4F8;
 }
@@ -3402,7 +3458,7 @@ html[data-motion="reduced"] *::after {
 .endgame-empty-state span {
     max-width: 480px;
     margin: 0;
-    font-size: 12.5px;
+    font-size: var(--fs-body);
     line-height: 1.5;
     color: #9BA1AE;
 }
@@ -3412,33 +3468,6 @@ html[data-motion="reduced"] *::after {
 }
 
 /* Banner com ação ou selo à direita (Linha do Tempo, Códigos, Configurações) */
-.game-banner .banner-overlay--split {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding-right: 116px !important;
-    text-align: left;
-}
-
-.game-banner .banner-overlay--split > div:first-child {
-    flex: 1 1 320px;
-    min-width: 0;
-}
-
-@media (max-width: 768px) {
-    .game-banner .banner-overlay--split {
-        padding-right: 0 !important;
-    }
-
-    .game-banner .banner-overlay--split .rpg-stamp {
-        flex-shrink: 1;
-        max-width: calc(100% - 8px);
-        white-space: normal;
-    }
-}
 
 /* Configurações: contas vinculadas e log de check-in */
 .config-section h3 > i {
@@ -3492,14 +3521,14 @@ html[data-motion="reduced"] *::after {
 }
 
 .cfg-account-head strong {
-    font-size: 15px;
+    font-size: var(--fs-title);
     color: #F2F4F8;
 }
 
 .cfg-account-meta {
     gap: 4px 14px;
     margin-top: 5px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: #9BA1AE;
     font-variant-numeric: tabular-nums;
 }
@@ -3510,7 +3539,7 @@ html[data-motion="reduced"] *::after {
 
 .cfg-checkin-log > ul {
     padding: 10px 14px 12px 30px;
-    font-size: 12px;
+    font-size: var(--fs-body);
     line-height: 1.6;
     color: #9BA1AE;
     list-style: disc;
@@ -3530,7 +3559,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .farm-order-step-item .farm-op-title-group strong {
-    font-size: 13.5px;
+    font-size: var(--fs-body);
 }
 
 .farm-order-step-item .farm-op-details {
@@ -3541,7 +3570,7 @@ html[data-motion="reduced"] *::after {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: var(--fs-title);
     color: var(--game-accent);
 }
 
@@ -3559,7 +3588,7 @@ html[data-motion="reduced"] *::after {
     align-items: center;
     gap: 8px;
     margin: 0 0 12px;
-    font-size: 14px;
+    font-size: var(--fs-body);
     color: var(--game-accent);
 }
 
@@ -3575,7 +3604,7 @@ html[data-motion="reduced"] *::after {
     flex-direction: column;
     gap: 6px;
     min-width: 0;
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: #9BA1AE;
 }
 
@@ -3587,7 +3616,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .promo-code-head code {
-    font-size: 16px;
+    font-size: var(--fs-title);
     font-weight: 800;
     letter-spacing: 0.04em;
     color: #F2F4F8;
@@ -3615,6 +3644,33 @@ html[data-motion="reduced"] *::after {
    MOBILE: SUB-ABAS EM UMA LINHA E ÁREA DE TOQUE DE 40px
    ========================================================================== */
 @media (max-width: 768px) {
+    .stage-header {
+        gap: 8px;
+        padding: 0 10px;
+    }
+
+    .stage-art::before {
+        right: 72px;
+    }
+
+    .stage-art::after {
+        right: 6px;
+    }
+
+    .stage-actions sakuga-button::part(button),
+    .stage-link-btn {
+        min-width: 40px;
+        min-height: 40px;
+        justify-content: center;
+    }
+
+    /* Ações viram ícone para as sub-abas manterem espaço */
+    .stage-actions sakuga-button:has(> i) > span,
+    .stage-link-btn > span,
+    .stage-actions .security-vault-badge > span {
+        display: none;
+    }
+
     .hud-subbar-tabs {
         flex-wrap: nowrap;
         max-width: 100%;
@@ -3624,11 +3680,6 @@ html[data-motion="reduced"] *::after {
 
     .hud-subbar-tabs > sakuga-button {
         flex-shrink: 0;
-    }
-
-    .game-subnav-bar > sakuga-tabs {
-        flex: 1 1 100%;
-        min-width: 0;
     }
 
     .top-hud sakuga-button::part(button),
@@ -3643,11 +3694,10 @@ html[data-motion="reduced"] *::after {
         min-height: 40px;
     }
 
-    .eg-subtab-btn,
     .endgame-mode-tab-btn,
-    .tracker-select,
-    .tracker-history-pagination button,
-    .control-panel select {
+.tracker-select,
+.tracker-history-pagination button,
+.control-panel select {
         min-height: 40px;
     }
 
@@ -3675,13 +3725,12 @@ html[data-motion="reduced"] *::after {
     padding: 8px 14px;
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
-    border-left: 4px solid var(--game-accent);
 }
 
 .home-now-title {
     flex-shrink: 0;
     margin: 0;
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -3705,7 +3754,7 @@ html[data-motion="reduced"] *::after {
 
 .home-now-item {
     flex-shrink: 0;
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: var(--text-primary);
 }
 
@@ -3724,7 +3773,7 @@ span.home-now-item {
 .home-now-item.is-green > i { color: #34D399; }
 
 .home-now-empty {
-    font-size: 12px;
+    font-size: var(--fs-body);
     color: var(--text-secondary);
 }
 
@@ -3754,7 +3803,7 @@ span.home-now-item {
 }
 
 #tab-home .game-card .overview-header h3 {
-    font-size: 14px;
+    font-size: var(--fs-body);
 }
 
 #tab-home .game-card .overview-stats {
@@ -3773,7 +3822,7 @@ span.home-now-item {
 }
 
 #tab-home .overview-card.game-card .stat-number {
-    font-size: 15px;
+    font-size: var(--fs-title);
 }
 
 #tab-home .game-card .card-action-btn {
@@ -3870,7 +3919,7 @@ span.home-now-item {
 
 .farm-domain-head {
     margin: 16px 0 8px;
-    font-size: 13px;
+    font-size: var(--fs-body);
     font-weight: 800;
     color: var(--game-accent);
 }

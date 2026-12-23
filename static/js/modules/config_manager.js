@@ -397,6 +397,7 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
         
         const accounts = Array.isArray(data) ? data : (data.accounts || []);
         const activeAccounts = data.active_accounts || {};
+        window.updateSyncStaleness?.(accounts);
 
         // 1. Atualiza a Barra Rápida de Seleção de Perfis (Home)
         const quickSelect = document.getElementById("quick-profile-select");

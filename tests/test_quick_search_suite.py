@@ -12,8 +12,7 @@ class TestQuickSearchAndEtapa6AuditSuite(unittest.TestCase):
     def test_etapa6_gacha_prefill_uses_real_dom_selectors(self):
         gacha_js = (STATIC_DIR / "js" / "modules" / "gacha_sim.js").read_text(encoding="utf-8")
         self.assertIn("window.prefillGachaBannerTarget", gacha_js)
-        self.assertIn('document.getElementById("gacha-subnav-tabs")', gacha_js)
-        self.assertIn('document.getElementById("gacha-view-sim")', gacha_js)
+        self.assertIn('window.switchGachaTab("sim")', gacha_js)
         self.assertIn("#gacha-game-pills .gacha-game-pill", gacha_js)
         self.assertIn("#gacha-sim-type-pills .sim-type-btn", gacha_js)
         self.assertNotIn("#gacha-view-simulator", gacha_js)

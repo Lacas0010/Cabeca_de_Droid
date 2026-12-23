@@ -16,7 +16,6 @@
 .team-builder-header {
     background: var(--rpg-surface, var(--rpg-surface));
     border: 1px solid var(--rpg-border, var(--rpg-border));
-    border-top: 2px solid var(--game-accent, #38D6FF);
     border-radius: 0;
     clip-path: var(--rpg-cut-md, polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)));
     padding: 16px 20px;
@@ -119,7 +118,6 @@
     gap: 8px;
     background: var(--rpg-surface-2, var(--rpg-surface-2));
     border: 1px solid var(--rpg-border, var(--rpg-border));
-    border-left: 3px solid var(--game-accent, #38D6FF);
     padding: 5px 12px;
     border-radius: 0;
     clip-path: var(--chamfer-sm, polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)));
@@ -142,7 +140,6 @@
 .team-roster-selector-card {
     background: var(--rpg-surface, var(--rpg-surface));
     border: 1px solid var(--rpg-border, var(--rpg-border));
-    border-left: 3px solid var(--game-accent, #38D6FF);
     border-radius: 0;
     clip-path: var(--rpg-cut-md, polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)));
     box-shadow: var(--inset-top-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.06));
