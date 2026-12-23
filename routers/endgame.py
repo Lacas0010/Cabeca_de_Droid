@@ -1,6 +1,7 @@
 import asyncio
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Query
+import database
 from calculators.action_value import simulate_hsr_action_value
 from schemas.endgame_analytics import (
     ActionValueSimRequest,
@@ -8,6 +9,7 @@ from schemas.endgame_analytics import (
     EndgameAnalyticsResponse,
 )
 from services.endgame_service import get_endgame, get_endgame_analytics, get_unified_reset_radar
+from services.roster_service import get_roster
 from services.team_matcher_service import match_endgame_teams
 from schemas.team_matcher import EndgameResetRadarResponse, EndgameResponse, EndgameTeamMatchResponse
 
@@ -87,8 +89,11 @@ async def get_endgame_team_match_endpoint(
     Calcula percentual de compatibilidade e recomenda substitutos funcionais disponíveis no próprio roster.
     """
     try:
+        # A nota das peças só existe no roster enriquecido, que é o da conta ativa
+        active = game_id in ("hsr", "genshin", "zzz") and (not uid or uid == database.get_active_uid(game_id))
         return await asyncio.to_thread(
             match_endgame_teams,
+            roster=await get_roster(game_id) if active else None,
             game_id=game_id,
             uid=uid,
             mode=mode,

@@ -1916,43 +1916,6 @@ def score_relic(game_id: str, char_id: str, slot: str, main_stat: str, substats_
     return score_to_grade(rating_pct), rating_pct
 
 
-def estimate_relic_procs(game_id: str, substats_str: str) -> Dict[str, Dict[str, float]]:
-    """
-    Dada uma string de substatus (ex: "Taxa Crítica: 9.3%, Dano Crítico: 14.0%"),
-    calcula os procs estimados (rolls), valor numérico real, RV e roll médio de cada substatus.
-    """
-    game_id = game_id.lower().strip()
-    if game_id not in GAME_ROLL_SPECS:
-        return {}
-
-    specs = GAME_ROLL_SPECS[game_id]["stats"]
-    result = {}
-
-    parts = substats_str.split(",")
-    for p in parts:
-        if ":" in p:
-            name, val_str = p.split(":", 1)
-            val, has_p = clean_value(val_str)
-            sub_name_norm = normalize_stat_name(name, has_percent=has_p)
-
-            spec = specs.get(sub_name_norm)
-            if spec and spec["max"] > 0:
-                avg_roll = spec["avg"]
-                max_roll = spec["max"]
-                est_procs = round(val / avg_roll) if avg_roll > 0 else 0
-                rv = round(val / max_roll, 2)
-                result[sub_name_norm] = {
-                    "stat_name": sub_name_norm,
-                    "value": val,
-                    "estimated_procs": est_procs,
-                    "roll_value": rv,
-                    "min_roll": spec["min"],
-                    "avg_roll": spec["avg"],
-                    "max_roll": spec["max"],
-                }
-    return result
-
-
 def _parse_substat_text_part(part: str) -> Optional[Tuple[str, str, float, bool, str]]:
     """Extrai (nome, valor_str, valor_float, has_pct, stat_key) de um token de substatus."""
     p = str(part or "").strip()
@@ -2179,121 +2142,94 @@ def compute_relic_substat_procs(
 # MOTOR DE ÍNDICE DE SORTE E EFICIÊNCIA DE ROLAGENS (LUCK SCORE)
 # ==========================================
 def calculate_relic_luck_index(
-    game_id: str, char_id: str, slot: str, main_stat: str, substats_str: str
-) -> Dict[str, Any]:
+    game_id: str,
+    char_id: str,
+    slot: str,
+    main_stat: str,
+    substats_str: str,
+    rarity: int = 5,
+    exact_procs: Optional[List[int]] = None,
+) -> Optional[Dict[str, Any]]:
     """
-    Calcula a Eficiência de Rolagens e o Índice de Sorte (Luck Score) de uma relíquia individual.
-    Retorna métricas detalhadas com análise visual de cada substatus (bom vs ruim).
+    Sorte de uma peça 5★ totalmente aprimorada: percentual das peças possíveis, com o mesmo main
+    e o mesmo número de rolls, que ela supera para este personagem.
+    Devolve `None` para peça 4★ ou ainda sem todos os aprimoramentos: não há o que comparar.
     """
+    from calculators.luck import is_fully_upgraded, piece_luck
+
     game_id = game_id.lower().strip()
-    if not substats_str or substats_str.strip() in ["Sem substatus", "Status não disponíveis", ""]:
-        return {
-            "luck_score": 0.0,
-            "rv_pct": 0.0,
-            "total_rv": 0.0,
-            "luck_grade": "D",
-            "luck_badge": "Amaldiçoado",
-            "luck_title": "Amaldiçoado pelo RNG",
-            "procs": {},
-            "substats_analyzed": [],
-            "useful_procs": 0,
-            "wasted_procs": 0,
-        }
+    if game_id not in GAME_ROLL_SPECS:
+        return None
+    subs = compute_relic_substat_procs(game_id, substats_str, rarity, exact_procs)
+    if not is_fully_upgraded(rarity, subs):
+        return None
 
-    procs = estimate_relic_procs(game_id, substats_str)
+    specs = GAME_ROLL_SPECS[game_id]["stats"]
     weights = extract_weights_from_guide(game_id, str(char_id))
-
-    total_rv = sum(p["roll_value"] for p in procs.values())
+    for sub in subs:
+        spec = specs.get(sub["stat_key"])
+        sub["roll_value"] = round(clean_value(sub["value"])[0] / spec["max"], 2) if spec else 0.0
+    luck = piece_luck(game_id, parse_main_stat(main_stat), weights, subs)
+    if not luck:
+        return None
 
     useful_procs = 0
     wasted_procs = 0
-    useful_weight_sum = 0.0
     substats_analyzed = []
-
-    parts = [s.strip() for s in substats_str.split(",") if s.strip()]
-    for p in parts:
-        if ":" in p:
-            name, val_str = p.split(":", 1)
-            val, has_p = clean_value(val_str)
-            sub_name_norm = normalize_stat_name(name, has_percent=has_p)
-
-            pdata = procs.get(sub_name_norm, {})
-            est_p = pdata.get("estimated_procs", 1)
-            rv_val = pdata.get("roll_value", 0.0)
-            w = weights.get(sub_name_norm, 0.0)
-
-            if w >= 0.70:
-                if est_p >= 3:
-                    status = "god"
-                    badge = f"Perfeito (+{est_p})"
-                    color = "#34d399"
-                else:
-                    status = "good"
-                    badge = f"Ótimo (+{est_p})"
-                    color = "#10b981"
-                useful_procs += est_p
-                useful_weight_sum += rv_val * w
-            elif w >= 0.40:
-                status = "useful"
-                badge = f"Útil (+{est_p})"
-                color = "#fbbf24"
-                useful_procs += est_p
-                useful_weight_sum += rv_val * w
-            else:
-                status = "bad"
-                badge = "Desperdício" if est_p <= 1 else f"Lixo (+{est_p})"
-                color = "#f87171"
-                wasted_procs += est_p
-
-            substats_analyzed.append(
-                {
-                    "raw_text": p,
-                    "stat_name": sub_name_norm,
-                    "display_name": name.strip(),
-                    "value_str": val_str.strip(),
-                    "procs": est_p,
-                    "roll_value": rv_val,
-                    "weight": round(w, 2),
-                    "status": status,
-                    "status_badge": badge,
-                    "status_color": color,
-                }
+    for sub in subs:
+        rolls = sub["procs"] + 1
+        weight = weights.get(sub["stat_key"], 0.0)
+        if weight >= 0.70:
+            status, badge, color = (
+                ("god", f"Perfeito (+{rolls})", "#34d399") if rolls >= 3 else ("good", f"Ótimo (+{rolls})", "#10b981")
             )
+        elif weight >= 0.40:
+            status, badge, color = "useful", f"Útil (+{rolls})", "#fbbf24"
+        else:
+            status, badge, color = "bad", "Desperdício" if rolls <= 1 else f"Lixo (+{rolls})", "#f87171"
+        if status == "bad":
+            wasted_procs += rolls
+        else:
+            useful_procs += rolls
+        substats_analyzed.append(
+            {
+                "raw_text": f"{sub['name']}: {sub['value']}",
+                "stat_name": sub["stat_key"],
+                "display_name": sub["name"],
+                "value_str": sub["value"],
+                "procs": rolls,
+                "roll_value": sub["roll_value"],
+                "weight": round(weight, 2),
+                "status": status,
+                "status_badge": badge,
+                "status_color": color,
+            }
+        )
 
-    # Max RV teórico para 5-6 rolagens de 5★ é cerca de 5.0 a 6.0 RV
-    rv_pct = round(min(100.0, (total_rv / 5.0) * 100.0), 1) if total_rv > 0 else 0.0
-
-    # Synergistic Roll Ratio: % do valor que caiu em status úteis
-    useful_ratio = (useful_weight_sum / total_rv) if total_rv > 0 else 0.0
-    useful_ratio = min(1.0, useful_ratio)
-
-    # Pontuação de Sorte (0.0 a 100.0)
-    luck_score = round((useful_ratio * 65.0) + (rv_pct * 0.35), 1)
-    luck_score = min(100.0, max(0.0, luck_score))
-
-    if luck_score >= 93.0:
-        grade, badge, title = "SSS+", "Deus do RNG", "Top 0.1% God-tier"
-    elif luck_score >= 85.0:
-        grade, badge, title = "SS", "Abençoado", "Top 1%"
-    elif luck_score >= 74.0:
-        grade, badge, title = "S", "Sortudo", "Top 5%"
-    elif luck_score >= 60.0:
-        grade, badge, title = "A", "Boa Peça", "Acima da Média"
-    elif luck_score >= 45.0:
-        grade, badge, title = "B", "Mediana", "Na Média"
-    elif luck_score >= 30.0:
-        grade, badge, title = "C", "Azarado", "Rolls Fracos"
-    else:
-        grade, badge, title = "D", "Amaldiçoado", "RNG Ruim"
-
+    luck_score = luck["percentile"]
+    grade, badge, title = next(
+        row
+        for floor, *row in (
+            (99.9, "SSS+", "Deus do RNG", "Top 0,1%"),
+            (99.0, "SS", "Abençoado", "Top 1%"),
+            (95.0, "S", "Sortudo", "Top 5%"),
+            (70.0, "A", "Boa Peça", "Acima da Média"),
+            (40.0, "B", "Mediana", "Na Média"),
+            (15.0, "C", "Azarado", "Abaixo da Média"),
+            (0.0, "D", "Amaldiçoado", "RNG Ruim"),
+        )
+        if luck_score >= floor
+    )
+    total_rv = sum(sub["roll_value"] for sub in subs)
     return {
         "luck_score": luck_score,
-        "rv_pct": rv_pct,
+        "rv_pct": round(total_rv / (useful_procs + wasted_procs) * 100.0, 1),
         "total_rv": round(total_rv, 2),
+        "useful_rolls": luck["useful_rolls"],
+        "expected_rolls": luck["expected_rolls"],
         "luck_grade": grade,
         "luck_badge": badge,
         "luck_title": title,
-        "procs": procs,
         "substats_analyzed": substats_analyzed,
         "useful_procs": useful_procs,
         "wasted_procs": wasted_procs,
@@ -2340,11 +2276,14 @@ def format_slot_display_name(slot_str: str, game_id: str = "") -> str:
 
 def analyze_account_luck(game_id: str, roster_data: List[Dict[str, Any]]) -> Dict[str, Any]:
     """
-    Analisa todas as relíquias equipadas no Roster do usuário e calcula o Índice de Sorte Global da Conta.
+    Índice de Sorte da conta sobre as peças 5★ totalmente aprimoradas.
     Identifica: Peça God Roll, Peça Cursed Roll, Personagem mais sortudo e menos sortudo.
+    Personagem com menos de 3 dessas peças fica fora do ranking.
     """
+    from calculators.luck import MIN_PIECES_FOR_RANKING
+
     game_id = game_id.lower().strip()
-    total_relics = 0
+    pieces_left_out = 0
     all_relic_entries = []
     char_luck_map = {}
 
@@ -2361,9 +2300,16 @@ def analyze_account_luck(game_id: str, roster_data: List[Dict[str, Any]]) -> Dic
             if not substats_str:
                 continue
 
-            luck_data = calculate_relic_luck_index(game_id, char_id, slot, main_stat, substats_str)
-            if luck_data["luck_score"] > 0 or luck_data["total_rv"] > 0:
-                total_relics += 1
+            luck_data = calculate_relic_luck_index(
+                game_id,
+                char_id,
+                slot,
+                main_stat,
+                substats_str,
+                rarity=relic.get("rarity") or 5,
+                exact_procs=relic.get("sub_procs"),
+            )
+            if luck_data:
                 slot_disp = format_slot_display_name(slot, game_id)
                 entry = {
                     "character_name": char_name,
@@ -2378,6 +2324,8 @@ def analyze_account_luck(game_id: str, roster_data: List[Dict[str, Any]]) -> Dic
                     "luck_score": luck_data["luck_score"],
                     "rv_pct": luck_data["rv_pct"],
                     "total_rv": luck_data["total_rv"],
+                    "useful_rolls": luck_data["useful_rolls"],
+                    "expected_rolls": luck_data["expected_rolls"],
                     "luck_grade": luck_data["luck_grade"],
                     "luck_badge": luck_data["luck_badge"],
                     "luck_title": luck_data["luck_title"],
@@ -2386,8 +2334,10 @@ def analyze_account_luck(game_id: str, roster_data: List[Dict[str, Any]]) -> Dic
                 }
                 all_relic_entries.append(entry)
                 char_scores.append(luck_data["luck_score"])
+            else:
+                pieces_left_out += 1
 
-        if char_scores:
+        if len(char_scores) >= MIN_PIECES_FOR_RANKING:
             avg_char_luck = round(sum(char_scores) / len(char_scores), 1)
             char_luck_map[char_name] = {
                 "character_name": char_name,
@@ -2405,6 +2355,7 @@ def analyze_account_luck(game_id: str, roster_data: List[Dict[str, Any]]) -> Dic
             "luck_title": "Sem Relíquias Equipadas",
             "luck_badge": "❓ Indefinido",
             "total_relics_analyzed": 0,
+            "pieces_left_out": pieces_left_out,
             "god_roll": None,
             "cursed_roll": None,
             "luckiest_character": None,
@@ -2421,7 +2372,7 @@ def analyze_account_luck(game_id: str, roster_data: List[Dict[str, Any]]) -> Dic
     account_title, account_badge, luck_key = next(
         (title, badge, key)
         for floor, title, badge, key in (
-            (85.0, "👑 Rei da Sorte do Servidor (Top 1%)", "Conta SSS", "sss"),
+            (85.0, "👑 Rei da Sorte", "Conta SSS", "sss"),
             (75.0, "⚡ Abençoado pelo RNG", "Conta SS", "ss"),
             (65.0, "✨ Conta Sortuda", "Conta S", "s"),
             (50.0, "⚖️ Equilibrado (Sorte Média)", "Conta A", "a"),
@@ -2445,6 +2396,7 @@ def analyze_account_luck(game_id: str, roster_data: List[Dict[str, Any]]) -> Dic
         "luck_badge": account_badge,
         "luck_badge_msg": msg(f"luck_account_badge_{luck_key}"),
         "total_relics_analyzed": len(all_relic_entries),
+        "pieces_left_out": pieces_left_out,
         "god_roll": god_roll,
         "cursed_roll": cursed_roll,
         "luckiest_character": luckiest_char,

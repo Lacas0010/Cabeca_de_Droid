@@ -1,0 +1,2590 @@
+{
+ "genshin": {
+  "aino": {
+   "name": "Aino",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "albedo": {
+   "name": "Albedo",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "alhaitham": {
+   "name": "Alhaitham",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "aloy": {
+   "name": "Aloy",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "alyosha": {
+   "name": "Alyosha",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "amber": {
+   "name": "Amber",
+   "roles": [
+    "dps",
+    "support"
+   ],
+   "tags": [
+    "high app"
+   ]
+  },
+  "anastasya": {
+   "name": "Anastasya",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "arataki-itto": {
+   "name": "Arataki Itto",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "arlecchino": {
+   "name": "Arlecchino",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "expert (-1)"
+   ]
+  },
+  "baizhu": {
+   "name": "Baizhu",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "barbara": {
+   "name": "Barbara",
+   "roles": [
+    "sub_dps",
+    "support",
+    "sustain"
+   ],
+   "tags": [
+    "reaction"
+   ]
+  },
+  "beidou": {
+   "name": "Beidou",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "bennett": {
+   "name": "Bennett",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "candace": {
+   "name": "Candace",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "charlotte": {
+   "name": "Charlotte",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": [
+    "high app"
+   ]
+  },
+  "chasca": {
+   "name": "Chasca",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "flexible"
+   ]
+  },
+  "chevreuse": {
+   "name": "Chevreuse",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "chiori": {
+   "name": "Chiori",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "chongyun": {
+   "name": "Chongyun",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "citlali": {
+   "name": "Citlali",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "clorinde": {
+   "name": "Clorinde",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "collei": {
+   "name": "Collei",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "high app"
+   ]
+  },
+  "columbina": {
+   "name": "Columbina",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": [
+    "partner (lauma)"
+   ]
+  },
+  "cyno": {
+   "name": "Cyno",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "dahlia": {
+   "name": "Dahlia",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "danica": {
+   "name": "Danica",
+   "roles": [
+    "dps",
+    "support"
+   ],
+   "tags": [
+    "comfort"
+   ]
+  },
+  "dehya": {
+   "name": "Dehya",
+   "roles": [
+    "dps",
+    "support"
+   ],
+   "tags": []
+  },
+  "diluc": {
+   "name": "Diluc",
+   "roles": [
+    "dps",
+    "support"
+   ],
+   "tags": []
+  },
+  "diona": {
+   "name": "Diona",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "dori": {
+   "name": "Dori",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "durin": {
+   "name": "Durin",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "flexible"
+   ]
+  },
+  "emilie": {
+   "name": "Emilie",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "escoffier": {
+   "name": "Escoffier",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "eula": {
+   "name": "Eula",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "faruzan": {
+   "name": "Faruzan",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "fischl": {
+   "name": "Fischl",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "high app"
+   ]
+  },
+  "flins": {
+   "name": "Flins",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "comfort"
+   ]
+  },
+  "freminet": {
+   "name": "Freminet",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "furina": {
+   "name": "Furina",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "gaming": {
+   "name": "Gaming",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "expert (-2)"
+   ]
+  },
+  "ganyu": {
+   "name": "Ganyu",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "gorou": {
+   "name": "Gorou",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "hu-tao": {
+   "name": "Hu Tao",
+   "roles": [
+    "dps",
+    "support"
+   ],
+   "tags": [
+    "expert (-1)"
+   ]
+  },
+  "iansan": {
+   "name": "Iansan",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "ifa": {
+   "name": "Ifa",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "driver"
+   ]
+  },
+  "illuga": {
+   "name": "Illuga",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "ineffa": {
+   "name": "Ineffa",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "jahoda": {
+   "name": "Jahoda",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "jean": {
+   "name": "Jean",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "kachina": {
+   "name": "Kachina",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "kaedehara-kazuha": {
+   "name": "Kaedehara Kazuha",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "cc",
+    "flexible"
+   ]
+  },
+  "kaeya": {
+   "name": "Kaeya",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "high app"
+   ]
+  },
+  "kamisato-ayaka": {
+   "name": "Kamisato Ayaka",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": [
+    "partner (escoffier)"
+   ]
+  },
+  "kamisato-ayato": {
+   "name": "Kamisato Ayato",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "driver"
+   ]
+  },
+  "kaveh": {
+   "name": "Kaveh",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "driver"
+   ]
+  },
+  "keqing": {
+   "name": "Keqing",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "kinich": {
+   "name": "Kinich",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "expert (-1)"
+   ]
+  },
+  "kirara": {
+   "name": "Kirara",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "klee": {
+   "name": "Klee",
+   "roles": [
+    "dps",
+    "support"
+   ],
+   "tags": []
+  },
+  "kujou-sara": {
+   "name": "Kujou Sara",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "kuki-shinobu": {
+   "name": "Kuki Shinobu",
+   "roles": [
+    "sub_dps",
+    "support",
+    "sustain"
+   ],
+   "tags": [
+    "reaction"
+   ]
+  },
+  "lan-yan": {
+   "name": "Lan Yan",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "lauma": {
+   "name": "Lauma",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "layla": {
+   "name": "Layla",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "linnea": {
+   "name": "Linnea",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "lisa": {
+   "name": "Lisa",
+   "roles": [
+    "dps",
+    "support"
+   ],
+   "tags": [
+    "expert (-1)"
+   ]
+  },
+  "lohen": {
+   "name": "Lohen",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "flexible",
+    "high app"
+   ]
+  },
+  "lynette": {
+   "name": "Lynette",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "lyney": {
+   "name": "Lyney",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "mavuika": {
+   "name": "Mavuika",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": [
+    "expert (-1)"
+   ]
+  },
+  "mika": {
+   "name": "Mika",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "mitya": {
+   "name": "Mitya",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "mona": {
+   "name": "Mona",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "expert (-1)"
+   ]
+  },
+  "mualani": {
+   "name": "Mualani",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "nahida": {
+   "name": "Nahida",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "high app"
+   ]
+  },
+  "navia": {
+   "name": "Navia",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "nefer": {
+   "name": "Nefer",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "partner (lauma)"
+   ]
+  },
+  "neuvillette": {
+   "name": "Neuvillette",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "comfort",
+    "flexible"
+   ]
+  },
+  "nicole": {
+   "name": "Nicole",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": [
+    "comfort",
+    "flexible"
+   ]
+  },
+  "nilou": {
+   "name": "Nilou",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "ningguang": {
+   "name": "Ningguang",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "noelle": {
+   "name": "Noelle",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "driver"
+   ]
+  },
+  "odette": {
+   "name": "Odette",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "ororon": {
+   "name": "Ororon",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "prune": {
+   "name": "Prune",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "qiqi": {
+   "name": "Qiqi",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": [
+    "comfort"
+   ]
+  },
+  "raiden-shogun": {
+   "name": "Raiden Shogun",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": [
+    "reaction"
+   ]
+  },
+  "razor": {
+   "name": "Razor",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "rosaria": {
+   "name": "Rosaria",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "sandrone": {
+   "name": "Sandrone",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "sangonomiya-kokomi": {
+   "name": "Sangonomiya Kokomi",
+   "roles": [
+    "sub_dps",
+    "support",
+    "sustain"
+   ],
+   "tags": [
+    "reaction"
+   ]
+  },
+  "sayu": {
+   "name": "Sayu",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "sethos": {
+   "name": "Sethos",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "expert (-1)"
+   ]
+  },
+  "shenhe": {
+   "name": "Shenhe",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "shikanoin-heizou": {
+   "name": "Shikanoin Heizou",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "driver"
+   ]
+  },
+  "sigewinne": {
+   "name": "Sigewinne",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": [
+    "comfort"
+   ]
+  },
+  "skirk": {
+   "name": "Skirk",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "partner (escoffier)"
+   ]
+  },
+  "sucrose": {
+   "name": "Sucrose",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "cc",
+    "flexible"
+   ]
+  },
+  "tartaglia": {
+   "name": "Tartaglia",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "driver",
+    "high app"
+   ]
+  },
+  "thoma": {
+   "name": "Thoma",
+   "roles": [
+    "sub_dps",
+    "support",
+    "sustain"
+   ],
+   "tags": [
+    "reaction"
+   ]
+  },
+  "tighnari": {
+   "name": "Tighnari",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "traveler-anemo": {
+   "name": "Traveler Anemo",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "traveler-cryo": {
+   "name": "Traveler Cryo",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "traveler-dendro": {
+   "name": "Traveler Dendro",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "traveler-electro": {
+   "name": "Traveler Electro",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "traveler-geo": {
+   "name": "Traveler Geo",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "traveler-hydro": {
+   "name": "Traveler Hydro",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "traveler-pyro": {
+   "name": "Traveler Pyro",
+   "roles": [
+    "dps",
+    "support"
+   ],
+   "tags": []
+  },
+  "valeriy": {
+   "name": "Valeriy",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "varesa": {
+   "name": "Varesa",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "varka": {
+   "name": "Varka",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "flexible"
+   ]
+  },
+  "venti": {
+   "name": "Venti",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": [
+    "cc"
+   ]
+  },
+  "vesna": {
+   "name": "Vesna",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "vodyanitsa": {
+   "name": "Vodyanitsa",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": [
+    "comfort"
+   ]
+  },
+  "wanderer": {
+   "name": "Wanderer",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "wriothesley": {
+   "name": "Wriothesley",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "xiangling": {
+   "name": "Xiangling",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "high app"
+   ]
+  },
+  "xianyun": {
+   "name": "Xianyun",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "xiao": {
+   "name": "Xiao",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "expert (-1)"
+   ]
+  },
+  "xilonen": {
+   "name": "Xilonen",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": [
+    "flexible"
+   ]
+  },
+  "xingqiu": {
+   "name": "Xingqiu",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "high app"
+   ]
+  },
+  "xinyan": {
+   "name": "Xinyan",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "yae-miko": {
+   "name": "Yae Miko",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "yanfei": {
+   "name": "Yanfei",
+   "roles": [
+    "dps",
+    "support"
+   ],
+   "tags": []
+  },
+  "yaoyao": {
+   "name": "Yaoyao",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": []
+  },
+  "yelan": {
+   "name": "Yelan",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": []
+  },
+  "yoimiya": {
+   "name": "Yoimiya",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  },
+  "yumemizuki-mizuki": {
+   "name": "Yumemizuki Mizuki",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "comfort"
+   ]
+  },
+  "yun-jin": {
+   "name": "Yun Jin",
+   "roles": [
+    "support"
+   ],
+   "tags": []
+  },
+  "zhongli": {
+   "name": "Zhongli",
+   "roles": [
+    "support",
+    "sustain"
+   ],
+   "tags": [
+    "comfort",
+    "flexible"
+   ]
+  },
+  "zibai": {
+   "name": "Zibai",
+   "roles": [
+    "dps"
+   ],
+   "tags": []
+  }
+ },
+ "hsr": {
+  "acheron": {
+   "name": "Acheron",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "debuff"
+   ],
+   "class": "nihility"
+  },
+  "aglaea": {
+   "name": "Aglaea",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "advance",
+    "sp-friendly"
+   ],
+   "class": "remembrance"
+  },
+  "aha": {
+   "name": "Aha",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "buff"
+   ],
+   "class": "elation"
+  },
+  "anaxa": {
+   "name": "Anaxa",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": [
+    "debuff"
+   ],
+   "class": "erudition"
+  },
+  "archer": {
+   "name": "Archer",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "sp-unfriendly"
+   ],
+   "class": "hunt"
+  },
+  "argenti": {
+   "name": "Argenti",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": [],
+   "class": "erudition"
+  },
+  "arlan": {
+   "name": "Arlan",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "destruction"
+  },
+  "ashveil": {
+   "name": "Ashveil",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": [
+    "buff",
+    "sp-friendly"
+   ],
+   "class": "hunt"
+  },
+  "asta": {
+   "name": "Asta",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "buff"
+   ],
+   "class": "harmony"
+  },
+  "astra-yao": {
+   "name": "Astra Yao",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "buff",
+    "sp-friendly"
+   ],
+   "class": "harmony"
+  },
+  "aventurine": {
+   "name": "Aventurine",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [
+    "debuff",
+    "sp-friendly"
+   ],
+   "class": "preservation"
+  },
+  "aventurine-waveflair": {
+   "name": "Aventurine Waveflair",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "elation"
+  },
+  "bailu": {
+   "name": "Bailu",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [],
+   "class": "abundance"
+  },
+  "black-swan": {
+   "name": "Black Swan",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "debuff",
+    "dot"
+   ],
+   "class": "nihility"
+  },
+  "blade": {
+   "name": "Blade",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": [
+    "sp-friendly"
+   ],
+   "class": "destruction"
+  },
+  "blade-mortenax": {
+   "name": "Mortenax Blade",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "buff",
+    "debuff",
+    "sp-friendly"
+   ],
+   "class": "nihility"
+  },
+  "boothill": {
+   "name": "Boothill",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "break"
+   ],
+   "class": "hunt"
+  },
+  "bronya": {
+   "name": "Bronya",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "advance",
+    "buff",
+    "sp-unfriendly"
+   ],
+   "class": "harmony"
+  },
+  "castorice": {
+   "name": "Castorice",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "advance",
+    "sp-friendly"
+   ],
+   "class": "remembrance"
+  },
+  "cerydra": {
+   "name": "Cerydra",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "buff"
+   ],
+   "class": "harmony"
+  },
+  "cipher": {
+   "name": "Cipher",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "debuff",
+    "sp-friendly"
+   ],
+   "class": "nihility"
+  },
+  "clara": {
+   "name": "Clara",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "destruction"
+  },
+  "cyrene": {
+   "name": "Cyrene",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "buff",
+    "energy"
+   ],
+   "class": "remembrance"
+  },
+  "dan-heng": {
+   "name": "Dan Heng",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "advance",
+    "debuff"
+   ],
+   "class": "hunt"
+  },
+  "dan-heng-permansor-terrae": {
+   "name": "Dan Heng • Permansor Terrae",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [
+    "buff",
+    "sp-friendly"
+   ],
+   "class": "preservation"
+  },
+  "dr-ratio": {
+   "name": "Dr. Ratio",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "debuff"
+   ],
+   "class": "hunt"
+  },
+  "ellen": {
+   "name": "Ellen",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "advance"
+   ],
+   "class": "destruction"
+  },
+  "evanescia": {
+   "name": "Evanescia",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "elation"
+  },
+  "feixiao": {
+   "name": "Feixiao",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "hunt"
+  },
+  "firefly": {
+   "name": "Firefly",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "advance",
+    "break",
+    "sp-unfriendly"
+   ],
+   "class": "destruction"
+  },
+  "fu-xuan": {
+   "name": "Fu Xuan",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [
+    "buff"
+   ],
+   "class": "preservation"
+  },
+  "gallagher": {
+   "name": "Gallagher",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [
+    "advance",
+    "break",
+    "debuff",
+    "sp-friendly"
+   ],
+   "class": "abundance"
+  },
+  "gepard": {
+   "name": "Gepard",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [],
+   "class": "preservation"
+  },
+  "gilgamesh": {
+   "name": "Gilgamesh",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": [
+    "buff",
+    "energy"
+   ],
+   "class": "destruction"
+  },
+  "guinaifen": {
+   "name": "Guinaifen",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "debuff",
+    "dot"
+   ],
+   "class": "nihility"
+  },
+  "hanya": {
+   "name": "Hanya",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "buff"
+   ],
+   "class": "harmony"
+  },
+  "herta": {
+   "name": "Herta",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [],
+   "class": "erudition"
+  },
+  "himeko": {
+   "name": "Himeko",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "erudition"
+  },
+  "himeko-nova": {
+   "name": "Himeko Nova",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "buff",
+    "energy"
+   ],
+   "class": "erudition"
+  },
+  "hook": {
+   "name": "Hook",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "destruction"
+  },
+  "huohuo": {
+   "name": "Huohuo",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [
+    "buff",
+    "energy"
+   ],
+   "class": "abundance"
+  },
+  "hyacine": {
+   "name": "Hyacine",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [
+    "buff",
+    "sp-unfriendly"
+   ],
+   "class": "remembrance"
+  },
+  "hysilens": {
+   "name": "Hysilens",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "debuff",
+    "dot"
+   ],
+   "class": "nihility"
+  },
+  "imbibitor-lunae": {
+   "name": "Dan Heng • Imbibitor Lunae",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "sp-unfriendly"
+   ],
+   "class": "destruction"
+  },
+  "jade": {
+   "name": "Jade",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "sp-friendly"
+   ],
+   "class": "erudition"
+  },
+  "jiaoqiu": {
+   "name": "Jiaoqiu",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "debuff",
+    "dot"
+   ],
+   "class": "nihility"
+  },
+  "jing-yuan": {
+   "name": "Jing Yuan",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "erudition"
+  },
+  "jingliu": {
+   "name": "Jingliu",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "sp-friendly"
+   ],
+   "class": "destruction"
+  },
+  "kafka": {
+   "name": "Kafka",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "dot"
+   ],
+   "class": "nihility"
+  },
+  "lingsha": {
+   "name": "Lingsha",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [
+    "break",
+    "debuff"
+   ],
+   "class": "abundance"
+  },
+  "luka": {
+   "name": "Luka",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "break",
+    "debuff"
+   ],
+   "class": "nihility"
+  },
+  "luocha": {
+   "name": "Luocha",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [
+    "sp-friendly"
+   ],
+   "class": "abundance"
+  },
+  "lynx": {
+   "name": "Lynx",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [],
+   "class": "abundance"
+  },
+  "march-7th": {
+   "name": "March 7th",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [],
+   "class": "preservation"
+  },
+  "march-7th-evernight": {
+   "name": "March 7th • Evernight",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": [
+    "buff",
+    "sp-friendly"
+   ],
+   "class": "remembrance"
+  },
+  "march-7th-swordmaster": {
+   "name": "March 7th • The Hunt",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "advance",
+    "break",
+    "buff"
+   ],
+   "class": "hunt"
+  },
+  "misha": {
+   "name": "Misha",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "debuff"
+   ],
+   "class": "destruction"
+  },
+  "moze": {
+   "name": "Moze",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "debuff"
+   ],
+   "class": "hunt"
+  },
+  "mydei": {
+   "name": "Mydei",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "sp-friendly"
+   ],
+   "class": "destruction"
+  },
+  "natasha": {
+   "name": "Natasha",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [],
+   "class": "abundance"
+  },
+  "pearl": {
+   "name": "Pearl",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [
+    "advance",
+    "buff",
+    "sp-friendly"
+   ],
+   "class": "elation"
+  },
+  "pela": {
+   "name": "Pela",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "debuff"
+   ],
+   "class": "nihility"
+  },
+  "phainon": {
+   "name": "Phainon",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "destruction"
+  },
+  "qingque": {
+   "name": "Qingque",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "sp-unfriendly"
+   ],
+   "class": "erudition"
+  },
+  "rappa": {
+   "name": "Rappa",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "break",
+    "sp-friendly"
+   ],
+   "class": "erudition"
+  },
+  "rin-tohsaka": {
+   "name": "Rin Tohsaka",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "buff",
+    "sp-friendly"
+   ],
+   "class": "erudition"
+  },
+  "robin": {
+   "name": "Robin",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "advance",
+    "buff"
+   ],
+   "class": "harmony"
+  },
+  "robin-summeretto": {
+   "name": "Robin Summeretto",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "advance",
+    "buff",
+    "energy"
+   ],
+   "class": "remembrance"
+  },
+  "ruan-mei": {
+   "name": "Ruan Mei",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "break",
+    "buff",
+    "delay"
+   ],
+   "class": "harmony"
+  },
+  "saber": {
+   "name": "Saber",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "advance"
+   ],
+   "class": "destruction"
+  },
+  "sampo": {
+   "name": "Sampo",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "break",
+    "debuff",
+    "dot"
+   ],
+   "class": "nihility"
+  },
+  "seele": {
+   "name": "Seele",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "advance"
+   ],
+   "class": "hunt"
+  },
+  "serval": {
+   "name": "Serval",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "dot"
+   ],
+   "class": "erudition"
+  },
+  "silver-wolf": {
+   "name": "Silver Wolf",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "debuff"
+   ],
+   "class": "nihility"
+  },
+  "silver-wolf-lv-999": {
+   "name": "Silver Wolf • Lv. 999",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "advance",
+    "sp-friendly"
+   ],
+   "class": "elation"
+  },
+  "sparkle": {
+   "name": "Sparkle",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "advance",
+    "buff",
+    "sp-friendly"
+   ],
+   "class": "harmony"
+  },
+  "sparxie": {
+   "name": "Sparxie",
+   "roles": [
+    "dps",
+    "sub_dps"
+   ],
+   "tags": [
+    "sp-unfriendly"
+   ],
+   "class": "elation"
+  },
+  "sunday": {
+   "name": "Sunday",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "advance",
+    "buff",
+    "energy"
+   ],
+   "class": "harmony"
+  },
+  "sushang": {
+   "name": "Sushang",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "advance",
+    "break"
+   ],
+   "class": "hunt"
+  },
+  "the-dahlia": {
+   "name": "The Dahlia",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "break",
+    "buff",
+    "sp-friendly"
+   ],
+   "class": "nihility"
+  },
+  "the-herta": {
+   "name": "The Herta",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "advance",
+    "buff",
+    "sp-unfriendly"
+   ],
+   "class": "erudition"
+  },
+  "tingyun": {
+   "name": "Tingyun",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "buff",
+    "energy"
+   ],
+   "class": "harmony"
+  },
+  "tingyun-fugue": {
+   "name": "Tingyun • Fugue",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "break",
+    "buff",
+    "debuff",
+    "delay"
+   ],
+   "class": "nihility"
+  },
+  "topaz": {
+   "name": "Topaz & Numby",
+   "roles": [
+    "sub_dps"
+   ],
+   "tags": [
+    "debuff"
+   ],
+   "class": "hunt"
+  },
+  "trailblazer-destruction": {
+   "name": "Trailblazer • Destruction",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "destruction"
+  },
+  "trailblazer-elation": {
+   "name": "Trailblazer • Elation",
+   "roles": [
+    "dps",
+    "support"
+   ],
+   "tags": [
+    "buff",
+    "sp-friendly"
+   ],
+   "class": "elation"
+  },
+  "trailblazer-harmony": {
+   "name": "Trailblazer • Harmony",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "break",
+    "buff"
+   ],
+   "class": "harmony"
+  },
+  "trailblazer-preservation": {
+   "name": "Trailblazer • Preservation",
+   "roles": [
+    "sustain"
+   ],
+   "tags": [
+    "break",
+    "debuff"
+   ],
+   "class": "preservation"
+  },
+  "trailblazer-remembrance": {
+   "name": "Trailblazer • Remembrance",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "advance",
+    "buff"
+   ],
+   "class": "remembrance"
+  },
+  "tribbie": {
+   "name": "Tribbie",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "buff"
+   ],
+   "class": "harmony"
+  },
+  "welt": {
+   "name": "Welt",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "debuff",
+    "delay"
+   ],
+   "class": "nihility"
+  },
+  "xueyi": {
+   "name": "Xueyi",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "break"
+   ],
+   "class": "destruction"
+  },
+  "yanqing": {
+   "name": "Yanqing",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "hunt"
+  },
+  "yao-guang": {
+   "name": "Yao Guang",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "sp-friendly"
+   ],
+   "class": "elation"
+  },
+  "yukong": {
+   "name": "Yukong",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "buff"
+   ],
+   "class": "harmony"
+  },
+  "yunli": {
+   "name": "Yunli",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "destruction"
+  }
+ },
+ "zzz": {
+  "alice": {
+   "name": "Alice",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "anby-demara": {
+   "name": "Anby",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "stun"
+  },
+  "anby-demara-soldier-0": {
+   "name": "Anby: Soldier 0",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "anton": {
+   "name": "Anton",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "aria": {
+   "name": "Aria",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "astra-yao": {
+   "name": "Astra Yao",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "support"
+  },
+  "banyue": {
+   "name": "Banyue",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "expert"
+   ],
+   "class": "rupture"
+  },
+  "ben": {
+   "name": "Ben",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "defense"
+  },
+  "billy-kid": {
+   "name": "Billy",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "billy-starlight": {
+   "name": "Billy - Starlight",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "rupture"
+  },
+  "burnice": {
+   "name": "Burnice",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "caesar": {
+   "name": "Caesar",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "defense"
+  },
+  "cissia": {
+   "name": "Cissia",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "claret": {
+   "name": "Claret",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "armorer"
+  },
+  "corin": {
+   "name": "Corin",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "dialyn": {
+   "name": "Dialyn",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "stun"
+  },
+  "ellen": {
+   "name": "Ellen",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "evelyn": {
+   "name": "Evelyn",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "grace-howard": {
+   "name": "Grace",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "harumasa": {
+   "name": "Harumasa",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "expert"
+   ],
+   "class": "attack"
+  },
+  "hugo": {
+   "name": "Hugo",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "jane-doe": {
+   "name": "Jane Doe",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "ju-fufu": {
+   "name": "Ju Fufu",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "stun"
+  },
+  "koleda": {
+   "name": "Koleda",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "stun"
+  },
+  "lighter": {
+   "name": "Lighter",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "stun"
+  },
+  "lucia": {
+   "name": "Lucia",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "support"
+  },
+  "lucy": {
+   "name": "Lucy",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "support"
+  },
+  "lycaon": {
+   "name": "Lycaon",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "stun"
+  },
+  "manato": {
+   "name": "Manato",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "rupture"
+  },
+  "miyabi": {
+   "name": "Miyabi",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "nangong-yu": {
+   "name": "Nangong Yu",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "stun"
+  },
+  "nekomata": {
+   "name": "Nekomata",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "nicole-demara": {
+   "name": "Nicole",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "expert"
+   ],
+   "class": "support"
+  },
+  "norma": {
+   "name": "Norma",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "stun"
+  },
+  "orphie-and-magus": {
+   "name": "Orphie & Magus",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "pan-yinhu": {
+   "name": "Pan Yinhu",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "defense"
+  },
+  "phoenix": {
+   "name": "Phoenix",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "piper": {
+   "name": "Piper",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "promeia": {
+   "name": "Promeia",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "pulchra": {
+   "name": "Pulchra",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "stun"
+  },
+  "pyrois": {
+   "name": "Pyrois",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "qingyi": {
+   "name": "Qingyi",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "stun"
+  },
+  "remielle": {
+   "name": "Remielle",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "rina": {
+   "name": "Rina",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "support"
+  },
+  "robin": {
+   "name": "Robin",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "defense"
+  },
+  "roxy": {
+   "name": "Roxy",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "stun"
+  },
+  "seed": {
+   "name": "Seed",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "seth": {
+   "name": "Seth",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "defense"
+  },
+  "severian": {
+   "name": "Severian",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "sigrid": {
+   "name": "Sigrid",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "soldier-11": {
+   "name": "Soldier 11",
+   "roles": [
+    "dps"
+   ],
+   "tags": [
+    "partner (norma)"
+   ],
+   "class": "attack"
+  },
+  "soukaku": {
+   "name": "Soukaku",
+   "roles": [
+    "support"
+   ],
+   "tags": [
+    "partner (miyabi)"
+   ],
+   "class": "support"
+  },
+  "sunbringer": {
+   "name": "Sunbringer",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "armorer"
+  },
+  "sunna": {
+   "name": "Sunna",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "support"
+  },
+  "trigger": {
+   "name": "Trigger",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "stun"
+  },
+  "ukinami-yuzuha": {
+   "name": "Yuzuha",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "support"
+  },
+  "velina": {
+   "name": "Velina",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "vivian": {
+   "name": "Vivian",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "yanagi": {
+   "name": "Yanagi",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "anomaly"
+  },
+  "ye-shunguang": {
+   "name": "Ye Shunguang",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  },
+  "yidhari": {
+   "name": "Yidhari",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "rupture"
+  },
+  "yixuan": {
+   "name": "Yixuan",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "rupture"
+  },
+  "zhao": {
+   "name": "Zhao",
+   "roles": [
+    "support"
+   ],
+   "tags": [],
+   "class": "defense"
+  },
+  "zhu-yuan": {
+   "name": "Zhu Yuan",
+   "roles": [
+    "dps"
+   ],
+   "tags": [],
+   "class": "attack"
+  }
+ },
+ "updated_at": "2026-12-23T21:35:14+00:00"
+}

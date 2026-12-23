@@ -4,8 +4,9 @@ import json
 import os
 import re
 import unicodedata
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Set
 
+from calculators.character_roles import canonical_element, character_profile
 from calculators.grading import score_to_grade
 from core.messages import msg
 from core.paths import get_data_path, get_resource_path
@@ -89,271 +90,153 @@ def _load_meta_tier_ranks(game_id: str) -> Dict[str, int]:
     return ranks
 
 
-def _load_dynamic_archetype_catalog(game_id: str) -> Dict[str, List[str]]:
-    """
-    Constrói grupos de arquétipos dinamicamente a partir de static_data/
-    ({game}_manifest.json, character_benchmarks.json, team_archetypes.json e meta_*.md),
-    sem listas hardcoded de personagens.
-    """
-    g = (game_id or "").lower().strip()
-    manifest = _load_static_json(f"{g}_manifest.json")
-    manifest_chars = manifest.get("characters") if isinstance(manifest, dict) else {}
-    if not isinstance(manifest_chars, dict):
-        manifest_chars = {}
+def _identity(name: Any) -> str:
+    """Chave única do personagem, igual para o nome em português, em inglês ou o apelido."""
+    from build_calculator import normalize_char_name
 
-    benchmarks_all = _load_static_json("character_benchmarks.json")
-    bm_game = benchmarks_all.get(g) if isinstance(benchmarks_all, dict) else {}
-    if not isinstance(bm_game, dict):
-        bm_game = {}
-    bm_norm: Dict[str, Dict[str, str]] = {_norm_str(k): v for k, v in bm_game.items() if isinstance(v, dict)}
+    return _norm_str(normalize_char_name(str(name or "")))
 
-    teams_all = _load_static_json("team_archetypes.json")
-    teams_game = teams_all.get(g) if isinstance(teams_all, dict) else []
-    if not isinstance(teams_game, list):
-        teams_game = []
 
-    tier_ranks = _load_meta_tier_ranks(g)
+def _catalog_entries(game_id: str) -> Dict[str, Dict[str, Any]]:
+    """Personagens do manifesto com função, raridade, elemento e posição no meta."""
+    manifest = _load_static_json(f"{game_id}_manifest.json")
+    characters = (manifest.get("characters") if isinstance(manifest, dict) else {}) or {}
+    benchmarks = (_load_static_json("character_benchmarks.json") or {}).get(game_id) or {}
+    benchmark_keys = {_identity(name): list(values) for name, values in benchmarks.items() if isinstance(values, dict)}
 
-    # Indexa papéis provenientes de team_archetypes.json
-    team_roles: Dict[str, List[str]] = {}
-    team_names_display: Dict[str, str] = {}
-    team_member_order: Dict[str, int] = {}
-    order_seq = 0
-    for team in teams_game:
-        if not isinstance(team, dict):
-            continue
-        team_title = str(team.get("team_name") or "").lower()
-        for mem in team.get("members") or []:
-            if not isinstance(mem, dict):
-                continue
-            m_name = str(mem.get("name") or "").strip()
-            m_role = str(mem.get("role") or "").lower()
-            nk = _norm_str(m_name)
-            if not nk:
-                continue
-            team_roles.setdefault(nk, []).append(f"{m_role} {team_title}")
-            team_names_display.setdefault(nk, m_name)
-            if nk not in team_member_order:
-                team_member_order[nk] = order_seq
-                order_seq += 1
+    team_roles: Dict[str, str] = {}
+    for team in (_load_static_json("team_archetypes.json") or {}).get(game_id) or []:
+        for member in team.get("members") or []:
+            key = _identity(member.get("name"))
+            team_roles[key] = f"{team_roles.get(key, '')} {member.get('role') or ''}".lower()
+    tiers = {_identity(name): rank for name, rank in _load_meta_tier_ranks(game_id).items()}
 
-    # Consolida metadados de cada personagem conhecido em static_data/
     entries: Dict[str, Dict[str, Any]] = {}
-    for slug, info in manifest_chars.items():
-        if not isinstance(info, dict):
+    for slug, info in characters.items():
+        name = str(info.get("name") or slug).strip()
+        if name.startswith("{"):
             continue
-        disp_name = str(info.get("name") or slug).strip()
-        nk = _norm_str(disp_name) or _norm_str(slug)
-        if not nk:
-            continue
-        entries[nk] = {
-            "name": disp_name,
+        key = _identity(name)
+        entries[slug] = {
+            "name": name,
+            "key": key,
             "rarity": _safe_int(info.get("rarity"), 4),
-            "element": str(info.get("element") or "").lower(),
-            "path": str(info.get("path") or "").lower(),
-            "specialty": str(info.get("specialty") or "").lower(),
-            "benchmarks": bm_norm.get(nk) or bm_norm.get(_norm_str(slug)) or {},
-            "roles": " ".join(team_roles.get(nk, [])),
-            "in_team": nk in team_roles,
-            "tier": tier_ranks.get(nk, 99),
-            "team_order": team_member_order.get(nk, 999),
+            "element": canonical_element(game_id, info.get("element")),
+            "profile": character_profile(game_id, name, info.get("hoyolab_id") or info.get("id")),
+            "team_role": team_roles.get(key, ""),
+            "tier": tiers.get(key, _NO_TIER),
+            "has_impact": any("impact" in _norm_str(stat) for stat in benchmark_keys.get(key, [])),
         }
+    return entries
 
-    # Inclui personagens presentes em benchmarks ou team_archetypes mesmo se ausentes no manifest
-    for nk, bm in bm_norm.items():
-        if nk not in entries:
-            entries[nk] = {
-                "name": team_names_display.get(nk, nk.title()),
-                "rarity": 5 if nk in team_roles else 4,
-                "element": "",
-                "path": "",
-                "specialty": "",
-                "benchmarks": bm,
-                "roles": " ".join(team_roles.get(nk, [])),
-                "in_team": nk in team_roles,
-                "tier": tier_ranks.get(nk, 99),
-                "team_order": team_member_order.get(nk, 999),
-            }
 
-    def _sort_names(nk_list: List[str]) -> List[str]:
-        unique = list(dict.fromkeys(nk_list))
-        unique.sort(
-            key=lambda k: (
-                0 if entries[k]["in_team"] else 1,
-                entries[k]["tier"],
-                -entries[k]["rarity"],
-                entries[k]["team_order"],
-                entries[k]["name"],
-            )
-        )
-        return [entries[k]["name"] for k in unique]
+def _groups_of(game_id: str, entry: Dict[str, Any]) -> Set[str]:
+    """Grupos em que o personagem conta, pela função publicada e pelo Caminho/Especialidade."""
+    profile = entry["profile"]
+    if not profile:
+        return set()
+    roles, path = profile.roles, profile.path
+    five_star = entry["rarity"] == 5
+    in_team = bool(entry["team_role"])
+    groups: Set[str] = set()
 
-    def _bm_has(bm: Dict[str, str], frags: tuple[str, ...]) -> bool:
-        return any(any(f in _norm_str(bk) for f in frags) for bk in bm.keys())
-
-    def _bm_num(bm: Dict[str, str], frags: tuple[str, ...]) -> float:
-        for bk, bv in bm.items():
-            if any(f in _norm_str(bk) for f in frags):
-                val = _safe_float(str(bv).replace(".", "").replace(",", "."), 0.0)
-                if val > 0:
-                    return val
-        return 0.0
-
-    groups: Dict[str, List[str]] = {}
-
-    if g == "genshin":
-        sustain_t0, sustain_all = [], []
-        buffers_t0, buffers_all = [], []
-        vv_shredders, offfield_hydro, main_dps = [], [], []
-
-        for nk, e in entries.items():
-            bm = e["benchmarks"]
-            roles = e["roles"]
-            el = e["element"]
-            has_heal_bm = _bm_has(bm, ("bonusdecura", "cura", "heal"))
-            has_shield_role = any(w in roles for w in ("sustent", "cura", "escud", "heal", "shield"))
-            has_hp_only = _bm_has(bm, ("vida", "hp")) and not _bm_has(bm, ("taxacrit", "danocrit", "crit"))
-            has_crit_bm = _bm_has(bm, ("taxacrit", "critrate")) and _bm_has(bm, ("danocrit", "critdmg"))
-            em_val = _bm_num(bm, ("proficiencia", "elementalmastery", "em"))
-            er_val = _bm_num(bm, ("recarga", "energyrecharge"))
-
-            is_sustain = has_heal_bm or has_shield_role or (has_hp_only and _bm_num(bm, ("vida", "hp")) >= 35000)
-            if is_sustain:
-                sustain_all.append(nk)
-                if e["in_team"] or e["rarity"] == 5 or e["tier"] <= 3:
-                    sustain_t0.append(nk)
-
-            is_vv = el == "anemo" and (em_val >= 600 or "buffer" in roles or "controle" in roles)
-            if is_vv:
-                vv_shredders.append(nk)
-
-            is_buffer = (
-                is_vv
-                or any(w in roles for w in ("buffer", "suporte"))
-                or (er_val >= 180 and not has_crit_bm and not is_sustain)
-            )
-            if is_buffer:
-                buffers_all.append(nk)
-                if e["in_team"] or e["rarity"] == 5 or e["tier"] <= 3 or is_vv:
-                    buffers_t0.append(nk)
-
-            is_off_hydro = el == "hydro" and (
-                any(w in roles for w in ("sub-dps", "aplicacao", "aplicação", "buffer"))
-                or (er_val >= 170 and has_crit_bm)
-            )
-            if is_off_hydro:
-                offfield_hydro.append(nk)
-
-            is_dps = ("dps principal" in roles) or (has_crit_bm and not is_sustain and not is_off_hydro and not is_vv)
-            if is_dps:
-                main_dps.append(nk)
-
-        groups = {
-            "sustain_t0": _sort_names(sustain_t0),
-            "sustain_all": _sort_names(sustain_all),
-            "buffers_t0": _sort_names(buffers_t0),
-            "buffers_all": _sort_names(buffers_all),
-            "vv_shredders": _sort_names(vv_shredders),
-            "offfield_hydro": _sort_names(offfield_hydro),
-            "main_dps": _sort_names(main_dps),
-        }
-
-    elif g == "hsr":
-        harmony_t0, sustain_5star, sustain_all = [], [], []
-        break_group, pf_erudition, crit_dps = [], [], []
-
-        for nk, e in entries.items():
-            bm = e["benchmarks"]
-            roles = e["roles"]
-            path = e["path"]
-
-            if path == "harmony" and (e["rarity"] == 5 or e["in_team"] or e["tier"] <= 2):
-                harmony_t0.append(nk)
-            if path in ("preservation", "abundance"):
-                sustain_all.append(nk)
-                if e["rarity"] == 5:
-                    sustain_5star.append(nk)
-            if _bm_has(bm, ("efeitodequebra", "quebra", "break")) or "break" in roles:
-                break_group.append(nk)
-            if path == "erudition" or ("pure fiction" in roles):
-                pf_erudition.append(nk)
-            if (
-                path in ("destruction", "hunt", "erudition", "nihility", "remembrance")
-                and e["rarity"] == 5
-                and (_bm_has(bm, ("taxacrit", "danocrit", "crit")) or "dps principal" in roles)
-            ):
-                crit_dps.append(nk)
-
-        groups = {
-            "harmony_t0": _sort_names(harmony_t0),
-            "sustain_5star": _sort_names(sustain_5star),
-            "sustain_all": _sort_names(sustain_all),
-            "break": _sort_names(break_group),
-            "pf_erudition": _sort_names(pf_erudition),
-            "crit_dps": _sort_names(crit_dps),
-        }
-
-    elif g == "zzz":
-        stunners_s, stunners_all = [], []
-        supports_s, supports_all = [], []
-        attack_dps, anomaly_dps = [], []
-
-        for nk, e in entries.items():
-            bm = e["benchmarks"]
-            spec = e["specialty"]
-
-            has_imp_bm = _bm_has(bm, ("impacto", "impact"))
-            if spec == "stun" or (spec == "defense" and has_imp_bm):
-                stunners_all.append(nk)
-                if e["rarity"] == 5:
-                    stunners_s.append(nk)
-            if spec in ("support", "defense"):
-                supports_all.append(nk)
-                if e["rarity"] == 5:
-                    supports_s.append(nk)
-            if spec in ("attack", "rupture"):
-                attack_dps.append(nk)
-            if spec == "anomaly":
-                anomaly_dps.append(nk)
-
-        groups = {
-            "stunners_s": _sort_names(stunners_s),
-            "stunners_all": _sort_names(stunners_all),
-            "supports_s": _sort_names(supports_s),
-            "supports_all": _sort_names(supports_all),
-            "attack_dps": _sort_names(attack_dps),
-            "anomaly_dps": _sort_names(anomaly_dps),
-        }
-
+    if game_id == "genshin":
+        strong = five_star or in_team or entry["tier"] <= 3
+        if "sustain" in roles:
+            groups.update({"sustain_all", "sustain_t0"} if strong else {"sustain_all"})
+        # Curandeiro puro não é buffer; Bennett e Xilonen são os dois
+        if "support" in roles and ("sustain" not in roles or "buffer" in entry["team_role"] or entry["tier"] <= 1):
+            groups.update({"buffers_all", "buffers_t0"} if strong else {"buffers_all"})
+        if entry["element"] == "anemo" and roles & {"support", "sub_dps"}:
+            groups.add("vv_shredders")
+        if entry["element"] == "hydro" and "sub_dps" in roles:
+            groups.add("offfield_hydro")
+        if "dps" in roles and (entry["tier"] <= 5 or entry["tier"] == _NO_TIER):
+            groups.add("main_dps")
+    elif game_id == "hsr":
+        if "support" in roles and (five_star or in_team or entry["tier"] <= 2):
+            groups.add("harmony_t0")
+        if "sustain" in roles:
+            groups.update({"sustain_all", "sustain_5star"} if five_star else {"sustain_all"})
+        if "break" in profile.tags:
+            groups.add("break")
+        if path == "erudition":
+            groups.add("pf_erudition")
+        if "dps" in roles:
+            groups.update({"main_dps", "crit_dps"} if five_star else {"main_dps"})
+    elif game_id == "zzz":
+        if path == "stun" or (path == "defense" and entry["has_impact"]):
+            groups.update({"stunners_all", "stunners_s"} if five_star else {"stunners_all"})
+        if path in ("support", "defense"):
+            groups.add("supports_all")
+        if path == "anomaly":
+            groups.add("anomaly_dps")
+        elif "dps" in roles and path not in ("stun", "support", "defense"):
+            # Ataque, Ruptura, Armeiro e o que vier: DPS que depende da janela de Atordoamento
+            groups.add("attack_dps")
     return groups
 
+
+_NO_TIER = 99
+# Abaixo disto o personagem está na conta, mas ainda não luta: nível e nota A (45) nas peças
+_BUILT_LEVEL = {"genshin": 70, "hsr": 70, "zzz": 50}
+_BUILT_SCORE = 45.0
+
+# (nome exibido, ícone, cor, elemento canônico)
 _ELEMENT_META = {
     "genshin": [
-        ("Pyro", "fa-fire", "#ef4444", {"pyro", "fogo", "fire"}),
-        ("Hydro", "fa-droplet", "#0284c7", {"hydro", "agua"}),
-        ("Dendro", "fa-leaf", "#10b981", {"dendro", "planta"}),
-        ("Electro", "fa-bolt", "#a855f7", {"electro", "eletrico", "raio", "lightning", "electric"}),
-        ("Anemo", "fa-wind", "#14b8a6", {"anemo", "vento", "wind"}),
-        ("Cryo", "fa-snowflake", "#38bdf8", {"cryo", "gelo", "ice"}),
-        ("Geo", "fa-mountain", "#f59e0b", {"geo", "terra"}),
+        ("Pyro", "fa-fire", "#ef4444", "pyro"),
+        ("Hydro", "fa-droplet", "#0284c7", "hydro"),
+        ("Dendro", "fa-leaf", "#10b981", "dendro"),
+        ("Electro", "fa-bolt", "#a855f7", "electro"),
+        ("Anemo", "fa-wind", "#14b8a6", "anemo"),
+        ("Cryo", "fa-snowflake", "#38bdf8", "cryo"),
+        ("Geo", "fa-mountain", "#f59e0b", "geo"),
     ],
     "hsr": [
-        ("Físico", "fa-hand-fist", "#e2e8f0", {"physical", "fisico"}),
-        ("Fogo", "fa-fire", "#ef4444", {"fire", "fogo", "pyro"}),
-        ("Gelo", "fa-snowflake", "#38bdf8", {"ice", "gelo", "cryo"}),
-        ("Raio", "fa-bolt", "#a855f7", {"lightning", "raio", "electro", "electric", "eletrico"}),
-        ("Vento", "fa-wind", "#10b981", {"wind", "vento", "anemo"}),
-        ("Quântico", "fa-atom", "#6366f1", {"quantum", "quantico"}),
-        ("Imaginário", "fa-sun", "#f59e0b", {"imaginary", "imaginario"}),
+        ("Físico", "fa-hand-fist", "#e2e8f0", "physical"),
+        ("Fogo", "fa-fire", "#ef4444", "fire"),
+        ("Gelo", "fa-snowflake", "#38bdf8", "ice"),
+        ("Raio", "fa-bolt", "#a855f7", "lightning"),
+        ("Vento", "fa-wind", "#10b981", "wind"),
+        ("Quântico", "fa-atom", "#6366f1", "quantum"),
+        ("Imaginário", "fa-sun", "#f59e0b", "imaginary"),
     ],
     "zzz": [
-        ("Físico", "fa-hand-fist", "#e2e8f0", {"physical", "fisico"}),
-        ("Fogo", "fa-fire", "#ef4444", {"fire", "fogo", "pyro"}),
-        ("Gelo", "fa-snowflake", "#38bdf8", {"ice", "gelo", "cryo", "frost"}),
-        ("Elétrico", "fa-bolt", "#a855f7", {"electric", "eletrico", "lightning", "raio", "electro"}),
-        ("Éter", "fa-circle-radiation", "#10b981", {"ether", "eter"}),
+        ("Físico", "fa-hand-fist", "#e2e8f0", "physical"),
+        ("Fogo", "fa-fire", "#ef4444", "fire"),
+        ("Gelo", "fa-snowflake", "#38bdf8", "ice"),
+        ("Elétrico", "fa-bolt", "#a855f7", "electric"),
+        ("Éter", "fa-circle-radiation", "#10b981", "ether"),
+        ("Vento", "fa-wind", "#14b8a6", "wind"),
+        ("Lumiflux", "fa-lightbulb", "#facc15", "lumiflux"),
     ],
 }
+
+# Grupo que cada cartão e cada lacuna mede, e quantos a conta precisa ter
+_CARD_GROUP = {
+    "genshin": {"sustain": "sustain_all", "buffers": "buffers_all", "offfield_hydro": "offfield_hydro", "main_dps": "main_dps"},
+    "hsr": {"harmony": "harmony_t0", "sustain": "sustain_all", "break": "break", "pure_fiction": "pf_erudition", "main_dps": "main_dps"},
+    "zzz": {"stunners": "stunners_all", "supports": "supports_all", "attack_dps": "attack_dps", "anomaly_dps": "anomaly_dps"},
+}
+_GAP_NEEDS = {
+    "genshin_no_t0_sustain": (("sustain_t0",), 1),
+    "genshin_lack_hydro": (("offfield_hydro",), 2),
+    "genshin_no_vv_shred": (("vv_shredders",), 1),
+    "genshin_lack_main_dps": (("main_dps",), 2),
+    "hsr_lack_tier0_harmony": (("harmony_t0",), 2),
+    "hsr_lack_5star_sustain": (("sustain_5star",), 2),
+    "hsr_no_pure_fiction_core": (("pf_erudition",), 1),
+    "hsr_lack_main_dps": (("main_dps",), 2),
+    "zzz_no_s_stunner": (("stunners_s",), 1),
+    "zzz_lack_support": (("supports_all",), 2),
+    "zzz_lack_dps": (("attack_dps", "anomaly_dps"), 2),
+}
+
+
+def is_battle_ready(game_id: str, level: Any, score: Any) -> bool:
+    """Nível de luta e nota mínima nas peças. Roster sem nota (texto colado) é julgado só pelo nível."""
+    return _safe_int(level, 1) >= _BUILT_LEVEL.get(game_id, 70) and (score is None or _safe_float(score) >= _BUILT_SCORE)
 
 
 def _safe_int(val: Any, default: int = 0) -> int:
@@ -440,18 +323,17 @@ def _compute_elemental_coverage(
     meta_list = _ELEMENT_META.get(game_id, [])
     coverage: List[Dict[str, Any]] = []
 
-    for elem_name, elem_icon, elem_color, aliases in meta_list:
+    for elem_name, elem_icon, elem_color, element in meta_list:
         matched_names: List[str] = []
         built_count = 0
         for norm_k, info in owned_chars_map.items():
-            raw_el = info.get("element") or static_elems.get(norm_k, "")
-            el_clean = unicodedata.normalize("NFKD", str(raw_el)).encode("ASCII", "ignore").decode("utf-8").lower().strip()
-            if el_clean in aliases or _norm_str(raw_el) in aliases:
+            owned_element = canonical_element(game_id, info.get("element")) or canonical_element(game_id, static_elems.get(norm_k))
+            if owned_element == element:
                 if info["name"] not in matched_names:
                     matched_names.append(info["name"])
                     if info["is_built"]:
                         built_count += 1
-        status = "Forte" if built_count >= 2 else ("Moderado" if len(matched_names) >= 1 else "Faltando")
+        status = "Forte" if built_count >= 2 else ("Moderado" if built_count else "Faltando")
         coverage.append(
             {
                 "element": elem_name,
@@ -476,6 +358,23 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
     g = game_id.lower().strip()
     game_names = {"genshin": "Genshin Impact", "hsr": "Honkai: Star Rail", "zzz": "Zenless Zone Zero"}
 
+    catalog = _catalog_entries(g)
+    catalog_by_key: Dict[str, Dict[str, Any]] = {}
+    for entry in catalog.values():
+        catalog_by_key.setdefault(entry["key"], entry)
+
+    def owned_groups(name: str, char_id: Any, rarity: int, element: Any) -> Set[str]:
+        known = catalog_by_key.get(_identity(name)) or {"team_role": "", "tier": _NO_TIER, "has_impact": False}
+        return _groups_of(
+            g,
+            {
+                **known,
+                "rarity": rarity,
+                "element": canonical_element(g, element) or known.get("element", ""),
+                "profile": character_profile(g, name, char_id),
+            },
+        )
+
     # Extrai e normaliza personagens do roster
     owned_chars_map = {}
     for item in roster or []:
@@ -485,12 +384,14 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
             c_rarity = _safe_int(item.get("rarity"), 4)
             c_rank = _safe_int(item.get("rank") or item.get("constellation") or item.get("eidolon"), 0)
             c_elem = item.get("element") or ""
+            c_score = item.get("overall_score")
         elif isinstance(item, str):
             c_name = item
             c_lvl = 80
             c_rarity = 5
             c_rank = 0
             c_elem = ""
+            c_score = None
         else:
             continue
 
@@ -502,32 +403,22 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
                 "rarity": c_rarity,
                 "rank": c_rank,
                 "element": c_elem,
-                "is_built": c_lvl >= (70 if g != "zzz" else 50),
+                "is_built": is_battle_ready(g, c_lvl, c_score),
+                "groups": owned_groups(c_name, (item.get("char_id") or item.get("id")) if isinstance(item, dict) else None, c_rarity, c_elem),
             }
 
-    def has_any(alias_list: list, min_built: bool = False) -> tuple[bool, list]:
-        """Verifica se o jogador possui ao menos um personagem da lista de aliases."""
-        matched = []
-        for alias in alias_list:
-            norm_a = _norm_str(alias)
-            for k, info in owned_chars_map.items():
-                if norm_a in k or k in norm_a:
-                    if not min_built or info["is_built"]:
-                        if info["name"] not in matched:
-                            matched.append(info["name"])
-        return (len(matched) > 0, matched)
+    def members(*groups: str, built: bool | None = None) -> List[str]:
+        """Nomes da conta que contam em algum dos grupos; `built` filtra prontos ou por montar."""
+        return [
+            info["name"]
+            for info in owned_chars_map.values()
+            if info["groups"].intersection(groups) and (built is None or info["is_built"] == built)
+        ]
 
-    def count_in_group(alias_groups: list, min_built: bool = False) -> list:
-        """Retorna lista de nomes únicos encontrados a partir de uma lista de aliases."""
-        found = set()
-        for alias in alias_groups:
-            _, matches = has_any([alias], min_built)
-            for m in matches:
-                found.add(m)
-        return list(found)
+    def count_in_group(group: str) -> List[str]:
+        return members(group, built=True)
 
     # Definição das matrizes por jogo
-    overall_score = 100
     critical_gaps = []
     pull_recommendations = []
     archetypes_summary = []
@@ -536,35 +427,29 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
 
     total_chars = len(owned_chars_map)
     built_chars = sum(1 for c in owned_chars_map.values() if c["is_built"])
-    dyn_groups = _load_dynamic_archetype_catalog(g)
+    owned_keys = {_identity(info["name"]) for info in owned_chars_map.values()}
 
     def _top_unowned(group_key: str, limit: int = 4) -> List[str]:
-        candidates = dyn_groups.get(group_key) or []
-        unowned = [c for c in candidates if not has_any([c])[0]]
-        picked = unowned[:limit] if unowned else candidates[:limit]
-        return picked
+        ranked = sorted(
+            (e for e in catalog.values() if group_key in _groups_of(g, e) and e["key"] not in owned_keys),
+            key=lambda e: (e["tier"], not e["team_role"], -e["rarity"], e["name"]),
+        )
+        return list(dict.fromkeys(e["name"] for e in ranked))[:limit]
 
     # ==========================================
     # 1. GENSHIN IMPACT
     # ==========================================
     if g == "genshin":
-        sustain_t0 = dyn_groups.get("sustain_t0") or []
-        sustain_all = dyn_groups.get("sustain_all") or []
-        owned_sustain_t0 = count_in_group(sustain_t0)
-        owned_sustain_all = count_in_group(sustain_all)
+        owned_sustain_t0 = count_in_group("sustain_t0")
+        owned_sustain_all = count_in_group("sustain_all")
 
-        buffers_t0 = dyn_groups.get("buffers_t0") or []
-        buffers_all = dyn_groups.get("buffers_all") or []
-        owned_buffers_t0 = count_in_group(buffers_t0)
-        owned_buffers_all = count_in_group(buffers_all)
+        owned_buffers_t0 = count_in_group("buffers_t0")
+        owned_buffers_all = count_in_group("buffers_all")
 
-        offfield_hydro = dyn_groups.get("offfield_hydro") or []
-        owned_offfield_hydro = count_in_group(offfield_hydro)
+        owned_offfield_hydro = count_in_group("offfield_hydro")
 
-        main_dps_list = dyn_groups.get("main_dps") or []
-        owned_main_dps = count_in_group(main_dps_list)
+        owned_main_dps = count_in_group("main_dps")
 
-        vv_shredders = dyn_groups.get("vv_shredders") or []
 
         # Status dos Arquétipos
         def get_status_data(count, t0_count, ideal_min=2):
@@ -643,9 +528,9 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
         # Lacunas Críticas
         if len(owned_sustain_t0) == 0:
             rec_sust = _top_unowned("sustain_t0", 4)
-            overall_score -= 22
             critical_gaps.append(
                 {
+                    "penalty": 22,
                     "id": "genshin_no_t0_sustain",
                     "severity": "CRÍTICA",
                     "severity_color": "#ef4444",
@@ -660,9 +545,9 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
 
         if len(owned_offfield_hydro) < 2:
             rec_hydro = _top_unowned("offfield_hydro", 3)
-            overall_score -= 18
             critical_gaps.append(
                 {
+                    "penalty": 18,
                     "id": "genshin_lack_hydro",
                     "severity": "ALTA",
                     "severity_color": "#f97316",
@@ -675,12 +560,11 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
                 }
             )
 
-        has_vv, _ = has_any(vv_shredders)
-        if not has_vv:
+        if not count_in_group("vv_shredders"):
             rec_vv = _top_unowned("vv_shredders", 3)
-            overall_score -= 15
             critical_gaps.append(
                 {
+                    "penalty": 15,
                     "id": "genshin_no_vv_shred",
                     "severity": "ALTA",
                     "severity_color": "#f97316",
@@ -695,9 +579,9 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
 
         if len(owned_main_dps) < 2:
             rec_dps = _top_unowned("main_dps", 4)
-            overall_score -= 20
             critical_gaps.append(
                 {
+                    "penalty": 20,
                     "id": "genshin_lack_main_dps",
                     "severity": "CRÍTICA",
                     "severity_color": "#ef4444",
@@ -712,7 +596,7 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
 
         # Recomendações de Puxadas
         rank_idx = 1
-        if len(owned_sustain_t0) == 0:
+        if len(members("sustain_t0")) == 0:
             pull_recommendations.append(
                 {
                     "priority_rank": rank_idx,
@@ -726,7 +610,7 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
             )
             rank_idx += 1
 
-        if len(owned_buffers_t0) < 2:
+        if len(members("buffers_t0")) < 2:
             pull_recommendations.append(
                 {
                     "priority_rank": rank_idx,
@@ -740,7 +624,7 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
             )
             rank_idx += 1
 
-        if len(owned_main_dps) < 2:
+        if len(members("main_dps")) < 2:
             pull_recommendations.append(
                 {
                     "priority_rank": rank_idx,
@@ -758,22 +642,16 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
     # 2. HONKAI: STAR RAIL
     # ==========================================
     elif g == "hsr":
-        harmony_t0 = dyn_groups.get("harmony_t0") or []
-        owned_harmony_t0 = count_in_group(harmony_t0)
+        owned_harmony_t0 = count_in_group("harmony_t0")
 
-        sustain_5star = dyn_groups.get("sustain_5star") or []
-        sustain_all = dyn_groups.get("sustain_all") or []
-        owned_sustain_5star = count_in_group(sustain_5star)
-        owned_sustain_all = count_in_group(sustain_all)
+        owned_sustain_5star = count_in_group("sustain_5star")
+        owned_sustain_all = count_in_group("sustain_all")
 
-        break_archetype = dyn_groups.get("break") or []
-        owned_break = count_in_group(break_archetype)
+        owned_break = count_in_group("break")
 
-        pf_erudition = dyn_groups.get("pf_erudition") or []
-        owned_pf = count_in_group(pf_erudition)
+        owned_pf = count_in_group("pf_erudition")
 
-        crit_hypercarries = dyn_groups.get("crit_dps") or []
-        owned_crit_dps = count_in_group(crit_hypercarries)
+        owned_crit_dps = count_in_group("crit_dps")
 
         # Status dos Arquétipos
         def get_hsr_status(count, t0_count, ideal_min=2):
@@ -854,15 +732,47 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
             }
         )
 
+        # Todo Caminho de dano conta, Recordação e Euforia inclusive
+        owned_main_dps = count_in_group("main_dps")
+        st_dps, col_dps = get_hsr_status(len(owned_main_dps), len(owned_main_dps), 2)
+        archetypes_summary.append(
+            {
+                "key": "main_dps",
+                "title": "DPS Principal (todos os Caminhos)",
+                "icon": "fa-khanda",
+                "status": st_dps,
+                "status_color": col_dps,
+                "owned_count": len(owned_main_dps),
+                "target_count": 2,
+                "owned_characters": owned_main_dps,
+                "description": "Um carry montado para cada lado do MoC.",
+            }
+        )
+        if len(owned_main_dps) < 2:
+            critical_gaps.append(
+                {
+                    "penalty": 20,
+                    "id": "hsr_lack_main_dps",
+                    "severity": "CRÍTICA",
+                    "severity_color": "#ef4444",
+                    "badge": "Falta DPS",
+                    "title": "Menos de 2 Main DPS",
+                    "description": "Falta um DPS montado para cada lado do MoC.",
+                    "endgame_impact": "Um dos lados não fecha dentro do limite de ciclos.",
+                    "suggested_archetype": "Main DPS T0",
+                    "recommended_characters": _top_unowned("main_dps", 4),
+                }
+            )
+
         # Cobertura Elemental (dinâmica via roster + static_data/)
         elemental_coverage.extend(_compute_elemental_coverage("hsr", owned_chars_map))
 
         # Lacunas Críticas
         if len(owned_harmony_t0) < 2:
             rec_harm = _top_unowned("harmony_t0", 4)
-            overall_score -= 22
             critical_gaps.append(
                 {
+                    "penalty": 22,
                     "id": "hsr_lack_tier0_harmony",
                     "severity": "CRÍTICA",
                     "severity_color": "#ef4444",
@@ -877,9 +787,9 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
 
         if len(owned_sustain_5star) < 2:
             rec_sust = _top_unowned("sustain_5star", 4)
-            overall_score -= 20
             critical_gaps.append(
                 {
+                    "penalty": 20,
                     "id": "hsr_lack_5star_sustain",
                     "severity": "ALTA",
                     "severity_color": "#f97316",
@@ -894,9 +804,9 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
 
         if len(owned_pf) == 0:
             rec_pf = _top_unowned("pf_erudition", 3)
-            overall_score -= 15
             critical_gaps.append(
                 {
+                    "penalty": 15,
                     "id": "hsr_no_pure_fiction_core",
                     "severity": "ALTA",
                     "severity_color": "#f97316",
@@ -911,7 +821,7 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
 
         # Recomendações de Puxadas
         rank_idx = 1
-        if len(owned_harmony_t0) < 2:
+        if len(members("harmony_t0")) < 2:
             rec_harm_pull = _top_unowned("harmony_t0", 4)
             pull_recommendations.append(
                 {
@@ -926,7 +836,7 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
             )
             rank_idx += 1
 
-        if len(owned_sustain_5star) < 2:
+        if len(members("sustain_5star")) < 2:
             pull_recommendations.append(
                 {
                     "priority_rank": rank_idx,
@@ -940,7 +850,7 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
             )
             rank_idx += 1
 
-        if len(owned_crit_dps) == 0 and len(owned_break) < 2:
+        if len(members("crit_dps")) == 0 and len(members("break")) < 2:
             pull_recommendations.append(
                 {
                     "priority_rank": rank_idx,
@@ -958,19 +868,14 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
     # 3. ZENLESS ZONE ZERO
     # ==========================================
     elif g == "zzz":
-        stunners_s = dyn_groups.get("stunners_s") or []
-        stunners_all = dyn_groups.get("stunners_all") or []
-        owned_stunners_s = count_in_group(stunners_s)
-        owned_stunners_all = count_in_group(stunners_all)
+        owned_stunners_s = count_in_group("stunners_s")
+        owned_stunners_all = count_in_group("stunners_all")
 
-        supports_all = dyn_groups.get("supports_all") or []
-        owned_supports_all = count_in_group(supports_all)
+        owned_supports_all = count_in_group("supports_all")
 
-        attack_dps = dyn_groups.get("attack_dps") or []
-        owned_attack_dps = count_in_group(attack_dps)
+        owned_attack_dps = count_in_group("attack_dps")
 
-        anomaly_dps = dyn_groups.get("anomaly_dps") or []
-        owned_anomaly_dps = count_in_group(anomaly_dps)
+        owned_anomaly_dps = count_in_group("anomaly_dps")
 
         # Status
         st_stun = (
@@ -1018,7 +923,7 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
         archetypes_summary.append(
             {
                 "key": "attack_dps",
-                "title": "Ataque (Burst / Dano Direto)",
+                "title": "Ataque, Ruptura e Armeiro (Dano Direto)",
                 "icon": "fa-crosshairs",
                 "status": st_atk,
                 "status_color": col_atk,
@@ -1053,9 +958,9 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
         # Lacunas Críticas
         if len(owned_stunners_s) == 0:
             rec_stun = _top_unowned("stunners_s", 4)
-            overall_score -= 22
             critical_gaps.append(
                 {
+                    "penalty": 22,
                     "id": "zzz_no_s_stunner",
                     "severity": "CRÍTICA",
                     "severity_color": "#ef4444",
@@ -1068,11 +973,27 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
                 }
             )
 
-        if len(owned_attack_dps) + len(owned_anomaly_dps) < 2:
-            rec_dps_z = (_top_unowned("attack_dps", 2) + _top_unowned("anomaly_dps", 2))[:4]
-            overall_score -= 25
+        if len(owned_supports_all) < 2:
             critical_gaps.append(
                 {
+                    "penalty": 18,
+                    "id": "zzz_lack_support",
+                    "severity": "ALTA",
+                    "severity_color": "#f97316",
+                    "badge": "Falta Suporte",
+                    "title": "Menos de 2 Suportes ou Defensores",
+                    "description": "Cada lado da Shiyu precisa de um Suporte ou Defensor montado.",
+                    "endgame_impact": "DPS sem buff no segundo lado da Shiyu.",
+                    "suggested_archetype": "Suporte Rank S",
+                    "recommended_characters": _top_unowned("supports_all", 4),
+                }
+            )
+
+        if len(owned_attack_dps) + len(owned_anomaly_dps) < 2:
+            rec_dps_z = (_top_unowned("attack_dps", 2) + _top_unowned("anomaly_dps", 2))[:4]
+            critical_gaps.append(
+                {
+                    "penalty": 25,
                     "id": "zzz_lack_dps",
                     "severity": "CRÍTICA",
                     "severity_color": "#ef4444",
@@ -1087,7 +1008,7 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
 
         # Recomendações de Puxadas
         rank_idx = 1
-        if len(owned_stunners_s) == 0:
+        if len(members("stunners_s")) == 0:
             pull_recommendations.append(
                 {
                     "priority_rank": rank_idx,
@@ -1101,7 +1022,7 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
             )
             rank_idx += 1
 
-        if len(owned_anomaly_dps) == 0:
+        if len(members("anomaly_dps")) == 0:
             pull_recommendations.append(
                 {
                     "priority_rank": rank_idx,
@@ -1115,8 +1036,38 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
             )
             rank_idx += 1
 
-    # Normalização final da pontuação
-    overall_score = max(20, min(100, overall_score))
+    for card in archetypes_summary:
+        # Quem a conta tem no papel, mas ainda sem nível ou nota para lutar
+        card["unbuilt_characters"] = members(_CARD_GROUP[g][card["key"]], built=False)
+
+    uncovered = [row["element"] for row in elemental_coverage if not row["built_count"]]
+    if len(uncovered) >= 2:
+        critical_gaps.append(
+            {
+                "penalty": min(16, 4 * len(uncovered)),
+                "id": f"{g}_elements_uncovered",
+                "severity": "MÉDIA",
+                "severity_color": "#f59e0b",
+                "badge": "Elemento Descoberto",
+                "title": "Elementos sem ninguém montado",
+                "description": f"Sem personagem pronto de: {', '.join(uncovered)}.",
+                "endgame_impact": "Ciclos com essas fraquezas ficam mais caros.",
+                "suggested_archetype": "Um personagem montado por elemento",
+                "recommended_characters": [],
+            }
+        )
+
+    for gap in critical_gaps:
+        groups, needed = _GAP_NEEDS.get(gap["id"], ((), 0))
+        waiting = members(*groups, built=False) if groups else []
+        # Quem já está na conta cobre a lacuna com resina, sem precisar de pull
+        gap["build_first"] = waiting if len(members(*groups, built=True)) + len(waiting) >= needed else []
+        if gap["build_first"]:
+            gap["penalty"] = gap["penalty"] // 2
+            gap["recommended_characters"] = waiting[:4]
+            gap["description_msg"] = msg("gap_build_first", names=", ".join(waiting[:4]))
+
+    overall_score = max(20, 100 - sum(gap["penalty"] for gap in critical_gaps))
     if overall_score >= 85:
         score_grade = "S"
         score_label = "Cobertura fechada para endgame"
@@ -1135,7 +1086,10 @@ def analyze_account_gaps(game_id: str, roster: list, endgame_data: dict = None) 
         score_color = "#ef4444"
 
     # Avaliação de Prontidão de Endgame
-    endgame_teams_ready = 2 if len(critical_gaps) <= 1 and built_chars >= 6 else (1 if built_chars >= 3 else 0)
+    # Cada time precisa do seu DPS, de quem o mantenha vivo ou o fortaleça e de gente suficiente
+    carries = members("main_dps", "attack_dps", "anomaly_dps", built=True)
+    partners = members(*(("stunners_all", "supports_all") if g == "zzz" else ("sustain_all",)), built=True)
+    endgame_teams_ready = min(2, len(carries), len(partners), built_chars // (3 if g == "zzz" else 4))
     endgame_readiness = {
         "status": f"{endgame_teams_ready}/2 Times Prontos",
         "teams_ready": endgame_teams_ready,

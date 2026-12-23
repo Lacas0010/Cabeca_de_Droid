@@ -13,8 +13,7 @@ from schemas.gacha import StrategyAskAIRequest
 router = APIRouter(tags=["Strategy & Account Audit"])
 
 
-def _analyze_account_gaps_sync(game_id: str):
-    roster_data = database.get_roster_data(game_id)
+def _analyze_account_gaps_sync(game_id: str, roster_data: list):
     endgame_data = database.get_endgame_data(game_id)
     return build_calculator.analyze_account_gaps(game_id, roster_data, endgame_data)
 
@@ -31,7 +30,7 @@ async def get_account_gaps_endpoint(game_id: str):
     """
     clean_game = validate_game_id(game_id, detail="Jogo inválido. Use 'genshin', 'hsr' ou 'zzz'.")
     try:
-        return await asyncio.to_thread(_analyze_account_gaps_sync, clean_game)
+        return await asyncio.to_thread(_analyze_account_gaps_sync, clean_game, await get_roster(clean_game))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -41,7 +40,7 @@ async def ask_ai_account_gaps(req: StrategyAskAIRequest):
     """Retorna a análise de lacunas da conta."""
     clean_game = validate_game_id(req.game_id)
     try:
-        gap_analysis = await asyncio.to_thread(_analyze_account_gaps_sync, clean_game)
+        gap_analysis = await asyncio.to_thread(_analyze_account_gaps_sync, clean_game, await get_roster(clean_game))
         return {
             "analysis": gap_analysis,
             "ai_response": gap_analysis.get("rag_summary_markdown", "Análise de lacunas concluída."),

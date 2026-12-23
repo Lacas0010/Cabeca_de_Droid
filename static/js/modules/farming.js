@@ -1733,6 +1733,7 @@ window.renderAccountGapsResult = function(data) {
                 <div>
                     <div style="font-size: var(--fs-label); color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">${escapeHtml(window.t("gaps_owned_in_role"))}</div>
                     <div style="display: flex; flex-wrap: wrap; gap: 4px;">${charListHtml}</div>
+                    ${(arch.unbuilt_characters || []).length ? `<p class="gaps-unbuilt">${_say("Por montar", "To build")}: ${arch.unbuilt_characters.slice(0, 4).map((c) => escapeHtml(formatCharacterName(c))).join(", ")}${arch.unbuilt_characters.length > 4 ? ` +${arch.unbuilt_characters.length - 4}` : ""}</p>` : ""}
                 </div>
             </div>
         `;
@@ -1772,7 +1773,7 @@ window.renderAccountGapsResult = function(data) {
                             <strong>${escapeHtml(tText(gap.title))}</strong>
                             <span class="rpg-stamp is-red"><span>${escapeHtml(tText(gap.severity))}${gap.badge ? ' · ' + escapeHtml(tText(gap.badge)) : ''}</span></span>
                         </div>
-                        <p class="gaps-row-desc">${escapeHtml(tText(gap.description))}</p>
+                        <p class="gaps-row-desc">${escapeHtml(tMsg(gap.description_msg, tText(gap.description)))}</p>
                         <div class="gaps-impact-line">
                             <span style="color:#FCA5A5;"><strong>${isEn ? "Impact:" : "Impacto:"}</strong> ${escapeHtml(tText(gap.endgame_impact))}</span>
                             ${recCharsHtml ? `<div class="gaps-targets-row">${recCharsHtml}</div>` : ""}

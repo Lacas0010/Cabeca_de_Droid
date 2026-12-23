@@ -12,6 +12,7 @@ import build_calculator
 import endgame_extractor
 import extractor
 import meta_comparator
+from calculators import character_roles
 from calculators.account_strategy import analyze_account_gaps, recommend_relic_crafting
 from calculators.gacha_math import simulate_gacha_probabilities
 from calculators.stat_breakpoints import calculate_stat_breakpoints
@@ -20,7 +21,7 @@ from scrapers.scraper_genshin import PrydwenGenshinScraper
 from scrapers.scraper_meta import PrydwenMetaScraper
 from scrapers.scraper_prydwen import PrydwenScraper
 from scrapers.scraper_zzz import PrydwenZZZScraper
-from services import endgame_service, gacha_tracker_service, roster_service, team_matcher_service
+from services import endgame_service, gacha_tracker_service, roster_service
 from services.simulation_service import simulate_relic_swap
 from services.translation_service import traduzir_item
 from tests.guide_fixtures import use_guide_fixtures
@@ -205,17 +206,17 @@ class TestServicesOptimizationSuite(unittest.TestCase):
 
             with (
                 patch("services.roster_service.get_data_path", side_effect=lambda rel: os.path.join(tmpdir, rel)),
-                patch("services.team_matcher_service.get_data_path", side_effect=lambda rel: os.path.join(tmpdir, rel)),
+                patch("calculators.character_roles.get_data_path", side_effect=lambda rel: os.path.join(tmpdir, rel)),
             ):
                 roster_service.invalidate_roster_cache("hsr")
                 man_r = roster_service._get_manifest("hsr")
-                man_t = team_matcher_service._get_manifest("hsr")
+                profile = character_roles.character_profile("hsr", "Custom Hero")
                 self.assertIn("custom_hero", man_r)
-                self.assertIn("custom_hero", man_t.get("characters", {}))
+                self.assertEqual(profile.path, "harmony")
 
                 roster_service.invalidate_roster_cache("hsr")
                 self.assertNotIn("hsr", roster_service._MANIFESTS_CACHE)
-                self.assertNotIn("hsr", team_matcher_service._MANIFESTS_CACHE)
+                self.assertEqual(character_roles._CACHE, {})
 
     def test_endgame_cache_keyed_by_active_uid(self):
         """Valida que _ENDGAME_CACHE separa entradas por active_uid."""

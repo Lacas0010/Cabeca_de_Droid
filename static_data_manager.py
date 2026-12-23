@@ -357,6 +357,15 @@ class StaticDataManager:
             logger.warning("[PROGRESSO] Custos não atualizados: %s", exc)
 
         try:
+            from scrapers.character_roles_scraper import sync_character_roles
+            from scrapers.endgame_cycles_scraper import sync_endgame_cycles
+
+            sync_results["character_roles"] = sync_character_roles(target_games)
+            sync_results["endgame_cycles"] = sync_endgame_cycles(target_games)
+        except Exception as exc:
+            logger.warning("[ESTRATÉGIA] Funções e fraquezas não atualizadas: %s", exc)
+
+        try:
             sync_results["character_elements"] = self._sync_character_elements()
             mappings_count = self._sync_hoyolab_mappings(target_games)
             sync_results["hoyolab_mappings"] = mappings_count

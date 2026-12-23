@@ -3219,6 +3219,24 @@ html[data-motion="reduced"] *::after {
     gap: 8px;
 }
 
+.luck-poster-why,
+.gaps-unbuilt {
+    margin: 8px 0 0;
+    color: #9BA1AE;
+    font-size: var(--fs-label);
+    line-height: 1.4;
+}
+
+.luck-poster-why {
+    position: relative;
+    z-index: 2;
+}
+
+.luck-empty {
+    padding: 40px 20px;
+    text-align: center;
+}
+
 .luck-poster-piece {
     position: relative;
     z-index: 2;

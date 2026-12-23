@@ -334,7 +334,7 @@ function _egtSuggestionsHtml(gameId, mode, en) {
             const tip = pick ? (isSub ? `${_egtName(pick.name)} (${en ? "for" : "por"} ${_egtName(member.name)})` : _egtName(pick.name)) : `${_egtName(member.name)} · ${en ? "not owned" : "não possui"}`;
             return `<img class="${pick ? (isSub ? "is-sub" : "") : "is-missing"}" src="${escapeHtml(src)}" alt="${escapeHtml(tip)}" title="${escapeHtml(tip)}" width="32" height="32" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fb}';">`;
         }).join("");
-        const meta = [own ? "" : window.formatEndgameModeName?.(team.mode), team.avg_performance, team.usage_rate ? `${en ? "use" : "uso"} ${team.usage_rate}` : ""].filter(Boolean).join(" · ");
+        const meta = [own ? "" : window.formatEndgameModeName?.(team.mode), team.avg_performance, team.usage_rate ? `${en ? "use" : "uso"} ${team.usage_rate}` : "", ...(team.cycle_affinity_tags || [])].filter(Boolean).join(" · ");
         return `<button type="button" class="egt-sug" data-egt-sug="${idx}" ${names.length ? "" : "disabled"} title="${escapeHtml(team.synergy_notes || "")}">
             <span class="egt-sug-pct ${pct === 100 ? "is-ready" : ""}">${pct}%</span>
             <span class="egt-sug-body"><strong>${escapeHtml(team.team_name)}</strong><small>${escapeHtml(meta)}</small>${note ? `<small class="egt-sug-note">${escapeHtml(note)}</small>` : ""}</span>
@@ -348,7 +348,7 @@ function _egtPairingHtml(gameId, en) {
     const rp = _egtSuggestions[gameId]?.data?.recommended_pairing;
     if (!rp || !rp.conflict_free) return "";
     return `<button type="button" class="egt-pair" data-egt-pair>
-        <span>${en ? "Conflict-free pair" : "Par sem conflito"}</span><strong>${escapeHtml(rp.side_1_name)}</strong><i>+</i><strong>${escapeHtml(rp.side_2_name)}</strong>
+        <span>${escapeHtml(window.formatEndgameModeName?.(rp.mode) || rp.mode)} · ${en ? "no repeats" : "sem repetir"}</span>${rp.sides.map((s) => `<strong>${escapeHtml(s.team_name)}</strong>`).join("<i>+</i>")}
     </button>`;
 }
 
@@ -570,7 +570,8 @@ window.renderEndgameTools = function(gameId, targetEl) {
     on("[data-egt-pair]", () => {
         const { teams, recommended_pairing: rp } = _egtSuggestions[gameId].data;
         st.draft = [[], [], []];
-        [rp.side_1_team_id, rp.side_2_team_id].forEach((id, side) => {
+        st.sidesCount = Math.max(st.sidesCount, rp.sides.length);
+        rp.sides.map((s) => s.team_id).forEach((id, side) => {
             st.activeSide = side;
             const team = teams.find(x => x.team_id === id);
             if (team) st.draft[side] = _egtResolveTeam(gameId, team).names;

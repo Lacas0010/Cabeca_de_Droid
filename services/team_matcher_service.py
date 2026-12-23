@@ -14,21 +14,47 @@ import os
 import re
 import json
 from typing import List, Dict, Any, Optional, Set
-from datetime import datetime
+from itertools import permutations
 
 import database
 from build_calculator import normalize_char_name
+from calculators import character_roles
+from calculators.account_strategy import is_battle_ready
+from calculators.character_roles import canonical_element, character_profile, current_cycle
 from core.config import get_data_path, get_resource_path
 from schemas.team_matcher import (
     TeamMemberSubstitute,
     TeamMemberMatch,
     MatchedTeamItem,
     EndgameTeamPairingSuggestion,
+    PairingSide,
     EndgameTeamMatchResponse,
 )
 
+_MODE_WORDS = {
+    "moc": ("memory of chaos", "caos da memória", "moc"),
+    "pure_fiction": ("pure fiction", "ficção pura", "pura ficção"),
+    "apocalyptic_shadow": ("apocalyptic shadow", "sombra apocalíptica"),
+    "spiral_abyss": ("spiral abyss", "abismo espiral"),
+    "shiyu_defense": ("shiyu",),
+    "deadly_assault": ("deadly assault", "assalto mortal", "investida fatal"),
+}
+_ELEMENT_PT = {
+    "physical": "Físico",
+    "fire": "Fogo",
+    "ice": "Gelo",
+    "lightning": "Raio",
+    "electric": "Elétrico",
+    "wind": "Vento",
+    "ether": "Éter",
+    "quantum": "Quântico",
+    "imaginary": "Imaginário",
+}
+# Nota S (60) nas peças já é build completa para o endgame
+_FULL_GEAR_SCORE = 60.0
+_MAX_LINEUP_TEAMS = 10
+
 _ARCHETYPES_CACHE: Optional[Dict[str, Any]] = None
-_MANIFESTS_CACHE: Dict[str, Dict[str, Any]] = {}
 
 
 def _resolve_static_file(filename: str) -> str:
@@ -41,31 +67,11 @@ def _resolve_static_file(filename: str) -> str:
 
 
 def invalidate_team_matcher_cache(game_id: Optional[str] = None) -> None:
-    """Invalida o cache em memória de manifestos e arquétipos do team matcher."""
+    """Descarta funções, fraquezas e manifestos em memória; sem `game_id`, também o catálogo de times."""
     global _ARCHETYPES_CACHE
-    if game_id:
-        _MANIFESTS_CACHE.pop(game_id.lower().strip(), None)
-    else:
-        _MANIFESTS_CACHE.clear()
+    character_roles.clear_cache()
+    if not game_id:
         _ARCHETYPES_CACHE = None
-
-
-def _get_manifest(game_id: str) -> Dict[str, Any]:
-    """Carrega o manifesto de entidades de static_data com cache em memória."""
-    global _MANIFESTS_CACHE
-    g_clean = game_id.lower().strip()
-    if g_clean not in _MANIFESTS_CACHE:
-        manifest_path = _resolve_static_file(f"{g_clean}_manifest.json")
-        if os.path.exists(manifest_path):
-            try:
-                with open(manifest_path, "r", encoding="utf-8") as f:
-                    _MANIFESTS_CACHE[g_clean] = json.load(f)
-            except Exception as e:
-                print(f"[WARN] Erro ao carregar manifesto de {g_clean}: {e}")
-                _MANIFESTS_CACHE[g_clean] = {}
-        else:
-            _MANIFESTS_CACHE[g_clean] = {}
-    return _MANIFESTS_CACHE[g_clean]
 
 
 def load_team_archetypes(game_id: str, force_reload: bool = False) -> List[Dict[str, Any]]:
@@ -75,7 +81,7 @@ def load_team_archetypes(game_id: str, force_reload: bool = False) -> List[Dict[
     archetypes_file = _resolve_static_file("team_archetypes.json")
 
     if force_reload:
-        _MANIFESTS_CACHE.pop(g_clean, None)
+        character_roles.clear_cache()
 
     if _ARCHETYPES_CACHE is None or force_reload:
         if os.path.exists(archetypes_file):
@@ -143,28 +149,30 @@ def categorize_role(role_name: str, path: str = "", specialty: str = "") -> str:
     return "DPS"
 
 
+_ROLE_CATEGORY = {"sustain": "SUSTAIN", "stun": "STUNNER", "support": "BUFFER", "sub_dps": "SUB_DPS", "dps": "DPS"}
+_CATEGORY_ORDER = ("SUSTAIN", "STUNNER", "DEBUFFER", "BUFFER", "SUB_DPS", "DPS")
+# Etiquetas que definem um arquétipo inteiro: quem não a tem quebra o time
+_ARCHETYPE_TAGS = {"break": "Break", "dot": "DoT"}
+
+
+def char_categories(game_id: str, char_name: str, char_data: Optional[Dict[str, Any]] = None) -> Set[str]:
+    """Categorias táticas do personagem. Vazio quando nenhuma fonte diz a função dele."""
+    data = char_data or {}
+    if data.get("role"):
+        return {categorize_role(data["role"])}
+    profile = character_profile(game_id, char_name, data.get("char_id") or data.get("id"))
+    if not profile:
+        return set()
+    categories = {_ROLE_CATEGORY[r] for r in profile.roles if r in _ROLE_CATEGORY}
+    if profile.path == "nihility" and profile.roles != {"dps"}:
+        categories.add("DEBUFFER")
+    return categories
+
+
 def infer_char_role(game_id: str, char_name: str, char_data: Optional[Dict[str, Any]] = None) -> str:
-    """Infere a função de combate do personagem consultando o manifesto estático."""
-    g_clean = game_id.lower().strip()
-    manifest = _get_manifest(g_clean)
-    characters_manifest = manifest.get("characters", {})
-    norm_name = normalize_char_name(char_name)
-
-    # Busca nos manifestos
-    char_info = None
-    for k, v in characters_manifest.items():
-        if normalize_char_name(v.get("name", k)) == norm_name or k.lower() == norm_name:
-            char_info = v
-            break
-
-    path_val = (char_info.get("path") if char_info else "") or ""
-    specialty_val = (char_info.get("specialty") if char_info else "") or ""
-    role_hint = ""
-
-    if char_data:
-        role_hint = char_data.get("role", "") or char_data.get("path", "")
-
-    return categorize_role(role_hint, path=path_val, specialty=specialty_val)
+    """Categoria principal do personagem, ou "" se a função é desconhecida."""
+    categories = char_categories(game_id.lower().strip(), char_name, char_data)
+    return next((c for c in _CATEGORY_ORDER if c in categories), "")
 
 
 def find_functional_substitutes(
@@ -174,68 +182,57 @@ def find_functional_substitutes(
     roster: List[Dict[str, Any]],
     excluded_names: Set[str],
     lang: str = "pt",
+    target_name: str = "",
+    archetype_tags: Optional[Set[str]] = None,
 ) -> List[TeamMemberSubstitute]:
-    """Varre os personagens que o jogador REALMENTE POSSUI no roster para sugerir substitutos funcionais."""
+    """Personagens da conta com a mesma função, ordenados por arquétipo do time, elemento e preparo."""
     g_clean = game_id.lower().strip()
     target_category = categorize_role(target_role)
+    target_profile = character_profile(g_clean, target_name) if target_name else None
+    wanted_element = canonical_element(g_clean, target_element)
+    wanted_archetype = archetype_tags or set()
     candidates = []
 
     for c in roster:
         c_name = c.get("name", "").strip()
-        if not c_name:
+        if not c_name or normalize_char_name(c_name) in excluded_names:
             continue
-
-        c_norm = normalize_char_name(c_name)
-        if c_norm in excluded_names:
-            continue
-
-        c_element = c.get("element", "")
-        c_level = c.get("level", 1)
-        c_rarity = c.get("rarity", 4)
-        c_rank = c.get("rank_str", "C0")
-        c_icon = c.get("icon", "")
-
-        c_category = infer_char_role(g_clean, c_name, c)
-
-        # Avalia compatibilidade funcional
-        score = 0
-        is_compatible = False
-
-        if c_category == target_category:
-            is_compatible = True
-            score += 60
-        elif target_category in ["BUFFER", "DEBUFFER"] and c_category in ["BUFFER", "DEBUFFER"]:
-            is_compatible = True
-            score += 35
-        elif target_category in ["DPS", "SUB_DPS"] and c_category in ["DPS", "SUB_DPS"]:
-            is_compatible = True
-            score += 40
-
-        if not is_compatible:
-            continue
-
-        # Bônus por elemento compartilhado
-        if target_element and c_element and target_element.lower() == c_element.lower():
-            score += 15
-
-        # Ponderação por preparo real da conta (nível e raridade)
-        score += min(c_level, 90) * 0.3
-        if str(c_rarity).startswith("5"):
-            score += 5
-
-        # Elabora justificativa funcional
-        if lang == "en":
-            reason = f"Same tactical role ({target_category.capitalize()})"
-            if target_element and c_element and target_element.lower() == c_element.lower():
-                reason += f" and same element ({c_element})"
-            if c_level >= 70:
-                reason += f" • Lv. {c_level} battle-ready"
+        categories = char_categories(g_clean, c_name, c)
+        if target_category in categories:
+            score, c_category = 60.0, target_category
+        elif target_category in ("BUFFER", "DEBUFFER") and categories & {"BUFFER", "DEBUFFER"}:
+            score, c_category = 35.0, "BUFFER" if "BUFFER" in categories else "DEBUFFER"
+        elif target_category in ("DPS", "SUB_DPS") and categories & {"DPS", "SUB_DPS"}:
+            score, c_category = 40.0, "DPS" if "DPS" in categories else "SUB_DPS"
         else:
-            reason = f"Mesmo papel tático ({target_category.capitalize()})"
-            if target_element and c_element and target_element.lower() == c_element.lower():
-                reason += f" e mesmo elemento ({c_element})"
-            if c_level >= 70:
-                reason += f" • Nv. {c_level} já preparado"
+            continue
+
+        profile = character_profile(g_clean, c_name, c.get("char_id") or c.get("id"))
+        shared_archetype = sorted(wanted_archetype & profile.tags) if profile else []
+        score += 30.0 * bool(shared_archetype)
+        if profile and target_profile:
+            score += 5.0 * min(3, len((profile.tags & target_profile.tags) - wanted_archetype))
+            # No ZZZ a Especialidade decide o papel: Anomalia não troca de lugar com Ataque
+            same_class = bool(profile.path) and profile.path == target_profile.path
+            score += (25.0 if g_clean == "zzz" else 10.0) * same_class
+        same_element = bool(wanted_element) and canonical_element(g_clean, c.get("element")) == wanted_element
+        # No Genshin o elemento é parte da função: é ele que faz a reação
+        score += (25.0 if g_clean == "genshin" else 10.0) * same_element
+
+        c_level = c.get("level") or 1
+        is_five_star = str(c.get("rarity", "")).startswith("5")
+        built = is_battle_ready(g_clean, c_level, c.get("overall_score"))
+        score += 20.0 * built + min(c_level, 90) * 0.1 + 5.0 * is_five_star
+
+        en = lang == "en"
+        reason = f"{'Same tactical role' if en else 'Mesmo papel tático'} ({target_category.capitalize()})"
+        if shared_archetype:
+            label = ", ".join(_ARCHETYPE_TAGS[t] for t in shared_archetype)
+            reason += f", {label} {'archetype' if en else 'no kit'}"
+        if same_element:
+            reason += f" {'and same element' if en else 'e mesmo elemento'} ({c.get('element')})"
+        if built:
+            reason += f" • Lv. {c_level} battle-ready" if en else f" • Nv. {c_level} já preparado"
 
         candidates.append(
             (
@@ -243,11 +240,12 @@ def find_functional_substitutes(
                 TeamMemberSubstitute(
                     name=c_name,
                     role=c_category,
-                    element=c_element,
+                    element=c.get("element", ""),
                     level=c_level,
-                    rarity=5 if str(c_rarity).startswith("5") else 4,
-                    rank_str=c_rank,
-                    icon=c_icon,
+                    rarity=5 if is_five_star else 4,
+                    rank_str=c.get("rank_str", "C0"),
+                    icon=c.get("icon", ""),
+                    is_built=built,
                     synergy_reason=reason,
                 ),
             )
@@ -257,77 +255,91 @@ def find_functional_substitutes(
     return [sub for _, sub in candidates[:3]]
 
 
-def calculate_readiness_score(matched_members: List[TeamMemberMatch], max_level: int = 80) -> float:
-    """Calcula score de prontidão ponderado da equipe baseado nos personagens possuídos."""
-    owned = [m for m in matched_members if m.is_owned]
-    if not owned:
+def calculate_readiness_score(
+    matched_members: List[TeamMemberMatch], max_level: int = 80, scores: Optional[Dict[str, Any]] = None
+) -> float:
+    """Preparo do time (0 a 100): nível e, quando conhecida, nota das peças. Membro faltando vale zero."""
+    if not matched_members:
         return 0.0
-
-    total_score = 0.0
-    for m in owned:
-        lvl = m.level or 1
-        pct = min(lvl / max_level, 1.0) * 100.0
-        total_score += pct
-
-    # Média entre os membros possuídos, penalizada proporcionalmente caso faltem membros
-    avg_owned_score = total_score / len(matched_members)
-    return round(avg_owned_score, 1)
-
-
-def _extract_active_cycle_context(endgame_data: Optional[Dict[str, Any]]) -> Dict[str, Any]:
-    """Extrai elementos usados e nomes de chefes/estágios do ciclo salvo para pontuar afinidade."""
-    active_elems: Set[str] = set()
-    active_boss_tokens: Set[str] = set()
-    active_mode_ids: Set[str] = set()
-    if not isinstance(endgame_data, dict):
-        return {"elements": active_elems, "boss_tokens": active_boss_tokens, "modes": active_mode_ids}
-    for m in endgame_data.get("modes") or []:
-        if not isinstance(m, dict):
+    total = 0.0
+    for m in matched_members:
+        if not m.is_owned:
             continue
-        mid = str(m.get("id") or "").lower().strip()
-        if mid:
-            active_mode_ids.add(mid)
-        for t in m.get("teams") or []:
-            if not isinstance(t, dict):
-                continue
-            boss = t.get("boss")
-            if isinstance(boss, dict) and boss.get("name"):
-                for tok in re.findall(r"[a-z0-9]{4,}", str(boss["name"]).lower()):
-                    active_boss_tokens.add(tok)
-            for ch in t.get("characters") or []:
-                if isinstance(ch, dict) and ch.get("element"):
-                    active_elems.add(str(ch["element"]).lower().strip())
-    return {"elements": active_elems, "boss_tokens": active_boss_tokens, "modes": active_mode_ids}
+        level_pct = min((m.level or 1) / max_level, 1.0) * 100.0
+        gear = (scores or {}).get(m.name)
+        total += level_pct if gear is None else (level_pct + min(100.0, float(gear) / _FULL_GEAR_SCORE * 100.0)) / 2.0
+    return round(total / len(matched_members), 1)
+
+
+def _mode_id(mode_name: str) -> str:
+    """ID do modo no app a partir do nome usado no catálogo de times ("Memory of Chaos" -> "moc")."""
+    name = str(mode_name or "").lower()
+    return next((mode for mode, words in _MODE_WORDS.items() if any(w in name for w in words)), "")
+
+
+def _cycle_context(game_id: str, mode_name: str, endgame_data: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Fraquezas por lado da temporada vigente e chefes que o jogador já enfrentou neste mesmo modo."""
+    mode_id = _mode_id(mode_name)
+    season = current_cycle(game_id, mode_id) if mode_id else None
+    boss_tokens: Set[str] = set()
+    saved_sides = 0
+    for mode in (endgame_data or {}).get("modes") or []:
+        if not isinstance(mode, dict) or str(mode.get("id") or "").lower().strip() != mode_id or not mode_id:
+            continue
+        teams = [t for t in mode.get("teams") or [] if isinstance(t, dict)]
+        saved_sides = len(teams)
+        for team in teams:
+            boss = team.get("boss")
+            if isinstance(boss, dict):
+                boss_tokens.update(re.findall(r"[a-z0-9]{4,}", str(boss.get("name") or "").lower()))
+    sides = season["sides"] if season else []
+    return {
+        "sides": sides,
+        # No Abismo os times salvos são por câmara, não por lado
+        "side_count": len(sides) or (3 if saved_sides == 3 and mode_id != "spiral_abyss" else 2),
+        "boss_tokens": boss_tokens - {"chefe", "lado"},
+    }
+
+
+def _side_affinity(game_id: str, members: List[TeamMemberMatch], side: Dict[str, List[str]]) -> float:
+    """0 a 100: quanto do dano do time acerta a fraqueza deste lado. Resistência ao DPS derruba a nota."""
+    weak, resist = set(side.get("weak") or ()), set(side.get("resist") or ())
+    score = 0.0
+    dealers = [m for m in members if categorize_role(m.role) in ("DPS", "SUB_DPS")]
+    main = next((m for m in dealers if categorize_role(m.role) == "DPS"), dealers[0] if dealers else None)
+    for m in members:
+        element = canonical_element(game_id, m.element)
+        if m is main:
+            score += 70.0 * (element in weak) - 40.0 * (element in resist)
+        elif element in weak:
+            score += 20.0 if m in dealers else 10.0
+    return round(max(0.0, min(100.0, score)), 1)
 
 
 def _compute_cycle_affinity(
+    game_id: str,
     team_arch: Dict[str, Any],
     members: List[TeamMemberMatch],
     cycle_ctx: Dict[str, Any],
     lang: str = "pt",
-) -> tuple[float, List[str]]:
-    """Calcula afinidade (0..100) entre a composição e o ciclo ativo."""
-    active_elems: Set[str] = cycle_ctx.get("elements") or set()
-    boss_tokens: Set[str] = cycle_ctx.get("boss_tokens") or set()
-    if not active_elems and not boss_tokens:
-        return 0.0, []
-
+) -> tuple[float, List[str], List[float]]:
+    """Afinidade (0..100) no melhor lado, etiquetas e a afinidade de cada lado. Sem dado do ciclo, zero."""
+    en = lang == "en"
+    per_side = [_side_affinity(game_id, members, side) for side in cycle_ctx["sides"]]
+    score = max(per_side, default=0.0)
     tags: List[str] = []
-    score = 0.0
-    team_elems = {str(m.element or "").lower().strip() for m in members if m.element}
-    overlap_elems = sorted(e for e in team_elems if e in active_elems)
-    if overlap_elems:
-        score += min(60.0, 25.0 * len(overlap_elems))
-        tags.append(
-            f"{'Match Elem' if lang == 'en' else 'Elem. do Ciclo'}: {', '.join(e.upper() for e in overlap_elems[:2])}"
-        )
+    if score > 0:
+        best = per_side.index(score)
+        weak = cycle_ctx["sides"][best]["weak"]
+        hits = sorted({e for m in members if (e := canonical_element(game_id, m.element)) in weak})
+        labels = ", ".join(e.capitalize() if en else _ELEMENT_PT.get(e, e.capitalize()) for e in hits)
+        tags.append(f"Side {best + 1} weak to {labels}" if en else f"Lado {best + 1} fraco a {labels}")
 
     rec_text = f"{team_arch.get('recommended_buffs_bosses', '')} {team_arch.get('synergy_notes', '')}".lower()
-    if boss_tokens and any(tok in rec_text for tok in boss_tokens):
+    if any(tok in rec_text for tok in cycle_ctx["boss_tokens"]):
         score += 35.0
-        tags.append("Boss Match" if lang == "en" else "Afinidade Chefe")
-
-    return round(min(100.0, score), 1), tags
+        tags.append("Boss Match" if en else "Afinidade Chefe")
+    return round(min(100.0, score), 1), tags, per_side
 
 
 def _team_effective_roster_set(team: MatchedTeamItem) -> Set[str]:
@@ -341,79 +353,101 @@ def _team_effective_roster_set(team: MatchedTeamItem) -> Set[str]:
     return {x for x in used if x}
 
 
+def _best_lineup(
+    teams: List[MatchedTeamItem], sides: int, affinities: Dict[str, List[float]]
+) -> Optional[tuple[float, List[MatchedTeamItem]]]:
+    """Melhor combinação de um time por lado sem repetir personagem."""
+    rosters = {t.team_id: _team_effective_roster_set(t) for t in teams}
+    best: Optional[tuple[float, List[MatchedTeamItem]]] = None
+    for lineup in permutations([t for t in teams if rosters[t.team_id]], sides):
+        used = [rosters[t.team_id] for t in lineup]
+        if len(set().union(*used)) != sum(len(u) for u in used):
+            continue
+        value = 40.0 * all(t.is_ready for t in lineup)
+        for index, team in enumerate(lineup):
+            per_side = affinities.get(team.team_id) or []
+            affinity = per_side[index] if index < len(per_side) else team.cycle_affinity_score
+            value += team.match_percentage + team.readiness_score * 0.3 + affinity * 0.5
+        value /= sides
+        if best is None or value > best[0]:
+            best = (value, list(lineup))
+    return best
+
+
 def _find_best_conflict_free_pairing(
     matched_teams: List[MatchedTeamItem],
+    contexts: Dict[str, Dict[str, Any]],
+    affinities: Dict[str, List[float]],
     lang: str = "pt",
 ) -> Optional[EndgameTeamPairingSuggestion]:
-    """Seleciona o melhor par (Lado 1 + Lado 2) sem personagens repetidos."""
-    candidates = [t for t in matched_teams if t.match_percentage >= 50.0]
-    if len(candidates) < 2:
-        candidates = list(matched_teams)
-    if len(candidates) < 2:
+    """Um time por lado, todos do mesmo modo. Se faltar time para o terceiro lado, sugere dois."""
+    found: List[tuple[float, str, List[MatchedTeamItem]]] = []
+    for mode in dict.fromkeys(t.mode for t in matched_teams):
+        in_mode = [t for t in matched_teams if t.mode == mode]
+        candidates = [t for t in in_mode if t.match_percentage >= 50.0]
+        candidates = (candidates if len(candidates) >= 2 else in_mode)[:_MAX_LINEUP_TEAMS]
+        for sides in range(contexts[mode]["side_count"], 1, -1):
+            lineup = _best_lineup(candidates, sides, affinities)
+            if lineup:
+                found.append((lineup[0], mode, lineup[1]))
+                break
+    if not found:
         return None
 
-    best_score = -1.0
-    best_pair: Optional[tuple[MatchedTeamItem, MatchedTeamItem]] = None
-
-    for i in range(len(candidates)):
-        t1 = candidates[i]
-        s1 = _team_effective_roster_set(t1)
-        if not s1:
-            continue
-        for j in range(i + 1, len(candidates)):
-            t2 = candidates[j]
-            s2 = _team_effective_roster_set(t2)
-            if not s2 or (s1 & s2):
-                continue
-            val = (
-                (t1.match_percentage + t2.match_percentage)
-                + (t1.readiness_score + t2.readiness_score) * 0.3
-                + (t1.cycle_affinity_score + t2.cycle_affinity_score) * 0.2
-                + (40.0 if (t1.is_ready and t2.is_ready) else 0.0)
-            )
-            if val > best_score:
-                best_score = val
-                best_pair = (t1, t2)
-
-    if not best_pair:
-        return None
-
-    t1, t2 = best_pair
-    avg_match = round((t1.match_percentage + t2.match_percentage) / 2.0, 1)
-    avg_ready = round((t1.readiness_score + t2.readiness_score) / 2.0, 1)
-    reason = (
-        f"Zero overlap between Side 1 and Side 2 • {avg_match:.0f}% avg match"
-        if lang == "en"
-        else f"Zero conflito entre Lado 1 e Lado 2 • {avg_match:.0f}% compat. média"
-    )
+    _value, mode, lineup = max(found, key=lambda row: row[0])
+    season_sides = contexts[mode]["sides"]
+    sides = [
+        PairingSide(
+            team_id=team.team_id,
+            team_name=team.team_name,
+            weaknesses=season_sides[i]["weak"] if i < len(season_sides) else [],
+            affinity=(affinities.get(team.team_id) or [])[i] if i < len(affinities.get(team.team_id) or []) else 0.0,
+        )
+        for i, team in enumerate(lineup)
+    ]
+    avg_match = round(sum(t.match_percentage for t in lineup) / len(lineup), 1)
+    avg_ready = round(sum(t.readiness_score for t in lineup) / len(lineup), 1)
     return EndgameTeamPairingSuggestion(
-        side_1_team_id=t1.team_id,
-        side_1_name=t1.team_name,
-        side_2_team_id=t2.team_id,
-        side_2_name=t2.team_name,
+        mode=mode,
+        sides=sides,
+        side_1_team_id=lineup[0].team_id,
+        side_1_name=lineup[0].team_name,
+        side_2_team_id=lineup[1].team_id,
+        side_2_name=lineup[1].team_name,
         combined_match_pct=avg_match,
         combined_readiness=avg_ready,
         conflict_free=True,
         shared_characters=[],
-        reason=reason,
+        reason=(
+            f"{len(lineup)} sides with no repeated character • {avg_match:.0f}% avg match"
+            if lang == "en"
+            else f"{len(lineup)} lados sem repetir personagem • {avg_match:.0f}% compat. média"
+        ),
     )
 
 
 def match_endgame_teams(
-    game_id: str, uid: Optional[str] = None, mode: Optional[str] = None, min_match: float = 0.0, lang: str = "pt"
+    game_id: str,
+    uid: Optional[str] = None,
+    mode: Optional[str] = None,
+    min_match: float = 0.0,
+    lang: str = "pt",
+    roster: Optional[List[Dict[str, Any]]] = None,
 ) -> EndgameTeamMatchResponse:
     """
     Cruza as equipes de referência de endgame com o roster real do jogador.
     Calcula percentual de compatibilidade, membros possuídos e substitutos disponíveis no roster.
+    `roster` enriquecido traz a nota das peças; sem ele a prontidão olha só o nível.
     """
     g_clean = (game_id or "hsr").lower().strip()
     if g_clean not in ["hsr", "genshin", "zzz"]:
         raise ValueError("Jogo inválido. Escolha 'hsr', 'genshin' ou 'zzz'.")
 
     target_uid = uid or database.get_active_uid(g_clean)
-    roster_data = database.get_roster_data(g_clean, uid=target_uid)
+    roster_data = roster or database.get_roster_data(g_clean, uid=target_uid)
     endgame_data = database.get_endgame_data(g_clean, uid=target_uid)
-    cycle_ctx = _extract_active_cycle_context(endgame_data)
+    contexts: Dict[str, Dict[str, Any]] = {}
+    affinities: Dict[str, List[float]] = {}
 
     # Mapa normalizado de personagens possuídos
     owned_map: Dict[str, Dict[str, Any]] = {}
@@ -428,7 +462,6 @@ def match_endgame_teams(
     available_modes = sorted(list(set(t.get("mode", "") for t in archetypes if t.get("mode"))))
 
     matched_teams: List[MatchedTeamItem] = []
-    ready_count = 0
     max_lvl = 90 if g_clean == "genshin" else (80 if g_clean == "hsr" else 60)
 
     for t_arch in archetypes:
@@ -465,6 +498,7 @@ def match_endgame_teams(
                         rarity=5 if str(user_char.get("rarity", "")).startswith("5") else 4,
                         rank_str=user_char.get("rank_str", "C0"),
                         icon=user_char.get("icon", ""),
+                        is_built=is_battle_ready(g_clean, user_char.get("level"), user_char.get("overall_score")),
                         substitutes=[],
                     )
                 )
@@ -483,6 +517,10 @@ def match_endgame_teams(
                     )
                 )
 
+        profiles = [character_profile(g_clean, m.name) for m in matched_members]
+        # Etiqueta presente em dois ou mais membros é o que sustenta o time (Super Quebra, DoT)
+        archetype_tags = {t for t in _ARCHETYPE_TAGS if sum(1 for p in profiles if p and t in p.tags) >= 2}
+
         # 2. Segundo passo: busca substitutos no roster para os faltantes
         for m_item in matched_members:
             if not m_item.is_owned:
@@ -493,6 +531,8 @@ def match_endgame_teams(
                     roster=roster_data,
                     excluded_names=excluded_names,
                     lang=lang,
+                    target_name=m_item.name,
+                    archetype_tags=archetype_tags,
                 )
                 m_item.substitutes = subs
                 # Evita reutilizar o mesmo substituto sugerido em outro slot faltante da mesma equipe
@@ -503,24 +543,32 @@ def match_endgame_teams(
         if match_pct < min_match:
             continue
 
-        readiness = calculate_readiness_score(matched_members, max_level=max_lvl)
+        gear_scores = {
+            m.name: (owned_map.get(normalize_char_name(m.name)) or owned_map.get(m.name.lower()) or {}).get("overall_score")
+            for m in matched_members
+            if m.is_owned
+        }
+        readiness = calculate_readiness_score(matched_members, max_level=max_lvl, scores=gear_scores)
 
-        # Considera pronto se tem 100% de posse ou se faltar apenas 1 membro e houver substituto viável
-        is_ready = (owned_count == total_members_count) or (
-            owned_count >= (total_members_count - 1)
-            and all(len(m.substitutes) > 0 for m in matched_members if not m.is_owned)
+        # Pronto é poder entrar hoje: todos montados, com no máximo um substituto
+        is_ready = owned_count >= total_members_count - 1 and all(
+            m.is_built if m.is_owned else bool(m.substitutes and m.substitutes[0].is_built) for m in matched_members
         )
-        if owned_count == total_members_count:
-            ready_count += 1
-
-        aff_score, aff_tags = _compute_cycle_affinity(t_arch, matched_members, cycle_ctx, lang=lang)
+        shown_mode = ENDGAME_MODE_EN_MAP.get(t_mode, t_mode) if lang == "en" else t_mode
+        if shown_mode not in contexts:
+            contexts[shown_mode] = _cycle_context(g_clean, t_mode, endgame_data)
+        aff_score, aff_tags, per_side = _compute_cycle_affinity(
+            g_clean, t_arch, matched_members, contexts[shown_mode], lang=lang
+        )
+        team_id = t_arch.get("team_id", f"{g_clean}_{len(matched_teams)}")
+        affinities[team_id] = per_side
 
         matched_teams.append(
             MatchedTeamItem(
-                team_id=t_arch.get("team_id", f"{g_clean}_{len(matched_teams)}"),
+                team_id=team_id,
                 team_name=t_arch.get("team_name", "Composição Metagame"),
                 game_id=g_clean,
-                mode=ENDGAME_MODE_EN_MAP.get(t_mode, t_mode) if lang == "en" else t_mode,
+                mode=shown_mode,
                 tier_or_rank=t_arch.get("tier_or_rank", ""),
                 avg_performance=t_arch.get("avg_performance", ""),
                 usage_rate=t_arch.get("usage_rate", ""),
@@ -539,7 +587,7 @@ def match_endgame_teams(
 
     # Ordena: 100% primeiro, depois por match_percentage decrescente, readiness_score e afinidade com o ciclo
     matched_teams.sort(key=lambda t: (t.match_percentage, t.readiness_score, t.cycle_affinity_score), reverse=True)
-    recommended_pairing = _find_best_conflict_free_pairing(matched_teams, lang=lang)
+    recommended_pairing = _find_best_conflict_free_pairing(matched_teams, contexts, affinities, lang=lang)
 
     return EndgameTeamMatchResponse(
         status="success",
@@ -547,7 +595,7 @@ def match_endgame_teams(
         uid=target_uid,
         mode_filter=mode,
         total_teams=len(matched_teams),
-        ready_teams_count=ready_count,
+        ready_teams_count=sum(t.is_ready for t in matched_teams),
         teams=matched_teams,
         available_modes=[ENDGAME_MODE_EN_MAP.get(m, m) for m in available_modes] if lang == "en" else available_modes,
         recommended_pairing=recommended_pairing,

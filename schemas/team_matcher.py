@@ -12,6 +12,7 @@ class TeamMemberSubstitute(BaseModel):
     rarity: Optional[int] = Field(4, description="Raridade (4★ ou 5★)")
     rank_str: Optional[str] = Field("C0", description="Constelação, Eidolon ou Cinema Mental")
     icon: Optional[str] = Field("", description="Ícone do personagem")
+    is_built: bool = Field(False, description="Nível e nota das peças suficientes para lutar")
     synergy_reason: Optional[str] = Field("", description="Justificativa funcional da substituição")
 
 
@@ -26,6 +27,7 @@ class TeamMemberMatch(BaseModel):
     rarity: Optional[int] = Field(None, description="Raridade do personagem")
     rank_str: Optional[str] = Field(None, description="Constelação, Eidolon ou Cinema Mental do jogador")
     icon: Optional[str] = Field(None, description="Ícone do personagem")
+    is_built: bool = Field(False, description="Nível e nota das peças suficientes para lutar")
     substitutes: List[TeamMemberSubstitute] = Field(
         default_factory=list, description="Substitutos viáveis do roster do jogador se não possuído"
     )
@@ -44,18 +46,29 @@ class MatchedTeamItem(BaseModel):
     match_percentage: float = Field(..., description="Percentual direto de personagens possuídos (0 a 100%)")
     owned_count: int = Field(..., description="Quantidade de membros possuídos")
     total_count: int = Field(..., description="Quantidade total de membros da equipe (4 ou 3)")
-    is_ready: bool = Field(..., description="True se a equipe tem 100% de posse ou substitutos para todos os faltantes")
+    is_ready: bool = Field(..., description="True se todos os membros, ou o substituto de no máximo um, estão montados")
     readiness_score: float = Field(0.0, description="Nível de preparo e build dos membros possuídos (0 a 100)")
     members: List[TeamMemberMatch] = Field(..., description="Membros recomendados com status de posse")
     synergy_notes: Optional[str] = Field("", description="Notas táticas de sinergia da equipe")
     recommended_buffs_bosses: Optional[str] = Field("", description="Chefes enfrentados ou bônus de fase recomendados")
-    cycle_affinity_score: float = Field(0.0, description="Afinidade estimada (0-100) com elementos/chefes do ciclo ativo")
+    cycle_affinity_score: float = Field(0.0, description="Afinidade (0-100) com as fraquezas e chefes do ciclo vigente")
     cycle_affinity_tags: List[str] = Field(default_factory=list, description="Tags de afinidade com o ciclo atual")
 
 
-class EndgameTeamPairingSuggestion(BaseModel):
-    """Sugestão de pareamento Lado 1 + Lado 2 sem conflito de personagens."""
+class PairingSide(BaseModel):
+    """Time indicado para um lado do modo."""
 
+    team_id: str
+    team_name: str
+    weaknesses: List[str] = Field(default_factory=list, description="Fraquezas dos inimigos deste lado")
+    affinity: float = Field(0.0, description="Afinidade (0-100) do time com este lado")
+
+
+class EndgameTeamPairingSuggestion(BaseModel):
+    """Um time por lado do mesmo modo (2 ou 3 lados), sem repetir personagem."""
+
+    mode: str = ""
+    sides: List[PairingSide] = Field(default_factory=list)
     side_1_team_id: str
     side_1_name: str
     side_2_team_id: str
@@ -75,7 +88,7 @@ class EndgameTeamMatchResponse(BaseModel):
     uid: Optional[str] = Field(None, description="UID da conta consultada")
     mode_filter: Optional[str] = Field(None, description="Filtro de modo aplicado")
     total_teams: int = Field(0, description="Total de equipes avaliadas")
-    ready_teams_count: int = Field(0, description="Total de equipes 100% completas")
+    ready_teams_count: int = Field(0, description="Total de equipes com is_ready verdadeiro")
     teams: List[MatchedTeamItem] = Field(
         default_factory=list, description="Lista de equipes ordenadas por compatibilidade"
     )

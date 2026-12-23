@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 import database
 from calculators.account_strategy import analyze_account_gaps
+from calculators.character_roles import canonical_element
 from calculators.gacha_math import (
     compute_5050_luck_percentile,
     compute_pity_luck_percentile,
@@ -736,21 +737,19 @@ def _build_goals_alignment(
 
     pull_recs = gaps_info.get("pull_recommendations") or []
     crit_gaps = gaps_info.get("critical_gaps") or []
-    elem_cov = gaps_info.get("elemental_coverage") or {}
+    elem_cov = gaps_info.get("elemental_coverage") or []
 
     rec_by_name: Dict[str, str] = {}
     for rec in pull_recs:
         if isinstance(rec, dict):
-            rn = _canon_name(str(rec.get("character") or rec.get("name") or ""), lookup)
-            if rn:
-                rec_by_name[rn] = str(rec.get("reason") or rec.get("role") or rec.get("priority") or "Recomendado")
+            for name in rec.get("characters") or [rec.get("character") or rec.get("name") or ""]:
+                rn = _canon_name(str(name), lookup)
+                if rn:
+                    rec_by_name[rn] = str(rec.get("reason") or rec.get("role") or rec.get("priority") or "Recomendado")
 
-    missing_elems: Set[str] = set()
-    if isinstance(elem_cov, dict):
-        for el_name, info in elem_cov.items():
-            cnt = info.get("count", 0) if isinstance(info, dict) else (info if isinstance(info, int) else 1)
-            if cnt == 0:
-                missing_elems.add(str(el_name).lower().strip())
+    missing_elems: Set[str] = {
+        canonical_element(game_id, row.get("element")) for row in elem_cov if isinstance(row, dict) and not row.get("count")
+    } - {""}
 
     # Descobre elemento do alvo via manifesto estático
     manifest_chars = {}
@@ -761,7 +760,7 @@ def _build_goals_alignment(
     except Exception:
         manifest_chars = []
     char_elem_map = {
-        _canon_name(str(c.get("name") or ""), lookup): str(c.get("element") or "").lower().strip()
+        _canon_name(str(c.get("name") or ""), lookup): canonical_element(game_id, c.get("element"))
         for c in manifest_chars
         if isinstance(c, dict)
     }

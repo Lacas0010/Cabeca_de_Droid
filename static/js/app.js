@@ -4,9 +4,9 @@
 
 // Importação ordenada dos módulos desacoplados
 import "./modules/html_safe.js?v=1.0";
-import "./modules/i18n.js?v=45.11";
+import "./modules/i18n.js?v=45.12";
 import "./modules/ui_motion.js?v=2.5";
-import "./modules/i18n_texts.js?v=1.1";
+import "./modules/i18n_texts.js?v=1.2";
 import "./modules/chart_frame.js?v=1.0";
 import "./modules/canvas_kit.js?v=1.0";
 import "./modules/api_client.js?v=32.3";
@@ -25,7 +25,7 @@ import "./modules/card_exporter.js?v=5.5";
 import "./modules/build_comparator.js?v=40.11";
 import "./modules/account_timeline.js?v=1.2";
 import "./modules/team_builder.js?v=1.2";
-import "./modules/farming.js?v=34.13";
+import "./modules/farming.js?v=34.14";
 import "./modules/gear_queue.js?v=1.2";
 import "./modules/updater_ui.js?v=3.0";
 import "./modules/quick_search.js?v=3.5";
@@ -38,7 +38,7 @@ window.loadEndgameModules = function() {
     if (!_endgameModulesPromise) {
         _endgameModulesPromise = Promise.all([
             import("./modules/endgame_analytics.js?v=1.1"),
-            import("./modules/endgame_tools.js?v=1.2"),
+            import("./modules/endgame_tools.js?v=1.3"),
             import("./modules/endgame_card_exporter.js?v=1.3")
         ]).catch(err => {
             console.error("[PERF] Falha ao carregar módulos de Endgame sob demanda:", err);
@@ -54,7 +54,7 @@ let _gachaModulesPromise = null;
 window.loadGachaModules = function() {
     if (!_gachaModulesPromise) {
         _gachaModulesPromise = Promise.all([
-            import("./modules/gacha_sim.js?v=39.3"),
+            import("./modules/gacha_sim.js?v=39.4"),
             import("./modules/gacha_plan.js?v=1.0"),
             import("./modules/gacha_tracker.js?v=31.5"),
             import("./modules/gacha_analytics.js?v=1.5"),

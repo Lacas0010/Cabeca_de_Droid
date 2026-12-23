@@ -1,6 +1,6 @@
 import os
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 
 import tests  # isola o banco real
@@ -178,7 +178,8 @@ class TestI18nTranslationSuite(unittest.TestCase):
                 "members": [{"name": "Jiaoqiu", "role": "Debuffer", "element": "Fire"}],
             }
         ]
-        res = self.client.get("/api/endgame/team-match/hsr?lang=en")
+        with patch("routers.endgame.get_roster", new=AsyncMock(return_value=mock_roster.return_value)):
+            res = self.client.get("/api/endgame/team-match/hsr?lang=en")
         self.assertEqual(res.status_code, 200)
         data = res.json()
         self.assertIn("teams", data)

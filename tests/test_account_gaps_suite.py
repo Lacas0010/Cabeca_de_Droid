@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 import tests  # isola o banco real
 from server import app
 from build_calculator import analyze_account_gaps
+from calculators.character_roles import character_profile
 
 
 class TestAccountGapsSuite(unittest.TestCase):
@@ -87,9 +88,11 @@ class TestAccountGapsSuite(unittest.TestCase):
         self.assertIn("hsr_lack_tier0_harmony", gap_ids)
         self.assertIn("hsr_lack_5star_sustain", gap_ids)
 
-        # Puxadas recomendadas devem listar Robin, Sunday ou Ruan Mei
-        rec_chars = [c for pr in result["pull_recommendations"] for c in pr["characters"]]
-        self.assertTrue(any(ch in rec_chars for ch in ["Robin", "Sunday", "Ruan Mei"]))
+        # O topo muda com a tier list; o papel de quem é recomendado não
+        harmony = next(pr for pr in result["pull_recommendations"] if "Harmonia" in pr["archetype"])
+        self.assertTrue(harmony["characters"])
+        for name in harmony["characters"]:
+            self.assertIn("support", character_profile("hsr", name).roles, name)
 
     def test_zzz_gaps_detection_no_s_rank_stunner(self):
         """Valida que a falta de Atordoador S-Rank em ZZZ é sinalizada com precisão."""
@@ -106,9 +109,10 @@ class TestAccountGapsSuite(unittest.TestCase):
         gap_ids = [g["id"] for g in result["critical_gaps"]]
         self.assertIn("zzz_no_s_stunner", gap_ids)
 
-        # Qingyi e Caesar devem ser recomendadas
-        rec_chars = [c for pr in result["pull_recommendations"] for c in pr["characters"]]
-        self.assertTrue("Qingyi" in rec_chars or "Caesar" in rec_chars)
+        stunner = next(pr for pr in result["pull_recommendations"] if "Stunner" in pr["archetype"])
+        self.assertTrue(stunner["characters"])
+        for name in stunner["characters"]:
+            self.assertIn(character_profile("zzz", name).path, ("stun", "defense"), name)
 
     def test_api_account_gaps_endpoint(self):
         """Testa o endpoint GET /api/strategy/account-gaps/{game_id}."""

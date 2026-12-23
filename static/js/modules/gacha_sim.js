@@ -1358,9 +1358,25 @@ function _renderLuckRelics(data) {
         </section>`;
 }
 
+function _luckWhy(piece) {
+    const num = (v) => Number(v).toLocaleString(window.isEn ? "en-US" : "pt-BR");
+    return window.isEn
+        ? `Beats ${num(piece.luck_score)}% of the pieces the game could have dropped: ${num(piece.useful_rolls)} useful rolls, ${num(piece.expected_rolls)} expected.`
+        : `Supera ${num(piece.luck_score)}% das peças que o jogo poderia ter dado: ${num(piece.useful_rolls)} rolls úteis, ${num(piece.expected_rolls)} esperados.`;
+}
+
 window.renderLuckDashboard = function(data) {
     const bodyEl = document.getElementById("tab-luck-body");
     if (!bodyEl) return;
+
+    if (data?.pieces_left_out > 0 && data.total_relics_analyzed === 0) {
+        bodyEl.innerHTML = `
+            <div class="overview-card luck-empty">
+                <h3>${isEn ? "No fully upgraded 5★ pieces yet" : "Nenhuma peça 5★ totalmente aprimorada"}</h3>
+                <p>${isEn ? "Luck is only measured on 5★ pieces with every upgrade applied. Finish upgrading one and sync again." : "A sorte só é medida em peças 5★ com todos os aprimoramentos. Termine de aprimorar uma e sincronize de novo."}</p>
+            </div>`;
+        return;
+    }
 
     if (!data || data.total_relics_analyzed === 0) {
         bodyEl.innerHTML = `
@@ -1415,6 +1431,7 @@ window.renderLuckDashboard = function(data) {
                     <span class="luck-poster-score is-gold">${god.luck_score}%</span>
                     <span class="rpg-stamp is-green"><span>${escapeHtml(window.translateLuckBadgeText(god.luck_badge))}</span></span>
                 </div>
+                <p class="luck-poster-why">${_luckWhy(god)}</p>
                 ` : `<div style="color:#9BA1AE;">${isEn ? "No piece found" : "Nenhuma peça encontrada"}</div>`}
             </div>
 
@@ -1447,6 +1464,7 @@ window.renderLuckDashboard = function(data) {
                     <span class="luck-poster-score is-red">${cursed.luck_score}%</span>
                     <span class="rpg-stamp is-red"><span>${escapeHtml(window.translateLuckBadgeText(cursed.luck_badge))}</span></span>
                 </div>
+                <p class="luck-poster-why">${_luckWhy(cursed)}</p>
                 ` : `<div style="color:#9BA1AE;">${isEn ? "No piece found" : "Nenhuma peça encontrada"}</div>`}
             </div>
         </section>
@@ -1464,7 +1482,7 @@ window.renderLuckDashboard = function(data) {
             <div class="rpg-telemetry-cell is-accent">
                 <span class="rpg-telemetry-lbl">${isEn ? "Relics Analyzed" : "Peças Analisadas"}</span>
                 <span class="rpg-telemetry-val" style="font-size: var(--fs-stage);">${data.total_relics_analyzed}</span>
-                <span class="rpg-telemetry-sub">${(data.character_breakdown || []).length} ${isEn ? "characters" : "personagens"}</span>
+                <span class="rpg-telemetry-sub">${isEn ? `5★ fully upgraded · ${data.pieces_left_out || 0} left out` : `5★ no máximo · ${data.pieces_left_out || 0} de fora`}</span>
             </div>
             ${data.luckiest_character ? `
             <div class="rpg-telemetry-cell is-gold luck-char-mini-cell">
