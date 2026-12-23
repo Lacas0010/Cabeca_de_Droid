@@ -15,12 +15,12 @@
 <!-- html2canvas para renderização de cards e infográficos em alta resolução -->
 <script defer="" src="/static/vendor/html2canvas/html2canvas.min.js"></script>
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
-<link href="css/help_security.css?v=3.2" rel="stylesheet"/>
-<link href="css/gacha.css?v=4.4" rel="stylesheet"/>
+<link href="css/help_security.css?v=3.3" rel="stylesheet"/>
+<link href="css/gacha.css?v=4.5" rel="stylesheet"/>
 <link href="css/endgame_strategy.css?v=4.2" rel="stylesheet"/>
-<link href="css/team_card.css?v=2.2" rel="stylesheet"/>
-<link href="style.css?v=43.1" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=5.2" rel="stylesheet"/>
+<link href="css/team_card.css?v=2.3" rel="stylesheet"/>
+<link href="style.css?v=43.2" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=5.3" rel="stylesheet"/>
 <link href="css/rpg_motion.css?v=2.4" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
@@ -190,6 +190,10 @@
 <sakuga-button class="sk-sm" onclick="document.getElementById('btn-check-updates')?.click(); window.closeMobileHudDrawer && window.closeMobileHudDrawer();" variant="secondary">
 <i class="fa-solid fa-cloud-arrow-down"></i> <span>Updater</span>
 </sakuga-button>
+<div aria-label="Idioma / Language" class="hud-drawer-lang" role="group">
+<sakuga-button aria-label="Português" class="lang-btn active sk-sm" data-lang="pt" title="Português" variant="secondary">Português</sakuga-button>
+<sakuga-button aria-label="English" class="lang-btn sk-sm" data-lang="en" title="English" variant="secondary">English</sakuga-button>
+</div>
 </div>
 </aside>
 <!-- BRIDGE LEGADO INVISÍVEL (PRESERVA SELETORES [data-tab=...] / .nav-btn) -->
@@ -3050,11 +3054,11 @@
 <div class="help-cards-grid" id="help-cards-grid">
 <!-- 1. DAILY NOTES & CHECK-IN 6H -->
 <div class="help-card" data-category="daily">
-<span class="help-card-badge" data-i18n="help_card_badge_1" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">DIÁRIO</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;"><i class="fa-solid fa-battery-three-quarters"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_1">Daily Notes &amp; Check-in Automático</div>
+<span class="help-card-badge" data-i18n="help_card_badge_1" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">DIÁRIO</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_1">Monitor em tempo real de Resina, Poder de Desbravamento e Bateria com horário exato de cap, expedições, comissões e check-in a cada 6h.</div>
 <div class="help-card-tags">
@@ -3072,11 +3076,11 @@
 
 <!-- 2. RADAR UNIFICADO DE RESETS & VIRADA DE BANNERS -->
 <div class="help-card" data-category="daily">
-<span class="help-card-badge" data-i18n="help_card_badge_2" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.3);">RADAR</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;"><i class="fa-solid fa-stopwatch"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_2">Radar de Resets &amp; Virada de Banners</div>
+<span class="help-card-badge" data-i18n="help_card_badge_2" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.3);">RADAR</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_2">Os 7 modos de endgame ordenados por urgência com contagem regressiva ao vivo e cronograma de banners ativos nos 3 jogos.</div>
 <div class="help-card-tags">
@@ -3094,11 +3098,11 @@
 
 <!-- 3. BUSCA RÁPIDA GLOBAL CTRL+K -->
 <div class="help-card" data-category="daily">
-<span class="help-card-badge" data-i18n="help_card_badge_3" style="color: #a855f7; border-color: rgba(168, 85, 247, 0.3);">ATALHO</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;"><i class="fa-solid fa-magnifying-glass"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_3">Busca Rápida Global (Ctrl+K)</div>
+<span class="help-card-badge" data-i18n="help_card_badge_3" style="color: #a855f7; border-color: rgba(168, 85, 247, 0.3);">ATALHO</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_3">Paleta de comando acessível de qualquer tela para saltar instantaneamente para qualquer personagem, aba ou modo endgame.</div>
 <div class="help-card-tags">
@@ -3116,11 +3120,11 @@
 
 <!-- 4. CÓDIGOS PROMOCIONAIS (3H) -->
 <div class="help-card" data-category="daily">
-<span class="help-card-badge" data-i18n="help_card_badge_4" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">CÓDIGOS</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;"><i class="fa-solid fa-gift"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_4">Códigos Promocionais &amp; Auto-Redeem</div>
+<span class="help-card-badge" data-i18n="help_card_badge_4" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">CÓDIGOS</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_4">Varredura contínua de códigos ativos de Gemas, Jades e Policromos com resgate automático a cada 3 horas.</div>
 <div class="help-card-tags">
@@ -3138,11 +3142,11 @@
 
 <!-- 5. ROSTER MULTI-JOGO & FILTROS -->
 <div class="help-card" data-category="builds">
-<span class="help-card-badge" data-i18n="help_card_badge_5" style="color: #3b82f6; border-color: rgba(59, 130, 246, 0.3);">ELENCO</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6;"><i class="fa-solid fa-users"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_5">Roster Multi-Jogo &amp; Filtros</div>
+<span class="help-card-badge" data-i18n="help_card_badge_5" style="color: #3b82f6; border-color: rgba(59, 130, 246, 0.3);">ELENCO</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_5">Grade ou Lista com filtros por elemento, caminho/arma/especialidade, raridade e nota RV.</div>
 <div class="help-card-tags">
@@ -3160,11 +3164,11 @@
 
 <!-- 6. ROLL VALUE (RV) & INSPETOR DE PEÇAS -->
 <div class="help-card" data-category="builds">
-<span class="help-card-badge" data-i18n="help_card_badge_6" style="color: #6366f1; border-color: rgba(99, 102, 241, 0.3);">BUILDS</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(99, 102, 241, 0.15); color: #6366f1;"><i class="fa-solid fa-shield-halved"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_6">Roll Value (RV) &amp; Inspetor de Builds</div>
+<span class="help-card-badge" data-i18n="help_card_badge_6" style="color: #6366f1; border-color: rgba(99, 102, 241, 0.3);">BUILDS</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_6">Avaliação matemática de relíquias, artefatos e discos contra rolagens 5★ máximas com notas de SSS a D, habilidades e Eidolons de Afinidade.</div>
 <div class="help-card-tags">
@@ -3182,11 +3186,11 @@
 
 <!-- 7. GRÁFICO RADAR META, BREAKPOINTS & ASCENSÃO -->
 <div class="help-card" data-category="builds">
-<span class="help-card-badge" data-i18n="help_card_badge_7" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.3);">RADAR META</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;"><i class="fa-solid fa-bullseye"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_7">Radar Meta, Breakpoints &amp; Ascensão</div>
+<span class="help-card-badge" data-i18n="help_card_badge_7" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.3);">RADAR META</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_7">Polígono SVG comparando seus stats reais às metas do guia (VEL Base, Em Combate, Cap/Overcap e Flex) + calculadora de ascensão.</div>
 <div class="help-card-tags">
@@ -3204,11 +3208,11 @@
 
 <!-- 8. SANDBOX ("E SE?") & CARDS HD -->
 <div class="help-card" data-category="builds">
-<span class="help-card-badge" data-i18n="help_card_badge_8" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">EXPORTAR</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;"><i class="fa-solid fa-camera"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_8">Sandbox ("E se?") &amp; Cards HD (Build e Time)</div>
+<span class="help-card-badge" data-i18n="help_card_badge_8" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">EXPORTAR</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_8">Simule trocas hipotéticas de peças no Sandbox e gere imagens PNG em alta resolução do personagem ou do time inteiro para o Discord.</div>
 <div class="help-card-tags">
@@ -3226,11 +3230,11 @@
 
 <!-- 9. ENDGAME TÁTICO & TEAM MATCHER -->
 <div class="help-card" data-category="audit">
-<span class="help-card-badge" data-i18n="help_card_badge_9" style="color: #c084fc; border-color: rgba(192, 132, 252, 0.3);">ENDGAME</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(192, 132, 252, 0.15); color: #c084fc;"><i class="fa-solid fa-swords"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_9">Endgame Tático &amp; Team Matcher</div>
+<span class="help-card-badge" data-i18n="help_card_badge_9" style="color: #c084fc; border-color: rgba(192, 132, 252, 0.3);">ENDGAME</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_9">Acompanhe estrelas, chefes e buffs (com tooltips) em todos os 7 modos endgame e descubra quais times do meta você já consegue montar.</div>
 <div class="help-card-tags">
@@ -3248,11 +3252,11 @@
 
 <!-- 10. TIER LIST & AUDITORIA DA CONTA -->
 <div class="help-card" data-category="audit">
-<span class="help-card-badge" data-i18n="help_card_badge_10" style="color: #a855f7; border-color: rgba(168, 85, 247, 0.3);">AUDITORIA</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;"><i class="fa-solid fa-trophy"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_10">Tier List &amp; Auditoria da Conta</div>
+<span class="help-card-badge" data-i18n="help_card_badge_10" style="color: #a855f7; border-color: rgba(168, 85, 247, 0.3);">AUDITORIA</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_10">Classificação visual dos seus personagens de S+ a C pela nota média de Roll Value, com exportação em PNG HD.</div>
 <div class="help-card-tags">
@@ -3270,11 +3274,11 @@
 
 <!-- 11. LACUNAS DA CONTA & MODO CRÍTICO -->
 <div class="help-card" data-category="audit">
-<span class="help-card-badge" data-i18n="help_card_badge_11" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">DIAGNÓSTICO</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;"><i class="fa-solid fa-fire"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_11">Lacunas da Conta &amp; Modo Crítico (Roast)</div>
+<span class="help-card-badge" data-i18n="help_card_badge_11" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">DIAGNÓSTICO</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_11">Detecta elementos e funções (DPS, Sustento, Suporte) que faltam no seu elenco e gera uma análise ácida das suas escolhas.</div>
 <div class="help-card-tags">
@@ -3292,11 +3296,11 @@
 
 <!-- 12. LINHA DO TEMPO & SNAPSHOTS -->
 <div class="help-card" data-category="audit">
-<span class="help-card-badge" data-i18n="help_card_badge_12" style="color: #ec4899; border-color: rgba(236, 72, 153, 0.3);">EVOLUÇÃO</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(236, 72, 153, 0.15); color: #ec4899;"><i class="fa-solid fa-chart-line"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_12">Linha do Tempo &amp; Snapshots</div>
+<span class="help-card-badge" data-i18n="help_card_badge_12" style="color: #ec4899; border-color: rgba(236, 72, 153, 0.3);">EVOLUÇÃO</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_12">Salve snapshots periódicos da conta para comparar progresso de níveis, novos 5★ e upgrades de relíquias com cards de diff.</div>
 <div class="help-card-tags">
@@ -3314,11 +3318,11 @@
 
 <!-- 13. SIMULADOR DE GACHA, FORECAST & METAS -->
 <div class="help-card" data-category="tools">
-<span class="help-card-badge" data-i18n="help_card_badge_13" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">GACHA</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_13">Simulador de Gacha, Metas &amp; Rastreador</div>
+<span class="help-card-badge" data-i18n="help_card_badge_13" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">GACHA</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_13">10 mil simulações com Soft Pity real (74+), previsão de gemas/jades até o banner desejado, metas com cronômetro e importação de histórico UIGF.</div>
 <div class="help-card-tags">
@@ -3336,11 +3340,11 @@
 
 <!-- 14. CENTRAL DE FARM & ORDEM DE SERVIÇO -->
 <div class="help-card" data-category="tools">
-<span class="help-card-badge" data-i18n="help_card_badge_14" style="color: #10b981; border-color: rgba(16, 185, 129, 0.3);">FARM</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;"><i class="fa-solid fa-wheat-awn"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_14">Central de Farm &amp; Ordem de Serviço Diária</div>
+<span class="help-card-badge" data-i18n="help_card_badge_14" style="color: #10b981; border-color: rgba(16, 185, 129, 0.3);">FARM</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_14">Cruza os domínios abertos hoje com os personagens que você marcou para upar e organiza onde gastar sua energia primeiro.</div>
 <div class="help-card-tags">
@@ -3358,11 +3362,11 @@
 
 <!-- 15. TRASH FINDER & ARTESANATO DE RELÍQUIAS -->
 <div class="help-card" data-category="tools">
-<span class="help-card-badge" data-i18n="help_card_badge_15" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">INVENTÁRIO</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;"><i class="fa-solid fa-trash-can"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_15">Trash Finder &amp; Artesanato de Relíquias</div>
+<span class="help-card-badge" data-i18n="help_card_badge_15" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">INVENTÁRIO</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_15">Identifica peças fracas para reciclar sem medo e aponta o slot com menor RV para usar Resina Automodeladora.</div>
 <div class="help-card-tags">
@@ -3380,11 +3384,11 @@
 
 <!-- 16. ÍNDICE DE SORTE & EFICIÊNCIA DE ROLAGENS -->
 <div class="help-card" data-category="tools">
-<span class="help-card-badge" data-i18n="help_card_badge_16" style="color: #10b981; border-color: rgba(16, 185, 129, 0.3);">SORTE RNG</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;"><i class="fa-solid fa-clover"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_16">Índice de Sorte &amp; Eficiência de Rolagens</div>
+<span class="help-card-badge" data-i18n="help_card_badge_16" style="color: #10b981; border-color: rgba(16, 185, 129, 0.3);">SORTE RNG</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_16">Análise estatística do RNG de relíquias da sua conta: Luck Score %, melhor God Roll #1 e peça mais amaldiçoada (Cursed Roll).</div>
 <div class="help-card-tags">
@@ -3402,11 +3406,11 @@
 
 <!-- 17. COFRE DPAPI/AES-256, PIN & MULTI-UID -->
 <div class="help-card" data-category="system">
-<span class="help-card-badge" data-i18n="help_card_badge_17" style="color: #10b981; border-color: rgba(16, 185, 129, 0.3);">SEGURANÇA</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;"><i class="fa-solid fa-vault"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_17">Cofre Criptográfico, PIN &amp; Multi-UID</div>
+<span class="help-card-badge" data-i18n="help_card_badge_17" style="color: #10b981; border-color: rgba(16, 185, 129, 0.3);">SEGURANÇA</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_17">Seus cookies ficam protegidos em cofre criptografado local (DPAPI / AES-256), com bloqueio opcional por PIN e suporte a várias contas.</div>
 <div class="help-card-tags">
@@ -3424,11 +3428,11 @@
 
 <!-- 18. NOTIFICAÇÕES, LAN MOBILE, AUTO-UPDATER & RESET -->
 <div class="help-card" data-category="system">
-<span class="help-card-badge" data-i18n="help_card_badge_18" style="color: #06b6d4; border-color: rgba(6, 182, 212, 0.3);">SISTEMA</span>
 <div>
 <div class="help-card-header">
 <div class="help-card-icon" style="background: rgba(6, 182, 212, 0.15); color: #06b6d4;"><i class="fa-solid fa-network-wired"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_18">Alertas, Acesso Celular (LAN), Updater &amp; Reset</div>
+<span class="help-card-badge" data-i18n="help_card_badge_18" style="color: #06b6d4; border-color: rgba(6, 182, 212, 0.3);">SISTEMA</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_18">Webhooks Discord/Telegram, acesso pelo celular no Wi-Fi, download de guias em ZIP, atualização automática do .exe e zona de reset limpo.</div>
 <div class="help-card-tags">
@@ -4365,6 +4369,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=71.2" type="module"></script>
+<script src="js/app.js?v=71.3" type="module"></script>
 </body>
 </html>

@@ -196,7 +196,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         soup = BeautifulSoup(html, "html.parser")
 
         self.assertIn("css/rpg_motion.css?v=2.4", html)
-        self.assertIn("css/rpg_revamp.css?v=5.2", html)
+        self.assertIn("css/rpg_revamp.css?v=5.3", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -346,6 +346,27 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         gacha_sim_js = (MODULES_DIR / "gacha_sim.js").read_text(encoding="utf-8")
         self.assertIn("rpg-split-poster", gacha_sim_js)
         self.assertIn("luck-resource-strip", gacha_sim_js)
+
+    def test_json_methods_used_in_modules_exist(self):
+        """Pega typos como JSON.stringifyescapeHtml(...), que só quebram em tempo de execução."""
+        for path in sorted((STATIC_DIR / "js").rglob("*.js")):
+            methods = set(re.findall(r"\bJSON\.(\w+)", path.read_text(encoding="utf-8")))
+            self.assertLessEqual(methods, {"parse", "stringify"}, f"Método inexistente de JSON em {path.name}")
+
+    def test_config_and_import_grids_never_use_bare_1fr(self):
+        """`1fr` puro equivale a minmax(auto, 1fr): conteúdo largo estica a coluna e corta a tela no mobile."""
+        seen = set()
+        for path in [STATIC_DIR / "style.css", *sorted(CSS_DIR.glob("*.css"))]:
+            css = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.DOTALL)
+            for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+                for grid in (".config-sections-grid", ".gacha-import-grid"):
+                    if not re.search(re.escape(grid) + r"(?![\w-])", selector):
+                        continue
+                    for value in re.findall(r"grid-template-columns\s*:\s*([^;]+)", body):
+                        seen.add(grid)
+                        without_minmax = re.sub(r"minmax\([^()]*\)", "", value)
+                        self.assertNotIn("1fr", without_minmax, f"{grid} usa 1fr puro em {path.name}: {value}")
+        self.assertEqual(seen, {".config-sections-grid", ".gacha-import-grid"})
 
 
 if __name__ == "__main__":

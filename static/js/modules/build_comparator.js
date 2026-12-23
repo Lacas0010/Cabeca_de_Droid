@@ -1777,7 +1777,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
 
                                         <div class="timeline-diff-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px;">
                                             ${diffs.map((d, dIdx) => {
-                                                const dJson = JSON.stringifyescapeHtml(d);
+                                                const dJson = escapeHtml(JSON.stringify(d));
                                                 return `
                                                     <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" style="background: #14161A; border: 1px solid ${d.is_new ? '#F5B82E' : '#2B303B'}; border-radius: 0; padding: 12px; display: flex; gap: 12px; align-items: center;">
                                                         <div style="position: relative; flex-shrink: 0;">
@@ -1899,7 +1899,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                         </div>
                         <div class="timeline-diff-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px;">
                             ${cDiffs.map(d => {
-                                const dJson = JSON.stringifyescapeHtml(d);
+                                const dJson = escapeHtml(JSON.stringify(d));
                                 const scoreD = d.diffs ? d.diffs.score_diff : 0;
                                 const lvlD = d.diffs ? d.diffs.level_diff : 0;
                                 const rankChg = d.diffs ? d.diffs.rank_changed : false;

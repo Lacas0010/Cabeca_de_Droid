@@ -1389,8 +1389,8 @@ function prepareClonedTeamCard(clonedDoc, gameId, origCardEl) {
     const clonedCard = clonedDoc.getElementById(`team-export-card-${gameId}`);
     if (!clonedCard) return;
 
-    // 1. Oculta botões de remoção de slots e retira sombras para exportação nítida
-    clonedCard.querySelectorAll(".slot-remove-btn").forEach(b => b.style.display = "none");
+    // 1. Retira sombras para exportação nítida. Os botões de remoção somem via .is-exporting no card
+    // original: o html2canvas troca custom elements no clone e descarta a classe .slot-remove-btn.
     clonedCard.style.boxShadow = "none";
 
     // 2. Corrige a distorção do html2canvas: html2canvas NÃO suporta a propriedade CSS "object-fit: cover"
@@ -1470,6 +1470,7 @@ window.exportTeamCardPNG = async function(gameId) {
     }
 
     try {
+        cardEl.classList.add("is-exporting");
         await document.fonts.ready;
         const imgs = Array.from(cardEl.querySelectorAll("img"));
         await Promise.all(imgs.map(img => {
@@ -1507,6 +1508,7 @@ window.exportTeamCardPNG = async function(gameId) {
             showToast(`Erro ao exportar card: ${err.message}`, "error");
         }
     } finally {
+        cardEl.classList.remove("is-exporting");
         if (exportBtn) {
             exportBtn.innerHTML = origHtml;
             exportBtn.disabled = false;
@@ -1536,6 +1538,7 @@ window.copyTeamCardClipboard = async function(gameId) {
     }
 
     try {
+        cardEl.classList.add("is-exporting");
         await document.fonts.ready;
         const imgs = Array.from(cardEl.querySelectorAll("img"));
         await Promise.all(imgs.map(img => {
@@ -1572,6 +1575,7 @@ window.copyTeamCardClipboard = async function(gameId) {
         console.error("Erro ao copiar para clipboard:", err);
         window.exportTeamCardPNG(gameId);
     } finally {
+        cardEl.classList.remove("is-exporting");
         if (copyBtn) {
             copyBtn.innerHTML = origHtml;
             copyBtn.disabled = false;

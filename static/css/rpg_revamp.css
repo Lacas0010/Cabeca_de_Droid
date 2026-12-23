@@ -579,6 +579,27 @@ sakuga-button.hud-version-btn:hover::part(button) {
     clip-path: var(--chamfer-sm);
 }
 
+.hud-drawer-lang {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.hud-drawer-lang sakuga-button.lang-btn {
+    background: transparent;
+}
+
+.hud-drawer-lang sakuga-button.lang-btn::part(button) {
+    justify-content: center;
+    color: #9BA1AE;
+}
+
+.hud-drawer-lang sakuga-button.lang-btn.active::part(button) {
+    background: var(--game-accent);
+    border-color: var(--game-accent);
+    color: var(--game-accent-fg);
+}
+
 /* ==========================================================================
    MAIN CONTENT AREA & CONTEXTUAL SUB-BARS
    ========================================================================== */
@@ -2041,8 +2062,15 @@ html[data-motion="reduced"] *::after {
         display: none;
     }
 
+    .hud-left {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: 100%;
+    }
+
     .hud-mobile-controls {
         display: inline-flex;
+        flex-shrink: 0;
         margin-left: auto;
     }
 
@@ -2077,6 +2105,14 @@ html[data-motion="reduced"] *::after {
 
     .build-inspector .inspector-body {
         padding: 12px 12px 28px;
+    }
+}
+
+/* Celular: seletor de jogo só com ícones e idioma no drawer */
+@media (max-width: 430px) {
+    .hud-game-btn .hud-skew-inner > span,
+    #mobile-lang-toggle {
+        display: none;
     }
 }
 

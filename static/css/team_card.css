@@ -337,7 +337,13 @@
     overflow-x: auto;
     padding: 10px 0 24px 0;
     display: flex;
-    justify-content: center;
+    justify-content: safe center;
+}
+
+@media (max-width: 1240px) {
+    .team-card-export-wrapper {
+        justify-content: flex-start;
+    }
 }
 
 .team-export-card {
@@ -574,6 +580,14 @@
     cursor: pointer;
     z-index: 5;
     transition: all 0.2s ease;
+}
+
+.is-exporting .slot-remove-btn {
+    display: none !important;
+}
+
+.is-exporting .subcard-top-float-row {
+    padding-right: 0;
 }
 
 .slot-remove-btn:hover {

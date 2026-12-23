@@ -2271,6 +2271,7 @@
 }
 
 .gacha-hub-card {
+    min-width: 0;
     margin-top: 12px;
     background: #14161A;
     border: 1px solid #2B303B;
@@ -2848,7 +2849,7 @@
     .gacha-import-grid,
     .gacha-file-hub-grid,
     .tracker-charts-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
     .gacha-quick-calc-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));

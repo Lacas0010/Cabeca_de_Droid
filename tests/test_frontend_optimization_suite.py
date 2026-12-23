@@ -173,14 +173,14 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         modal_content_m = re.search(r"(?:^|\n)\.modal-card-content\s*\{([^}]*)\}", style_no_comments)
         self.assertIsNotNone(modal_content_m)
         self.assertIn("overflow-y: auto", modal_content_m.group(1))
-        self.assertIn("css/help_security.css?v=3.2", html)
-        self.assertIn("css/gacha.css?v=4.4", html)
+        self.assertIn("css/help_security.css?v=3.3", html)
+        self.assertIn("css/gacha.css?v=4.5", html)
         self.assertIn("css/endgame_strategy.css?v=4.2", html)
-        self.assertIn("css/team_card.css?v=2.2", html)
-        self.assertIn("style.css?v=43.1", html)
-        self.assertIn("css/rpg_revamp.css?v=5.2", html)
+        self.assertIn("css/team_card.css?v=2.3", html)
+        self.assertIn("style.css?v=43.2", html)
+        self.assertIn("css/rpg_revamp.css?v=5.3", html)
         self.assertIn("css/rpg_motion.css?v=2.4", html)
-        self.assertIn("js/app.js?v=71.2", html)
+        self.assertIn("js/app.js?v=71.3", html)
 
         gacha_css = _read(CSS_DIR / "gacha.css")
         self.assertEqual(gacha_css.count("@keyframes wishCardPop"), 1)
@@ -207,8 +207,8 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
             "endgame_card_exporter.js?v=1.1",
             "roster.js?v=39.0",
             "card_exporter.js?v=5.0",
-            "build_comparator.js?v=40.0",
-            "chat_rag.js?v=27.0",
+            "build_comparator.js?v=40.1",
+            "chat_rag.js?v=27.1",
             "farming.js?v=34.1",
             "quick_search.js?v=3.0",
             "gacha_sim.js?v=38.2",

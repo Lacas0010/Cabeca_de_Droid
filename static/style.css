@@ -2283,6 +2283,7 @@ box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
 .config-section {
+    min-width: 0;
     margin-bottom: 0;
     padding: 20px;
     background-color: var(--bg-surface, #1E2127);
@@ -2315,7 +2316,7 @@ box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 
 @media (max-width: 960px) {
     .config-sections-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -5047,7 +5048,7 @@ position: sticky;
 
     .config-sections-grid,
     .config-notif-channels-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 14px;
     }
 
