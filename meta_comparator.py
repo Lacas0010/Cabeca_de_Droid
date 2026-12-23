@@ -19,6 +19,7 @@ _RE_META_PCT = re.compile(r"\s*\(\s*\d+(?:\.\d+)?%[^)]*\)")
 _RE_META_RANK = re.compile(r"\s*\(\s*[SR]\d+\s*\)")
 _RE_META_PC = re.compile(r"\s*\(\s*\d+-[Pp][Cc]\s*\)")
 _RE_META_PECAS = re.compile(r"\s*\(\s*\d+\s*peças\s*\)", re.IGNORECASE)
+_RE_SPEED_MAIN = re.compile(r"\b(?:spd|speed|vel(?:ocidade)?|any(?:thing)?|qualquer)\b", re.IGNORECASE)
 _RE_META_EFIC = re.compile(r"\s*\(\s*\d+\s*de eficácia\s*\)", re.IGNORECASE)
 _RE_META_EMDASH = re.compile(r"\s*-\s*—\s*$")
 _RE_META_DASH = re.compile(r"\s*-\s*$")
@@ -750,6 +751,7 @@ def parse_meta_target(
 
     # 5. Resolução Inteligente de Benchmarks Específicos do Personagem
     from calculators.benchmark_radar import (
+        canonicalize_benchmark_key,
         deduplicate_endgame_stats,
         is_generic_placeholder_benchmark,
         standardize_main_stat_display,
@@ -806,6 +808,10 @@ def parse_meta_target(
         target["guide_goals"] = [translate(k) for k in cleaned_guide_endgame]
     elif target["endgame_source"] == "guide":
         target["guide_goals"] = [translate(k) for k in endgame_stats]
+    # Referência não cobra VEL de quem o guia manda usar outra Bota (Castorice: Botas de HP%)
+    if game_id == "hsr" and target["endgame_source"] != "guide" and stats_found.get("Bota"):
+        if not _RE_SPEED_MAIN.search(stats_found["Bota"]):
+            endgame_stats = {k: v for k, v in endgame_stats.items() if canonicalize_benchmark_key(k, game_id="hsr") != "spd"}
     if is_ai_preliminary and target["endgame_source"] == "guide":
         target["endgame_source"] = "derived"
         target["guide_goals"] = []

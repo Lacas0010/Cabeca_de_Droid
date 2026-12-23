@@ -3,10 +3,12 @@ import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+import tempfile
 import unittest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 import tests  # isola o banco real
+import meta_comparator
 from server import app
 from build_calculator import calculate_stat_breakpoints
 from calculators import stat_breakpoints
@@ -79,6 +81,22 @@ class TestActionBreakpointsSuite(unittest.TestCase):
         entry = self._one("energy", "genshin", {"Recarga de Energia": "200%+"}, {"Recarga": "170%"}, source="preset")
         self.assertIn("meta de referência", entry["status"])
         self.assertEqual(entry["next_goal"], "+30.0%")
+
+    def test_reference_speed_needs_speed_boots_in_the_guide(self):
+        """Castorice usa Botas de HP%: a tabela de referência não pode cobrar 134 de VEL dela."""
+        guide = "# X\n\n#### Atributos Principais (Main Stats)\n- Body: CRIT DMG\n- Feet: {}\n- Link Rope: HP%\n"
+        bench = {"hsr": {"castorice": {"Vida": "7.000+", "VEL": "134+"}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "castorice.md")
+            for feet, charged in (("HP%", False), ("SPD > HP%", True)):
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(guide.format(feet))
+                with patch.object(meta_comparator, "find_best_guide_file", return_value=path), patch.object(
+                    meta_comparator, "get_character_benchmarks", return_value=bench
+                ):
+                    goals = meta_comparator.parse_meta_target("hsr", "Castorice", meta_json={})["endgame_stats"]
+                self.assertEqual("VEL" in goals, charged, feet)
+                self.assertIn("Vida", goals)
 
     def test_favonius_only_when_equipped(self):
         stats = {"Taxa CRIT": "22%"}
