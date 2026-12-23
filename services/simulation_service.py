@@ -3,6 +3,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 import database
 from build_calculator import calculate_stat_breakpoints, normalize_slot_name, score_relic
+from calculators.grading import score_to_grade
 from calculators.stat_reader import (
     FLAT_KEYS,
     estimate_base,
@@ -159,23 +160,6 @@ def format_substats_to_str(sub_stats: Union[str, List[Any]]) -> str:
     return str(sub_stats or "")
 
 
-def map_score_to_grade(score: float) -> str:
-    """Mapeia uma pontuação percentual (0..100) para nota de SSS a D."""
-    if score >= 90.0:
-        return "SS"
-    if score >= 80.0:
-        return "S+"
-    if score >= 70.0:
-        return "S"
-    if score >= 60.0:
-        return "A"
-    if score >= 50.0:
-        return "B"
-    if score >= 40.0:
-        return "C"
-    return "D"
-
-
 def simulate_relic_swap(req: SimulateSwapRequest) -> SimulateSwapResponse:
     """
     Simula a substituição de uma relíquia equipada por uma peça nova/candidata e calcula:
@@ -252,8 +236,8 @@ def simulate_relic_swap(req: SimulateSwapRequest) -> SimulateSwapResponse:
     new_build_score = round(sum(all_new_scores) / max_slots, 1)
     score_diff = round(new_build_score - old_build_score, 1)
 
-    old_build_grade = map_score_to_grade(old_build_score)
-    new_build_grade = map_score_to_grade(new_build_score)
+    old_build_grade = score_to_grade(old_build_score)
+    new_build_grade = score_to_grade(new_build_score)
     grade_changed = old_build_grade != new_build_grade
     is_upgrade = score_diff > 0
 

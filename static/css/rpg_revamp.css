@@ -5124,6 +5124,10 @@ html[data-motion="reduced"] *::after {
     color: var(--text-primary);
 }
 
+.tl-formula-note {
+    font-size: var(--fs-label);
+}
+
 .tl-diffs {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));

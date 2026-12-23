@@ -13,7 +13,6 @@ from calculators.stat_reader import parse_stat_line
 from services.simulation_service import (
     simulate_relic_swap,
     extract_stats_from_relic,
-    map_score_to_grade,
 )
 
 

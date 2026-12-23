@@ -11,6 +11,7 @@ from services.media_service import get_raw_url
 from services.translation_service import traduzir_item
 from extractor import clean_relic_name, sanitize_stat_name, clean_hoyoverse_desc
 from static_data_manager import static_data_manager
+from calculators.grading import score_to_grade
 from build_calculator import (
     score_relic,
     compute_relic_substat_procs,
@@ -1411,20 +1412,7 @@ async def get_roster(game_id: str) -> List[Dict[str, Any]]:
             else:
                 avg_score = 0.0
 
-            if avg_score >= 90.0:
-                overall_grade = "SSS"
-            elif avg_score >= 75.0:
-                overall_grade = "SS"
-            elif avg_score >= 60.0:
-                overall_grade = "S"
-            elif avg_score >= 45.0:
-                overall_grade = "A"
-            elif avg_score >= 30.0:
-                overall_grade = "B"
-            elif avg_score >= 15.0:
-                overall_grade = "C"
-            else:
-                overall_grade = "D"
+            overall_grade = score_to_grade(avg_score)
 
             char["overall_score"] = avg_score
             char["overall_grade"] = overall_grade
@@ -1636,20 +1624,7 @@ def parse_character_build_data(game_id: str, char_name: str) -> Dict[str, Any]:
 
         if relic_scores_bd:
             avg_score_bd = round(sum(relic_scores_bd) / max_slots_bd, 1)
-            if avg_score_bd >= 90.0:
-                ov_gr = "SSS"
-            elif avg_score_bd >= 75.0:
-                ov_gr = "SS"
-            elif avg_score_bd >= 60.0:
-                ov_gr = "S"
-            elif avg_score_bd >= 45.0:
-                ov_gr = "A"
-            elif avg_score_bd >= 30.0:
-                ov_gr = "B"
-            elif avg_score_bd >= 15.0:
-                ov_gr = "C"
-            else:
-                ov_gr = "D"
+            ov_gr = score_to_grade(avg_score_bd)
         else:
             avg_score_bd = 0.0
             ov_gr = "D"

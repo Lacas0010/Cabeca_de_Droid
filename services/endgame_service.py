@@ -11,6 +11,7 @@ from typing import Dict, Any, List, Optional, Set, Tuple
 import database
 import endgame_extractor
 from core.config import get_cookies, get_data_path, get_resource_path
+from calculators.grading import score_to_grade
 from services.roster_service import get_roster
 from services.media_service import get_raw_url, get_endgame_icon_url
 from services.team_matcher_service import ENDGAME_MODE_EN_MAP
@@ -540,23 +541,6 @@ async def _resolve_reset_schedules(
     return reset_schedules
 
 
-def _score_to_rv_grade(score: float) -> str:
-    """Converte nota numérica RV (0..100+) para letra oficial usada em roster_service.py."""
-    if score >= 90.0:
-        return "SSS"
-    if score >= 75.0:
-        return "SS"
-    if score >= 60.0:
-        return "S"
-    if score >= 45.0:
-        return "A"
-    if score >= 30.0:
-        return "B"
-    if score >= 15.0:
-        return "C"
-    return "D"
-
-
 def _is_protagonist(char_id: str, char_name_norm: str) -> bool:
     cid = str(char_id or "").strip()
     if cid in ("10000005", "10000007") or cid.startswith("800") or cid.startswith("801"):
@@ -735,7 +719,7 @@ def _enrich_team_with_roster_telemetry(
             rv_sc = float(rm.get("overall_score") or 0.0)
             rv_gr = str(rm.get("overall_grade") or "").strip().upper()
             if not rv_gr and rv_sc > 0:
-                rv_gr = _score_to_rv_grade(rv_sc)
+                rv_gr = score_to_grade(rv_sc)
             char["rv_score"] = round(rv_sc, 1)
             char["rv_grade"] = rv_gr or "N/A"
             if rv_sc > 0:
@@ -748,7 +732,7 @@ def _enrich_team_with_roster_telemetry(
     if rv_scores:
         avg_rv = round(sum(rv_scores) / len(rv_scores), 1)
         team["avg_rv_score"] = avg_rv
-        team["avg_rv_grade"] = _score_to_rv_grade(avg_rv)
+        team["avg_rv_grade"] = score_to_grade(avg_rv)
     else:
         team["avg_rv_score"] = 0.0
         team["avg_rv_grade"] = "N/A"
@@ -1769,7 +1753,7 @@ async def get_endgame_analytics(
         if not _is_five_star_rarity(rc.get("rarity", 4)):
             continue
         rv_sc = float(rc.get("overall_score") or 0.0)
-        rv_gr = str(rc.get("overall_grade") or (_score_to_rv_grade(rv_sc) if rv_sc > 0 else "N/A")).upper().strip()
+        rv_gr = str(rc.get("overall_grade") or (score_to_grade(rv_sc) if rv_sc > 0 else "N/A")).upper().strip()
         pulls_spent = int(gacha_costs.get(r_norm, 0))
         is_strong = rv_gr in strong_grades
         is_expensive = pulls_spent >= 90
@@ -1810,7 +1794,7 @@ async def get_endgame_analytics(
             "current_max_stars": cur_max_stars_sum,
             "avg_team_cost": _avg_opt(all_side_costs) or 0.0,
             "avg_rv_score": avg_rv_all,
-            "avg_rv_grade": _score_to_rv_grade(avg_rv_all) if avg_rv_all > 0 else "N/A",
+            "avg_rv_grade": score_to_grade(avg_rv_all) if avg_rv_all > 0 else "N/A",
             "archived_cycles": total_history,
             "no_reset_rate": latest_no_reset,
             "total_sides_analyzed": total_sides,

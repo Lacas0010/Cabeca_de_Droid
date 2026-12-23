@@ -1017,6 +1017,7 @@ def save_account_snapshot(
     uid = str(uid or "000000000").strip() or "000000000"
 
     from build_calculator import score_relic, normalize_char_name
+    from calculators.grading import RV_FORMULA_VERSION, score_to_grade
 
     game_id_clean = (game_id or "hsr").lower().strip()
     max_lvl = 90 if game_id_clean == "genshin" else (80 if game_id_clean == "hsr" else 60)
@@ -1056,22 +1057,14 @@ def save_account_snapshot(
                 )
             else:
                 sub_stats_str = str(sub_stats)
-            g, sc = score_relic(game_id_clean, char_name, slot, main_stat, sub_stats_str)
+            g, sc = score_relic(game_id_clean, str(c.get("id") or char_name), slot, main_stat, sub_stats_str)
             relic_scores.append(sc)
 
         char_score = round(sum(relic_scores) / max_slots, 1) if relic_scores else 0.0
         if char_score > 0:
             scores.append(char_score)
 
-        grade = (
-            "SS"
-            if char_score >= 85
-            else (
-                "S+"
-                if char_score >= 75
-                else ("S" if char_score >= 60 else ("A" if char_score >= 45 else ("B" if char_score >= 30 else "C")))
-            )
-        )
+        grade = score_to_grade(char_score)
 
         if lvl >= max_lvl - 10 and char_score >= 50.0:
             endgame_ready_count += 1
@@ -1117,6 +1110,7 @@ def save_account_snapshot(
 
     summary_json = json.dumps(
         {
+            "rv_formula_version": RV_FORMULA_VERSION,
             "total_chars": char_count,
             "five_stars": five_star_count,
             "four_stars": four_star_count,
@@ -1213,6 +1207,8 @@ def _without_cosmetics(value: Any) -> Any:
 
 def compare_two_snapshots(game_id: str, snap_id_a: int, snap_id_b: int) -> Dict[str, Any]:
     """Compara minuciosamente dois snapshots quaisquer pelo ID para exibir diffs de personagens, atributos, armas e relíquias."""
+    from calculators.grading import formula_version_of
+
     game_clean = (game_id or "").lower().strip()
     with get_connection() as conn:
         cursor = conn.cursor()
@@ -1253,6 +1249,9 @@ def compare_two_snapshots(game_id: str, snap_id_a: int, snap_id_b: int) -> Dict[
         delta_chars = snap_b.get("character_count", 0) - snap_a.get("character_count", 0)
         delta_5star = snap_b.get("five_star_count", 0) - snap_a.get("five_star_count", 0)
         delta_avg_score = round(snap_b.get("average_build_score", 0.0) - snap_a.get("average_build_score", 0.0), 1)
+
+        version_a, version_b = formula_version_of(details_a), formula_version_of(details_b)
+        formula_changed = version_a != version_b
 
         readiness_a = details_a.get("endgame_readiness_pct", 0.0)
         readiness_b = details_b.get("endgame_readiness_pct", 0.0)
@@ -1351,7 +1350,7 @@ def compare_two_snapshots(game_id: str, snap_id_a: int, snap_id_b: int) -> Dict[
 
                 is_modified = (
                     lvl_diff != 0
-                    or score_diff != 0.0
+                    or (score_diff != 0.0 and not formula_changed)
                     or rank_changed
                     or weapon_changed
                     or weapon_upgraded
@@ -1393,6 +1392,7 @@ def compare_two_snapshots(game_id: str, snap_id_a: int, snap_id_b: int) -> Dict[
                 "five_star_count": snap_a["five_star_count"],
                 "average_build_score": snap_a["average_build_score"],
                 "endgame_readiness_pct": readiness_a,
+                "rv_formula_version": version_a,
             },
             "snap_b": {
                 "id": snap_b["id"],
@@ -1401,7 +1401,9 @@ def compare_two_snapshots(game_id: str, snap_id_a: int, snap_id_b: int) -> Dict[
                 "five_star_count": snap_b["five_star_count"],
                 "average_build_score": snap_b["average_build_score"],
                 "endgame_readiness_pct": readiness_b,
+                "rv_formula_version": version_b,
             },
+            "rv_formula_changed": formula_changed,
             "summary_diff": {
                 "delta_chars": delta_chars,
                 "delta_5star": delta_5star,
@@ -1492,6 +1494,8 @@ def get_account_history(
     game_id: str, uid: Optional[str] = None, limit: int = 50, offset: int = 0
 ) -> List[Dict[str, Any]]:
     """Retorna os snapshots mais recentes em ordem cronológica, comparando cada snapshot com o anterior."""
+    from calculators.grading import formula_version_of
+
     with get_connection() as conn:
         cursor = conn.cursor()
         if uid:
@@ -1517,6 +1521,7 @@ def get_account_history(
         prev_total_chars = 0
         prev_five_stars = 0
         prev_avg_score = 0.0
+        prev_version = 0
 
         for idx, r in enumerate(rows):
             snap = dict(r)
@@ -1531,6 +1536,12 @@ def get_account_history(
                 k: v for k, v in details.items() if k not in ("all_characters", "top_built_characters")
             }
             current_chars = details.get("all_characters") or details.get("top_built_characters") or []
+
+            version = formula_version_of(details)
+            formula_changed = idx > 0 and version != prev_version
+            snap["rv_formula_version"] = version
+            snap["rv_formula_changed"] = formula_changed
+            prev_version = version
 
             char_diffs = []
             if idx > 0:
@@ -1557,7 +1568,10 @@ def get_account_history(
                         )
                     else:
                         lvl_diff = c.get("level", 0) - prev_c.get("level", 0)
-                        score_diff = round(c.get("score", 0.0) - prev_c.get("score", 0.0), 1)
+                        # Nota recalculada por outra fórmula não é mudança na build
+                        score_diff = (
+                            0.0 if formula_changed else round(c.get("score", 0.0) - prev_c.get("score", 0.0), 1)
+                        )
                         rank_changed = c.get("rank_str") != prev_c.get("rank_str")
                         weapon_changed = c.get("weapon_name") != prev_c.get("weapon_name")
 

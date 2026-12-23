@@ -15,6 +15,7 @@ from typing import Dict, List, Tuple, Optional, Any
 from core.messages import msg
 from core.config import get_data_path, get_resource_path
 from core.atomic_io import atomic_write_json
+from calculators.grading import score_to_grade
 
 logger = logging.getLogger(__name__)
 
@@ -44,8 +45,7 @@ RE_SUB_INLINE = re.compile(
     r"(?:subatributos prioritários|substatus prioritários|sub-stats|substats)[:\n]\s*([^\n#]+)",
     re.IGNORECASE,
 )
-RE_SUB_TOKEN_SPLIT = re.compile(r"[>,\/;]")
-RE_GENSHIN_SUB_TOKEN_SPLIT = re.compile(r"[>,\/;=]")
+RE_SUB_OPERATOR = re.compile(r"\s*(>=|≥|>+|=|/|,|;|\s+\bor\b\s+)\s*", re.IGNORECASE)
 RE_ENDGAME_SEC = re.compile(
     r"#{2,4}\s*(?:Atributos Finais[^\n]*|Recommended Endgame Stats[^\n]*)\n(.*?)(?=\n#{1,4}\s|\Z)",
     re.DOTALL | re.IGNORECASE,
@@ -937,6 +937,7 @@ def get_meta_data(game_id: str) -> dict:
                 and (
                     any("**" in str(s) for ms in v.get("main_stats", {}).values() for s in ms)
                     or not v.get("main_stats")
+                    or (v.get("substats_priority") and "substats_ops" not in v)
                     or (
                         game_id == "genshin"
                         and (
@@ -987,58 +988,6 @@ def get_meta_data(game_id: str) -> dict:
 # ==========================================
 # ESPECIFICAÇÃO DE ROLLS / PROCS DE SUBSTATUS POR JOGO
 # ==========================================
-GAME_ROLL_SPECS = {
-    "genshin": {
-        "max_possible_rolls": 9,
-        "stats": {
-            "crit_rate": {"min": 2.72, "avg": 3.305, "max": 3.89},
-            "crit_dmg": {"min": 5.44, "avg": 6.61, "max": 7.77},
-            "atk_pct": {"min": 4.08, "avg": 4.955, "max": 5.83},
-            "hp_pct": {"min": 4.08, "avg": 4.955, "max": 5.83},
-            "def_pct": {"min": 5.10, "avg": 6.195, "max": 7.29},
-            "em": {"min": 16.32, "avg": 19.815, "max": 23.31},
-            "er": {"min": 4.53, "avg": 5.505, "max": 6.48},
-            "atk_flat": {"min": 13.62, "avg": 16.535, "max": 19.45},
-            "hp_flat": {"min": 209.13, "avg": 253.94, "max": 298.75},
-            "def_flat": {"min": 16.20, "avg": 19.675, "max": 23.15},
-        },
-    },
-    "hsr": {
-        "max_possible_rolls": 9,
-        "stats": {
-            "crit_rate": {"min": 2.59, "avg": 2.91, "max": 3.24},
-            "crit_dmg": {"min": 5.18, "avg": 5.83, "max": 6.48},
-            "atk_pct": {"min": 3.45, "avg": 3.88, "max": 4.32},
-            "hp_pct": {"min": 3.45, "avg": 3.88, "max": 4.32},
-            "def_pct": {"min": 4.32, "avg": 4.86, "max": 5.40},
-            "break_effect": {"min": 5.18, "avg": 5.83, "max": 6.48},
-            "spd": {"min": 2.00, "avg": 2.30, "max": 2.60},
-            "ehr": {"min": 3.45, "avg": 3.88, "max": 4.32},
-            "res": {"min": 3.45, "avg": 3.88, "max": 4.32},
-            "atk_flat": {"min": 17.00, "avg": 19.15, "max": 21.30},
-            "hp_flat": {"min": 33.80, "avg": 38.05, "max": 42.30},
-            "def_flat": {"min": 17.00, "avg": 19.15, "max": 21.30},
-        },
-    },
-    "zzz": {
-        "max_possible_rolls": 9,
-        "stats": {
-            "crit_rate": {"min": 2.40, "avg": 2.70, "max": 3.00},
-            "crit_dmg": {"min": 4.80, "avg": 5.40, "max": 6.00},
-            "atk_pct": {"min": 2.40, "avg": 2.70, "max": 3.00},
-            "hp_pct": {"min": 2.40, "avg": 2.70, "max": 3.00},
-            "def_pct": {"min": 3.84, "avg": 4.32, "max": 4.80},
-            "anomaly_prof": {"min": 7.20, "avg": 8.10, "max": 9.00},
-            "pen_flat": {"min": 7.20, "avg": 8.10, "max": 9.00},
-            "atk_flat": {"min": 12.00, "avg": 13.50, "max": 15.00},
-            "hp_flat": {"min": 89.60, "avg": 100.80, "max": 112.00},
-            "def_flat": {"min": 12.00, "avg": 13.50, "max": 15.00},
-        },
-    },
-}
-
-MAX_ROLL_VALUES = {g: {s: spec["max"] for s, spec in data["stats"].items()} for g, data in GAME_ROLL_SPECS.items()}
-
 ZZZ_EXACT_ROLL_STEPS = {
     5: {
         "crit_rate": 2.4,
@@ -1077,6 +1026,48 @@ ZZZ_EXACT_ROLL_STEPS = {
         "def_flat": 5.0,
     },
 }
+
+GAME_ROLL_SPECS = {
+    "genshin": {
+        "max_possible_rolls": 9,
+        "stats": {
+            "crit_rate": {"min": 2.72, "avg": 3.305, "max": 3.89},
+            "crit_dmg": {"min": 5.44, "avg": 6.61, "max": 7.77},
+            "atk_pct": {"min": 4.08, "avg": 4.955, "max": 5.83},
+            "hp_pct": {"min": 4.08, "avg": 4.955, "max": 5.83},
+            "def_pct": {"min": 5.10, "avg": 6.195, "max": 7.29},
+            "em": {"min": 16.32, "avg": 19.815, "max": 23.31},
+            "er": {"min": 4.53, "avg": 5.505, "max": 6.48},
+            "atk_flat": {"min": 13.62, "avg": 16.535, "max": 19.45},
+            "hp_flat": {"min": 209.13, "avg": 253.94, "max": 298.75},
+            "def_flat": {"min": 16.20, "avg": 19.675, "max": 23.15},
+        },
+    },
+    "hsr": {
+        "max_possible_rolls": 9,
+        "stats": {
+            "crit_rate": {"min": 2.59, "avg": 2.91, "max": 3.24},
+            "crit_dmg": {"min": 5.18, "avg": 5.83, "max": 6.48},
+            "atk_pct": {"min": 3.45, "avg": 3.88, "max": 4.32},
+            "hp_pct": {"min": 3.45, "avg": 3.88, "max": 4.32},
+            "def_pct": {"min": 4.32, "avg": 4.86, "max": 5.40},
+            "break_effect": {"min": 5.18, "avg": 5.83, "max": 6.48},
+            "spd": {"min": 2.00, "avg": 2.30, "max": 2.60},
+            "ehr": {"min": 3.45, "avg": 3.88, "max": 4.32},
+            "res": {"min": 3.45, "avg": 3.88, "max": 4.32},
+            "atk_flat": {"min": 17.00, "avg": 19.15, "max": 21.30},
+            "hp_flat": {"min": 33.80, "avg": 38.05, "max": 42.30},
+            "def_flat": {"min": 17.00, "avg": 19.15, "max": 21.30},
+        },
+    },
+    "zzz": {
+        "max_possible_rolls": 9,
+        # O ZZZ não sorteia o roll: mínimo, médio e máximo são o mesmo passo
+        "stats": {stat: {"min": step, "avg": step, "max": step} for stat, step in ZZZ_EXACT_ROLL_STEPS[5].items()},
+    },
+}
+
+MAX_ROLL_VALUES = {g: {s: spec["max"] for s, spec in data["stats"].items()} for g, data in GAME_ROLL_SPECS.items()}
 
 # ==========================================
 # MAPEAMENTO PARA NORMALIZAÇÃO DE NOMES DE ATRIBUTOS
@@ -1649,6 +1640,32 @@ def sanitize_substats(raw_tokens: list, game_id: str) -> list:
     return cleaned[:5]
 
 
+def parse_sub_priority(line: str, game_id: str) -> Tuple[List[str], List[str]]:
+    """
+    Lê a linha de subs do guia e devolve os atributos com a relação entre vizinhos.
+
+    `ops[i]` liga `stats[i]` a `stats[i + 1]`: "=" (empate), ">=" (quase empate) ou ">".
+    """
+    parts = RE_SUB_OPERATOR.split(RE_PARENTHESES.sub("", str(line or "")))
+    stats: List[str] = []
+    ops: List[str] = []
+    pending = "="
+    for i, token in enumerate(parts[::2]):
+        if i:
+            raw = parts[2 * i - 1].strip().lower()
+            op = "=" if raw in ("=", "/", "or") else (">=" if raw in (">=", "≥") else ">")
+            # Ao pular um token ilegível, vale a relação mais forte do trecho
+            pending = max(pending, op, key=("=", ">=", ">").index)
+        for key in sanitize_substats([token], game_id):
+            if key in stats:
+                continue
+            if stats:
+                ops.append(pending)
+            stats.append(key)
+            pending = "="
+    return stats[:5], ops[:4]
+
+
 # ==========================================
 # EXTRATOR DE PESOS DINÂMICOS BASEADO NO GUIA
 # ==========================================
@@ -1676,15 +1693,22 @@ def weights_from_meta(char_meta: Optional[dict]) -> Dict[str, float]:
         if subs:
             weights = {}
             scale = [1.0, 0.85, 0.70, 0.55, 0.40]
-            for i, s in enumerate(subs):
-                norm_name = normalize_stat_name(s)
+            ops = char_meta.get("substats_ops") or []
+            order = [normalize_stat_name(s) for s in subs]
+            previous = 1.0
+            for i, stat in enumerate(order):
                 weight_val = scale[i] if i < len(scale) else 0.30
-                weights[norm_name] = weight_val
+                op = ops[i - 1] if 0 < i <= len(ops) else ">"
+                if op == "=":
+                    weight_val = previous
+                elif op == ">=":
+                    weight_val = round((previous + weight_val) / 2, 3)
+                weights[stat] = previous = weight_val
 
-            if "crit_rate" in weights or "crit_dmg" in weights:
-                top_crit = max(weights.get("crit_rate", 0.0), weights.get("crit_dmg", 0.0), 1.0)
-                weights["crit_rate"] = top_crit
-                weights["crit_dmg"] = top_crit
+            # Taxa e Dano CRIT só dividem o peso quando o guia lista os dois lado a lado
+            if {"crit_rate", "crit_dmg"} <= weights.keys():
+                if abs(order.index("crit_rate") - order.index("crit_dmg")) == 1:
+                    weights["crit_rate"] = weights["crit_dmg"] = max(weights["crit_rate"], weights["crit_dmg"])
 
             if "hp_pct" in weights and "hp_flat" not in weights:
                 weights["hp_flat"] = round(weights["hp_pct"] * 0.5, 3)
@@ -1798,20 +1822,21 @@ def main_stat_tier(main_stat: str, guide_mains: List[str], weights: Dict[str, fl
 
 
 def max_substat_score(weights: Dict[str, float], main_stat: str, is_fixed_main: bool) -> float:
-    """Pontuação de subs usada como teto da peça para aquele guia."""
+    """
+    Teto de subs que uma peça alcança para aquele guia, contando só os subs que o guia pede.
+    Zero quando nenhum deles pode sair na peça (ex.: guia que só pede Recarga numa Areia de Recarga).
+    """
     available = [k for k, v in sorted(weights.items(), key=lambda item: item[1], reverse=True) if v > 0.0]
     if not is_fixed_main:
         available = [k for k in available if k != main_stat]
-    # Peso acima de 0.30 conta como prioridade; o resto dos rolls cai em "outros atributos"
-    ranked = [weights[k] for k in available if weights[k] > 0.30]
-    if len(ranked) == 1:
-        return (4.0 * ranked[0]) + (5.0 * 0.30)
-    if len(ranked) == 2:
-        return (4.0 * ranked[0]) + (3.0 * ranked[1]) + (2.0 * 0.30)
-    if len(ranked) == 3:
-        return (5.0 * ranked[0]) + (2.0 * ranked[1]) + (1.0 * ranked[2]) + (1.0 * 0.30)
-    total = sum(weights[k] * rolls for k, rolls in zip(available, (6.0, 1.0, 1.0, 1.0)))
-    return total or 3.5
+    if not available:
+        return 0.0
+    # Quanto menos subs úteis, menos rolls caem neles: os demais vão para atributos que não pontuam
+    ranked = [weights[k] for k in available if weights[k] > 0.30] or [weights[available[0]]]
+    if len(ranked) >= 4:
+        ranked = [weights[k] for k in available]
+    spread = {1: (4.0,), 2: (4.0, 3.0), 3: (5.0, 2.0, 1.0)}.get(len(ranked), (6.0, 1.0, 1.0, 1.0))
+    return sum(weight * rolls for weight, rolls in zip(ranked, spread))
 
 
 def parse_substat_rolls(game_id: str, substats_str: str) -> List[Tuple[str, float]]:
@@ -1830,8 +1855,19 @@ def parse_substat_rolls(game_id: str, substats_str: str) -> List[Tuple[str, floa
     return rolls
 
 
-def combine_piece_score(tier: float, is_fixed_main: bool, sub_score: float, max_sub_score: float) -> float:
-    """Junta main (40%) e subs (60%); em slot de main fixo, 30% de base e 70% de subs."""
+# Rolls de uma peça 5★ no nível máximo, já descontada a sorte média de cada roll
+FULL_PIECE_ROLLS = 6.0
+
+
+def combine_piece_score(
+    tier: float, is_fixed_main: bool, sub_score: float, max_sub_score: float, total_rolls: float = FULL_PIECE_ROLLS
+) -> float:
+    """
+    Junta main (40%) e subs (60%); em slot de main fixo, 30% de base e 70% de subs.
+    Sem sub útil possível, valem só o main e o total de rolls, que cresce com nível e raridade.
+    """
+    if max_sub_score <= 0.0:
+        return round(tier * min(1.0, total_rolls / FULL_PIECE_ROLLS) * 100.0, 1)
     sub_ratio = min(1.0, sub_score / max_sub_score)
     if is_fixed_main:
         return round((0.30 + 0.70 * sub_ratio) * 100.0, 1)
@@ -1867,27 +1903,17 @@ def score_relic(game_id: str, char_id: str, slot: str, main_stat: str, substats_
         own_stat = get_character_elemental_stat(game_id, char_key, char_meta)
         tier = main_stat_tier(main_norm, get_guide_mains(char_meta, norm_slot, game_id), weights, own_stat)
 
-    sub_score = sum(rolls * weights.get(stat, 0.0) for stat, rolls in parse_substat_rolls(game_id, substats_str))
+    sub_rolls = parse_substat_rolls(game_id, substats_str)
+    sub_score = sum(rolls * weights.get(stat, 0.0) for stat, rolls in sub_rolls)
     rating_pct = combine_piece_score(
-        tier, is_fixed_main, sub_score, max_substat_score(weights, main_norm, is_fixed_main)
+        tier,
+        is_fixed_main,
+        sub_score,
+        max_substat_score(weights, main_norm, is_fixed_main),
+        sum(rolls for _, rolls in sub_rolls),
     )
 
-    if rating_pct >= 90.0:
-        grade = "SSS"
-    elif rating_pct >= 75.0:
-        grade = "SS"
-    elif rating_pct >= 60.0:
-        grade = "S"
-    elif rating_pct >= 45.0:
-        grade = "A"
-    elif rating_pct >= 30.0:
-        grade = "B"
-    elif rating_pct >= 15.0:
-        grade = "C"
-    else:
-        grade = "D"
-
-    return grade, rating_pct
+    return score_to_grade(rating_pct), rating_pct
 
 
 def estimate_relic_procs(game_id: str, substats_str: str) -> Dict[str, Dict[str, float]]:
@@ -2637,8 +2663,7 @@ def generate_meta_json_from_markdown(game_id: str):
                     if l_stripped and not l_stripped.startswith("#"):
                         sub_line = l_stripped
                         break
-            raw_tokens = [tok.strip() for tok in RE_SUB_TOKEN_SPLIT.split(sub_line) if tok.strip()]
-            meta["substats_priority"] = sanitize_substats(raw_tokens, "hsr")
+            meta["substats_priority"], meta["substats_ops"] = parse_sub_priority(sub_line, "hsr")
 
         benchmarks = {}
         endgame_sec = RE_ENDGAME_SEC.search(content)
@@ -2701,8 +2726,7 @@ def generate_meta_json_from_markdown(game_id: str):
         sub_match = RE_SUB_HEADER.search(content) or RE_SUB_INLINE.search(content)
         if sub_match:
             sub_line = sub_match.group(1).strip()
-            raw_tokens = [tok.strip() for tok in RE_SUB_TOKEN_SPLIT.split(sub_line) if tok.strip()]
-            meta["substats_priority"] = sanitize_substats(raw_tokens, "zzz")
+            meta["substats_priority"], meta["substats_ops"] = parse_sub_priority(sub_line, "zzz")
 
         benchmarks = {}
         endgame_sec = RE_ENDGAME_SEC.search(content)
@@ -2760,11 +2784,12 @@ def generate_meta_json_from_markdown(game_id: str):
 
         if sub_match:
             sub_line = sub_match.group(1).strip()
-            raw_tokens = [tok.strip() for tok in RE_GENSHIN_SUB_TOKEN_SPLIT.split(sub_line) if tok.strip()]
-            meta["substats_priority"] = sanitize_substats(raw_tokens, "genshin")
+            meta["substats_priority"], meta["substats_ops"] = parse_sub_priority(sub_line, "genshin")
 
         if not meta["substats_priority"] and meta["main_stats"]:
-            meta["substats_priority"] = _infer_genshin_substats(meta["main_stats"])
+            inferred = _infer_genshin_substats(meta["main_stats"])
+            meta["substats_priority"] = inferred
+            meta["substats_ops"] = ["=" if s == "crit_rate" and n == "crit_dmg" else ">" for s, n in zip(inferred, inferred[1:])]
         return meta
 
     if game_id == "hsr":
@@ -3115,20 +3140,7 @@ def optimize_character_relics(game_id: str, char_id: str, relics_list: List[Dict
     scores = [p["score"] for p in best_by_slot.values()]
     avg_score = round(sum(scores) / max_slots, 1) if scores else 0.0
 
-    if avg_score >= 90:
-        overall_grade = "SS"
-    elif avg_score >= 80:
-        overall_grade = "S+"
-    elif avg_score >= 70:
-        overall_grade = "S"
-    elif avg_score >= 60:
-        overall_grade = "A"
-    elif avg_score >= 50:
-        overall_grade = "B"
-    elif avg_score >= 40:
-        overall_grade = "C"
-    else:
-        overall_grade = "D"
+    overall_grade = score_to_grade(avg_score)
 
     recommendations = []
     for slot, piece in best_by_slot.items():

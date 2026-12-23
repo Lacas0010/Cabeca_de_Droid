@@ -106,6 +106,9 @@ async function _runCompare() {
         _state.diffs = rows;
         box.innerHTML = `
             <p class="tl-totals">${_renderTotals(data)}</p>
+            ${data.rv_formula_changed ? `<p class="gear-queue-note tl-formula-note">${_say(
+                "Fórmula de nota diferente nos dois: a diferença de nota inclui a mudança de cálculo, não só da build.",
+                "Different score formulas: the score gap includes the calculation change, not just the build.")}</p>` : ""}
             ${rows.length
                 ? `<ul class="tl-diffs">${rows.map(_renderDiffRow).join("")}</ul>`
                 : `<p class="gear-queue-note">${_say("Nenhum personagem mudou entre os dois.", "No character changed between the two.")}</p>`}`;
@@ -156,6 +159,11 @@ function _renderCompare() {
 // LISTA DE SNAPSHOTS
 // ==========================================================================
 function _snapSummary(snap) {
+    const text = _snapChanges(snap);
+    return snap.rv_formula_changed ? `${text} · ${_say("nova fórmula de nota", "new score formula")}` : text;
+}
+
+function _snapChanges(snap) {
     const diffs = snap.char_diffs || [];
     if (!diffs.length) return snap.delta_chars ? _signed(snap.delta_chars) : _say("sem alteração", "no change");
     const names = diffs.slice(0, 3).map((d) => {

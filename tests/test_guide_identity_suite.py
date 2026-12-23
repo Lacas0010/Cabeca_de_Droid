@@ -9,8 +9,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-import build_calculator as bc
 import tests  # isola o banco real
+import build_calculator as bc
 from scrapers.manifest_validator import (
     assign_ids_by_name,
     is_draft_name,

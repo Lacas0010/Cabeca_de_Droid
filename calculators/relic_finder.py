@@ -70,7 +70,8 @@ class _GuideIndex:
     def score(self, guide: Dict[str, Any], slot: str, main: str, rolls: List[Tuple[str, float]]) -> float:
         tier, max_sub = self._prepare(self.guides.index(guide), slot, main)
         sub_score = sum(count * guide["weights"].get(stat, 0.0) for stat, count in rolls)
-        return self._bc.combine_piece_score(tier, slot in self._bc.FIXED_MAIN_SLOTS, sub_score, max_sub)
+        total = sum(count for _, count in rolls)
+        return self._bc.combine_piece_score(tier, slot in self._bc.FIXED_MAIN_SLOTS, sub_score, max_sub, total)
 
     def tier(self, guide: Dict[str, Any], slot: str, main: str) -> float:
         return self._prepare(self.guides.index(guide), slot, main)[0]
