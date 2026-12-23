@@ -795,12 +795,10 @@ async function _loadRosterImpl(gameId) {
                 : `Sincronizar Personagens de ${gName} Agora`;
 
             gallery.innerHTML = `
-                <div class="empty-state-box" style="grid-column: 1 / -1; padding: 48px 24px; text-align: center; background: #14161A; border: 1px dashed #2B303B; border-radius: 4px; margin: 16px 0;">
-                    <div style="width: 56px; height: 56px; border-radius: 4px; background: var(--game-accent-soft); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--game-accent); font-size: 24px;">
-                        <i class="fa-solid fa-users"></i>
-                    </div>
-                    <h3 style="color: var(--text-primary); font-size: 18px; font-weight: 700; margin-bottom: 8px;">${escapeHtml(emptyTitle)}</h3>
-                    <p style="color: var(--text-secondary); font-size: 13px; max-width: 480px; margin: 0 auto 20px auto; line-height: 1.5;">${escapeHtml(emptyDesc)}</p>
+                <div class="rpg-empty-state">
+                    <i class="fa-solid fa-users"></i>
+                    <h3>${escapeHtml(emptyTitle)}</h3>
+                    <p>${escapeHtml(emptyDesc)}</p>
                     <sakuga-button class="sk-sm" onclick="const btn = document.querySelector('.sync-game-btn[data-game=\\'${gameId}\\']'); if (btn) btn.click(); else window.loadRoster('${gameId}');">
                         <i class="fa-solid fa-arrows-rotate"></i> ${escapeHtml(emptyBtnText)}
                     </sakuga-button>
@@ -2919,7 +2917,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                         });
                         subsHtml += `</div>`;
                     } else {
-                        subsHtml = `<span class="text-muted" style="font-size: 10px;">${isEn ? "No substats" : "Sem substatus"}</span>`;
+                        subsHtml = `<span class="text-muted" style="font-size: 11px;">${isEn ? "No substats" : "Sem substatus"}</span>`;
                     }
                 }
                 
@@ -2928,7 +2926,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                 row.setAttribute("data-relic-grade", String(pGrade || "na").toLowerCase());
                 let gradeHtml = "";
                 if (pGrade && pGrade !== "N/A") {
-                    gradeHtml = `<span class="badge-relic badge-relic-${pGrade.toLowerCase()}">${escapeHtml(pGrade)}</span><span style="font-size: 10px; color: var(--text-secondary); margin-left: 6px; font-weight: 500;">Score: ${pScore}</span>`;
+                    gradeHtml = `<span class="badge-relic badge-relic-${pGrade.toLowerCase()}">${escapeHtml(pGrade)}</span><span style="font-size: 11px; color: var(--text-secondary); margin-left: 6px; font-weight: 500;">Score: ${pScore}</span>`;
                 }
                 
                 const cleanMain = sanitizeStatName(piece.main);

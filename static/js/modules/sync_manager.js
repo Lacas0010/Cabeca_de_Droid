@@ -873,7 +873,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     gTag.style.background = s.genshin.offline_ready ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)";
                     gTag.style.color = s.genshin.offline_ready ? "#34d399" : "#fbbf24";
 
-        gDesc.innerHTML = `<strong>${s.genshin.characters}</strong> ${isEn ? "characters indexed" : "personagens indexados"}.<br><span style="color:#64748b; font-size:10px;">${isEn ? "Source:" : "Origem:"} ${escapeHtml(s.genshin.manifest?.source || (isEn ? "Local Seed" : "Seed Local"))}</span>`;
+        gDesc.innerHTML = `<strong>${s.genshin.characters}</strong> ${isEn ? "characters indexed" : "personagens indexados"}.<br><span style="color:#9BA1AE; font-size:11px;">${isEn ? "Source:" : "Origem:"} ${escapeHtml(s.genshin.manifest?.source || (isEn ? "Local Seed" : "Seed Local"))}</span>`;
                 }
 
                 // HSR
@@ -884,7 +884,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     hTag.style.background = s.hsr.offline_ready ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)";
                     hTag.style.color = s.hsr.offline_ready ? "#34d399" : "#fbbf24";
 
-        hDesc.innerHTML = `<strong>${s.hsr.characters}</strong> ${isEn ? "characters indexed" : "personagens indexados"}.<br><span style="color:#64748b; font-size:10px;">${isEn ? "Source:" : "Origem:"} ${escapeHtml(s.hsr.manifest?.source || (isEn ? "Local Seed" : "Seed Local"))}</span>`;
+        hDesc.innerHTML = `<strong>${s.hsr.characters}</strong> ${isEn ? "characters indexed" : "personagens indexados"}.<br><span style="color:#9BA1AE; font-size:11px;">${isEn ? "Source:" : "Origem:"} ${escapeHtml(s.hsr.manifest?.source || (isEn ? "Local Seed" : "Seed Local"))}</span>`;
                 }
 
                 // ZZZ
@@ -895,7 +895,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     zTag.style.background = s.zzz.offline_ready ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)";
                     zTag.style.color = s.zzz.offline_ready ? "#34d399" : "#fbbf24";
 
-        zDesc.innerHTML = `<strong>${s.zzz.characters}</strong> ${isEn ? "agents indexed" : "agentes indexados"}.<br><span style="color:#64748b; font-size:10px;">${isEn ? "Source:" : "Origem:"} ${escapeHtml(s.zzz.manifest?.source || (isEn ? "Local Seed" : "Seed Local"))}</span>`;
+        zDesc.innerHTML = `<strong>${s.zzz.characters}</strong> ${isEn ? "agents indexed" : "agentes indexados"}.<br><span style="color:#9BA1AE; font-size:11px;">${isEn ? "Source:" : "Origem:"} ${escapeHtml(s.zzz.manifest?.source || (isEn ? "Local Seed" : "Seed Local"))}</span>`;
                 }
             }
         } catch (err) {

@@ -451,7 +451,7 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
             if (accounts.length === 0) {
                 cfgContainer.innerHTML = `
                     <div style="background: rgba(15, 23, 42, 0.4); border: 1px dashed rgba(255,255,255,0.15); border-radius: 12px; padding: 24px; text-align: center; color: var(--text-muted);">
-                        <i class="fa-solid fa-users-slash" style="font-size: 28px; margin-bottom: 8px; color: #64748b; display: block;"></i>
+                        <i class="fa-solid fa-users-slash" style="font-size: 28px; margin-bottom: 8px; color: #9BA1AE; display: block;"></i>
                         <span style="font-size: 13px;">Nenhuma conta salva localmente ainda.</span>
                         <p style="font-size: 11px; margin: 4px 0 0 0;">Insira seus cookies HoYoLAB ou faça login automático para detectar seus perfis.</p>
                     </div>
@@ -467,7 +467,7 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
                             <div style="display: flex; align-items: center; gap: 14px;">
                                 <div style="position: relative;">
                                     <img src="${escapeHtml(cfg.icon)}" alt="${escapeHtml(cfg.name)}" width="42" height="42" loading="lazy" decoding="async" style="width: 42px; height: 42px; border-radius: 10px; object-fit: contain; background: rgba(0,0,0,0.3); padding: 4px; border: 1px solid rgba(255,255,255,0.1);">
-                                    <span style="position: absolute; bottom: -4px; right: -4px; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: ${cfg.color}; color: #000;">${cfg.badge}</span>
+                                    <span style="position: absolute; bottom: -4px; right: -4px; font-size: 11px; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: ${cfg.color}; color: #000;">${cfg.badge}</span>
                                 </div>
                                 <div>
                                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">

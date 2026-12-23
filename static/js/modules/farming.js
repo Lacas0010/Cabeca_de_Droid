@@ -802,8 +802,8 @@ function formatFarmingNote(noteStr) {
                         ${escapeHtml(typeof formatCharacterName === 'function' ? formatCharacterName(c.name) : c.name)}
                     </div>
                     <div style="display: flex; gap: 4px; align-items: center; justify-content: center; flex-wrap: wrap;">
-                        <span style="font-size: 9px; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.08); color: #cbd5e1;">${isEn ? 'Lv.' : 'Nv.'} ${c.level}</span>
-                        ${c.grade && c.grade !== 'N/A' ? `<span style="font-size: 9px; padding: 1px 5px; border-radius: 4px; background: ${gColor}22; color: ${gColor}; font-weight: 700; border: 1px solid ${gColor}44;">${escapeHtml(c.grade)}</span>` : ''}
+                        <span style="font-size: 11px; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.08); color: #cbd5e1;">${isEn ? 'Lv.' : 'Nv.'} ${c.level}</span>
+                        ${c.grade && c.grade !== 'N/A' ? `<span style="font-size: 11px; padding: 1px 5px; border-radius: 4px; background: ${gColor}22; color: ${gColor}; font-weight: 700; border: 1px solid ${gColor}44;">${escapeHtml(c.grade)}</span>` : ''}
                     </div>
                 </div>
             `;
@@ -1129,7 +1129,7 @@ function formatFarmingNote(noteStr) {
                         <!-- Avatar do Personagem ou Ícone -->
                         <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; position: relative;">
                             ${t.character_icon ? `<img src="${escapeHtml(t.character_icon)}" width="38" height="38" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover;">` : `<i class="fa-solid ${t.type_icon || 'fa-seedling'}" style="color: #38bdf8; font-size: 16px;"></i>`}
-                            ${t.character_grade ? `<span style="position: absolute; bottom: 0; right: 0; font-size: 8px; font-weight: 800; background: rgba(0,0,0,0.8); color: #f59e0b; padding: 1px 3px; border-top-left-radius: 4px;">${escapeHtml(t.character_grade)}</span>` : ''}
+                            ${t.character_grade ? `<span style="position: absolute; bottom: 0; right: 0; font-size: 11px; font-weight: 800; background: rgba(0,0,0,0.8); color: #f59e0b; padding: 1px 3px; border-top-left-radius: 4px;">${escapeHtml(t.character_grade)}</span>` : ''}
                         </div>
 
                         <!-- Detalhes do Passo -->
@@ -1137,9 +1137,9 @@ function formatFarmingNote(noteStr) {
                             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <strong style="font-size: 13px; color: ${isDone ? '#94a3b8' : '#ffffff'}; ${isDone ? 'text-decoration: line-through;' : ''}">${stepWord} ${t.step}: ${escapeHtml(t.target_character)} • ${escapeHtml(curTypeLabel)}</strong>
-                                    <span style="font-size: 10px; background: ${badgeBg}; color: ${badgeColor}; padding: 1px 6px; border-radius: 4px; font-weight: 600;">${escapeHtml(curPBadge)}</span>
+                                    <span style="font-size: 11px; background: ${badgeBg}; color: ${badgeColor}; padding: 1px 6px; border-radius: 4px; font-weight: 600;">${escapeHtml(curPBadge)}</span>
                                 </div>
-                                <span style="font-size: 10px; background: ${statusBg}; color: ${statusColor}; padding: 2px 8px; border-radius: 10px; font-weight: 700;">
+                                <span style="font-size: 11px; background: ${statusBg}; color: ${statusColor}; padding: 2px 8px; border-radius: 10px; font-weight: 700;">
                                     <i class="fa-solid ${isAvail ? 'fa-circle-check' : 'fa-clock'}"></i> ${escapeHtml(curEstimate)}
                                 </span>
                             </div>
@@ -1341,7 +1341,7 @@ function formatFarmingNote(noteStr) {
                                 <span style="font-size: 15px; font-weight: 800; color: #F5B82E; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums;">
                                     <i class="fa-solid fa-crown" style="color: #F5B82E;"></i> ${data.coringa_count} ${isEn ? "Protected Wildcard Pieces" : "Peças Coringa Protegidas"}
                                 </span>
-                                <span style="font-size: 10.5px; padding: 2px 8px; border-radius: 0; background: rgba(245, 184, 46, 0.16); border: 1px solid rgba(245, 184, 46, 0.45); color: #F5B82E; font-weight: 800; text-transform: uppercase;">Off-Piece Safe</span>
+                                <span style="font-size: 11px; padding: 2px 8px; border-radius: 0; background: rgba(245, 184, 46, 0.16); border: 1px solid rgba(245, 184, 46, 0.45); color: #F5B82E; font-weight: 800; text-transform: uppercase;">Off-Piece Safe</span>
                             </div>
                             <div style="font-size: 12px; color: #cbd5e1; margin-top: 6px; line-height: 1.4;">
                                 ${isEn ? "Double-crit or high Crit Value pieces protected against accidental disposal for universal 2pc+2pc or off-piece builds." : "Peças com Duplo Crítico ou Crit Value superior salvas contra descarte acidental para uso universal ou composições 2pc+2pc / off-piece."}
@@ -1353,7 +1353,7 @@ function formatFarmingNote(noteStr) {
                                 <span style="font-size: 15px; font-weight: 800; color: #ef4444; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums;">
                                     <i class="fa-solid fa-trash-can"></i> ${data.trash_count} ${isEn ? "Trash Relic(s)" : "Peça(s) Lixo"}
                                 </span>
-                                <span style="font-size: 10.5px; padding: 2px 8px; border-radius: 0; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; font-weight: 800; font-variant-numeric: tabular-nums;">TOTAL: ${data.total_analyzed}</span>
+                                <span style="font-size: 11px; padding: 2px 8px; border-radius: 0; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; font-weight: 800; font-variant-numeric: tabular-nums;">TOTAL: ${data.total_analyzed}</span>
                             </div>
                             <div style="font-size: 12px; color: #9BA1AE; margin-top: 6px; line-height: 1.4;">
                                 ${isEn ? "Pieces with zero meta synergy, no crits and multiple flat stats recommended for EXP or salvage." : "Peças sem sinergia com o meta, sem críticos e com múltiplos atributos planos recomendadas para conversão em EXP ou síntese."}
@@ -2330,7 +2330,7 @@ window.renderAccountGapsResult = function(data) {
                 <div style="position: absolute; right: -10px; bottom: -15px; font-size: 86px; color: ${color}12; pointer-events: none; font-weight: 900;">${escapeHtml(grade)}</div>
                 <div style="width: 72px; height: 72px; border-radius: 0; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); border: 2px solid ${color}; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0D0E11; flex-shrink: 0;">
                     <span class="gaps-health-score-val" style="font-size: 24px; font-weight: 900; color: ${color}; line-height: 1;">${score}</span>
-                    <span style="font-size: 9px; color: #9BA1AE; text-transform: uppercase; font-weight: 800; margin-top: 2px;">/100</span>
+                    <span style="font-size: 11px; color: #9BA1AE; text-transform: uppercase; font-weight: 800; margin-top: 2px;">/100</span>
                 </div>
                 <div>
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
@@ -2380,14 +2380,14 @@ window.renderAccountGapsResult = function(data) {
                         <span style="font-size: 13px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
                             <i class="fa-solid ${arch.icon || 'fa-star'}" style="color: ${arch.status_color || 'var(--game-accent, #38D6FF)'};"></i> ${escapeHtml(arch.title)}
                         </span>
-                        <span style="background: ${arch.status_color}22; color: ${arch.status_color}; border: 1px solid ${arch.status_color}; padding: 2px 7px; border-radius: 0; font-size: 10px; font-weight: 800;">
+                        <span style="background: ${arch.status_color}22; color: ${arch.status_color}; border: 1px solid ${arch.status_color}; padding: 2px 7px; border-radius: 0; font-size: 11px; font-weight: 800;">
                             ${escapeHtml(arch.status)} (${arch.owned_count}/${arch.target_count})
                         </span>
                     </div>
                     <p style="margin: 0 0 10px 0; font-size: 11px; color: var(--text-muted); line-height: 1.3;">${escapeHtml(arch.description)}</p>
                 </div>
                 <div>
-                    <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Possuídos na Função:</div>
+                    <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Possuídos na Função:</div>
                     <div style="display: flex; flex-wrap: wrap; gap: 4px;">${charListHtml}</div>
                 </div>
             </div>
@@ -2694,7 +2694,7 @@ window.loadMorningBriefing = async function() {
                         <span style="font-size: 13px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
                             <span>${g.icon}</span> ${escapeHtml(g.game_name)}
                         </span>
-                        <span style="background: var(--game-accent-soft, rgba(56, 214, 255, 0.14)); color: var(--game-accent, #38D6FF); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.35)); font-size: 10px; padding: 2px 7px; border-radius: 0; font-weight: 800; font-variant-numeric: tabular-nums;">
+                        <span style="background: var(--game-accent-soft, rgba(56, 214, 255, 0.14)); color: var(--game-accent, #38D6FF); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.35)); font-size: 11px; padding: 2px 7px; border-radius: 0; font-weight: 800; font-variant-numeric: tabular-nums;">
                             ${g.characters_count} chars
                         </span>
                     </div>
@@ -2725,7 +2725,7 @@ window.loadMorningBriefing = async function() {
                             <span style="font-size: 13px; font-weight: 800; color: var(--game-accent, #F5B82E); display: flex; align-items: center; gap: 6px;">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i> ${escapeHtml(gachaTitle)}
                             </span>
-                            <span style="font-size: 10px; color: var(--text-muted); font-variant-numeric: tabular-nums;">Monte Carlo</span>
+                            <span style="font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums;">Monte Carlo</span>
                         </div>
                         <div>${goalsHtml}</div>
                     </div>
@@ -2782,7 +2782,7 @@ window.loadMorningBriefing = async function() {
                             <span style="font-size: 13px; font-weight: 800; color: #fbbf24; display: flex; align-items: center; gap: 6px;">
                                 <i class="fa-solid fa-cube"></i> ${escapeHtml(craftTitle)}
                             </span>
-                            <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 10px; padding: 2px 7px; border-radius: 0; font-weight: 800; text-transform: uppercase;">${escapeHtml(highPrioText)}</span>
+                            <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 11px; padding: 2px 7px; border-radius: 0; font-weight: 800; text-transform: uppercase;">${escapeHtml(highPrioText)}</span>
                         </div>
                         <div style="font-size: 12px; color: #e2e8f0; line-height: 1.4;">
                             ${craftVerb} <strong>${escapeHtml(displaySlotName)}</strong> (${escapeHtml(displayMainStat)}) ${forWord} <strong style="color: var(--game-accent, #38D6FF);">${escapeHtml(tc.character_name)}</strong>.
@@ -2798,10 +2798,10 @@ window.loadMorningBriefing = async function() {
 
         if (!html.trim()) {
             gridEl.innerHTML = `
-                <div class="empty-state-box" style="grid-column: 1 / -1; padding: 36px 20px; text-align: center; background: #14161A; border: 1px dashed #2B303B; border-radius: 0;">
-                    <i class="fa-solid fa-sun" style="font-size: 28px; color: var(--game-accent, #38D6FF); margin-bottom: 10px; display: inline-block;"></i>
-                    <h4 style="color: var(--text-primary); font-size: 16px; font-weight: 700; margin-bottom: 6px;">Resumo Diário da Conta</h4>
-                    <p style="color: var(--text-secondary); font-size: 13px; max-width: 460px; margin: 0 auto 16px auto; line-height: 1.5;">Esta tela consolida as recomendações diárias de gasto de energia e tarefas prioritárias de todos os seus jogos para hoje.</p>
+                <div class="rpg-empty-state">
+                    <i class="fa-solid fa-sun"></i>
+                    <h4>Resumo Diário da Conta</h4>
+                    <p>Esta tela consolida as recomendações diárias de gasto de energia e tarefas prioritárias de todos os seus jogos para hoje.</p>
                     <sakuga-button class="sk-sm" onclick="document.querySelector('[data-tab=farm]')?.click();">
                         <i class="fa-solid fa-clipboard-list"></i> Ver Ordem do Dia
                     </sakuga-button>

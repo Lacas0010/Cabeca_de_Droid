@@ -2438,7 +2438,7 @@ window.loadGachaGoals = async function(gameFilter = "all") {
             }
             grid.innerHTML = `
                 <div style="text-align: center; color: var(--text-muted); padding: 45px 20px; grid-column: 1 / -1; background: rgba(0,0,0,0.2); border-radius: 14px; border: 1px dashed rgba(255,255,255,0.1); max-width: 520px; margin: 0 auto;">
-                    <i class="fa-solid fa-bullseye" style="font-size: 36px; color: #64748b; margin-bottom: 12px;"></i>
+                    <i class="fa-solid fa-bullseye" style="font-size: 36px; color: #9BA1AE; margin-bottom: 12px;"></i>
                     <h4 style="margin: 0 0 6px 0; color: #e2e8f0; font-size: 15px;">${isEn ? "No Saved Gacha Goals" : "Nenhuma Meta Salva no Momento"}</h4>
                     <p style="margin: 0 0 16px 0; font-size: 12px; color: #94a3b8; line-height: 1.5;">
                         ${isEn ? "The Gacha Goal Tracker calculates pulls needed, countdown, and success probability for future banners. Plan a banner to track it here." : "O Rastreador de Metas acompanha a economia de Gemas/Jades, contagem regressiva e chance de sucesso dos seus próximos banners planejados."}
@@ -2490,7 +2490,7 @@ window.loadGachaGoals = async function(gameFilter = "all") {
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 ${charIconHtml}
                                 <div>
-                                    <span style="font-size: 10px; font-weight: 800; color: #9BA1AE; text-transform: uppercase; letter-spacing: 0.08em; display: block;">${escapeHtml(gameTitle)}</span>
+                                    <span style="font-size: 11px; font-weight: 800; color: #9BA1AE; text-transform: uppercase; letter-spacing: 0.08em; display: block;">${escapeHtml(gameTitle)}</span>
                                     <h4 style="margin: 2px 0 0 0; color: #F2F4F8; font-size: 16px; font-weight: 800; line-height: 1.2;">${escapeHtml(g.character_name)}</h4>
                                 </div>
                             </div>
@@ -2710,7 +2710,7 @@ function renderSubstatsPillList(substatsAnalyzed, rawFallbackStr) {
                 ${substatsAnalyzed.map(sub => `
                     <div style="background: #14161A; border: 1px solid #2B303B; border-left: 2px solid ${sub.status_color}; border-radius: 0; padding: 4px 8px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums;">
                         <span style="color: #F2F4F8; font-weight: 700;">${escapeHtml(sub.raw_text)}</span>
-                        <span style="color: ${sub.status_color}; font-weight: 800; background: #0D0E11; padding: 2px 6px; border-radius: 0; font-size: 10px; border: 1px solid ${sub.status_color}; font-variant-numeric: tabular-nums;">
+                        <span style="color: ${sub.status_color}; font-weight: 800; background: #0D0E11; padding: 2px 6px; border-radius: 0; font-size: 11px; border: 1px solid ${sub.status_color}; font-variant-numeric: tabular-nums;">
                             ${escapeHtml(window.translateLuckBadgeText(sub.status_badge))}
                         </span>
                     </div>

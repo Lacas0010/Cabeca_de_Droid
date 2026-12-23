@@ -892,7 +892,7 @@ function renderHistoryRowHtml(gid, pull) {
     const clickAttr = isChar ? `onclick="window.openGachaCharacterInInspector('${gid}', ${jsArg(pull.name)})"` : "";
     return `
         <tr class="tracker-history-row ${isChar ? "is-clickable" : ""}" ${clickAttr}>
-            <td class="tracker-history-cell" style="text-align:center; color:#68707E; font-variant-numeric:tabular-nums;">${pull.pull_index || "—"}</td>
+            <td class="tracker-history-cell" style="text-align:center; color:#9BA1AE; font-variant-numeric:tabular-nums;">${pull.pull_index || "—"}</td>
             <td class="tracker-history-cell" style="white-space:nowrap; font-size:11px; color:#9BA1AE; font-variant-numeric:tabular-nums;">${escapeHtml(pull.time || "--")}</td>
             <td class="tracker-history-cell">
                 <div class="tracker-row-item">
@@ -907,7 +907,7 @@ function renderHistoryRowHtml(gid, pull) {
             </td>
             <td class="tracker-history-cell">
                 <span style="font-size:12px; color:#F2F4F8; font-weight:600;">${escapeHtml(typeLbl)}</span>
-                <span style="font-size:10px; color:#9BA1AE; display:block;">${escapeHtml(_bannerShortLabel(pull.banner_category))}</span>
+                <span style="font-size:11px; color:#9BA1AE; display:block;">${escapeHtml(_bannerShortLabel(pull.banner_category))}</span>
             </td>
             <td class="tracker-history-cell" style="text-align:center;">
                 <span class="tracker-pity-tag ${pityCls}">P${escapeHtml(pVal)}</span>

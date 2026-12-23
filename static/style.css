@@ -106,16 +106,16 @@
     --shadow-elevated: 0 10px 28px rgba(0, 0, 0, 0.52);
 
     /* Raios de Borda (escala desktop compacta) */
-    --radius-card: 8px;
-    --radius-control: 6px;
-    --radius-badge: 4px;
+    --radius-card: 2px;
+    --radius-control: 2px;
+    --radius-badge: 2px;
 
     /* Tipografia */
     --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --text-primary: #F2F4F8;
     --text-secondary: #9BA1AE;
-    --text-tertiary: #68707E;
-    --text-muted: var(--text-tertiary);
+    --text-tertiary: #68707E; /* só ornamento e estado desabilitado: 3,6:1 sobre painel */
+    --text-muted: var(--text-secondary);
 
     /* Raridades & Ranks (semântica oficial do jogo — acabamento sólido/fosco) */
     --rarity-4: #A855F7;
@@ -311,7 +311,7 @@ transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezie
     align-items: center;
     background: rgba(0, 0, 0, 0.4);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 2px 4px;
     gap: 2px;
 }
@@ -324,7 +324,7 @@ transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezie
     color: var(--text-muted);
     cursor: pointer;
     padding: 2px 8px;
-    border-radius: 8px;
+    border-radius: 2px;
     transition: all 0.2s ease;
 }
 
@@ -363,7 +363,7 @@ transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezie
     justify-content: center;
     background: rgba(255, 255, 255, 0.06);
     padding: 6px;
-    border-radius: 8px;
+    border-radius: 2px;
     border: 1px solid var(--border-color);
 }
 
@@ -605,7 +605,7 @@ transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezie
 .overview-card {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -673,7 +673,7 @@ transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     object-fit: contain;
     background: rgba(255, 255, 255, 0.06);
     padding: 6px;
-    border-radius: 8px;
+    border-radius: 2px;
     border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -782,7 +782,7 @@ transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
    ========================================================================== */
 .game-banner {
     height: 180px;
-    border-radius: 8px;
+    border-radius: 2px;
     position: relative;
     overflow: visible;
     margin-bottom: 24px;
@@ -793,7 +793,7 @@ transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 .banner-overlay {
     position: absolute;
     inset: 0;
-    border-radius: 8px;
+    border-radius: 2px;
     background: linear-gradient(90deg, rgba(0, 0, 0, 0.85) 45%, rgba(0, 0, 0, 0.1) 100%);
     display: flex;
     flex-direction: column;
@@ -856,7 +856,7 @@ transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     gap: 16px;
     background: var(--bg-card);
     padding: 16px 24px;
-    border-radius: 8px;
+    border-radius: 2px;
     border: 1px solid var(--border-color);
 }
 
@@ -1056,7 +1056,7 @@ transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     border-radius: 6px;
     background: #f59e0b;
     color: #000;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
 }
 
@@ -1087,7 +1087,7 @@ transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 .audit-filters-panel {
     background: var(--rpg-surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
-border-radius: 8px;
+border-radius: 2px;
     padding: 14px 16px;
     margin-bottom: 16px;
     display: flex;
@@ -1209,7 +1209,7 @@ border-radius: 8px;
     background-color: #0c0a09;
     border: 1px solid rgba(239, 68, 68, 0.15);
     /* Vermelho sutil caso dê erro */
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 16px 24px;
     margin-bottom: 24px;
     display: flex;
@@ -1348,7 +1348,7 @@ border-radius: 8px;
     background-color: rgba(0, 0, 0, 0.65);
     border: 1px solid var(--border-color);
     color: var(--text-primary);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
@@ -1371,7 +1371,7 @@ border-radius: 8px;
 }
 
 .char-lvl {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--text-secondary);
 }
 
@@ -1504,7 +1504,7 @@ border-radius: 8px;
     justify-content: space-between !important;
     padding: 10px 18px !important;
     width: 100% !important;
-    border-radius: 8px;
+    border-radius: 2px;
     background: var(--rpg-surface);
     border: 1px solid var(--border-color);
     border-bottom: 1px solid var(--border-color);
@@ -1600,7 +1600,7 @@ border-radius: 8px;
     right: 2px;
     background: rgba(0, 0, 0, 0.85);
     color: var(--text-primary);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     padding: 0 4px;
     border-radius: 3px;
@@ -1640,7 +1640,7 @@ border-radius: 8px;
 }
 
 .char-list-rarity-badge {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     padding: 1px 5px;
     border-radius: 4px;
@@ -1661,7 +1661,7 @@ border-radius: 8px;
     color: #0D0E11;
     font-family: 'Rajdhani', sans-serif;
     font-weight: 800;
-    font-size: 10px;
+    font-size: 11px;
     padding: 1px 6px;
     border-radius: 4px;
 }
@@ -1763,7 +1763,7 @@ border-radius: 8px;
     display: flex;
     align-items: center;
     gap: 6px;
-    color: #68707E;
+    color: #9BA1AE;
     font-size: 11px;
     font-style: italic;
 }
@@ -1846,7 +1846,7 @@ border-radius: 8px;
     position: absolute;
     top: 1px;
     right: 2px;
-    font-size: 8px;
+    font-size: 11px;
     font-weight: 800;
     line-height: 1;
     font-family: 'Rajdhani', sans-serif;
@@ -1868,7 +1868,7 @@ border-radius: 8px;
 }
 
 .slot-empty-num {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: var(--text-muted);
     opacity: 0.5;
@@ -1895,7 +1895,7 @@ border-radius: 8px;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     color: #9BA1AE;
     background: var(--rpg-surface-2);
@@ -1910,11 +1910,11 @@ border-radius: 8px;
 
 .char-set-tag i {
     color: #f59e0b;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 .char-set-tag.set-empty {
-    color: #68707E;
+    color: #9BA1AE;
     background: transparent;
     border-color: rgba(255, 255, 255, 0.06);
 }
@@ -1945,7 +1945,7 @@ border-radius: 8px;
 }
 
 .char-relic-slots-text {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--text-muted);
     font-weight: 600;
 }
@@ -1967,7 +1967,7 @@ border-radius: 8px;
 }
 
 .char-list-score-sub {
-    font-size: 9px;
+    font-size: 11px;
     color: var(--text-muted);
     font-weight: 600;
 }
@@ -1997,7 +1997,7 @@ border-radius: 8px;
 
 .char-list-chevron {
     color: inherit;
-    font-size: 10px;
+    font-size: 11px;
     transition: transform 0.2s ease;
 }
 
@@ -2021,7 +2021,7 @@ border-radius: 8px;
     flex-direction: column;
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 2px;
     overflow: visible;
 box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
@@ -2259,7 +2259,7 @@ box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     margin: 0 auto;
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 28px 32px;
 }
 
@@ -2288,7 +2288,7 @@ box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     padding: 20px;
     background-color: var(--bg-surface, var(--rpg-surface-2));
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 2px;
     display: flex;
     flex-direction: column;
 }
@@ -2449,7 +2449,7 @@ z-index: var(--z-inspector-backdrop);
     max-height: 88vh;
     background: linear-gradient(145deg, var(--rpg-surface), rgba(9, 12, 22, 0.98));
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
+    border-radius: 2px;
     box-shadow: 0 30px 80px -15px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     z-index: var(--z-inspector);
     display: flex;
@@ -2473,7 +2473,7 @@ transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
 .inspector-header {
     padding: 16px 24px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px 8px 0 0;
+    border-radius: 2px 8px 0 0;
     background: rgba(255, 255, 255, 0.02);
     display: flex;
     justify-content: space-between;
@@ -2504,7 +2504,7 @@ transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
 .ins-char-avatar {
     width: 52px;
     height: 52px;
-    border-radius: 8px;
+    border-radius: 2px;
     background-color: rgba(255, 255, 255, 0.06);
     border: 1.5px solid rgba(255, 255, 255, 0.15);
     object-fit: contain;
@@ -2647,7 +2647,7 @@ sakuga-button.ins-tab-btn.active::part(button) {
 .inspector-card {
     background-color: var(--rpg-surface-2);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 16px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
     min-width: 0;
@@ -2838,7 +2838,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 
 .stat-label {
     display: block;
-    font-size: 9.5px;
+    font-size: 11px;
     font-weight: 600;
     color: #9BA1AE;
     text-transform: uppercase;
@@ -2940,7 +2940,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .piece-subs {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--text-secondary);
     line-height: 1.4;
 }
@@ -3002,7 +3002,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1;
     padding: 2px 4px;
@@ -3124,7 +3124,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
     position: absolute;
     top: 6px;
     left: 6px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
@@ -3155,7 +3155,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
     margin-bottom: 16px;
     padding: 6px;
     background: rgba(0, 0, 0, 0.2);
-    border-radius: 8px;
+    border-radius: 2px;
     border: 1px solid var(--border-color);
 }
 
@@ -3280,7 +3280,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 .char-role-chip {
     padding: 1px 6px;
     gap: 4px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.1);
@@ -3360,7 +3360,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 .skeleton-card {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 2px;
     padding-bottom: 8px;
     aspect-ratio: 0.85;
     display: flex;
@@ -3477,7 +3477,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
     background: var(--rpg-surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-top: 3px solid rgba(56, 189, 248, 0.4);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 20px;
     min-height: 210px;
     box-sizing: border-box;
@@ -3486,7 +3486,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 .skeleton-luck-hero {
     background: var(--rpg-surface);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 20px;
     min-height: 340px;
     box-sizing: border-box;
@@ -3512,7 +3512,7 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 .charts-card {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 24px;
     margin-bottom: 24px;
 transition: all 0.3s ease;
@@ -3537,7 +3537,7 @@ transition: all 0.3s ease;
     align-items: center;
     background: rgba(0, 0, 0, 0.22);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 16px 14px;
     gap: 10px;
     text-align: center;
@@ -3693,7 +3693,7 @@ transition: all 0.3s ease;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     padding: 2px 8px;
@@ -3737,7 +3737,7 @@ transition: all 0.3s ease;
     gap: 4px;
     padding: 3px 8px;
     border-radius: 6px;
-    font-size: 10.5px;
+    font-size: 11px;
     line-height: 1.25;
     background: var(--rpg-surface);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -3753,7 +3753,7 @@ transition: all 0.3s ease;
 }
 
 .dn-pill-icon {
-    font-size: 10px;
+    font-size: 11px;
     opacity: 0.9;
     flex-shrink: 0;
 }
@@ -3822,7 +3822,7 @@ transition: all 0.3s ease;
     }
 
     .dn-pill {
-        font-size: 10px;
+        font-size: 11px;
         padding: 3px 7px;
     }
 }
@@ -3860,7 +3860,7 @@ transition: all 0.3s ease;
 .chart-box {
     background: rgba(0, 0, 0, 0.2);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 16px;
 }
 
@@ -3969,7 +3969,7 @@ transition: all 0.3s ease;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
@@ -4022,7 +4022,7 @@ transition: all 0.3s ease;
 .meta-radar-card {
     margin-bottom: 12px;
     padding: 16px;
-    border-radius: 8px;
+    border-radius: 2px;
     background: linear-gradient(155deg, var(--rpg-surface), rgba(10, 16, 30, 0.86));
     border: 1px solid rgba(56, 189, 248, 0.22);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
@@ -4058,7 +4058,7 @@ transition: all 0.3s ease;
 }
 
 .meta-radar-summary-pill {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 4px;
@@ -4140,7 +4140,7 @@ transition: all 0.3s ease;
 
 .meta-radar-axis-label {
     font-family: 'Inter', sans-serif;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
     fill: var(--text-secondary);
     cursor: pointer;
@@ -4154,7 +4154,7 @@ transition: all 0.3s ease;
 
 .meta-radar-axis-pct {
     font-family: 'Outfit', sans-serif;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
 }
 
@@ -4246,7 +4246,7 @@ transition: all 0.3s ease;
 
 .meta-radar-val-sep {
     color: var(--text-muted);
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .meta-radar-val-target {
@@ -4294,7 +4294,7 @@ transition: all 0.3s ease;
 }
 
 .meta-radar-tag {
-    font-size: 9.5px;
+    font-size: 11px;
     font-weight: 700;
     padding: 1px 6px;
     border-radius: 4px;
@@ -4401,7 +4401,7 @@ transition: all 0.3s ease;
     background: rgba(56, 189, 248, 0.1);
     border: 1px solid rgba(56, 189, 248, 0.28);
     color: #bae6fd;
-    font-size: 10.5px;
+    font-size: 11px;
 }
 
 /* Relic Scorer Badges */
@@ -4409,7 +4409,7 @@ transition: all 0.3s ease;
     display: inline-block;
     padding: 2px 6px;
     border-radius: var(--radius-badge);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     text-align: center;
     text-transform: uppercase;
@@ -4684,7 +4684,7 @@ position: sticky;
         height: 92vh;
         max-height: 92vh;
         z-index: var(--z-inspector);
-        border-radius: 8px;
+        border-radius: 2px;
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
     }
 
@@ -4721,7 +4721,7 @@ position: sticky;
 
     .inspector-header-actions sakuga-button.inspector-action-btn::part(button) {
         padding: 5px 8px;
-        font-size: 10.5px;
+        font-size: 11px;
     }
 
     .inspector-tabs {
@@ -4775,7 +4775,7 @@ position: sticky;
     }
 
     .inspector-title span {
-        font-size: 10px;
+        font-size: 11px;
     }
 
     .close-inspector-btn {
@@ -4804,7 +4804,7 @@ position: sticky;
     }
 
     .stat-label {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .stat-value {
@@ -4819,11 +4819,11 @@ position: sticky;
 
     .sub-item {
         padding: 4px 6px;
-        font-size: 10px;
+        font-size: 11px;
     }
 
     .sub-proc-badge {
-        font-size: 9px;
+        font-size: 11px;
         padding: 1px 3px;
     }
 
@@ -4868,7 +4868,7 @@ position: sticky;
 
     .roster-results-counter {
         order: 1;
-        font-size: 10px;
+        font-size: 11px;
         padding: 5px 8px;
     }
 
@@ -5041,7 +5041,7 @@ position: sticky;
     /* TELA DE CONFIGURAÇÕES NO MOBILE */
     .config-container {
         padding: 16px 14px;
-        border-radius: 8px;
+        border-radius: 2px;
         width: 100%;
         max-width: 100%;
     }
@@ -5134,7 +5134,7 @@ position: sticky;
 
     .timeline-card {
         padding: 12px 14px !important;
-        border-radius: 8px !important;
+        border-radius: 2px !important;
         box-sizing: border-box !important;
         width: 100% !important;
     }
@@ -5165,13 +5165,13 @@ position: sticky;
     }
 
     .timeline-stat-box span {
-        font-size: 9px !important;
+        font-size: 11px !important;
     }
 
     /* PAINEL E REGISTRO DE COMPARATIVO DE SNAPSHOTS NO MOBILE */
     .history-compare-card {
         padding: 12px 14px !important;
-        border-radius: 8px !important;
+        border-radius: 2px !important;
         box-sizing: border-box !important;
         width: 100% !important;
         overflow: hidden !important;
@@ -5244,7 +5244,7 @@ position: sticky;
         padding: 14px 12px !important;
         width: 96% !important;
         max-height: 92vh !important;
-        border-radius: 8px !important;
+        border-radius: 2px !important;
         box-sizing: border-box !important;
     }
 
@@ -5369,7 +5369,7 @@ position: sticky;
    ========================================== */
 .diff-relic-card {
     background: var(--rpg-surface);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 14px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
@@ -5432,7 +5432,7 @@ position: sticky;
 }
 
 .diff-relic-box-header {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -5501,7 +5501,7 @@ position: sticky;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 10px;
+    font-size: 11px;
     padding: 2px 6px;
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.06);
@@ -5528,7 +5528,7 @@ position: sticky;
 }
 
 .diff-arrow-badge {
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
     background: rgba(236, 72, 153, 0.2);
@@ -5544,7 +5544,7 @@ position: sticky;
 .diff-stats-category-card {
     background: rgba(0, 0, 0, 0.25);
     border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 14px;
     margin-bottom: 14px;
 }
@@ -5590,7 +5590,7 @@ position: sticky;
         width: 100% !important;
         height: 58vh !important;
         min-height: 380px !important;
-        border-radius: 8px !important;
+        border-radius: 2px !important;
         margin: 0 !important;
         border: 1px solid var(--border-color) !important;
     }
@@ -5599,7 +5599,7 @@ position: sticky;
     #home-morning-briefing-widget {
         padding: 14px 12px !important;
         margin-top: 14px !important;
-        border-radius: 8px !important;
+        border-radius: 2px !important;
     }
 
     #home-morning-briefing-widget>div:first-child {
@@ -5673,7 +5673,7 @@ position: sticky;
         max-width: 95vw !important;
         max-height: 92vh !important;
         padding: 16px 14px !important;
-        border-radius: 8px !important;
+        border-radius: 2px !important;
         box-sizing: border-box !important;
         margin: auto !important;
     }
@@ -5722,7 +5722,7 @@ position: sticky;
     }
 
     .char-name {
-        font-size: 10px !important;
+        font-size: 11px !important;
     }
 
     .banner-title-row h2 {
@@ -5884,7 +5884,7 @@ position: sticky;
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
     padding: 1px 5px;
     border-radius: 4px;
@@ -5988,7 +5988,7 @@ position: sticky;
 }
 
 .skill-type-tag {
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     padding: 1px 6px;
     border-radius: 0;
@@ -6104,7 +6104,7 @@ position: sticky;
 }
 
 .hoyo-hover-tooltip__type {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -6123,7 +6123,7 @@ position: sticky;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     padding: 2px 7px;
     border-radius: 4px;
@@ -6175,7 +6175,7 @@ position: sticky;
     background: linear-gradient(135deg, rgba(14, 116, 144, 0.92), rgba(79, 70, 229, 0.88));
     border: 1px solid var(--affinitive-border);
     color: var(--affinitive-accent-strong);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 800;
     padding: 1px 5px;
     border-radius: 4px;
@@ -6188,7 +6188,7 @@ position: sticky;
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 4px;
@@ -6202,7 +6202,7 @@ position: sticky;
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     padding: 1px 8px;
     border-radius: 4px;
@@ -6264,7 +6264,7 @@ position: sticky;
 }
 
 .rank-affinitive-desc-preview {
-    font-size: 10.5px;
+    font-size: 11px;
     color: var(--text-secondary);
     line-height: 1.4;
     margin-top: 4px;
@@ -6285,7 +6285,7 @@ position: sticky;
     align-items: center;
     gap: 3px;
     font-family: 'Rajdhani', monospace;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 800;
     padding: 1px 5px;
     border-radius: 4px;
@@ -6306,7 +6306,7 @@ position: sticky;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--affinitive-accent-strong);
     background: rgba(14, 116, 144, 0.22);
@@ -6331,7 +6331,7 @@ position: sticky;
     }
 
     .rank-list-affinitive-pill {
-        font-size: 9px;
+        font-size: 11px;
         padding: 1px 5px;
     }
 }
@@ -6696,7 +6696,7 @@ sakuga-progress.sk-sync-progress::part(progress) {
 sakuga-progress.sk-sync-progress::part(bar) {
     height: 24px;
     border-width: 2.5px;
-    border-radius: 8px;
+    border-radius: 2px;
 }
 sakuga-progress.sk-sync-progress::part(label) {
     margin-top: 26px;
@@ -6707,6 +6707,17 @@ sakuga-progress.sk-sync-progress::part(label) {
 sakuga-input {
     display: block;
     width: 100%;
+}
+
+/* O campo visual é o ::part(input): o host não repete caixa */
+sakuga-input.search-input,
+sakuga-input.help-search-input,
+sakuga-input.selector-search-input,
+sakuga-input.team-name-input {
+    padding: 0 !important;
+    background: none;
+    border: 0;
+    border-radius: 0;
 }
 
 sakuga-input.sk-inline-input {
@@ -6733,14 +6744,18 @@ sakuga-input.sk-search-pad::part(input) {
 }
 
 sakuga-tabs {
+    margin-top: 0;
     display: inline-block;
     max-width: 100%;
     vertical-align: middle;
 }
 
+/* Mesma linguagem de .hud-subtab-btn (css/rpg_revamp.css) */
 sakuga-tabs::part(tabs) {
-    background: var(--rpg-surface);
-    border: 1px solid var(--rpg-border);
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 0;
     border-radius: 0;
     box-shadow: none;
     flex-wrap: nowrap;
@@ -6749,14 +6764,36 @@ sakuga-tabs::part(tabs) {
 }
 
 sakuga-tabs::part(tab) {
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding: 6px 13px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #9BA1AE;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
+    border-radius: 0;
+    clip-path: var(--chamfer-badge);
+    translate: none;
+}
+
+sakuga-tabs::part(tab):hover {
+    background: var(--rpg-surface-3);
     color: #F2F4F8;
-    font-size: 12.5px;
-    padding: 8px 13px;
+}
+
+sakuga-tabs::part(tab-active),
+sakuga-tabs::part(tab-active):hover {
+    background: var(--game-accent);
+    border-color: var(--game-accent);
+    color: var(--game-accent-fg);
+    font-weight: 800;
 }
 
 sakuga-tabs::part(indicator) {
-    background: var(--game-accent-muted, rgba(245, 184, 46, 0.2));
-    border-color: var(--game-accent, #F5B82E);
+    display: none;
 }
 
 sakuga-checkbox {
@@ -6896,7 +6933,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 }
 
 .modal-card-header {
-    border-radius: 8px 8px 0 0;
+    border-radius: 2px 8px 0 0;
 }
 
 .nav-menu {
@@ -7088,7 +7125,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 
     .char-role-chip {
         padding: 1px 5px;
-        font-size: 9.5px;
+        font-size: 11px;
     }
 
     #ins-meta.ins-meta-chips {
@@ -7097,7 +7134,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 
     .ins-meta-chip {
         padding: 2px 7px;
-        font-size: 10.5px;
+        font-size: 11px;
     }
 }
 
@@ -7141,7 +7178,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 .quick-search-esc-kbd,
 .quick-search-hints kbd {
     font-family: 'Outfit', monospace;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
@@ -7219,7 +7256,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     max-width: 600px;
     background: rgba(12, 18, 32, 0.96);
     border: 1px solid rgba(56, 189, 248, 0.32);
-    border-radius: 8px;
+    border-radius: 2px;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
     overflow: hidden;
     display: flex;
@@ -7298,7 +7335,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 }
 
 .qs-group-label {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.6px;
@@ -7413,7 +7450,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 }
 
 .qs-item-badge {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     padding: 2px 7px;
     border-radius: 4px;
@@ -7461,7 +7498,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 
 .qs-empty-state i {
     font-size: 22px;
-    color: #68707E;
+    color: #9BA1AE;
     margin-bottom: 2px;
 }
 
@@ -7515,7 +7552,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 
     .quick-search-modal {
         max-width: 100%;
-        border-radius: 8px;
+        border-radius: 2px;
     }
 
     .quick-search-results {

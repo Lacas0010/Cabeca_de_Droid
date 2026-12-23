@@ -349,7 +349,7 @@ function updateTeamBuilderGrid(gameId) {
     const roster = (window.globalRoster && window.globalRoster[gameId]) || globalRoster[gameId] || [];
     if (roster.length === 0) {
         const isEnGrid = _isChatEn();
-    grid.innerHTML = `<div style="grid-column: span 4; font-size: 10px; color: var(--text-secondary); text-align: center; padding: 12px;">${isEnGrid ? `${gameId.toUpperCase()} roster not synchronized.` : `Roster do ${gameId.toUpperCase()} não sincronizado.`}</div>`;
+    grid.innerHTML = `<div style="grid-column: span 4; font-size: 11px; color: var(--text-secondary); text-align: center; padding: 12px;">${isEnGrid ? `${gameId.toUpperCase()} roster not synchronized.` : `Roster do ${gameId.toUpperCase()} não sincronizado.`}</div>`;
         return;
     }
     
@@ -363,7 +363,7 @@ function updateTeamBuilderGrid(gameId) {
                 <div class="char-select-overlay" style="position: absolute; inset: 0; background: rgba(167, 139, 250, 0.45); display: none; align-items: center; justify-content: center; font-size: 14px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">
                     <i class="fa-solid fa-check"></i>
                 </div>
-                <div class="char-select-name" style="position: absolute; bottom: 0; left: 0; right: 0; font-size: 8px; background: rgba(0,0,0,0.85); color: #fff; text-align: center; padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500;">${escapeHtml(typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name)}</div>
+                <div class="char-select-name" style="position: absolute; bottom: 0; left: 0; right: 0; font-size: 11px; background: rgba(0,0,0,0.85); color: #fff; text-align: center; padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500;">${escapeHtml(typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name)}</div>
             </div>
         `;
     }).join('');
@@ -1277,7 +1277,7 @@ function renderTeamExportCard(gameId) {
                     <div class="subcard-stats-matrix-2x4">
                         ${stats.map(st => `
                             <div class="subcard-stat-cell">
-                                <span class="subcard-stat-label" title="${escapeHtml(st.label)}" ${st.label && st.label.length > 7 ? 'style="font-size: 7.2px;"' : ''}>${escapeHtml(st.label)}</span>
+                                <span class="subcard-stat-label" title="${escapeHtml(st.label)}" ${st.label && st.label.length > 7 ? 'style="font-size: 11px;"' : ''}>${escapeHtml(st.label)}</span>
                                 <span class="subcard-stat-val ${st.highlight ? 'highlight' : ''} ${st.crit ? 'crit' : ''}" title="${escapeHtml(st.val)}">${escapeHtml(st.val)}</span>
                             </div>
                         `).join("")}

@@ -1428,10 +1428,10 @@ function renderTeamMatchCard(team, gameId, rankIndex = 1) {
                                             <img src="${sub.icon || `/assets/${gameId}_icon.png`}" class="team-matcher-sub-avatar" width="28" height="28" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='/assets/${gameId}_icon.png';">
                                             <div>
                                                 <strong style="color: #f8fafc;">${escapeHtml(typeof formatCharacterName === 'function' ? formatCharacterName(sub.name) : sub.name)}</strong> 
-                                                <span style="color: #94a3b8; font-size: 10px;">(${isEn ? "Lv." : "Nv."} ${sub.level} • ${escapeHtml(sub.rank_str)})</span>
+                                                <span style="color: #94a3b8; font-size: 11px;">(${isEn ? "Lv." : "Nv."} ${sub.level} • ${escapeHtml(sub.rank_str)})</span>
                                             </div>
                                         </div>
-                                        <span style="font-size: 10px; color: #38bdf8; text-align: right;">${escapeHtml(formatSynergyReason(sub.synergy_reason))}</span>
+                                        <span style="font-size: 11px; color: #38bdf8; text-align: right;">${escapeHtml(formatSynergyReason(sub.synergy_reason))}</span>
                                     </div>
                                 `).join("")}
                             </div>

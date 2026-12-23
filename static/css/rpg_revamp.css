@@ -222,9 +222,9 @@ body {
 
 .hud-brand-sub {
     display: none;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
-    color: #68707E;
+    color: #9BA1AE;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     white-space: nowrap;
@@ -346,7 +346,7 @@ sakuga-button.hud-nav-btn.active::part(button) {
 
 .hud-nav-num {
     font-variant-numeric: tabular-nums;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 900;
     opacity: 0.78;
     letter-spacing: 0.04em;
@@ -432,7 +432,7 @@ sakuga-button.hud-sys-btn.active::part(button) {
     min-width: 16px;
     height: 16px;
     padding: 0 4px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     background: #F59E0B;
@@ -501,7 +501,7 @@ sakuga-button.hud-sync-btn {
 .hud-lang-pill sakuga-button.lang-btn::part(button) {
     min-height: 26px;
     padding: 2px 7px;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 800;
     font-style: normal;
     border-radius: 0;
@@ -1200,7 +1200,7 @@ sakuga-button.action-btn::part(button) {
 }
 
 .endgame-rail-cd {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: #9BA1AE;
     font-variant-numeric: tabular-nums;
@@ -1361,7 +1361,7 @@ sakuga-button.action-btn::part(button) {
     background: var(--rpg-surface-2);
     border: 1px solid var(--rpg-border-strong);
     color: var(--game-accent);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 900;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1733,7 +1733,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 
 #build-inspector .rank-node-pos {
     color: var(--char-element-accent, var(--game-accent));
-    font-size: 10.5px;
+    font-size: 11px;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1850,7 +1850,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
 
 /* 04 GACHA TRACKER SOFT PITY GAUGE, SLANTED STAMP & TIER CHIPS */
 .tracker-status-stamp {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 900;
     padding: 3px 9px;
     transform: skewX(-10deg);
@@ -1897,7 +1897,7 @@ sakuga-button.ins-nav-arrow-btn:hover::part(button) {
     top: -13px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 8px;
+    font-size: 11px;
     font-weight: 900;
     color: #F87171;
     letter-spacing: 0.04em;
@@ -2247,7 +2247,7 @@ html[data-motion="reduced"] *::after {
 .rpg-hero-kpi-val.is-cyan { color: #38BDF8; }
 
 .rpg-hero-kpi-lbl {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -2281,7 +2281,7 @@ html[data-motion="reduced"] *::after {
 .rpg-telemetry-cell.is-cyan { border-top-color: #38BDF8; }
 
 .rpg-telemetry-lbl {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.07em;
@@ -2301,7 +2301,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .rpg-telemetry-sub {
-    font-size: 10.5px;
+    font-size: 11px;
     color: #9BA1AE;
     font-variant-numeric: tabular-nums;
 }
@@ -2313,7 +2313,7 @@ html[data-motion="reduced"] *::after {
     justify-content: center;
     padding: 3px 10px;
     font-family: "Outfit", "Inter", sans-serif;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 900;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -2704,7 +2704,7 @@ html[data-motion="reduced"] *::after {
     padding: 6px 4px;
     background: var(--rpg-bg);
     border: 1px solid var(--rpg-border);
-    color: #68707E;
+    color: #9BA1AE;
     font-family: "Outfit", "Inter", sans-serif;
     font-size: 11px;
     font-weight: 900;
@@ -2818,7 +2818,7 @@ html[data-motion="reduced"] *::after {
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 800;
     color: #F5B82E;
     background: var(--rpg-bg);
@@ -3017,7 +3017,7 @@ html[data-motion="reduced"] *::after {
 
 @media (max-width: 480px) {
     .farm-week-tab {
-        font-size: 9.5px;
+        font-size: 11px;
         padding: 5px 2px;
     }
 }
@@ -3097,7 +3097,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .audit-tier-count {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 900;
     margin-top: 3px;
     opacity: 0.8;
@@ -3115,7 +3115,7 @@ html[data-motion="reduced"] *::after {
 
 .audit-tier-empty {
     font-size: 12px;
-    color: #68707E;
+    color: #9BA1AE;
     font-style: italic;
 }
 
@@ -3194,7 +3194,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .audit-char-grade {
-    font-size: 9.5px;
+    font-size: 11px;
     color: #F2F4F8;
     font-weight: 900;
     background: var(--rpg-bg);
@@ -3203,7 +3203,7 @@ html[data-motion="reduced"] *::after {
 }
 
 .is-unequipped {
-    font-size: 10.5px;
+    font-size: 11px;
     color: #9BA1AE;
 }
 
@@ -3340,7 +3340,7 @@ html[data-motion="reduced"] *::after {
     font-size: 16px;
     font-weight: 900;
     font-style: italic;
-    color: #68707E;
+    color: #9BA1AE;
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
 }
@@ -3421,7 +3421,7 @@ html[data-motion="reduced"] *::after {
 
 .gaps-elem-count > span {
     font-size: 13px;
-    color: #68707E;
+    color: #9BA1AE;
     font-weight: 700;
 }
 
@@ -3465,4 +3465,51 @@ html[data-motion="reduced"] *::after {
         width: 56px;
         min-width: 56px;
     }
+}
+
+/* ==========================================================================
+   ESTADO VAZIO COMPARTILHADO
+   ========================================================================== */
+.rpg-empty-state,
+.endgame-empty-state {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 32px 20px;
+    text-align: center;
+    background: var(--rpg-surface);
+    border: 1px dashed var(--rpg-border-strong);
+    border-radius: 0;
+    color: #9BA1AE;
+}
+
+.rpg-empty-state > i,
+.endgame-empty-state > i {
+    margin-bottom: 2px;
+    font-size: 26px;
+    color: var(--game-accent);
+}
+
+.rpg-empty-state h3,
+.rpg-empty-state h4,
+.endgame-empty-state p {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #F2F4F8;
+}
+
+.rpg-empty-state p,
+.endgame-empty-state span {
+    max-width: 480px;
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #9BA1AE;
+}
+
+.rpg-empty-state sakuga-button {
+    margin-top: 8px;
 }

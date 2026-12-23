@@ -292,7 +292,7 @@
 }
 
 .team-picker-name {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     color: #F2F4F8;
     white-space: nowrap;
@@ -304,7 +304,7 @@
 
 .team-picker-rank {
     font-family: 'Rajdhani', monospace;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     color: var(--text-muted);
 }
@@ -576,7 +576,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    font-size: 11px;
     cursor: pointer;
     z-index: 5;
     transition: all 0.2s ease;
@@ -615,7 +615,7 @@
     border: 1px solid var(--rpg-border);
     padding: 2px 7px;
     border-radius: 4px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: #F2F4F8;
     letter-spacing: 0.4px;
@@ -636,7 +636,7 @@
 .subcard-lvl-pill {
     font-family: 'Inter', sans-serif;
     font-variant-numeric: tabular-nums;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     background: var(--rpg-surface);
     border: 1px solid var(--rpg-border);
@@ -648,7 +648,7 @@
 .subcard-rank-badge {
     font-family: 'Inter', sans-serif;
     font-variant-numeric: tabular-nums;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
@@ -690,7 +690,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    font-size: 10.5px;
+    font-size: 11px;
     color: #9BA1AE;
     white-space: normal;
     flex-wrap: wrap;
@@ -705,7 +705,7 @@
 
 .subcard-char-stars {
     color: var(--char-rarity-color, #EAB308);
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 1px;
     text-shadow: none;
 }
@@ -737,7 +737,7 @@
 
 .empty-slot-card i {
     font-size: 28px;
-    color: #68707E;
+    color: #9BA1AE;
 }
 
 .empty-slot-card span {
@@ -748,7 +748,7 @@
 
 .empty-slot-card small {
     font-size: 11px;
-    color: #68707E;
+    color: #9BA1AE;
 }
 
 /* Bloco de Arma / Equipamento */
@@ -818,7 +818,7 @@
 }
 
 .subcard-equip-lvl {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--text-muted);
 }
 
@@ -881,16 +881,16 @@
 }
 
 .subcard-relic-category-tag {
-    font-size: 8.5px;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: #68707E;
+    color: #9BA1AE;
     line-height: 1;
 }
 
 .subcard-relic-title {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
     color: #6EE7B7;
     white-space: normal;
@@ -932,7 +932,7 @@
     display: flex;
     align-items: center;
     gap: 2px;
-    font-size: 8.5px;
+    font-size: 11px;
     color: #F2F4F8;
     min-width: 0;
     justify-content: center;
@@ -952,7 +952,7 @@
 .subcard-mainstat-slot {
     color: var(--text-muted);
     font-weight: 700;
-    font-size: 8.5px;
+    font-size: 11px;
     flex-shrink: 0;
 }
 
@@ -981,7 +981,7 @@
 }
 
 .subcard-stat-label {
-    font-size: 8px;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
     color: #9BA1AE;
@@ -998,7 +998,7 @@
 .subcard-stat-val {
     font-family: 'Inter', sans-serif;
     font-variant-numeric: tabular-nums;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     color: #F2F4F8;
     white-space: nowrap;

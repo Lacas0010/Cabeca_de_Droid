@@ -157,14 +157,6 @@
     z-index: 3;
 }
 
-sakuga-tabs.sk-game-subnav::part(indicator),
-#gacha-subnav-tabs::part(indicator) {
-    background: var(--game-accent-muted, rgba(245, 184, 46, 0.2));
-    border-color: var(--game-accent);
-    border-bottom: 3px solid var(--game-accent);
-    transition: transform 200ms var(--motion-ease-out);
-}
-
 .game-subview.is-subview-enter-right,
 .gacha-subview.is-subview-enter-right,
 .inspector-panel.is-subview-enter-right {
