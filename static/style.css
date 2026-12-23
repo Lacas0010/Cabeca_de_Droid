@@ -2099,23 +2099,6 @@ sakuga-button.ins-tab-btn.active::part(button) {
 }
 
 /* Layout em Grid de 2 Colunas */
-.inspector-grid-layout {
-    display: grid;
-    grid-template-columns: 400px minmax(0, 1fr);
-    gap: 20px;
-    align-items: start;
-    width: 100%;
-    min-width: 0;
-}
-
-.inspector-col {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-width: 0;
-    max-width: 100%;
-    overflow: visible;
-}
 
 .inspector-card {
     background-color: var(--rpg-surface-2);
@@ -2271,185 +2254,22 @@ sakuga-button.ins-tab-btn.active::part(button) {
 }
 
 /* ===== PAINEL DE STATUS FINAIS (COMBAT STATS) ===== */
-.stats-grid,
-#ins-stats-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-}
 
 /* Bloco de stat individual — glassmorphism escuro */
-.stat-card {
-    background: var(--rpg-surface);
-border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 6px;
-    padding: 8px 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    min-height: 54px;
-    min-width: 0;
-    box-sizing: border-box;
-    transition: border-color 0.2s, background 0.2s;
-}
-
-.stat-card:hover {
-    border-color: rgba(255, 255, 255, 0.16);
-}
 
 /* Versão dourada para CRIT / SPD */
-.stat-card--crit {
-    background: rgba(245, 158, 11, 0.08);
-    border-color: rgba(245, 158, 11, 0.25);
-}
-
-.stat-card--crit:hover {
-    border-color: rgba(245, 158, 11, 0.45);
-}
-
-.stat-label {
-    display: block;
-    font-size: var(--fs-label);
-    font-weight: 600;
-    color: #9BA1AE;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-    line-height: 1.25;
-}
-
-.stat-value {
-    font-size: var(--fs-title);
-    font-family: 'Outfit', sans-serif;
-    font-weight: 700;
-    color: #F2F4F8;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
 
 /* Valor CRIT/SPD em destaque âmbar */
-.stat-value--crit {
-    color: #fbbf24;
-    text-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
-}
 
 /* Detalhamento de Peças de Relíquia */
-.relic-pieces-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.relic-piece-row {
-    background-color: rgba(0, 0, 0, 0.2);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    padding: 10px 14px;
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-}
-
-.relic-piece-icon {
-    width: 32px;
-    height: 32px;
-    object-fit: contain;
-    flex-shrink: 0;
-    background-color: rgba(255, 255, 255, 0.06);
-    border-radius: 4px;
-}
-
-.relic-piece-details {
-    flex-grow: 1;
-}
-
-.relic-piece-title {
-    display: flex;
-    justify-content: space-between;
-    font-size: var(--fs-body);
-    font-weight: 600;
-    margin-bottom: 4px;
-}
-
-.piece-slot {
-    color: var(--text-secondary);
-}
-
-.piece-name {
-    color: var(--text-primary);
-}
-
-.piece-main {
-    font-size: var(--fs-label);
-    color: var(--text-secondary);
-    font-weight: 500;
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
 
 /* Pill de Main Stat (Dourada) com largura flexível/dinâmica e sem truncamento */
-.main-stat-pill {
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
-    min-width: auto;
-    max-width: 100%;
-    padding: 3px 12px;
-    background: rgba(245, 158, 11, 0.15);
-    border: 1px solid rgba(245, 158, 11, 0.4);
-    color: #fbbf24;
-    border-radius: 6px;
-    font-weight: 600;
-    font-size: 0.85rem;
-    white-space: nowrap;
-}
-
-.piece-subs {
-    font-size: var(--fs-label);
-    color: var(--text-secondary);
-    line-height: 1.4;
-}
 
 /* Grid 2x2 de Substats (Pills escuras) com largura expandida */
-.piece-subs-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(130px, 1fr));
-    gap: 6px;
-    margin-top: 6px;
-    width: 100%;
-}
 
 /* Container Flexbox horizontal da Pill de Substat */
-.sub-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 4px;
-    padding: 4px 10px;
-    min-width: 0;
-}
 
 /* Texto do Nome (Esquerda): cinza/prata claro */
-.sub-label {
-    font-size: 0.8rem;
-    color: #9BA1AE;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    flex: 1;
-    min-width: 0;
-}
 
 /* Valor Numérico (Direita): Alinhado à extrema direita em negrito branco */
 .sub-val-group {
@@ -2514,35 +2334,6 @@ border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 /* Badge da Nota Geral da Build e Relíquias */
-.overall-build-banner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    border-radius: 6px;
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid var(--border-color);
-    margin-bottom: 12px;
-}
-
-.overall-build-title {
-    font-size: var(--fs-body);
-    font-weight: 600;
-    color: var(--text-primary);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.overall-badge {
-    padding: 3px 8px;
-    border-radius: var(--radius-badge);
-    font-size: var(--fs-label);
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    font-variant-numeric: tabular-nums;
-}
 
 .badge-sss {
     background: var(--rank-sss-bg);
@@ -2603,14 +2394,6 @@ border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 4px;
     z-index: 2;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-.sub-label {
-    color: var(--text-secondary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    margin-right: 4px;
 }
 
 .sub-value {
@@ -3795,11 +3578,6 @@ z-index: 99;
         transform: translate(-50%, -50%) scale(1);
     }
 
-    .inspector-grid-layout {
-        grid-template-columns: 1fr;
-        gap: 14px;
-    }
-
     .ranks-grid {
         grid-template-columns: repeat(2, 1fr) !important;
         gap: 8px;
@@ -3869,54 +3647,12 @@ z-index: 99;
     }
 
     /* GRID DE STATUS NO MOBILE */
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-    }
-
-    .stat-card {
-        padding: 6px 8px;
-    }
-
-    .stat-label {
-        font-size: var(--fs-label);
-    }
-
-    .stat-value {
-        font-size: var(--fs-body);
-    }
 
     /* SUBSTATUS E PEÇAS NO MOBILE */
-    .piece-subs-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 4px;
-    }
-
-    .sub-item {
-        padding: 4px 6px;
-        font-size: var(--fs-label);
-    }
 
     .sub-proc-badge {
         font-size: var(--fs-label);
         padding: 1px 3px;
-    }
-
-    .relic-piece-row {
-        padding: 10px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-    }
-
-    .relic-piece-title {
-        flex-wrap: wrap;
-        gap: 4px;
-    }
-
-    .main-stat-pill {
-        font-size: 0.75rem;
-        padding: 2px 8px;
     }
 
     /* CONTROLES E FILTROS DO ROSTER NO MOBILE */
@@ -6291,7 +6027,6 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 .ins-roster-counter,
 .hud-nav-num,
 .sub-value,
-.stat-value,
 .endgame-metric-chip,
 .endgame-team-perf-pill,
 .endgame-char-lvl-label,

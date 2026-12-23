@@ -245,8 +245,8 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
 
-        self.assertIn("css/rpg_motion.css?v=2.10", html)
-        self.assertIn("css/rpg_revamp.css?v=6.3", html)
+        self.assertIn("css/rpg_motion.css?v=2.11", html)
+        self.assertIn("css/rpg_revamp.css?v=6.4", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -285,6 +285,24 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         comp_js = (MODULES_DIR / "build_comparator.js").read_text(encoding="utf-8")
         self.assertIn("meta-radar-player-poly", comp_js)
         self.assertIn("animateCountUp", comp_js)
+
+    def test_inspector_opens_with_diagnosis(self):
+        """UX-13: veredito e peças antes dos status; arma, ranks e traços recolhidos."""
+        html = (ROOT_DIR / "static" / "index.html").read_text(encoding="utf-8")
+        soup = BeautifulSoup(html, "html.parser")
+        panel = soup.find(id="panel-build")
+        order = [el["id"] for el in panel.find_all(id=True) if el["id"] in {
+            "ins-verdict", "ins-relic-pieces", "ins-equip-slot", "ins-stats-grid", "ins-weapon-fold"}]
+        self.assertEqual(order, ["ins-verdict", "ins-relic-pieces", "ins-equip-slot", "ins-stats-grid", "ins-weapon-fold"])
+        for fold_id in ("ins-weapon-fold", "ins-ranks-card", "ins-skills-card"):
+            fold = panel.find(id=fold_id)
+            self.assertEqual(fold.name, "details")
+            self.assertFalse(fold.has_attr("open"))
+        js = (ROOT_DIR / "static" / "js" / "modules" / "inspector_diagnosis.js").read_text(encoding="utf-8")
+        for token in ("is-worst", "is-dead", "pickMainSwap", "placeInspectorEquipment", "/api/compare/"):
+            self.assertIn(token, js)
+        roster_js = (ROOT_DIR / "static" / "js" / "modules" / "roster.js").read_text(encoding="utf-8")
+        self.assertIn("skillsFold.open = skillsMissing.length > 0", roster_js)
 
     def test_fullscreen_inspector_diagonal_splash_strip(self):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
@@ -491,7 +509,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
     def test_inline_styles_never_grow(self):
         """Ao remover estilos inline, baixe o teto do arquivo; ele nunca sobe."""
         ceilings = {
-            "index.html": 543,
+            "index.html": 521,
             "api_client.js": 8,
             "build_comparator.js": 225,
             "card_exporter.js": 2,
@@ -504,7 +522,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
             "gacha_sim.js": 130,
             "gacha_tracker.js": 37,
             "quick_search.js": 2,
-            "roster.js": 59,
+            "roster.js": 43,
             "roster_charts.js": 2,
             "sync_manager.js": 19,
             "team_builder.js": 3,

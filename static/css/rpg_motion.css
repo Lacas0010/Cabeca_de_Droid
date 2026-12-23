@@ -250,14 +250,6 @@
     animation: rpgInsColLeft 220ms var(--motion-ease-out) 40ms both;
 }
 
-.build-inspector.is-ins-opening .inspector-col--left {
-    animation: rpgInsColLeft 220ms var(--motion-ease-out) both;
-}
-
-.build-inspector.is-ins-opening .inspector-col--right {
-    animation: rpgInsColRight 230ms var(--motion-ease-out) 30ms both;
-}
-
 @keyframes rpgSplashStripDrop {
     from {
         opacity: 0.35;
@@ -314,17 +306,6 @@
     from {
         opacity: 0;
         transform: translate3d(-28px, 0, 0);
-    }
-    to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-    }
-}
-
-@keyframes rpgInsColRight {
-    from {
-        opacity: 0;
-        transform: translate3d(28px, 0, 0);
     }
     to {
         opacity: 1;
@@ -527,15 +508,13 @@ sakuga-button.sync-game-btn:hover::before {
 
 /* Metallic Diagonal Sheen on God Roll & SSS Badges (Pure Transform, No Blur) */
 .luck-overview-card.god-roll-card,
-.char-grade-badge.badge-sss,
-.overall-badge.badge-sss {
+.char-grade-badge.badge-sss {
     position: relative;
     overflow: hidden;
 }
 
 .luck-overview-card.god-roll-card::after,
-.char-grade-badge.badge-sss::after,
-.overall-badge.badge-sss::after {
+.char-grade-badge.badge-sss::after {
     content: "";
     position: absolute;
     top: -20%;
@@ -652,8 +631,7 @@ sakuga-button.sync-game-btn:hover::before {
 html[data-motion="reduced"] .rpg-game-wipe,
 html[data-motion="reduced"] .ins-element-slash,
 html[data-motion="reduced"] .luck-overview-card.god-roll-card::after,
-html[data-motion="reduced"] .char-grade-badge.badge-sss::after,
-html[data-motion="reduced"] .overall-badge.badge-sss::after {
+html[data-motion="reduced"] .char-grade-badge.badge-sss::after {
     display: none !important;
     animation: none !important;
 }
@@ -683,10 +661,9 @@ html[data-motion="reduced"] .rpg-bg-stage::after {
 
 @media (prefers-reduced-motion: reduce) {
     .rpg-game-wipe,
-    .ins-element-slash,
-    .luck-overview-card.god-roll-card::after,
-    .char-grade-badge.badge-sss::after,
-    .overall-badge.badge-sss::after {
+.ins-element-slash,
+.luck-overview-card.god-roll-card::after,
+.char-grade-badge.badge-sss::after {
         display: none !important;
         animation: none !important;
     }

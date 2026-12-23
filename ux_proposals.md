@@ -15,7 +15,7 @@ Branch `ux/overhaul-2026-12`. O hash de cada bloco entra no commit do bloco segu
 - [x] **X1** Cabeçalho único, orçamento de dourado e escala tipográfica (UX-11, UX-01, UX-02) · `ceea4cb`
 - [x] **X2** Só a exceção ganha selo e carregando não é zero (UX-05, UX-08) · `7c1d8bc`
 - [x] **X3** Início por jogo e HUD vivo (UX-12, UX-19) · `2d03928`
-- [ ] **X4** Filtros em uma linha e card com peça fraca (UX-03, UX-04)
+- [x] **X4** Filtros em uma linha e card com peça fraca (UX-03, UX-04) · `1140230`
 - [ ] **X5** Inspetor por diagnóstico (UX-13)
 - [ ] **X6** Endgame: retrato, Montar times e gráficos (UX-10, UX-14, UX-06)
 - [ ] **X7** Gacha: Planejar em uma tela (UX-15)

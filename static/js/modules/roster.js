@@ -1914,6 +1914,11 @@ async function loadInspectorSplashArt(char, gameId, reqId) {
     preloadNeighborSplashes(char, gameId, reqId);
 }
 
+const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+};
+
 async function inspectCharacter(gameId, char, opts = {}) {
     if (_inspectController) {
         _inspectController.abort();
@@ -2142,6 +2147,12 @@ async function inspectCharacter(gameId, char, opts = {}) {
     const skWeaponHint = document.getElementById("ins-weapon-hint");
     if (skWeaponName) skWeaponName.textContent = isEn ? "Loading weapon..." : "Carregando equipamento...";
     if (skWeaponMeta) skWeaponMeta.textContent = "...";
+    setText("ins-weapon-summary", "");
+    setText("ins-skills-count", "");
+    ["ins-weapon-fold", "ins-ranks-card", "ins-skills-card", "ins-asc-card"].forEach(id => {
+        const fold = document.getElementById(id);
+        if (fold) fold.open = false;
+    });
     if (skWeaponIcon) skWeaponIcon.src = `/assets/${gameId}_icon.png`;
     if (skWeaponHint) skWeaponHint.style.display = "none";
     if (skWeaponDetail) {
@@ -2164,12 +2175,10 @@ async function inspectCharacter(gameId, char, opts = {}) {
         skSkillsGrid.innerHTML = Array(4).fill('<div class="skeleton-box" style="height: 46px;"></div>').join("");
     }
 
-    const skStatsCount = document.getElementById("ins-stats-count");
     const skStatsGrid = document.getElementById("ins-stats-grid");
-    if (skStatsCount) skStatsCount.textContent = "";
-    if (skStatsGrid) {
-        skStatsGrid.innerHTML = Array(6).fill('<div class="skeleton-box" style="height: 42px;"></div>').join("");
-    }
+    if (skStatsGrid) skStatsGrid.innerHTML = Array(8).fill('<div class="skeleton-box" style="height: 26px;"></div>').join("");
+    window.InspectorDiagnosis?.placeEquipment(gameId);
+    window.InspectorDiagnosis?.renderVerdict({ grade: char.overall_grade, score: char.overall_score, pieces: char.relics || [], maxSlots: 6, compare: undefined });
 
     const skBenchCard = document.getElementById("ins-benchmarks-card");
     const skBenchList = document.getElementById("ins-benchmarks-list");
@@ -2185,7 +2194,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
     const skRelicPieces = document.getElementById("ins-relic-pieces");
     if (skRelicSets) skRelicSets.innerHTML = '<div class="skeleton-line" style="width: 75%; height: 22px;"></div>';
     if (skRelicPieces) {
-        skRelicPieces.innerHTML = Array(3).fill('<div class="skeleton-box" style="height: 76px;"></div>').join("");
+        skRelicPieces.innerHTML = Array(gameId === "genshin" ? 5 : 6).fill('<div class="skeleton-box ins-piece-sk"></div>').join("");
     }
     
     // Abre o Build Inspector full-screen
@@ -2196,6 +2205,8 @@ async function inspectCharacter(gameId, char, opts = {}) {
     }
     
     try {
+        const comparePromise = window.InspectorDiagnosis.fetchCompare(gameId, char.name, signal);
+        comparePromise.catch(() => {});
         const res = await fetch(`/api/build/${gameId}/${encodeURIComponent(char.name)}`, { signal });
         const build = await res.json();
         if (reqId !== _inspectReqId || signal.aborted) return;
@@ -2283,7 +2294,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
 
         if (ranksBadgeEl) {
             const exSuffix = unlockedExList.length > 0 ? ` • +${unlockedExList.length} Affinitive` : "";
-            ranksBadgeEl.textContent = `${rankPrefix}${unlockedCount} / ${rankPrefix}6${exSuffix}`;
+            ranksBadgeEl.textContent = `${unlockedCount}/6${exSuffix}`;
         }
 
         if (ranksGridEl) {
@@ -2393,14 +2404,21 @@ async function inspectCharacter(gameId, char, opts = {}) {
             window.currentInspectorChar.skills = charSkills;
         }
 
+        const skillsMissing = charSkills.filter(sk => Number(sk.max_level) > 1 && Number(sk.level) < Number(sk.max_level));
         if (skillsCountEl) {
-            skillsCountEl.textContent = charSkills.length > 0 ? `(${charSkills.length} ${isEn ? "skills" : "habilidades"})` : "";
+            skillsCountEl.textContent = !charSkills.length ? "" : (skillsMissing.length
+                ? window.t("ins_skills_missing").replace("{n}", skillsMissing.length)
+                : window.t("ins_skills_max"));
         }
+        const skillsFold = document.getElementById("ins-skills-card");
+        if (skillsFold) skillsFold.open = skillsMissing.length > 0;
 
         if (skillsGridEl) {
             skillsGridEl.innerHTML = "";
             if (charSkills.length > 0) {
-                charSkills.forEach((sk, sIdx) => {
+                const missingFirst = charSkills.map((sk, sIdx) => ({ sk, sIdx, low: skillsMissing.includes(sk) }))
+                    .sort((a, b) => Number(b.low) - Number(a.low));
+                missingFirst.forEach(({ sk, sIdx }) => {
                     const skCard = document.createElement("div");
                     skCard.className = "skill-card";
                     const skLvl = parseInt(sk.level) || 1;
@@ -2510,6 +2528,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
             const metaParts = [rStar, `${isEn ? "Level" : "Nível"} ${wLvl}`, `${refLabel}${wRank}`].filter(Boolean);
 
             lblWeaponName.innerText = wName;
+            setText("ins-weapon-summary", `${wName} · ${rankPrefix}${wRank}`);
             lblWeaponMeta.innerText = metaParts.join(" • ");
 
             const safeWFn = getSafeFileName(wName);
@@ -2554,6 +2573,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                 if (weaponHintEl) weaponHintEl.style.display = "inline-flex";
             }
         } else {
+            setText("ins-weapon-summary", build.weapon || "—");
             lblWeaponName.innerText = build.weapon || (isEn ? "Not specified" : "Não informado");
             lblWeaponMeta.innerText = isEn ? "Secondary level / Incomplete sync" : "Nível secundário / Sem sincronização completa";
             imgWeaponIcon.src = "/assets/chat_icon.png";
@@ -2574,11 +2594,12 @@ async function inspectCharacter(gameId, char, opts = {}) {
         const setsList = document.getElementById("ins-relic-sets");
         setsList.innerHTML = "";
         
-        const setsDetail = (build && Array.isArray(build.sets_detail) && build.sets_detail.length > 0)
+        const allSets = (build && Array.isArray(build.sets_detail) && build.sets_detail.length > 0)
             ? build.sets_detail
             : ((Array.isArray(char.sets_detail) && char.sets_detail.length > 0)
                 ? char.sets_detail
                 : (build.sets || []).map(rawLabel => ({ label: rawLabel, name: rawLabel, pieces: 2, two_pc: "", four_pc: "", is_planar: false })));
+        const setsDetail = allSets.filter(sd => (Number(sd.pieces) || 2) >= 2);
 
         if (setsDetail.length > 0) {
             setsDetail.forEach(sd => {
@@ -2641,46 +2662,39 @@ async function inspectCharacter(gameId, char, opts = {}) {
             setsList.innerHTML = `<span class="text-muted">${isEn ? "No active set bonuses." : "Nenhum bônus de conjunto ativo."}</span>`;
         }
         
-        // 3. Renderiza Painel de Status Finais (Combat Stats) - Glassmorphism Premium
-        const statsGrid = document.getElementById("ins-stats-grid");
-        statsGrid.innerHTML = "";
-        
+        // 3. Peças, status e veredito; a comparação com o guia completa os três quando chega
+        const localRelics = char.relics || char.artifacts || char.discs || [];
+        const pieces = (build.pieces?.length > 0 ? build.pieces : localRelics).map(piece => {
+            const local = localRelics.find(p =>
+                (p.slot && piece.slot && getNormalizedSlot(p.slot) === getNormalizedSlot(piece.slot)) ||
+                (p.name && piece.name && p.name.toLowerCase().includes(piece.name.toLowerCase()))
+            ) || {};
+            return {
+                ...piece,
+                icon: local.icon || piece.icon,
+                grade: local.grade || piece.grade,
+                score: local.score ?? piece.score ?? 0,
+                substats_detail: piece.substats_detail?.length > 0 ? piece.substats_detail : local.substats_detail
+            };
+        });
         const statsKeys = Object.keys(build.stats || {});
-        if (statsKeys.length > 0) {
-            // Ordena os status para colocar os recomendados em primeiro lugar
-            const sortedKeys = [...statsKeys].sort((a, b) => {
-                const aRec = isStatRecommendedForChar(a, char);
-                const bRec = isStatRecommendedForChar(b, char);
-                if (aRec && !bRec) return -1;
-                if (!aRec && bRec) return 1;
-                return 0;
-            });
-            
-            sortedKeys.forEach(key => {
-                const isRec = isStatRecommendedForChar(key, char);
-                const statCard = document.createElement("div");
-                statCard.className = "stat-card" + (isRec ? " stat-card--crit" : "");
-                statCard.innerHTML = `
-                    <span class="stat-label" title="${sanitizeStatName(key)}">${sanitizeStatName(key)}</span>
-                    <span class="stat-value${isRec ? ' stat-value--crit' : ''}">${build.stats[key]}</span>
-                `;
-                statsGrid.appendChild(statCard);
-            });
-        } else {
-            statsGrid.innerHTML = `
-                <div style="grid-column: 1 / -1; text-align: center; padding: 16px 0; color: var(--text-muted); font-size: 12px;">
-                    <i class="fa-solid fa-rotate" style="margin-bottom: 8px; font-size: 24px; opacity: 0.4; display: block;"></i>
-                    Status finais disponíveis após próxima sincronização do Roster.
-                </div>
-            `;
-        }
-        
-        // Atualiza badge de contagem de stats
-        const statsCountEl = document.getElementById("ins-stats-count");
-        if (statsCountEl) {
-            statsCountEl.textContent = statsKeys.length > 0 ? `(${statsKeys.length} ${isEn ? "stats" : "atributos"})` : "";
-        }
-        
+        const rawGrade = String(char.overall_grade || build.overall_grade || "N/A").toUpperCase();
+        const eqCount = char.equipped_pieces ?? build.equipped_pieces ?? pieces.length;
+        const maxSlots = char.max_pieces ?? build.max_pieces ?? (gameId === "genshin" ? 5 : 6);
+        const overallGrade = eqCount === 0 ? "N/A" : rawGrade;
+        updateInspectorSplashGrade(overallGrade, eqCount, gameId);
+        const paintDiagnosis = (compare) => {
+            const { renderPieces, renderStats, renderVerdict } = window.InspectorDiagnosis;
+            renderPieces(pieces, char, gameId, compare);
+            renderStats(build.stats, compare);
+            renderVerdict({ grade: overallGrade, score: char.overall_score ?? build.overall_score ?? 0, pieces, maxSlots, compare });
+        };
+        paintDiagnosis(undefined);
+        window.UiMotion?.applyStagger(document.getElementById("ins-relic-pieces"), ".relic-piece-row", 12);
+        comparePromise.then(compare => {
+            if (reqId === _inspectReqId && !signal.aborted) paintDiagnosis(compare);
+        }).catch(() => {});
+
         // Merge stats na referência do char atual para o canvas export
         if (statsKeys.length > 0 && window.currentInspectorChar) {
             window.currentInspectorChar.stats = build.stats;
@@ -2788,181 +2802,6 @@ async function inspectCharacter(gameId, char, opts = {}) {
             } else if (bpSettled.status === "rejected" && bpSettled.reason?.name !== "AbortError") {
                 console.error("Erro ao carregar breakpoints:", bpSettled.reason);
             }
-        }
-        
-        // 4. Renderiza Peças Individuais combinando RAG MD e Local JSON
-        const piecesList = document.getElementById("ins-relic-pieces");
-        piecesList.innerHTML = "";
-        
-        // Elemento visual no topo com a Nota Geral da Build
-        const rawGrade = (char.overall_grade || (build && build.overall_grade) || "N/A").toUpperCase();
-        const overallScore = char.overall_score !== undefined ? char.overall_score : ((build && build.overall_score !== undefined) ? build.overall_score : 0.0);
-        const eqCount = char.equipped_pieces !== undefined ? char.equipped_pieces : (build && build.equipped_pieces !== undefined ? build.equipped_pieces : (char.relics ? char.relics.length : 0));
-        const maxSlots = char.max_pieces !== undefined ? char.max_pieces : (build && build.max_pieces !== undefined ? build.max_pieces : (gameId === 'genshin' ? 5 : 6));
-        const isUnequipped = eqCount === 0 || rawGrade === "N/A";
-        const overallGrade = isUnequipped ? "N/A" : rawGrade;
-        const gradeClass = isUnequipped ? "badge-na" : `badge-${overallGrade.toLowerCase()}`;
-        updateInspectorSplashGrade(overallGrade, eqCount, gameId);
-        const equippedInfo = ` (${eqCount}/${maxSlots} peças equipadas)`;
-        const badgeContent = isUnequipped ? (isEn ? `No Gear (${eqCount}/${maxSlots})` : `Sem Equipamentos (${eqCount}/${maxSlots})`) : `${overallGrade} (${overallScore} pts)`;
-        
-        const banner = document.createElement("div");
-        banner.className = "overall-build-banner";
-        banner.style.display = "flex";
-        banner.style.justifyContent = "space-between";
-        banner.style.alignItems = "center";
-        banner.innerHTML = `
-            <div>
-                <div class="overall-build-title">
-                    <i class="fa-solid fa-award" style="color: #f59e0b;"></i> ${isEn ? "Overall Build Score" : "Nota Geral da Build"}${equippedInfo}
-                </div>
-                <div style="margin-top: 6px;">
-                    <sakuga-button class="trigger-export-card sk-xs sk-accent-amber" variant="secondary">
-                        <i class="fa-solid fa-camera"></i> ${isEn ? "Generate Build Card (Splash Art)" : "Gerar Imagem da Build (Splash Art)"}
-                    </sakuga-button>
-                </div>
-            </div>
-            <div class="overall-badge ${gradeClass}">
-                ${escapeHtml(badgeContent)}
-            </div>
-        `;
-        piecesList.appendChild(banner);
-        
-        // As peças do roster extraído via HoYoLAB local (contêm URLs originais dos ícones de cada peça!)
-        const localRelics = char.relics || char.artifacts || char.discs || [];
-
-        const effectivePieces = (build.pieces && build.pieces.length > 0) ? build.pieces : localRelics;
-
-        if (effectivePieces && effectivePieces.length > 0) {
-            effectivePieces.forEach(piece => {
-                const row = document.createElement("div");
-                row.className = "relic-piece-row";
-                
-                // Encontra a peça equivalente local para extrair o ícone
-                const equivalentLocalPiece = localRelics.find(p => 
-                    (p.slot && piece.slot && getNormalizedSlot(p.slot) === getNormalizedSlot(piece.slot)) ||
-                    (p.name && piece.name && p.name.toLowerCase().includes(piece.name.toLowerCase()))
-                );
-                
-                const slotIconHtml = window.getSlotIcon ? window.getSlotIcon(piece.slot) : "";
-                const safePieceFn = getSafeFileName(piece.name);
-                const cachedPiecePath = `/assets/relics/${gameId}/${safePieceFn}`;
-                
-                const rawIcon = (equivalentLocalPiece && equivalentLocalPiece.icon) ? equivalentLocalPiece.icon : (piece.icon || cachedPiecePath);
-                
-                const iconHtml = `
-                    <div style="width: 38px; height: 38px; border-radius: 0; background: #0D0E11; border: 1px solid #2B303B; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; overflow: hidden; position: relative;">
-                        <img class="relic-piece-icon" src="${escapeHtml(rawIcon)}" width="38" height="38" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" style="width: 100%; height: 100%; object-fit: cover;" alt="${escapeHtml(piece.slot || '')}">
-                        <div style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 16px;">${slotIconHtml}</div>
-                    </div>
-                `;
-
-                
-                // Formata os substatus em grid de 2 colunas com badges de procs (+1..+5)
-                const subDetails = (Array.isArray(piece.substats_detail) && piece.substats_detail.length > 0)
-                    ? piece.substats_detail
-                    : (equivalentLocalPiece && Array.isArray(equivalentLocalPiece.substats_detail) && equivalentLocalPiece.substats_detail.length > 0
-                        ? equivalentLocalPiece.substats_detail
-                        : null);
-
-                let subsHtml = "";
-                if (subDetails) {
-                    subsHtml = `<div class="piece-subs-grid">`;
-                    subDetails.forEach(item => {
-                        const cleanName = sanitizeStatName(item.name || "");
-                        const val = item.value || "";
-                        const procs = Math.max(0, Number(item.procs) || 0);
-                        const procTier = Math.min(5, procs);
-                        const procTitle = `+${procs} proc${procs > 1 ? "s" : ""}${item.exact === false ? (isEn ? " (estimated)" : " (estimado)") : ""}`;
-                        const procBadge = procs >= 1
-                            ? `<span class="sub-proc-badge sub-proc-${procTier}" title="${escapeHtml(procTitle)}">+${procs}</span>`
-                            : "";
-                        subsHtml += `
-                            <div class="sub-item">
-                                <span class="sub-label">${escapeHtml(cleanName)}</span>
-                                <span class="sub-val-group">
-                                    ${procBadge}
-                                    <span class="sub-value">${escapeHtml(val)}</span>
-                                </span>
-                            </div>
-                        `;
-                    });
-                    subsHtml += `</div>`;
-                } else {
-                    const subsArray = (piece.sub || "").split(",")
-                        .map(s => s.trim())
-                        .filter(s => s && s.toLowerCase() !== "sem substatus");
-
-                    if (subsArray.length > 0) {
-                        subsHtml = `<div class="piece-subs-grid">`;
-                        subsArray.forEach(sub => {
-                            const cleanSub = sanitizeStatName(sub);
-                            let name = cleanSub;
-                            let value = "";
-                            if (cleanSub.includes(":")) {
-                                const parts = cleanSub.split(":");
-                                name = parts[0].trim();
-                                value = parts[1].trim();
-                            } else if (cleanSub.includes("(")) {
-                                const parts = cleanSub.split("(");
-                                name = parts[0].trim();
-                                value = parts[1].replace(")", "").trim();
-                            }
-
-                            if (value) {
-                                subsHtml += `
-                                    <div class="sub-item">
-                                        <span class="sub-label">${escapeHtml(name)}</span>
-                                        <span class="sub-value">${escapeHtml(value)}</span>
-                                    </div>
-                                `;
-                            } else {
-                                subsHtml += `
-                                    <div class="sub-item">
-                                        <span class="sub-label">${escapeHtml(name)}</span>
-                                    </div>
-                                `;
-                            }
-                        });
-                        subsHtml += `</div>`;
-                    } else {
-                        subsHtml = `<span class="text-muted" style="font-size: 11px;">${isEn ? "No substats" : "Sem substatus"}</span>`;
-                    }
-                }
-                
-                let pGrade = (equivalentLocalPiece && equivalentLocalPiece.grade) || piece.grade;
-                let pScore = (equivalentLocalPiece && equivalentLocalPiece.score !== undefined) ? equivalentLocalPiece.score : (piece.score !== undefined ? piece.score : 0);
-                row.setAttribute("data-relic-grade", String(pGrade || "na").toLowerCase());
-                let gradeHtml = "";
-                if (pGrade && pGrade !== "N/A") {
-                    gradeHtml = `<span class="badge-relic badge-relic-${pGrade.toLowerCase()}">${escapeHtml(pGrade)}</span><span style="font-size: 11px; color: var(--text-secondary); margin-left: 6px; font-weight: 500;">Score: ${pScore}</span>`;
-                }
-                
-                const cleanMain = sanitizeStatName(piece.main);
-                row.innerHTML = `
-                    ${iconHtml}
-                    <div class="relic-piece-details" style="flex: 1;">
-                        <div class="relic-piece-title" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 4px;">
-                            <div>
-                                <span class="piece-slot" style="font-weight: 600; color: var(--text-muted); margin-right: 4px;">[${escapeHtml(piece.slot)}]</span>
-                                <span class="piece-name" style="font-weight: 500;">${escapeHtml(piece.name)}</span>
-                            </div>
-                            <div style="display: flex; align-items: center; gap: 4px;">
-                                ${gradeHtml}
-                            </div>
-                        </div>
-                        <div class="piece-main" style="font-size: 11px; color: var(--text-secondary); margin-bottom: 6px;">${isEn ? "Main:" : "Principal:"} <span class="main-stat-pill">${escapeHtml(cleanMain)}</span></div>
-                        <div class="piece-subs">${subsHtml}</div>
-                    </div>
-                `;
-                piecesList.appendChild(row);
-            });
-            window.UiMotion?.applyStagger(piecesList, ".relic-piece-row", 12);
-        } else {
-            const emptyPiecesEl = document.createElement("span");
-            emptyPiecesEl.className = "text-muted";
-            emptyPiecesEl.textContent = isEn ? "No pieces equipped on this character." : "Nenhuma peça equipada neste personagem.";
-            piecesList.appendChild(emptyPiecesEl);
         }
         
     } catch (err) {

@@ -1309,9 +1309,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         document.addEventListener("click", (e) => {
-            if (e.target && e.target.closest(".trigger-export-card")) {
-                openExportModalHandler();
-            }
             if (e.target && e.target.closest(".trigger-export-tierlist")) {
                 const btn = e.target.closest(".trigger-export-tierlist");
                 const auditTabs = document.getElementById("audit-game-tabs");
