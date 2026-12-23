@@ -3662,3 +3662,256 @@ html[data-motion="reduced"] *::after {
         justify-content: center;
     }
 }
+
+/* ==========================================================================
+   INÍCIO: O QUE FAZER AGORA E CONTAS EM LINHA
+   ========================================================================== */
+.home-now {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 58px;
+    margin-bottom: 16px;
+    padding: 8px 14px;
+    background: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
+    border-left: 4px solid var(--game-accent);
+}
+
+.home-now-title {
+    flex-shrink: 0;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+}
+
+.home-now-list {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.home-now-item,
+.home-now-item::part(button) {
+    white-space: nowrap;
+}
+
+.home-now-item {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--text-primary);
+}
+
+span.home-now-item {
+    padding: 7px 12px;
+    background: var(--rpg-surface-2);
+    border: 1px solid var(--rpg-border);
+}
+
+.home-now-item > i {
+    margin-right: 4px;
+}
+
+.home-now-item.is-red > i { color: #F87171; }
+.home-now-item.is-amber > i { color: #F5B82E; }
+.home-now-item.is-green > i { color: #34D399; }
+
+.home-now-empty {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+#tab-home .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+
+#tab-home .overview-card.game-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px 18px;
+    padding: 10px 14px;
+}
+
+#tab-home .game-card .overview-header {
+    flex: 1;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+}
+
+#tab-home .game-card .game-logo {
+    width: 28px;
+    height: 28px;
+}
+
+#tab-home .game-card .overview-header h3 {
+    font-size: 14px;
+}
+
+#tab-home .game-card .overview-stats {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+}
+
+#tab-home .overview-card.game-card .stat-box {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 0;
+    background: none;
+    border: 0;
+}
+
+#tab-home .overview-card.game-card .stat-number {
+    font-size: 15px;
+}
+
+#tab-home .game-card .card-action-btn {
+    width: auto;
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .home-now {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        min-height: 90px;
+    }
+
+    #tab-home .overview-card.game-card {
+        flex-wrap: wrap;
+    }
+
+    #tab-home .game-card .overview-stats {
+        order: 3;
+        width: 100%;
+        padding-left: 38px;
+    }
+}
+
+/* ==========================================================================
+   FARM DIÁRIO: LINHAS RECOLHIDAS
+   ========================================================================== */
+.farm-list-toolbar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.farm-list-modes {
+    display: flex;
+    gap: 6px;
+}
+
+.farm-list-modes sakuga-button.active::part(button) {
+    background: var(--game-accent);
+    color: var(--game-accent-fg);
+}
+
+.farm-target-row.farm-op-row {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.farm-op-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.farm-op-summary::-webkit-details-marker {
+    display: none;
+}
+
+.farm-op-summary .farm-op-side {
+    flex-direction: row;
+    width: auto;
+}
+
+.farm-op-summary .farm-op-avatar {
+    width: 40px;
+    height: 40px;
+}
+
+.farm-op-summary .farm-op-head {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.farm-op-chevron {
+    color: var(--text-secondary);
+    transition: transform 0.18s ease;
+}
+
+.farm-target-row[open] .farm-op-chevron {
+    transform: rotate(180deg);
+}
+
+.farm-target-row[open] .farm-op-details {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rpg-border);
+}
+
+.farm-domain-head {
+    margin: 16px 0 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--game-accent);
+}
+
+.farm-list-more {
+    display: block;
+    width: fit-content;
+    margin: 12px auto 0;
+}
+
+.farm-list-more[hidden] {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .farm-op-summary {
+        gap: 10px;
+    }
+
+    .farm-op-summary .farm-op-side {
+        flex-direction: column;
+    }
+
+    .farm-op-summary .farm-op-lvl-bar {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   INSPETOR: SILHUETA ENQUANTO A SPLASH CARREGA
+   ========================================================================== */
+.inspector-splash-art-wrap.is-splash-loading .ins-splash-img {
+    opacity: 0;
+}
+
+.inspector-splash-art-wrap.is-splash-loading::before {
+    content: "";
+    position: absolute;
+    inset: 12% 12% 0;
+    background: var(--char-element-accent, var(--game-accent));
+    opacity: 0.22;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Cpath d='M100 20c26 0 42 20 42 46 0 22-10 38-22 46v14c34 8 58 26 66 58l14 116H0l14-116c8-32 32-50 66-58v-14c-12-8-22-24-22-46 0-26 16-46 42-46z'/%3E%3C/svg%3E") center bottom / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Cpath d='M100 20c26 0 42 20 42 46 0 22-10 38-22 46v14c34 8 58 26 66 58l14 116H0l14-116c8-32 32-50 66-58v-14c-12-8-22-24-22-46 0-26 16-46 42-46z'/%3E%3C/svg%3E") center bottom / contain no-repeat;
+}

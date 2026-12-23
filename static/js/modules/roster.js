@@ -1852,66 +1852,61 @@ function updateInspectorSplashGrade(gradeRaw, eqCount = 0, gameId = "hsr") {
 const _failedSplashUrls = new Set();
 const _resolvedSplashCache = new Map();
 
-function loadInspectorSplashArt(char, gameId, reqId) {
-    const splashImg = document.getElementById("ins-splash-img");
-    if (!splashImg) return;
-
-    const resolved = typeof window.resolveCharacterSplashCandidates === "function"
-        ? window.resolveCharacterSplashCandidates(char, gameId)
-        : {
-            splashCandidates: [],
-            portraitFallback: char?.icon || `/assets/${gameId}_icon.png`,
-            gameFallback: `/assets/${gameId}_icon.png`,
-        };
-
-    const { splashCandidates, portraitFallback, gameFallback } = resolved;
+// Primeira splash que carregar entre as candidatas; null quando nenhuma existe
+async function resolveInspectorSplash(char, gameId) {
     const cacheKey = `${gameId}:${char?.id || char?.name || ""}`;
-    const cachedUrl = _resolvedSplashCache.get(cacheKey);
-    if (cachedUrl) {
-        splashImg.classList.remove("is-portrait-fallback");
-        splashImg.onerror = function() {
-            this.onerror = null;
-            this.classList.add("is-portrait-fallback");
-            this.src = portraitFallback || gameFallback;
-        };
-        splashImg.src = cachedUrl;
-        return;
+    if (_resolvedSplashCache.has(cacheKey)) return _resolvedSplashCache.get(cacheKey);
+    const { splashCandidates = [] } = window.resolveCharacterSplashCandidates?.(char, gameId) || {};
+    for (const url of splashCandidates.filter(u => u && !_failedSplashUrls.has(u))) {
+        const loaded = await new Promise((resolve) => {
+            const loader = new Image();
+            loader.onload = () => resolve(true);
+            loader.onerror = () => resolve(false);
+            loader.src = url;
+        });
+        if (loaded) {
+            _resolvedSplashCache.set(cacheKey, url);
+            return url;
+        }
+        _failedSplashUrls.add(url);
     }
+    return null;
+}
 
-    // Aplica imediatamente o retrato em fallback para nunca exibir tela quebrada enquanto baixa a Splash Art
-    splashImg.classList.add("is-portrait-fallback");
+function preloadNeighborSplashes(char, gameId, reqId) {
+    const list = getInspectorRosterList(gameId, char);
+    const idx = list.findIndex(c => c?.name === char?.name);
+    if (idx < 0 || list.length < 2) return;
+    const run = () => {
+        if (reqId !== _inspectReqId) return;
+        [1, -1].forEach(step => resolveInspectorSplash(list[(idx + step + list.length) % list.length], gameId));
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 1500 });
+    else setTimeout(run, 400);
+}
+
+// Silhueta na cor do elemento até a arte chegar; o retrato só aparece se não houver splash
+async function loadInspectorSplashArt(char, gameId, reqId) {
+    const splashImg = document.getElementById("ins-splash-img");
+    const wrap = document.getElementById("ins-splash-art-wrap");
+    if (!splashImg || !wrap) return;
+    const gameFallback = `/assets/${gameId}_icon.png`;
+    const { portraitFallback } = window.resolveCharacterSplashCandidates?.(char, gameId) || {};
+    const cached = _resolvedSplashCache.has(`${gameId}:${char?.id || char?.name || ""}`);
+    wrap.classList.toggle("is-splash-loading", !cached);
+    if (!cached) splashImg.removeAttribute("src");
+
+    const url = await resolveInspectorSplash(char, gameId);
+    if (reqId !== _inspectReqId) return;
+    splashImg.classList.toggle("is-portrait-fallback", !url);
     splashImg.onerror = function() {
         this.onerror = null;
+        this.classList.add("is-portrait-fallback");
         this.src = gameFallback;
     };
-    splashImg.src = portraitFallback || gameFallback;
-
-    const filteredCandidates = (splashCandidates || []).filter(u => u && !_failedSplashUrls.has(u));
-    if (filteredCandidates.length === 0) return;
-
-    const tryNextCandidate = (idx) => {
-        if (reqId !== _inspectReqId || idx >= filteredCandidates.length) return;
-        const candUrl = filteredCandidates[idx];
-        const loader = new Image();
-        loader.onload = () => {
-            _resolvedSplashCache.set(cacheKey, candUrl);
-            if (reqId !== _inspectReqId) return;
-            splashImg.classList.remove("is-portrait-fallback");
-            splashImg.onerror = function() {
-                this.onerror = null;
-                this.classList.add("is-portrait-fallback");
-                this.src = portraitFallback || gameFallback;
-            };
-            splashImg.src = candUrl;
-        };
-        loader.onerror = () => {
-            _failedSplashUrls.add(candUrl);
-            tryNextCandidate(idx + 1);
-        };
-        loader.src = candUrl;
-    };
-
-    tryNextCandidate(0);
+    splashImg.src = url || portraitFallback || char?.icon || gameFallback;
+    wrap.classList.remove("is-splash-loading");
+    preloadNeighborSplashes(char, gameId, reqId);
 }
 
 async function inspectCharacter(gameId, char, opts = {}) {

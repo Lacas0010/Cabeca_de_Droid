@@ -14,11 +14,11 @@
 <link href="/static/vendor/fontawesome/css/all.min.css" rel="stylesheet"/>
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
 <link href="css/help_security.css?v=3.7" rel="stylesheet"/>
-<link href="css/gacha.css?v=4.10" rel="stylesheet"/>
+<link href="css/gacha.css?v=4.11" rel="stylesheet"/>
 <link href="css/endgame_strategy.css?v=4.5" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.8" rel="stylesheet"/>
-<link href="style.css?v=43.8" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=5.9" rel="stylesheet"/>
+<link href="style.css?v=43.9" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=5.10" rel="stylesheet"/>
 <link href="css/rpg_motion.css?v=2.8" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
@@ -243,6 +243,11 @@
 <p data-i18n="home_header_desc">Visão geral unificada das suas contas da HoYoverse e otimização IA</p>
 </div>
 </div>
+<!-- O que fazer agora: energia cheia, expedições prontas e resets em menos de 48h -->
+<section class="home-now" id="home-now-strip" aria-live="polite">
+<h3 class="home-now-title" data-i18n="home_now_title">O que fazer agora</h3>
+<div class="home-now-list" id="home-now-list"><span class="home-now-empty" data-i18n="home_now_loading">Verificando...</span></div>
+</section>
 <div class="home-rpg-grid">
 <!-- COLUNA PRINCIPAL (ESQUERDA): ENERGIA + CONTAS + FARM DO DIA -->
 <div class="home-col-primary">
@@ -339,7 +344,7 @@
 <strong class="stat-number zzz-text" id="ov-zzz-chars">0</strong>
 </div>
 </div>
-<sakuga-button class="card-action-btn sk-block sk-sm" data-i18n="ov_btn_zzz" onclick="event.stopPropagation(); document.querySelector('[data-tab=zzz]').click()" variant="secondary">Ir para Galeria ZZZ ➔</sakuga-button>
+<sakuga-button class="card-action-btn sk-block sk-sm" data-i18n="ov_btn_zzz" onclick="event.stopPropagation(); document.querySelector('[data-tab=zzz]').click()" variant="secondary">Abrir galeria</sakuga-button>
 </div>
 <!-- Card Genshin -->
 <div class="overview-card game-card genshin-theme is-clickable" data-game="genshin">
@@ -360,7 +365,7 @@
 <strong class="stat-number genshin-text" id="ov-genshin-chars">0</strong>
 </div>
 </div>
-<sakuga-button class="card-action-btn sk-block sk-sm" data-i18n="ov_btn_genshin" onclick="event.stopPropagation(); document.querySelector('[data-tab=genshin]').click()" variant="secondary">Ir para Galeria Genshin ➔</sakuga-button>
+<sakuga-button class="card-action-btn sk-block sk-sm" data-i18n="ov_btn_genshin" onclick="event.stopPropagation(); document.querySelector('[data-tab=genshin]').click()" variant="secondary">Abrir galeria</sakuga-button>
 </div>
 <!-- Card HSR -->
 <div class="overview-card game-card hsr-theme is-clickable" data-game="hsr">
@@ -381,7 +386,7 @@
 <strong class="stat-number hsr-text" id="ov-hsr-chars">0</strong>
 </div>
 </div>
-<sakuga-button class="card-action-btn sk-block sk-sm" data-i18n="ov_btn_hsr" onclick="event.stopPropagation(); document.querySelector('[data-tab=hsr]').click()" variant="secondary">Ir para Galeria HSR ➔</sakuga-button>
+<sakuga-button class="card-action-btn sk-block sk-sm" data-i18n="ov_btn_hsr" onclick="event.stopPropagation(); document.querySelector('[data-tab=hsr]').click()" variant="secondary">Abrir galeria</sakuga-button>
 </div>
 </div>
 <!-- ORDEM DE SERVIÇO DO DIA (ROTEIRO OTIMIZADO DE ENERGIA) -->
@@ -4181,6 +4186,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=71.10" type="module"></script>
+<script src="js/app.js?v=71.11" type="module"></script>
 </body>
 </html>

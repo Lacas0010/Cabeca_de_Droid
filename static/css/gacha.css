@@ -1278,7 +1278,7 @@
 
 .gacha-banner-4star-pill:hover {
     border-color: #c084fc;
-    background: rgba(51, 65, 85, 0.95);
+    background: var(--rpg-surface-3);
     transform: translateY(-1px);
     box-shadow: none;
 }

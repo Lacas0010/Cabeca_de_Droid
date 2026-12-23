@@ -550,7 +550,7 @@ const SLOT_ICONS = {
 };
 
 function getSlotIcon(slotName) {
-    if (!slotName) return '<i class="fa-solid fa-shield-halved" style="color: #6366f1;"></i>';
+    if (!slotName) return '<i class="fa-solid fa-shield-halved" style="color: var(--game-accent);"></i>';
     const s = String(slotName).toLowerCase();
     if (s.includes("flor") || s.includes("bracer") || s.includes("head") || s.includes("cabeça") || s.includes("1"))
         return '<i class="fa-solid fa-clover" style="color: #10b981;"></i>';

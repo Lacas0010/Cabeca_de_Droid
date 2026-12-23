@@ -589,6 +589,7 @@ async function setupEnergyMonitor() {
             const data = await res.json();
             _lastDailyNotesPayload = data;
             renderAllEnergyMonitorData(data);
+            window.dispatchEvent(new CustomEvent("app:notesLoaded", { detail: data }));
         } catch (err) {
             console.error("Erro ao carregar notas diárias:", err);
         }

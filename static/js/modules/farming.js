@@ -1,4 +1,100 @@
 
+// ==========================================================================
+// LISTA DO FARM DIÁRIO: linhas recolhidas, 10 por vez, por prioridade ou domínio
+// ==========================================================================
+const FARM_PAGE_SIZE = 10;
+
+// Domínio = material de talento que falta; sem ele, o chefe da ascensão. Vazio quando só faltam peças
+function _farmDomainOf(target) {
+    const needed = target.items_needed || {};
+    const talent = (needed.talent_upgrade_details || []).find(d => d.purple_book_name || d.blue_book_name || d.green_book_name);
+    const material = talent?.purple_book_name || talent?.blue_book_name || talent?.green_book_name || needed.ascension?.boss_item_name;
+    return material ? gameName(material) : "";
+}
+
+function _renderFarmListToolbar(isEn) {
+    return `
+        <div class="farm-list">
+            <div class="farm-list-toolbar">
+                <div class="farm-list-modes" role="group" aria-label="${isEn ? "Group by" : "Agrupar por"}">
+                    <sakuga-button class="sk-xs" variant="secondary" data-farm-group="priority">${isEn ? "By priority" : "Por prioridade"}</sakuga-button>
+                    <sakuga-button class="sk-xs" variant="secondary" data-farm-group="domain">${isEn ? "By domain" : "Por domínio"}</sakuga-button>
+                </div>
+                <sakuga-button class="sk-xs" variant="secondary" data-farm-expand></sakuga-button>
+            </div>
+            <div class="farm-list-rows">
+    `;
+}
+
+function _setupFarmList(list, isEn) {
+    if (!list) return;
+    const rowsEl = list.querySelector(".farm-list-rows");
+    const expandBtn = list.querySelector("[data-farm-expand]");
+    const rows = [...rowsEl.children];
+    let limit = FARM_PAGE_SIZE;
+    let expanded = false;
+    let mode = localStorage.getItem("farm_group_mode") === "domain" ? "domain" : "priority";
+
+    const more = document.createElement("sakuga-button");
+    more.className = "sk-sm farm-list-more";
+    more.setAttribute("variant", "secondary");
+    more.addEventListener("click", () => {
+        limit += FARM_PAGE_SIZE;
+        paint();
+    });
+
+    const paint = () => {
+        const groups = new Map();
+        rows.forEach(row => {
+            const key = mode === "domain" ? row.dataset.domain : "";
+            groups.set(key, [...(groups.get(key) || []), row]);
+        });
+        // Domínio que atende mais personagens primeiro; quem só precisa de peças fica no fim
+        const ordered = [...groups].sort((a, b) => Boolean(b[0]) - Boolean(a[0]) || b[1].length - a[1].length);
+        const nodes = [];
+        let left = limit;
+        ordered.forEach(([title, members]) => {
+            if (left <= 0) return;
+            if (mode === "domain") {
+                const head = document.createElement("h5");
+                head.className = "farm-domain-head";
+                const label = title || (isEn ? "Relics, artifacts and discs" : "Relíquias, artefatos e discos");
+                head.textContent = `${label} · ${members.length}`;
+                nodes.push(head);
+            }
+            nodes.push(...members.slice(0, left));
+            left -= members.length;
+        });
+        rowsEl.replaceChildren(...nodes);
+
+        const hidden = rows.length - limit;
+        more.hidden = hidden <= 0;
+        more.textContent = isEn ? `Show more (${hidden})` : `Mostrar mais (${hidden})`;
+        expandBtn.textContent = expanded ? (isEn ? "Collapse details" : "Recolher detalhes") : (isEn ? "Open details" : "Abrir detalhes");
+        list.querySelectorAll("[data-farm-group]").forEach(btn => {
+            const active = btn.dataset.farmGroup === mode;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-pressed", String(active));
+        });
+    };
+
+    list.append(more);
+    expandBtn.addEventListener("click", () => {
+        expanded = !expanded;
+        rows.forEach(row => { row.open = expanded; });
+        paint();
+    });
+    list.querySelectorAll("[data-farm-group]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            mode = btn.dataset.farmGroup;
+            limit = FARM_PAGE_SIZE;
+            localStorage.setItem("farm_group_mode", mode);
+            paint();
+        });
+    });
+    paint();
+}
+
 function formatFarmingDay(dayStr) {
     if (!dayStr) return (window.isEn || window.currentLang === "en") ? "Today" : "Hoje";
     const isEn = Boolean(window.isEn || (window.getCurrentLanguage && window.getCurrentLanguage() === 'en') || window.currentLang === 'en');
@@ -240,13 +336,19 @@ function formatFarmingNote(noteStr) {
                     `;
                 }
             } else {
-                displayTargets.forEach(t => {
+                html += _renderFarmListToolbar(isEn);
+                const priorityOf = (t) => {
+                    const lacksLevel = t.level < t.max_level;
+                    if (lacksLevel && t.farmable_today !== false) return 1;
+                    return lacksLevel || t.items_needed?.talents ? 2 : 3;
+                };
+                [...displayTargets].sort((a, b) => priorityOf(a) - priorityOf(b)).forEach(t => {
                     const gradeColors = { SSS: "#F5B82E", SS: "#ec4899", S: "#22C55E", A: "#38BDF8", B: "#9BA1AE", C: "#68707E", D: "#EF4444" };
                     const gColor = gradeColors[t.grade] || "#9BA1AE";
                     const elemColor = window.UiMotion?.getElementAccentColor(t.element) || "var(--game-accent)";
                     const pct = Math.min(100, Math.round((t.level / t.max_level) * 100));
-                    const isP1 = t.level < t.max_level && t.farmable_today !== false;
-                    const isP2 = t.level < t.max_level || Boolean(t.items_needed && t.items_needed.talents);
+                    const isP1 = priorityOf(t) === 1;
+                    const isP2 = priorityOf(t) === 2;
                     const pLabel = isP1 ? "P1" : (isP2 ? "P2" : "P3");
                     const pCls = isP1 ? "is-p1" : (isP2 ? "is-p2" : "is-p3");
                     const pStampCls = isP1 ? "is-gold-solid" : (isP2 ? "is-green" : "is-cyan");
@@ -254,7 +356,8 @@ function formatFarmingNote(noteStr) {
                     const energyIconHtml = typeof window.renderResourceIcon === "function" ? window.renderResourceIcon(gameId, "energy", { size: 14 }) : `<i class="fa-solid fa-bolt"></i>`;
 
                     html += `
-                        <article class="rpg-op-row farm-op-row ${pCls}">
+                        <details class="rpg-op-row farm-op-row farm-target-row ${pCls}" data-domain="${escapeHtml(_farmDomainOf(t))}">
+                            <summary class="farm-op-summary">
                             <div class="farm-op-side">
                                 <span class="rpg-stamp ${pStampCls}"><span>${escapeHtml(pLabel)}</span></span>
                                 ${t.icon ? `<img src="${escapeHtml(t.icon)}" class="farm-op-avatar" width="48" height="48" loading="lazy" decoding="async" style="border-color: ${elemColor};" alt="${escapeHtml(t.name)}">` : ''}
@@ -277,7 +380,10 @@ function formatFarmingNote(noteStr) {
                                         <span class="rpg-stamp" style="border-color: ${gColor}; color: ${gColor};"><span>${escapeHtml(t.grade)} · ${t.score.toFixed(1)}%</span></span>
                                     </div>
                                 </div>
-                                <div class="farm-op-details">
+                            </div>
+                            <i class="fa-solid fa-chevron-down farm-op-chevron" aria-hidden="true"></i>
+                            </summary>
+                            <div class="farm-op-details">
                     `;
 
                     const gameIdStr = (t.game_id || gameId || "genshin").toLowerCase().trim();
@@ -562,13 +668,14 @@ function formatFarmingNote(noteStr) {
 
                     html += `
                             </div>
-                            </div>
-                        </article>
+                        </details>
                     `;
                 });
+                html += `</div></div>`;
             }
 
             body.innerHTML = html;
+            _setupFarmList(body.querySelector(".farm-list"), isEn);
             window.UiMotion?.applyStagger?.(body, ".farm-op-row", 12);
 
             // Event Listener para Filtro do Dia Genshin

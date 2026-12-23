@@ -461,14 +461,6 @@ function _activateCharactersTab(gameId, subview = "gallery") {
         window._flushDirtyRosterLang(gameId);
     }
     const targetSubview = ["gallery", "charts", "teamcard"].includes(subview) ? subview : "gallery";
-    if (pane) {
-        const tabsEl = pane.querySelector(`sakuga-tabs.sk-game-subnav[data-game="${gameId}"]`);
-        if (tabsEl) {
-            const opts = Array.from(tabsEl.querySelectorAll("option"));
-            const idx = opts.findIndex(o => o.value === targetSubview);
-            if (idx >= 0) tabsEl.selected = idx;
-        }
-    }
     activateGameSubview(gameId, targetSubview);
     return pane;
 }
@@ -508,6 +500,7 @@ function navigateToHudTab(hudTab, opts = {}) {
         }
         closeMobileHudDrawer();
 
+        if (prevTab !== hudTab) _resetMainScroll();
         let activePane = null;
         if (hudTab === "home") {
             activePane = _setActiveTabPane("tab-home");
@@ -524,7 +517,7 @@ function navigateToHudTab(hudTab, opts = {}) {
                 window.loadHomeResetRadar(true);
             }
         } else if (hudTab === "characters") {
-            activePane = _activateCharactersTab(gameId, opts.subview || "gallery");
+            activePane = _activateCharactersTab(gameId, opts.subview || window.activeCharactersSub);
         } else if (hudTab === "endgame") {
             activePane = _activateEndgameTab(gameId);
         } else if (hudTab === "gacha") {
@@ -566,6 +559,11 @@ function navigateToHudTab(hudTab, opts = {}) {
     runWithViewTransition(applyNav, shouldAnimate);
 }
 
+function _resetMainScroll() {
+    const main = document.querySelector(".main-content");
+    if (main) main.scrollTop = 0;
+}
+
 function setGlobalGame(gameId, opts = {}) {
     if (!VALID_GAMES.includes(gameId)) return;
     const prevGame = window.activeGlobalGame;
@@ -584,10 +582,13 @@ function setGlobalGame(gameId, opts = {}) {
         syncAllGameSelectorsTo(gameId);
 
         if (opts.refreshActiveTab !== false && changed) {
+            _resetMainScroll();
             const curTab = window.activeHudTab;
             if (curTab === "characters") {
-                _activateCharactersTab(gameId, "gallery");
+                _activateCharactersTab(gameId, window.activeCharactersSub);
             } else if (curTab === "endgame") {
+                const sub = window.activeEndgameSubtab?.[prevGame];
+                if (sub && window.activeEndgameSubtab) window.activeEndgameSubtab[gameId] = sub;
                 _activateEndgameTab(gameId);
             } else if (curTab === "farm-gear") {
                 switchFarmGearSubtab(window.activeFarmGearSub || "farm", gameId);
@@ -703,6 +704,14 @@ function activateGameSubview(gameId, targetView) {
     if (!gameId || !targetView) return;
     const section = document.getElementById(`tab-${gameId}`);
     if (!section) return;
+
+    // A barra acompanha a sub-aba mesmo quando a troca não veio de um clique nela
+    const tabsEl = section.querySelector("sakuga-tabs.sk-game-subnav");
+    const tabIdx = tabsEl ? [...tabsEl.querySelectorAll("option")].findIndex(o => o.value === targetView) : -1;
+    if (tabIdx >= 0) {
+        window.activeCharactersSub = targetView;
+        if (tabsEl.selected !== tabIdx) tabsEl.selected = tabIdx;
+    }
 
     const prevActive = section.querySelector(".game-subview.active");
     const prevId = prevActive?.id?.replace(`view-`, "")?.replace(`-${gameId}`, "") || "gallery";

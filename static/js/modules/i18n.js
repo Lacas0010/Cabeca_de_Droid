@@ -41,6 +41,8 @@ const TRANSLATIONS = {
         status_offline: "Servidor Desconectado",
 
         // Início (Home)
+        home_now_title: "O que fazer agora",
+        home_now_loading: "Verificando...",
         home_header_title: "Cabeça de Droid",
         home_header_desc: "Painel local para builds, gacha e farm diário",
         active_profile_label: "Perfil Ativo:",
@@ -65,9 +67,9 @@ const TRANSLATIONS = {
         ov_account_lvl: "Nível Conta",
         ov_agents: "Agentes",
         ov_characters: "Personagens",
-        ov_btn_zzz: "Ir para Galeria ZZZ ➔",
-        ov_btn_genshin: "Ir para Galeria Genshin ➔",
-        ov_btn_hsr: "Ir para Galeria HSR ➔",
+        ov_btn_zzz: "Abrir galeria",
+        ov_btn_genshin: "Abrir galeria",
+        ov_btn_hsr: "Abrir galeria",
         energy_monitor_title: "Monitor de Energia em Tempo Real",
         energy_monitor_desc: "Poder, Resina e Bateria sincronizados da sua conta HoYoLAB",
         energy_resin_genshin: "Resina (Genshin)",
@@ -1367,6 +1369,8 @@ const TRANSLATIONS = {
         status_offline: "Server Disconnected",
 
         // Home Dashboard
+        home_now_title: "What to do now",
+        home_now_loading: "Checking...",
         home_header_title: "Droid Head",
         home_header_desc: "Local hub for builds, gacha, and daily farm",
         active_profile_label: "Active Profile:",
@@ -1391,9 +1395,9 @@ const TRANSLATIONS = {
         ov_account_lvl: "Account Level",
         ov_agents: "Agents",
         ov_characters: "Characters",
-        ov_btn_zzz: "Go to ZZZ Gallery ➔",
-        ov_btn_genshin: "Go to Genshin Gallery ➔",
-        ov_btn_hsr: "Go to HSR Gallery ➔",
+        ov_btn_zzz: "Open gallery",
+        ov_btn_genshin: "Open gallery",
+        ov_btn_hsr: "Open gallery",
         energy_monitor_title: "Real-Time Energy Monitor",
         energy_monitor_desc: "Trailblaze Power, Resin and Battery synced from your HoYoLAB account",
         energy_resin_genshin: "Resin (Genshin)",

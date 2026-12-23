@@ -13,6 +13,14 @@ MODULES_DIR = STATIC_DIR / "js" / "modules"
 class TestRpgUiRevampSuite(unittest.TestCase):
     """Testes de contrato e regressão do revamp UI/UX RPG Fosco de Alto Contraste."""
 
+    @staticmethod
+    def _own_sources():
+        """CSS, HTML e JS do projeto, sem os arquivos de terceiros em vendor/."""
+        return [
+            STATIC_DIR / "index.html", STATIC_DIR / "style.css", STATIC_DIR / "js" / "app.js",
+            *sorted(CSS_DIR.glob("*.css")), *sorted(MODULES_DIR.glob("*.js")),
+        ]
+
     def test_top_hud_global_game_switcher_and_6_tabs_without_native_buttons(self):
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("<button", html)
@@ -196,7 +204,7 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         soup = BeautifulSoup(html, "html.parser")
 
         self.assertIn("css/rpg_motion.css?v=2.8", html)
-        self.assertIn("css/rpg_revamp.css?v=5.9", html)
+        self.assertIn("css/rpg_revamp.css?v=5.10", html)
 
         # Integridade estrutural: main.main-content e sub-árvores devem permanecer dentro de .app-container
         app_container = soup.select_one("div.app-container")
@@ -399,6 +407,71 @@ class TestRpgUiRevampSuite(unittest.TestCase):
         for path in [STATIC_DIR / "style.css", *sorted(CSS_DIR.glob("*.css")), STATIC_DIR / "index.html"]:
             for value in re.findall(r"transition:\s*([^;}]+)", path.read_text(encoding="utf-8")):
                 self.assertNotRegex(value, r"\b(all|width)\b", path.name)
+
+    def test_backdrop_filter_is_banned_everywhere(self):
+        for path in self._own_sources():
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"backdrop-filter|backdropFilter", path.name)
+
+    def test_legacy_navy_and_indigo_only_as_element_rarity_or_rank(self):
+        legacy = re.compile(
+            r"#(?:0f172a|1e293b|334155|475569|111827|1f2937|0b1120|020617|312e81|4338ca|4f46e5|6366f1|818cf8|7c3aed|8b5cf6)\b"
+            r"|rgba?\((?:15, ?23, ?42|30, ?41, ?59|51, ?65, ?85|99, ?102, ?241|79, ?70, ?229|129, ?140, ?248|139, ?92, ?246)\b",
+            re.IGNORECASE,
+        )
+        # Usos com significado: elemento Quântico, raridade 4 estrelas, rank B e a tarja do HSR
+        allowed = re.compile(
+            r"quantum|quântico|rarity=\"4\"|epicLabel|gradeColors|--game-stripe|--game-accent-secondary", re.IGNORECASE
+        )
+        for path in self._own_sources():
+            lines = path.read_text(encoding="utf-8").splitlines()
+            for number, line in enumerate(lines, 1):
+                if legacy.search(line):
+                    # No CSS o seletor fica na linha de cima
+                    context = "\n".join(lines[max(0, number - 3):number])
+                    self.assertRegex(context, allowed, f"{path.name}:{number}")
+
+    def test_sakuga_primary_follows_game_accent_in_every_theme(self):
+        css = (CSS_DIR / "rpg_revamp.css").read_text(encoding="utf-8")
+        for game in ("hsr", "genshin", "zzz"):
+            theme = re.search(rf'html\[data-active-game="{game}"\] \{{([^}}]*)\}}', css).group(1)
+            self.assertIn("--sk-pri: var(--game-accent);", theme, game)
+
+    def test_z_index_ceiling_stays_below_sakuga_canvas(self):
+        found = r"(?:z-index|zIndex|--z-[\w-]+)[\"']?\s*[:=]\s*[\"']?(\d+)"
+        for path in self._own_sources():
+            for value in re.findall(found, path.read_text(encoding="utf-8")):
+                self.assertLessEqual(int(value), 200000, path.name)
+        for path in sorted((STATIC_DIR / "vendor" / "sakuga-vfx").glob("*.js")):
+            js = path.read_text(encoding="utf-8")
+            canvas = re.findall(r"canvas\.sakuga-fx\{[^}]*z-index:(\d+)", js)
+            others = re.findall(found, re.sub(r"canvas\.sakuga-fx\{[^}]*\}", "", js))
+            self.assertTrue(all(int(v) > 200000 for v in canvas), path.name)
+            self.assertTrue(all(int(v) <= 200000 for v in others), path.name)
+
+    def test_inline_styles_never_grow(self):
+        """Ao remover estilos inline, baixe o teto do arquivo; ele nunca sobe."""
+        ceilings = {
+            "index.html": 634,
+            "api_client.js": 8,
+            "build_comparator.js": 240,
+            "card_exporter.js": 2,
+            "config_manager.js": 5,
+            "endgame.js": 25,
+            "endgame_analytics.js": 3,
+            "endgame_tools.js": 2,
+            "farming.js": 348,
+            "gacha_analytics.js": 30,
+            "gacha_sim.js": 130,
+            "gacha_tracker.js": 38,
+            "quick_search.js": 2,
+            "roster.js": 59,
+            "roster_charts.js": 2,
+            "sync_manager.js": 19,
+            "team_builder.js": 3,
+        }
+        for path in [STATIC_DIR / "index.html", *sorted(MODULES_DIR.glob("*.js"))]:
+            count = path.read_text(encoding="utf-8").count('style="')
+            self.assertLessEqual(count, ceilings.get(path.name, 0), path.name)
 
 
 if __name__ == "__main__":

@@ -1530,6 +1530,7 @@ function loadHomeResetRadar(forceRefresh = false) {
         .then(data => {
             _cachedResetRadar = data;
             renderHomeResetRadar(data);
+            window.dispatchEvent(new CustomEvent("app:resetRadarLoaded", { detail: data }));
         })
         .catch(err => {
             console.error("[RADAR] Erro ao carregar Radar Unificado de Resets:", err);

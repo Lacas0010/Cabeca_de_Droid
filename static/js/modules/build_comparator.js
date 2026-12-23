@@ -201,7 +201,7 @@ function renderMetaRadarChart(metaRadar, gameId) {
         }).join(" ");
 
         // Sempre usa ciano/tema em alto contraste contra o anel Meta âmbar (evita sobreposição laranja-no-laranja no ZZZ)
-        const gradColor = gameId === "genshin" ? "var(--color-genshin, #10b981)" : (gameId === "hsr" ? "var(--color-hsr, #6366f1)" : "var(--radar-player-stroke, #38bdf8)");
+        const gradColor = gameId === "genshin" ? "var(--color-genshin, #10b981)" : (gameId === "hsr" ? "var(--color-hsr, #F5B82E)" : "var(--radar-player-stroke, #38bdf8)");
         const strokeColor = "var(--radar-player-stroke, #38bdf8)";
 
         const verticesSvg = plottedAxes.map((ax, i) => {
