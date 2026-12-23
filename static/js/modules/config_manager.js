@@ -82,6 +82,12 @@ async function fetchConfig() {
         if (disablePinBtn) {
             disablePinBtn.style.display = secStatus.pin_enabled ? "inline-flex" : "none";
         }
+        const currentPinInput = document.getElementById("cfg-current-pin");
+        if (currentPinInput) {
+            currentPinInput.value = "";
+            currentPinInput.style.display = secStatus.pin_enabled ? "" : "none";
+            currentPinInput.setAttribute("label", window.isEn ? "Current PIN" : "PIN atual");
+        }
         if (newPinInput) {
             newPinInput.value = "";
             const isEnPin = window.isEn;
@@ -267,6 +273,8 @@ async function setupConfigForm() {
         });
     }
 
+    const readCurrentPin = () => (document.getElementById("cfg-current-pin")?.value || "").trim();
+
     // Salvar novo PIN
     if (savePinBtn) {
         savePinBtn.addEventListener("click", async () => {
@@ -281,7 +289,7 @@ async function setupConfigForm() {
                 const res = await fetch("/api/security/pin/set", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ pin })
+                    body: JSON.stringify({ pin, current_pin: readCurrentPin() || null })
                 });
                 const data = await res.json();
                 if (res.ok) {
@@ -300,18 +308,31 @@ async function setupConfigForm() {
     // Desativar PIN
     if (disablePinBtn) {
         disablePinBtn.addEventListener("click", async () => {
+            const currentPin = readCurrentPin();
+            if (!currentPin) {
+                if (pinCheckbox) pinCheckbox.checked = true;
+                showToast(window.isEn ? "Enter the current PIN to disable it." : "Digite o PIN atual para desativar.", "error");
+                document.getElementById("cfg-current-pin")?.focus();
+                return;
+            }
             if (!(await window.showSakugaConfirm("Deseja realmente desativar o bloqueio por PIN?", "Desativar PIN"))) {
                 if (pinCheckbox) pinCheckbox.checked = true;
                 return;
             }
 
             try {
-                const res = await fetch("/api/security/pin/disable", { method: "POST" });
+                const res = await fetch("/api/security/pin/disable", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ current_pin: currentPin })
+                });
                 if (res.ok) {
                     showToast("Bloqueio por PIN desativado.", "info");
                     fetchConfig();
                 } else {
-                    showToast("Erro ao desativar PIN.", "error");
+                    const data = await res.json().catch(() => ({}));
+                    if (pinCheckbox) pinCheckbox.checked = true;
+                    showToast(data.detail || "Erro ao desativar PIN.", "error");
                 }
             } catch (err) {
                 showToast("Erro ao conectar com o servidor.", "error");

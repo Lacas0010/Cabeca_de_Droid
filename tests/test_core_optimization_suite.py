@@ -124,10 +124,9 @@ class TestCoreOptimizationSuite(unittest.TestCase):
                 ("POST", "/api/reset-data", None),
             ]
             for method, url, body in protected_calls:
-                res = lan_client.request(method, url, json=body, headers={"Origin": "http://localhost:8000"})
+                res = lan_client.request(method, url, json=body)
                 self.assertEqual(res.status_code, 401, f"{method} {url} should require LAN session")
-                # CORSMiddleware must be outermost so 401 still includes CORS headers
-                self.assertIn("access-control-allow-origin", res.headers)
+                self.assertNotIn("access-control-allow-origin", res.headers)
 
             # With valid session, /api/updater/start (dev mode) proceeds
             token = core_security.create_session()

@@ -49,10 +49,10 @@ User=${CURRENT_USER}
 Group=${CURRENT_USER}
 WorkingDirectory=${PROJECT_DIR}
 Environment=\"PYTHONUNBUFFERED=1\"
-Environment=\"ALLOW_LAN=1\"
-Environment=\"HOST=0.0.0.0\"
+Environment=\"HOST=${CABECA_HOST:-tailscale}\"
+Environment=\"ALLOW_TAILSCALE=1\"
 Environment=\"PORT=8000\"
-ExecStart=${PROJECT_DIR}/.venv/bin/python main.py --no-browser --lan --host 0.0.0.0 --port 8000
+ExecStart=${PROJECT_DIR}/.venv/bin/python main.py --no-browser --no-tray
 Restart=always
 RestartSec=5
 KillMode=mixed
@@ -70,6 +70,8 @@ sudo systemctl restart ${SERVICE_NAME}
 echo "=========================================================="
 echo "  SUCESSO! O serviço foi instalado e iniciado."
 echo "=========================================================="
+echo "Defina o PIN antes de acessar de outro aparelho:"
+echo "  ${PROJECT_DIR}/.venv/bin/python scripts/set_pin.py && sudo systemctl restart ${SERVICE_NAME}"
 echo "Comandos úteis:"
 echo "  - Iniciar:    sudo systemctl start ${SERVICE_NAME}"
 echo "  - Parar:      sudo systemctl stop ${SERVICE_NAME}"

@@ -14,12 +14,6 @@ class UpdaterCheckResponse(BaseModel):
     error: Optional[str] = None
 
 
-class UpdaterStartRequest(BaseModel):
-    download_url: Optional[str] = None
-    target_version: Optional[str] = None
-    release_url: Optional[str] = None
-
-
 class UpdaterStatusResponse(BaseModel):
     running: bool
     stage: str

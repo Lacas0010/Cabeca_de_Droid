@@ -14,12 +14,14 @@ WorkingDirectory=/home/ubuntu/cabeca-de-droid
 
 # Variáveis de ambiente
 Environment="PYTHONUNBUFFERED=1"
-Environment="ALLOW_LAN=1"
-Environment="HOST=0.0.0.0"
+# "tailscale" = 127.0.0.1 + IP do Tailscale. Use HOST=127.0.0.1 com nginx ou `tailscale serve`.
+# Não use 0.0.0.0 na VM: a porta fica exposta em todas as interfaces.
+Environment="HOST=tailscale"
+Environment="ALLOW_TAILSCALE=1"
 Environment="PORT=8000"
 
 # Execução com o Python do ambiente virtual
-ExecStart=/home/ubuntu/cabeca-de-droid/.venv/bin/python main.py --no-browser --lan --host 0.0.0.0 --port 8000
+ExecStart=/home/ubuntu/cabeca-de-droid/.venv/bin/python main.py --no-browser --no-tray
 
 # Reinicialização automática em caso de falha
 Restart=always

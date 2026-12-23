@@ -178,7 +178,8 @@ class TestDatabaseSecuritySettings(unittest.TestCase):
         self.assertTrue(database.verify_security_pin_attempt("8888"))
         self.assertFalse(database.verify_security_pin_attempt("1111"))
 
-        database.disable_security_pin()
+        self.assertFalse(database.disable_security_pin())
+        self.assertTrue(database.disable_security_pin("8888"))
         settings = database.get_security_settings()
         self.assertFalse(settings["pin_enabled"])
 
@@ -238,7 +239,7 @@ class TestServerSecurityEndpoints(unittest.TestCase):
         self.assertEqual(unlocked_res.status_code, 200)
 
         # Desativa PIN
-        dis_res = locked_client.post("/api/security/pin/disable", json={})
+        dis_res = locked_client.post("/api/security/pin/disable", json={"current_pin": "9999"})
         self.assertEqual(dis_res.status_code, 200)
 
         # Com PIN desativado, novo cliente sem sessão acessa normalmente

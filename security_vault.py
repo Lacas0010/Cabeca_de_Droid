@@ -491,12 +491,58 @@ def load_secure_config(filepath: Optional[str] = None, legacy_file: Optional[str
                     save_secure_config(defaults, filepath=target)
                     os.remove(legacy)
                 except Exception as mig_err:
-                    print(f"[SECURITY_VAULT] Aviso ao migrar {legacy} para {target}: {mig_err}")
+                    if os.path.exists(legacy):
+                        print(f"[SECURITY_VAULT] Aviso ao migrar {legacy} para {target}: {mig_err}")
                 return defaults
         except Exception as e:
             print(f"[SECURITY_VAULT] Erro ao ler {legacy}: {e}")
 
     return defaults
+
+
+def _read_encrypted_config() -> Optional[Dict[str, Any]]:
+    """Conteúdo de config.enc, ou None se ausente ou ilegível."""
+    try:
+        with open(CONFIG_ENC_FILE, "rb") as f:
+            data = json.loads(_decrypt_payload_with_meta(f.read())[0])
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def update_secure_config(changes: Dict[str, Any]) -> None:
+    """Altera só as chaves informadas, relendo o cofre para não desfazer uma edição feita nesse meio-tempo."""
+    if os.path.exists(CONFIG_ENC_FILE) and _read_encrypted_config() is None:
+        raise ValueError("config.enc ilegível; gravação cancelada para não sobrescrever o cofre")
+    config = load_secure_config()
+    config.update(changes)
+    save_secure_config(config)
+
+
+def purge_legacy_config() -> bool:
+    """
+    Remove o config.json em texto puro deixado por versões antigas. Antes de apagar, leva para o cofre
+    as chaves que só existem nele e a data de sync mais recente. Sem cofre legível, migra o arquivo inteiro.
+    """
+    if not os.path.exists(CONFIG_LEGACY_FILE):
+        return False
+    current = _read_encrypted_config()
+    if current is None:
+        load_secure_config()
+    else:
+        try:
+            with open(CONFIG_LEGACY_FILE, "r", encoding="utf-8") as f:
+                legacy = json.load(f)
+        except (OSError, ValueError):
+            legacy = {}
+        if isinstance(legacy, dict):
+            dates = (str(current.get("last_auto_sync_date") or ""), str(legacy.get("last_auto_sync_date") or ""))
+            current = {**legacy, **current, "last_auto_sync_date": max(dates)}
+        save_secure_config(current)
+    removed = not os.path.exists(CONFIG_LEGACY_FILE)
+    if removed:
+        print("[SECURITY_VAULT] config.json em texto puro removido. Troque o webhook e o token que estavam nele.")
+    return removed
 
 
 # ==========================================

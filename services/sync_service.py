@@ -1,5 +1,4 @@
 import os
-import json
 import asyncio
 import datetime
 import threading
@@ -8,6 +7,7 @@ import traceback
 from typing import Dict, Any, Optional
 
 import database
+import security_vault
 from core.config import get_cookies, get_config
 from log_sanitizer import sanitize_log
 from extractor import MultiGameExtractor
@@ -389,12 +389,7 @@ def start_auto_sync_scheduler() -> None:
                                 except Exception as game_err:
                                     print(f"[AUTO-SYNC] Erro ao sincronizar {game_id}: {game_err}")
 
-                            config["last_auto_sync_date"] = current_date_str
-                            try:
-                                with open("config.json", "w", encoding="utf-8") as f:
-                                    json.dump(config, f, indent=4)
-                            except Exception:
-                                pass
+                            security_vault.update_secure_config({"last_auto_sync_date": current_date_str})
 
                             print(
                                 f"[AUTO-SYNC] Sincronização automática diária concluída para a data {current_date_str}!"

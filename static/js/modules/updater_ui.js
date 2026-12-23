@@ -212,15 +212,7 @@ async function handleInstallClick() {
 
     if (!_latestCheckData.is_frozen) {
         try {
-            const res = await fetch("/api/updater/start", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    download_url: _latestCheckData.download_url || null,
-                    target_version: _latestCheckData.latest_version || null,
-                    release_url: _latestCheckData.release_url || null,
-                }),
-            });
+            const res = await fetch("/api/updater/start", { method: "POST" });
             const data = await res.json();
             showDevModeNotice(data.message, _latestCheckData.release_url);
         } catch (_) {
@@ -235,15 +227,7 @@ async function handleInstallClick() {
     updateProgressVisual(0.05, "Iniciando download da release...");
 
     try {
-        const res = await fetch("/api/updater/start", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                download_url: _latestCheckData.download_url || null,
-                target_version: _latestCheckData.latest_version || null,
-                release_url: _latestCheckData.release_url || null,
-            }),
-        });
+        const res = await fetch("/api/updater/start", { method: "POST" });
         const data = await res.json();
         if (!res.ok) {
             throw new Error(data.detail || `HTTP ${res.status}`);

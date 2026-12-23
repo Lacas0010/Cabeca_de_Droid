@@ -19,7 +19,7 @@ let activeInspectChar = null;
 const originalFetch = window.fetch;
 window.fetch = async function(...args) {
     const response = await originalFetch.apply(this, args);
-    if (response.status === 423) {
+    if (response.status === 423 || response.headers.get("X-Pin-Required")) {
         showPinLockModal();
     }
     return response;

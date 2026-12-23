@@ -245,10 +245,12 @@ After=network.target
 Type=simple
 User=ubuntu
 WorkingDirectory=/home/ubuntu/Cabeca_de_Droid
-ExecStart=/home/ubuntu/Cabeca_de_Droid/.venv/bin/python main.py --host 0.0.0.0 --port 8000 --no-browser
+ExecStart=/home/ubuntu/Cabeca_de_Droid/.venv/bin/python main.py --port 8000 --no-browser --no-tray
 Restart=always
 RestartSec=5
 Environment=PYTHONUNBUFFERED=1
+Environment=HOST=tailscale
+Environment=ALLOW_TAILSCALE=1
 
 [Install]
 WantedBy=multi-user.target
@@ -258,6 +260,8 @@ WantedBy=multi-user.target
 sudo systemctl daemon-reload
 sudo systemctl enable --now cabeca-de-droid
 ```
+
+`HOST=tailscale` listens on `127.0.0.1` and the Tailscale IP. Other devices need a PIN to change data; set the first one from the server terminal with `python scripts/set_pin.py`, then restart the service.
 
 ### 5.2 Docker
 

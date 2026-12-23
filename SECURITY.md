@@ -29,10 +29,12 @@ O **Cabeça de Droid** roda localmente e guarda cookies, banco e configurações
 | **Mascaramento na API e UI** | O servidor nunca devolve cookies brutos para o frontend; envia só um trecho mascarado (`ltuid_v2=282***47`). | [`routers/config.py`](routers/config.py) |
 | **Filtro nos logs** | Regex limpa tokens de sessão e cabeçalhos `Bearer` antes de imprimir no console ou SSE. | [`core/security.py`](core/security.py) |
 | **Loopback por padrão** | O servidor sobe preso em `127.0.0.1`. Acesso na rede local (`0.0.0.0`) só liga se você ativar. | [`core/config.py`](core/config.py), [`main.py`](main.py) |
-| **PIN opcional** | Trava local com hash `PBKDF2-HMAC-SHA256` (120 mil iterações e salt único) e bloqueio HTTP 423. | [`routers/security.py`](routers/security.py) |
+| **PIN** | Hash `PBKDF2-HMAC-SHA256` (120 mil iterações e salt único) e bloqueio HTTP 423. O primeiro PIN só é aceito no computador do app ou por `scripts/set_pin.py`; trocar ou desativar exige o atual. Após 5 erros a espera dobra a cada tentativa (30 s até 1 h). | [`routers/security.py`](routers/security.py) |
+| **Outros aparelhos** | Fora do loopback, toda rota que altera dados exige sessão aberta com o PIN. | [`core/security.py`](core/security.py) |
+| **Origem das requisições** | Sem CORS. Rotas que alteram dados recusam `Origin` de outro site e domínio público fora de `ALLOWED_HOSTS`. | [`core/network.py`](core/network.py) |
 | **Limpeza rápida** | `POST /api/security/clear_credentials` apaga todas as credenciais salvas. | [`routers/security.py`](routers/security.py) |
 | **Cabeçalhos HTTP** | Bloqueia cache em rotas privadas (`Cache-Control: no-cache, no-store`) e envia `X-Content-Type-Options: nosniff`. | [`core/security.py`](core/security.py) |
-| **Checks do Auto-Updater** | Só consulta/baixa releases de domínios oficiais do GitHub (`api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`, `codeload.github.com`), possui fallback web oficial para rate limit 403/429, bloqueia ZipSlip antes de extrair e preserva `.db`, `.enc` e `.env`. | [`updater.py`](updater.py) |
+| **Checks do Auto-Updater** | Só baixa releases do repositório oficial, ignora URL enviada pelo cliente e confere o SHA-256 publicado antes de extrair. Possui fallback web oficial para rate limit 403/429, bloqueia ZipSlip antes de extrair e preserva `.db`, `.enc` e `.env`. | [`updater.py`](updater.py) |
 
 ---
 

@@ -10,6 +10,7 @@ class ManualCookieRequest(BaseModel):
 
 class PinSetRequest(BaseModel):
     pin: str = Field(description="Novo código PIN numérico de 4 a 8 dígitos para segurança da interface")
+    current_pin: Optional[str] = Field(default=None, description="PIN atual, obrigatório para trocar um PIN já ativo")
 
 
 class PinVerifyRequest(BaseModel):
@@ -18,7 +19,7 @@ class PinVerifyRequest(BaseModel):
 
 class PinDisableRequest(BaseModel):
     current_pin: Optional[str] = Field(
-        default=None, description="PIN atual para confirmação da desativação da proteção"
+        default=None, description="PIN atual, obrigatório para desativar a proteção"
     )
 
 

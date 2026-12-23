@@ -1,3 +1,4 @@
+import asyncio
 import traceback
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
@@ -5,7 +6,14 @@ from fastapi.responses import JSONResponse
 import database
 import security_vault
 from core.config import get_cookies, get_config, parse_cookie_string
-from core.security import is_valid_session, create_session, is_loopback_ip
+from core.pin_guard import pin_guard
+from core.security import (
+    create_session,
+    is_loopback_ip,
+    is_loopback_request,
+    is_valid_session,
+    revoke_all_sessions,
+)
 from schemas.auth_security import (
     ManualCookieRequest,
     PinSetRequest,
@@ -44,39 +52,67 @@ async def get_security_status_endpoint(request: Request):
     }
 
 
+def _client_ip(request: Request) -> str:
+    return request.client.host if request.client else "127.0.0.1"
+
+
+async def _check_pin_attempt(request: Request, pin: str, error_detail: str) -> None:
+    """Confere o PIN sob bloqueio progressivo: 429 enquanto bloqueado, 401 se incorreto."""
+    ip, is_loopback = _client_ip(request), is_loopback_request(request)
+    wait_sec = pin_guard.begin_attempt(ip, is_loopback)
+    if wait_sec:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Muitas tentativas. Tente de novo em {wait_sec} s.",
+            headers={"Retry-After": str(wait_sec)},
+        )
+    if not await asyncio.to_thread(database.verify_security_pin_attempt, pin):
+        raise HTTPException(status_code=401, detail=error_detail)
+    pin_guard.succeeded(ip, is_loopback)
+
+
+def _session_response(message: str) -> JSONResponse:
+    token = create_session()
+    resp = JSONResponse({"status": "ok", "message": message, "token": token})
+    resp.set_cookie(key="hoyo_session", value=token, httponly=True, samesite="strict", max_age=86400)
+    return resp
+
+
 @router.post("/api/security/pin/set")
-async def set_security_pin_endpoint(req: PinSetRequest):
-    """Configura ou atualiza o PIN local de proteção."""
+async def set_security_pin_endpoint(req: PinSetRequest, request: Request):
+    """Define o PIN (primeira vez só por loopback) ou troca o existente mediante o PIN atual."""
     clean_pin = str(req.pin).strip()
     if len(clean_pin) < 4:
         raise HTTPException(status_code=400, detail="O PIN deve ter no mínimo 4 dígitos.")
-    success = database.set_security_pin(clean_pin)
+    if database.get_security_settings().get("pin_enabled"):
+        await _check_pin_attempt(request, req.current_pin or "", "PIN atual incorreto.")
+    elif not is_loopback_request(request):
+        raise HTTPException(status_code=403, detail="Defina o primeiro PIN no computador onde o app roda.")
+    success = await asyncio.to_thread(database.set_security_pin, clean_pin)
     if not success:
         raise HTTPException(status_code=500, detail="Falha ao gravar PIN de segurança.")
-    token = create_session()
-    resp = JSONResponse({"status": "ok", "message": "PIN ativado.", "token": token})
-    resp.set_cookie(key="hoyo_session", value=token, httponly=True, samesite="strict", max_age=86400)
-    return resp
+    revoke_all_sessions()
+    return _session_response("PIN ativado.")
 
 
 @router.post("/api/security/pin/verify")
-async def verify_security_pin_endpoint(req: PinVerifyRequest):
+async def verify_security_pin_endpoint(req: PinVerifyRequest, request: Request):
     """Valida o PIN digitado pelo usuário e emite token de sessão para desbloqueio."""
-    valid = database.verify_security_pin_attempt(req.pin)
-    if not valid:
-        raise HTTPException(status_code=401, detail="PIN incorreto. Tente novamente.")
-    token = create_session()
-    resp = JSONResponse({"status": "ok", "message": "Desbloqueado.", "token": token})
-    resp.set_cookie(key="hoyo_session", value=token, httponly=True, samesite="strict", max_age=86400)
-    return resp
+    if not database.get_security_settings().get("pin_enabled"):
+        if not is_loopback_request(request):
+            raise HTTPException(status_code=403, detail="Nenhum PIN definido. Configure no computador onde o app roda.")
+        return _session_response("Desbloqueado.")
+    await _check_pin_attempt(request, req.pin, "PIN incorreto. Tente novamente.")
+    return _session_response("Desbloqueado.")
 
 
 @router.post("/api/security/pin/disable")
-async def disable_security_pin_endpoint(req: PinDisableRequest):
-    """Desativa o PIN após confirmação do PIN atual se fornecido."""
-    success = database.disable_security_pin(req.current_pin)
-    if not success:
-        raise HTTPException(status_code=401, detail="PIN atual incorreto. Não foi possível desativar.")
+async def disable_security_pin_endpoint(req: PinDisableRequest, request: Request):
+    """Desativa o PIN mediante o PIN atual e derruba as sessões abertas."""
+    if database.get_security_settings().get("pin_enabled"):
+        await _check_pin_attempt(request, req.current_pin or "", "PIN atual incorreto. Não foi possível desativar.")
+        await asyncio.to_thread(database.disable_security_pin, req.current_pin)
+        revoke_all_sessions()
     return {"status": "ok", "message": "Bloqueio por PIN desativado."}
 
 

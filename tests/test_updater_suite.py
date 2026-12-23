@@ -1,3 +1,4 @@
+import hashlib
 import io
 import os
 import sys
@@ -251,6 +252,7 @@ class TestUpdaterSuite(unittest.TestCase):
                 updater._run_frozen_update_worker(
                     "https://github.com/Lacas0010/Cabeca_de_Droid/releases/download/v2.0.0/Cabeca_de_Droid-Windows-x64.zip",
                     "2.0.0",
+                    hashlib.sha256(zip_bytes).hexdigest(),
                 )
 
             mock_popen.assert_called_once()

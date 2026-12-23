@@ -10,6 +10,7 @@ Fornece:
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import shutil
@@ -38,12 +39,8 @@ GITHUB_RELEASES_LATEST_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releas
 GITHUB_RELEASES_PAGE_URL = f"https://github.com/{GITHUB_REPO}/releases"
 GITHUB_RELEASES_WEB_LATEST_URL = f"https://github.com/{GITHUB_REPO}/releases/latest"
 DEFAULT_WINDOWS_ZIP_NAME = "Cabeca_de_Droid-Windows-x64.zip"
-ALLOWED_DOWNLOAD_PREFIXES = (
-    "https://github.com/",
-    "https://objects.githubusercontent.com/",
-    "https://release-assets.githubusercontent.com/",
-    "https://codeload.github.com/",
-)
+OFFICIAL_DOWNLOAD_PREFIX = f"https://github.com/{GITHUB_REPO}/releases/download/"
+_RE_SHA256 = re.compile(r"\b[0-9a-fA-F]{64}\b")
 PRESERVED_USER_NAMES = (".env", "hoyo_app.db", "cookies.json", "cookies.enc")
 
 _STATE_LOCK = threading.Lock()
@@ -104,6 +101,16 @@ def select_windows_zip_asset(assets: list[dict[str, Any]]) -> Tuple[Optional[str
 
     first = candidates[0]
     return str(first["browser_download_url"]), int(first.get("size") or 0)
+
+
+def select_asset_sha256(assets: list[dict[str, Any]], download_url: Optional[str]) -> Optional[str]:
+    """SHA-256 publicado pelo GitHub no campo `digest` do asset escolhido."""
+    for asset in assets or []:
+        if download_url and asset.get("browser_download_url") == download_url:
+            algo, _, value = str(asset.get("digest") or "").partition(":")
+            if algo.lower() == "sha256" and _RE_SHA256.fullmatch(value):
+                return value.lower()
+    return None
 
 
 async def _check_release_via_web_redirect(
@@ -206,6 +213,7 @@ async def check_for_updates(timeout_sec: float = 5.0) -> Dict[str, Any]:
         "release_notes": release_notes,
         "download_url": download_url,
         "asset_size": asset_size,
+        "sha256": select_asset_sha256(payload.get("assets") or [], download_url),
         "release_url": release_url,
         "error": None,
     }
@@ -386,9 +394,37 @@ def _launch_detached_batch_and_exit(bat_path: Path) -> None:
     os._exit(0)
 
 
+def _require_official_url(download_url: str) -> None:
+    if not download_url.startswith(OFFICIAL_DOWNLOAD_PREFIX) or ".." in download_url:
+        raise ValueError("URL de download fora das releases oficiais do Cabeça de Droid.")
+
+
+def _fetch_published_sha256(download_url: str) -> Optional[str]:
+    """Lê o `<zip>.sha256` da mesma release, usado quando a API do GitHub não informou o digest."""
+    try:
+        with httpx.Client(timeout=15.0, follow_redirects=True) as client:
+            response = client.get(f"{download_url}.sha256")
+            response.raise_for_status()
+            match = _RE_SHA256.search(response.text)
+    except httpx.HTTPError:
+        return None
+    return match.group(0).lower() if match else None
+
+
+def verify_zip_sha256(zip_path: Path, expected_sha256: Optional[str]) -> None:
+    """Compara o ZIP baixado com o hash publicado; sem hash, a instalação é recusada."""
+    if not expected_sha256:
+        raise ValueError("A release não publicou SHA-256; atualização cancelada. Baixe pela página do GitHub.")
+    digest = hashlib.sha256()
+    with open(zip_path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != expected_sha256.lower():
+        raise ValueError("SHA-256 do pacote não confere com o da release; atualização cancelada.")
+
+
 def _download_zip_with_progress(download_url: str, dest_zip: Path) -> None:
-    if not any(download_url.startswith(prefix) for prefix in ALLOWED_DOWNLOAD_PREFIXES):
-        raise ValueError("URL de download fora dos domínios oficiais do GitHub.")
+    _require_official_url(download_url)
 
     headers = {"User-Agent": f"Cabeca-de-Droid/{get_current_version()}"}
     with httpx.Client(timeout=60.0, follow_redirects=True) as client:
@@ -410,7 +446,7 @@ def _download_zip_with_progress(download_url: str, dest_zip: Path) -> None:
                         )
 
 
-def _run_frozen_update_worker(download_url: str, target_version: str) -> None:
+def _run_frozen_update_worker(download_url: str, target_version: str, expected_sha256: Optional[str] = None) -> None:
     temp_dir: Optional[Path] = None
     try:
         temp_dir = Path(tempfile.mkdtemp(prefix="cabeca_updater_"))
@@ -426,6 +462,9 @@ def _run_frozen_update_worker(download_url: str, target_version: str) -> None:
             error=None,
         )
         _download_zip_with_progress(download_url, zip_path)
+
+        _set_state(stage="verifying", progress=0.75, message="Conferindo SHA-256 do pacote...")
+        verify_zip_sha256(zip_path, expected_sha256 or _fetch_published_sha256(download_url))
 
         _set_state(
             stage="extracting",
@@ -486,39 +525,32 @@ def _run_frozen_update_worker(download_url: str, target_version: str) -> None:
         )
 
 
-async def start_update_process(
-    download_url: Optional[str] = None,
-    target_version: Optional[str] = None,
-    release_url: Optional[str] = None,
-) -> Dict[str, Any]:
-    """Inicia a rotina de download/instalação (ou orienta git pull no modo desenvolvimento)."""
+async def start_update_process() -> Dict[str, Any]:
+    """
+    Inicia o download/instalação da última release oficial (ou orienta git pull no modo dev).
+    URL, versão e hash vêm sempre da consulta feita aqui, nunca do cliente.
+    """
     with _STATE_LOCK:
         already_running = bool(_UPDATER_STATE.get("running"))
     if already_running:
         return get_updater_status()
 
     if not is_app_frozen():
-        latest_url = release_url or GITHUB_RELEASES_PAGE_URL
         _set_state(
             running=False,
             stage="dev_mode",
             progress=1.0,
             message="Modo dev (Python/Git): rode 'git pull origin main' ou baixe a release no GitHub.",
-            target_version=target_version,
-            release_url=latest_url,
+            target_version=None,
+            release_url=GITHUB_RELEASES_PAGE_URL,
             error=None,
         )
         return get_updater_status()
 
-    resolved_url = download_url
-    resolved_ver = target_version
-    resolved_page = release_url or GITHUB_RELEASES_PAGE_URL
-
-    if not resolved_url:
-        check_info = await check_for_updates()
-        resolved_url = check_info.get("download_url")
-        resolved_ver = check_info.get("latest_version")
-        resolved_page = check_info.get("release_url") or resolved_page
+    check_info = await check_for_updates()
+    resolved_url = check_info.get("download_url")
+    resolved_ver = check_info.get("latest_version")
+    resolved_page = check_info.get("release_url") or GITHUB_RELEASES_PAGE_URL
 
     if not resolved_url:
         _set_state(
@@ -542,7 +574,7 @@ async def start_update_process(
     )
     worker = threading.Thread(
         target=_run_frozen_update_worker,
-        args=(resolved_url, str(resolved_ver or "")),
+        args=(resolved_url, str(resolved_ver or ""), check_info.get("sha256")),
         daemon=True,
     )
     worker.start()

@@ -2405,7 +2405,7 @@ def set_security_pin(pin: str) -> bool:
 
 
 def verify_security_pin_attempt(pin: str) -> bool:
-    """Valida uma tentativa de inserção de PIN contra o hash armazenado."""
+    """Valida uma tentativa de PIN contra o hash armazenado. Sem PIN configurado, nenhuma tentativa é válida."""
     from security_vault import verify_security_pin
 
     with get_connection() as conn:
@@ -2413,14 +2413,14 @@ def verify_security_pin_attempt(pin: str) -> bool:
         cursor.execute("SELECT pin_enabled, pin_hash, pin_salt FROM security_settings WHERE id = 1")
         row = cursor.fetchone()
         if not row or not row["pin_enabled"] or not row["pin_hash"]:
-            return True
+            return False
 
         return verify_security_pin(str(pin).strip(), row["pin_salt"], row["pin_hash"])
 
 
 def disable_security_pin(current_pin: Optional[str] = None) -> bool:
-    """Desativa o PIN após confirmação do PIN atual se fornecido."""
-    if current_pin is not None and not verify_security_pin_attempt(current_pin):
+    """Desativa o PIN. Com PIN ativo, exige o atual."""
+    if get_security_settings().get("pin_enabled") and not verify_security_pin_attempt(current_pin or ""):
         return False
 
     now = datetime.now().isoformat()

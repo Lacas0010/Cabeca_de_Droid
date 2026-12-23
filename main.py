@@ -8,6 +8,7 @@ import subprocess
 import webbrowser
 import uvicorn
 
+from core.network import resolve_bind_hosts
 from core.paths import get_data_dir, is_frozen, load_local_env
 
 
@@ -140,14 +141,14 @@ def find_available_port(host: str = "127.0.0.1", start_port: int = 8000, max_att
     return start_port
 
 
-def wait_for_server(port: int, timeout: float = 10.0) -> bool:
+def wait_for_server(port: int, timeout: float = 10.0, host: str = "127.0.0.1") -> bool:
     """Realiza polling ativamente até a API aceitar conexões TCP na porta especificada."""
     start_time = time.time()
     while time.time() - start_time < timeout:
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
                 s.settimeout(0.5)
-                if s.connect_ex(("127.0.0.1", port)) == 0:
+                if s.connect_ex((host, port)) == 0:
                     return True
         except Exception:
             pass
@@ -158,7 +159,7 @@ def wait_for_server(port: int, timeout: float = 10.0) -> bool:
 def parse_args():
     parser = argparse.ArgumentParser(description="Cabeça de Droid - Assistente HoYoLAB")
     parser.add_argument(
-        "--host", "-H", type=str, default=None, help="Endereço IP para bind do servidor (ex: 0.0.0.0 ou 127.0.0.1)"
+        "--host", "-H", type=str, default=None, help="Endereço de escuta; aceita lista (127.0.0.1,100.64.0.1) ou 'tailscale'"
     )
     parser.add_argument("--port", "-p", type=int, default=None, help="Porta TCP do servidor (padrão: 8000)")
     parser.add_argument(
@@ -181,13 +182,17 @@ def parse_args():
     return parser.parse_args()
 
 
-def start_server(host: str, port: int) -> None:
-    """Inicia o servidor web FastAPI usando Uvicorn com binding configurado."""
+def start_server(hosts: list[str], port: int) -> None:
+    """Inicia o servidor web FastAPI usando Uvicorn em um ou mais endereços de escuta."""
     global _uvicorn_server
-    config = uvicorn.Config(app, host=host, port=port, log_level="info")
+    config = uvicorn.Config(app, host=hosts[0], port=port, log_level="info")
     server = uvicorn.Server(config)
     _uvicorn_server = server
-    server.run()
+    if len(hosts) == 1:
+        server.run()
+        return
+    sockets = [uvicorn.Config(app, host=h, port=port, log_level="info").bind_socket() for h in hosts]
+    server.run(sockets=sockets)
 
 
 def should_enable_browser_watchdog(should_open_browser: bool) -> bool:
@@ -228,6 +233,9 @@ def main() -> None:
     else:
         bind_host = "0.0.0.0" if allow_lan else "127.0.0.1"
 
+    bind_hosts = resolve_bind_hosts(bind_host)
+    bind_host = bind_hosts[0]
+
     # Define a porta
     if args.port:
         port = args.port
@@ -236,21 +244,21 @@ def main() -> None:
     else:
         port = find_available_port(bind_host, 8000)
 
-    server_thread = threading.Thread(target=start_server, args=(bind_host, port), daemon=True)
+    server_thread = threading.Thread(target=start_server, args=(bind_hosts, port), daemon=True)
     server_thread.start()
 
     # Aguarda ativamente o servidor responder no socket antes de prosseguir
-    ready = wait_for_server(port)
+    ready = wait_for_server(port, host="127.0.0.1" if bind_host in ("0.0.0.0", "::") else bind_host)
 
     local_ip = get_local_ip()
     url_local = f"http://127.0.0.1:{port}/?v=5.1"
     url_rede = f"http://{local_ip}:{port}/?v=5.1"
 
     print("[INFO] Iniciando Cabeça de Droid...")
-    print(f"[INFO] Servidor em {bind_host}:{port} -> {url_local}")
-    if allow_lan or bind_host == "0.0.0.0":
+    print(f"[INFO] Servidor em {', '.join(bind_hosts)} porta {port} -> {url_local}")
+    if bind_host in ("0.0.0.0", "::"):
         print(f"[SUCCESS] LAN liberada na porta {port} (IP: {local_ip})")
-    else:
+    elif len(bind_hosts) == 1 and bind_host == "127.0.0.1":
         print("[SECURITY] Servidor restrito a 127.0.0.1 (local).")
         print("[TIP] Para liberar LAN, rode: python main.py --lan")
 
