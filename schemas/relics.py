@@ -1,5 +1,10 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
+
+
+class I18nMessage(BaseModel):
+    key: str = Field(description="Chave da frase no i18n.js")
+    params: Dict[str, Any] = Field(default={}, description="Parâmetros da frase; um valor pode ser outra mensagem")
 
 
 class TrashRelicItem(BaseModel):
@@ -8,6 +13,7 @@ class TrashRelicItem(BaseModel):
     main_stat: str = Field(description="Atributo principal presente na peça")
     substats: List[str] = Field(default=[], description="Lista com as linhas de atributos secundários")
     reason: str = Field(description="Diagnóstico detalhado do motivo da peça ser considerada lixo ou ineficiente")
+    reason_msg: Optional[I18nMessage] = Field(default=None, description="Motivo como chave + parâmetros do i18n")
     recommendation: str = Field(description="Recomendação de descarte, síntese ou reciclagem em EXP")
     character_name: Optional[str] = Field(
         default=None, description="Nome do personagem em que a peça está equipada, se houver"
@@ -21,8 +27,10 @@ class CoringaRelicItem(BaseModel):
     main_stat: str = Field(description="Atributo principal")
     substats: List[str] = Field(default=[], description="Lista de substats de alto valor")
     crit_value: Optional[float] = Field(default=None, description="Valor de CRIT calculado (2x Taxa + Dano)")
-    coringa_tier: str = Field(description="Classificação coringa ('SS+', 'S', 'A')")
+    coringa_tier: str = Field(description="Classificação da peça coringa (ex.: 'Duplo Crítico CV 30+')")
+    coringa_tier_msg: Optional[I18nMessage] = Field(default=None, description="Classificação como chave + parâmetros")
     reason: str = Field(description="Explicação da utilidade universal da peça para múltiplos personagens")
+    reason_msg: Optional[I18nMessage] = Field(default=None, description="Motivo como chave + parâmetros do i18n")
     character_name: Optional[str] = Field(default=None, description="Personagem portador atual")
     icon: Optional[str] = Field(default=None, description="URL do ícone da peça")
 

@@ -18,8 +18,8 @@
 <link href="css/help_security.css?v=3.6" rel="stylesheet"/>
 <link href="css/gacha.css?v=4.8" rel="stylesheet"/>
 <link href="css/endgame_strategy.css?v=4.4" rel="stylesheet"/>
-<link href="css/team_card.css?v=2.5" rel="stylesheet"/>
-<link href="style.css?v=43.5" rel="stylesheet"/>
+<link href="css/team_card.css?v=2.6" rel="stylesheet"/>
+<link href="style.css?v=43.6" rel="stylesheet"/>
 <link href="css/rpg_revamp.css?v=5.7" rel="stylesheet"/>
 <link href="css/rpg_motion.css?v=2.7" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
@@ -208,7 +208,6 @@
 <sakuga-button class="nav-btn sk-xs" data-tab="luck" variant="secondary">luck</sakuga-button>
 <sakuga-button class="nav-btn sk-xs" data-tab="audit" variant="secondary">audit</sakuga-button>
 <sakuga-button class="nav-btn sk-xs" data-tab="gaps" variant="secondary">gaps</sakuga-button>
-<sakuga-button class="nav-btn sk-xs" data-tab="chat" variant="secondary">chat</sakuga-button>
 <sakuga-button class="nav-btn sk-xs" data-tab="history" variant="secondary">history</sakuga-button>
 <sakuga-button class="nav-btn sk-xs" data-tab="codes" variant="secondary">codes</sakuga-button>
 <sakuga-button class="nav-btn sk-xs" data-tab="config" variant="secondary">config</sakuga-button>
@@ -404,17 +403,8 @@
 <sakuga-button class="filter-btn farm-order-game-btn sk-xs" data-game="zzz" variant="secondary">ZZZ</sakuga-button>
 </div>
 </div>
-<!-- Barra de Resumo de Energia e Progresso -->
+<!-- Progresso da Ordem -->
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px;">
-<div style="background: var(--rpg-surface-2); border: 1px solid var(--rpg-border); border-radius: 0; padding: 10px 14px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<span data-i18n="farm_order_energy_bal" style="font-size: 11px; color: var(--text-muted);">Saldo de Energia:</span>
-<strong id="farm-order-energy-val" style="font-size: 13px; color: var(--game-accent, #38D6FF); font-variant-numeric: tabular-nums;">-- / --</strong>
-</div>
-<div class="progress-bar-bg" style="height: 6px; background: var(--rpg-bg); border: 1px solid var(--rpg-border); border-radius: 0; margin-top: 6px; overflow: hidden;">
-<div id="farm-order-energy-bar" style="height: 100%; width: 0%; background: var(--game-accent, #38D6FF); transition: width 0.3s ease;"></div>
-</div>
-</div>
 <div style="background: var(--rpg-surface-2); border: 1px solid var(--rpg-border); border-radius: 0; padding: 10px 14px;">
 <div style="display: flex; justify-content: space-between; align-items: center;">
 <span data-i18n="farm_order_progress_lbl" style="font-size: 11px; color: var(--text-muted);">Progresso da Ordem:</span>
@@ -441,24 +431,6 @@
 </div>
 <sakuga-button aria-label="Recarregar Ordem do Dia" class="secondary-btn sk-sm" data-i18n-title="farm_order_recalc_btn" id="btn-refresh-farm-order" title="Recarregar Ordem do Dia" variant="secondary">
 <i class="fa-solid fa-rotate"></i> <span data-i18n="farm_order_recalc_btn">Recalcular</span>
-</sakuga-button>
-</div>
-</div>
-<div class="overview-card start-guide-card" style="background: var(--rpg-surface); border: 1px solid var(--rpg-border);">
-<h3><i class="fa-solid fa-layer-group" style="color: #f59e0b;"></i> <span data-i18n="meta_tools_title">Ferramentas Rápidas</span></h3>
-<p data-i18n="meta_tools_desc" style="margin-bottom: 14px; font-size: 13px; color: #9BA1AE;">Simulador de gacha, farm diário, filtro de descarte e tier list da conta.</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
-<sakuga-button class="primary-btn sk-sm sk-accent-amber" onclick="document.getElementById('modal-gacha').style.display='flex'" style="display: flex">
-<i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="meta_tools_gacha_btn">Simulador de Gacha</span>
-</sakuga-button>
-<sakuga-button class="primary-btn sk-sm sk-accent-emerald" onclick="document.getElementById('modal-farm').style.display='flex'; window.loadFarmData('genshin');" style="display: flex">
-<i class="fa-solid fa-wheat-awn"></i> <span data-i18n="meta_tools_farm_btn">Farm Diário</span>
-</sakuga-button>
-<sakuga-button class="primary-btn sk-sm sk-accent-danger" onclick="document.getElementById('modal-trash-relics').style.display='flex'; window.loadTrashRelics('genshin');" style="display: flex">
-<i class="fa-solid fa-trash-can"></i> <span data-i18n="meta_tools_trash_btn">Filtro de Descarte</span>
-</sakuga-button>
-<sakuga-button class="primary-btn sk-sm sk-accent-pink" onclick="document.getElementById('modal-audit-report').style.display='flex'; window.loadAuditReport('hsr');" style="display: flex">
-<i class="fa-solid fa-trophy"></i> <span data-i18n="meta_tools_audit_btn">Tier List &amp; Audit</span>
 </sakuga-button>
 </div>
 </div>
@@ -1211,7 +1183,7 @@
 <sakuga-button class="filter-btn sk-xs" data-filter="physical" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_physical.png" width="16"/> <span data-i18n="elem_physical">Físico</span></sakuga-button>
 <sakuga-button class="filter-btn sk-xs" data-filter="wind" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_wind.png" width="16"/> <span data-i18n="elem_wind">Vento</span></sakuga-button>
 <sakuga-button class="filter-btn sk-xs" data-filter="lightning" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_lightning.png" width="16"/> <span data-i18n="elem_lightning">Raio</span></sakuga-button>
-<sakuga-button class="filter-btn sk-xs" data-filter="quantum" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_quantum.png" width="16"/> <span data-i18n="elem_quantum">Quantum</span></sakuga-button>
+<sakuga-button class="filter-btn sk-xs" data-filter="quantum" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_quantum.png" width="16"/> <span data-i18n="elem_quantum">Quântico</span></sakuga-button>
 <sakuga-button class="filter-btn sk-xs" data-filter="imaginary" variant="secondary"><img alt="" class="filter-elem-icon" decoding="async" height="16" loading="lazy" src="/assets/elements/hsr_imaginary.png" width="16"/> <span data-i18n="elem_imaginary">Imaginário</span></sakuga-button>
 </div>
 <div class="element-filters path-filters" data-game="hsr" style="margin-bottom: 8px;">
@@ -1382,8 +1354,8 @@
 <section class="tab-pane" id="tab-gacha">
 <div class="game-banner" data-stage-num="04" style="background: var(--rpg-surface); border-bottom: 1px solid rgba(245, 158, 11, 0.3);">
 <div class="banner-overlay">
-<h2><i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b;"></i> <span data-i18n="gacha_banner_title">Simulador de Gacha &amp; Forecast</span></h2>
-<p data-i18n="gacha_banner_desc">10 mil simulações com Soft Pity real, projeção de tiros e metas de banners</p>
+<h2><i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b;"></i> <span data-i18n="gacha_banner_title_tracker" id="gacha-banner-title">Histórico de Invocações</span></h2>
+<p data-i18n="gacha_banner_desc_tracker" id="gacha-banner-desc">Pity atual, 50/50 e últimos 5★ de cada banner</p>
 </div>
 </div>
 <!-- Sub-Navegação da Aba Gacha (6 Sub-Abas) -->
@@ -1734,9 +1706,9 @@
 <sakuga-button class="sk-xs gacha-plat-btn" data-platform="mobile" onclick="window.setScriptPlatform && window.setScriptPlatform('mobile')" variant="secondary"><i class="fa-solid fa-mobile-screen"></i> Android / iOS</sakuga-button>
 </div>
 <ol class="gacha-steps-list">
-<li data-i18n="import_step_1">1. Abra o histórico de invocações dentro do jogo.</li>
-<li data-i18n="import_step_2">2. Copie e execute o comando abaixo (somente leitura).</li>
-<li data-i18n="import_step_3">3. Cole a URL copiada no campo ao lado e sincronize.</li>
+<li data-i18n="import_step_1">Abra o histórico de invocações dentro do jogo.</li>
+<li data-i18n="import_step_2">Copie e execute o comando abaixo (somente leitura).</li>
+<li data-i18n="import_step_3">Cole a URL copiada no campo ao lado e sincronize.</li>
 </ol>
 <pre class="gacha-script-code" id="gacha-script-code-box"></pre>
 <sakuga-button class="sk-sm sk-accent-amber" onclick="window.copyActiveGachaScript && window.copyActiveGachaScript()">
@@ -2493,65 +2465,6 @@
 </div>
 </div>
 </section>
-<!-- ABA CHAT IA RAG -->
-<section class="tab-pane" id="tab-chat">
-<div class="chat-layout-wrapper" style="display: flex; gap: 15px; height: 100%;">
-<div class="chat-container" style="flex: 2; display: flex; flex-direction: column;">
-<div class="chat-header">
-<h2 data-i18n="app_name">Cabeça de Droid</h2>
-<div class="chat-context" style="display: flex; align-items: center; gap: 8px;">
-<label data-i18n="chat_context_label" for="chat-context-select">Contexto do RAG:</label>
-<select id="chat-context-select">
-<option data-i18n="chat_context_all" value="todos">Todos os Jogos (Global)</option>
-<option value="zzz">Zenless Zone Zero</option>
-<option value="genshin">Genshin Impact</option>
-<option value="hsr">Honkai: Star Rail</option>
-</select>
-<sakuga-button class="sk-xs sk-accent-danger" id="btn-clear-chat-history" title="Limpar Histórico da Conversa" variant="secondary">
-<i class="fa-solid fa-trash-can"></i> <span data-i18n="chat_btn_clear">Limpar</span>
-</sakuga-button>
-</div>
-</div>
-<div class="chat-messages-area" id="chat-messages" style="flex: 1; overflow-y: auto;">
-<div class="chat-msg assistant">
-<div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
-<div class="msg-content">
-<p data-i18n="rag_welcome_desc">Olá! Eu sou o assistente de IA integrado com o seu banco de dados local da HoYoLAB, Prydwen e KQM. Como posso te ajudar hoje?</p>
-<ul>
-<li><em data-i18n="rag_prompt_hsr">"Qual time de HSR você me sugere com o que eu tenho no Roster?"</em></li>
-<li><em data-i18n="rag_prompt_genshin">"Com base nos meus artefatos de Genshin, como posso melhorar o meu dano?"</em></li>
-<li><em data-i18n="rag_prompt_zzz">"Quais são os melhores discos para o agente que escolhi no ZZZ?"</em></li>
-</ul>
-</div>
-</div>
-</div>
-<div class="chat-input-area">
-<textarea data-i18n-placeholder="chat_input_placeholder" id="chat-input" placeholder="Pergunte sobre seus personagens, times ou builds..." rows="1"></textarea>
-<sakuga-button class="sk-sm" data-i18n="chat_btn_send" id="chat-send-btn">Enviar ➔</sakuga-button>
-</div>
-</div>
-<!-- PAINEL SELECIONADOR DE TIMES (TEAM BUILDER) -->
-<div class="team-builder-panel" style="flex: 1; min-width: 280px; max-width: 380px; display: flex; flex-direction: column; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
-<div class="panel-header" style="margin-bottom: 12px;">
-<h3 style="margin-top: 0; margin-bottom: 6px; font-size: 15px; color: var(--text-primary); display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-users" style="color: #a78bfa;"></i> <span data-i18n="chat_team_builder_title">Montador de Times</span></h3>
-<p data-i18n="chat_team_builder_desc" style="margin: 0; font-size: 11px; color: var(--text-secondary); line-height: 1.4;">Selecione o jogo e monte sua equipe abaixo para que a IA analise a sinergia e recomende melhorias de combate.</p>
-</div>
-<div class="panel-select-game" style="margin-bottom: 12px;">
-<select id="team-game-select" style="width: 100%; padding: 8px; font-size: 13px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 6px;">
-<option value="hsr">Honkai: Star Rail</option>
-<option value="genshin">Genshin Impact</option>
-<option value="zzz">Zenless Zone Zero</option>
-</select>
-</div>
-<div class="team-chars-grid" id="team-characters-grid" style="flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: rgba(0,0,0,0.15); padding: 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.06); margin-bottom: 12px;">
-<!-- Inserido via JS -->
-</div>
-<div class="panel-actions">
-<sakuga-button class="sk-block sk-sm" disabled="" id="team-analyze-btn"><i class="fa-solid fa-brain"></i> <span data-i18n="chat_btn_analyze_synergy">Analisar Sinergia</span></sakuga-button>
-</div>
-</div>
-</div>
-</section>
 <!-- ABA CONFIGURAÇÕES -->
 <section class="tab-pane" id="tab-config">
 <div class="game-banner" data-stage-num="08">
@@ -3157,7 +3070,7 @@
 <div class="help-card-tags">
 <span class="help-tag">Grade &amp; Lista</span>
 <span class="help-tag" data-i18n="help_tag_official_icons">Ícones Oficiais</span>
-<span class="help-tag">Sync Diário 04:00</span>
+<span class="help-tag" data-i18n="help_tag_daily_sync">Sync Diário 04:00</span>
 </div>
 <div class="help-card-details" data-i18n="help_card_details_5">Nas abas <strong>ZZZ</strong>, <strong>Genshin</strong> e <strong>HSR</strong>, filtre por elemento, função, peças faltando ou ordene por RV.</div>
 </div>
@@ -3223,7 +3136,7 @@
 <div class="help-card-tags">
 <span class="help-tag">Sandbox</span>
 <span class="help-tag">Card PNG 2×</span>
-<span class="help-tag">Card de Time</span>
+<span class="help-tag" data-i18n="help_tag_team_card">Card de Time</span>
 </div>
 <div class="help-card-details" data-i18n="help_card_details_8">No topo do Inspetor de Builds, clique em <strong>Sandbox ("E se?")</strong> para testar relíquias antes de trocar no jogo, ou em <strong>Card Imagem</strong> para copiar/baixar um card HD com splash art, atributos e notas. Na tela do jogo, use <strong>Montar Card de Time</strong> para exportar um esquadrão completo.</div>
 </div>
@@ -3287,7 +3200,7 @@
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_11">Detecta elementos e funções (DPS, Sustento, Suporte) que faltam no seu elenco e gera uma análise ácida das suas escolhas.</div>
 <div class="help-card-tags">
-<span class="help-tag">Account Gaps</span>
+<span class="help-tag" data-i18n="help_tag_gaps">Lacunas</span>
 <span class="help-tag" data-i18n="help_tag_ai_roast_mode">Modo Crítico</span>
 <span class="help-tag" data-i18n="help_tag_elem_coverage">Cobertura Elemental</span>
 </div>
@@ -3333,7 +3246,7 @@
 <div class="help-card-tags">
 <span class="help-tag">Soft Pity 74+</span>
 <span class="help-tag" data-i18n="help_tag_rounds_10k">10.000 Rodadas</span>
-<span class="help-tag">Metas de Banner</span>
+<span class="help-tag" data-i18n="help_tag_banner_goals">Metas de Banner</span>
 </div>
 <div class="help-card-details" data-i18n="help_card_details_13">Na aba <strong>Simulador de Tiros</strong>, calcule suas chances reais de pegar cópias (C0/E0 até C6/E6) ou armas, projete quantos tiros vai juntar até a data do banner com F2P/Passe/Bênção, salve metas com contagem regressiva e acompanhe seu histórico de pulls.</div>
 </div>
@@ -3734,71 +3647,7 @@
 </div>
 </div>
 <!-- MODAL 1: SIMULADOR DE GACHA / WISH -->
-<div class="modal-overlay" id="modal-gacha" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: var(--z-modal); justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: var(--rpg-surface); border: 1px solid var(--border-color); border-radius: 8px; width: 92%; max-width: 600px; padding: 20px;">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-<h3 data-i18n="modal_gacha_title" style="margin: 0; color: #f59e0b; font-size: 18px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Simulador de Gacha</h3>
-<sakuga-button class="sk-sm" onclick="document.getElementById('modal-gacha').style.display='none'" variant="secondary">✕</sakuga-button>
-</div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
-<div>
-<label data-i18n="modal_gacha_target_game" style="font-size: 12px; color: #9BA1AE;">Jogo Alvo:</label>
-<select class="search-input" id="gacha-game-select" style="width: 100%; margin-top: 4px;">
-<option value="genshin">Genshin Impact</option>
-<option value="hsr">Honkai: Star Rail</option>
-<option value="zzz">Zenless Zone Zero</option>
-</select>
-</div>
-<div>
-<label data-i18n="modal_gacha_current_pity" style="font-size: 12px; color: #9BA1AE;">Pity Atual (0-89):</label>
-<sakuga-input class="sk-num-input" id="gacha-pity" inputmode="numeric" label="Pity Atual" max="89" min="0" style="margin-top: 4px;" type="text" value="35"/>
-</div>
-<div>
-<label data-i18n="modal_gacha_5050_state" style="font-size: 12px; color: #9BA1AE;">Estado do 50/50:</label>
-<select class="search-input" id="gacha-guaranteed" style="width: 100%; margin-top: 4px;">
-<option data-i18n="gacha_status_5050_active" value="false">50/50 Ativo (Normal)</option>
-<option data-i18n="gacha_status_guaranteed" value="true">Garantido (Perdeu o 50/50 anterior)</option>
-</select>
-</div>
-<div>
-<label data-i18n="modal_gacha_available_pulls" style="font-size: 12px; color: #9BA1AE;">Invocações / Recursos Disponíveis:</label>
-<sakuga-input class="sk-num-input" id="gacha-pulls" inputmode="numeric" label="Tiros Disponiveis" min="1" style="margin-top: 4px;" type="text" value="90"/>
-</div>
-<div style="grid-column: span 2;">
-<label data-i18n="modal_gacha_target_copies" style="font-size: 12px; color: #9BA1AE;">Meta de Cópias (C0/E0 a C6/E6):</label>
-<select class="search-input" id="gacha-target-copies" style="width: 100%; margin-top: 4px;">
-<option data-i18n="modal_gacha_copy_1" value="1">1 Cópia (C0 / E0)</option>
-<option data-i18n="modal_gacha_copy_2" value="2">2 Cópias (C1 / E1)</option>
-<option data-i18n="modal_gacha_copy_3" value="3">3 Cópias (C2 / E2)</option>
-<option data-i18n="modal_gacha_copy_7" value="7">7 Cópias (C6 / E6 Max)</option>
-</select>
-</div>
-</div>
-<sakuga-button class="sk-block sk-sm sk-accent-amber" data-i18n="modal_gacha_btn_simulate" id="btn-run-gacha-sim">Simular 10.000 Tentativas</sakuga-button>
-<div id="gacha-results-box" style="margin-top: 16px; padding: 14px; background: rgba(255, 255, 255, 0.06); border-radius: 8px; border: 1px solid var(--border-color); display: none;">
-<div data-i18n="modal_gacha_chance" id="gacha-chance-lbl" style="font-size: 14px; font-weight: bold; color: #10b981; margin-bottom: 6px;">Chance de Sucesso: 0%</div>
-<div data-i18n="modal_gacha_avg_pulls" id="gacha-avg-lbl" style="font-size: 12px; color: #9BA1AE;">Média de Invocações Gastas: N/A</div>
-<div id="gacha-dist-list" style="margin-top: 10px; font-size: 11px; color: #9BA1AE; display: flex; flex-direction: column; gap: 4px;"></div>
-</div>
-</div>
-</div>
 <!-- MODAL 2: CENTRAL DE FARM DIÁRIO -->
-<div class="modal-overlay" id="modal-farm" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: var(--z-modal); justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: var(--rpg-surface); border: 1px solid var(--border-color); border-radius: 8px; width: 92%; max-width: 650px; padding: 20px;">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-<h3 data-i18n="modal_farm_center_title" style="margin: 0; color: #10b981; font-size: 18px;"><i class="fa-solid fa-wheat-awn"></i> Planejador de Cultivo Diário</h3>
-<sakuga-button class="sk-sm" onclick="document.getElementById('modal-farm').style.display='none'" variant="secondary">✕</sakuga-button>
-</div>
-<div style="display: flex; gap: 10px; margin-bottom: 14px;">
-<sakuga-button class="filter-btn active farm-game-tab sk-xs" data-game="genshin" variant="secondary">Genshin</sakuga-button>
-<sakuga-button class="filter-btn farm-game-tab sk-xs" data-game="hsr" variant="secondary">HSR</sakuga-button>
-<sakuga-button class="filter-btn farm-game-tab sk-xs" data-game="zzz" variant="secondary">ZZZ</sakuga-button>
-</div>
-<div id="farm-content-body">
-<!-- Preenchido via JS -->
-</div>
-</div>
-</div>
 <!-- MODAL SELETOR DE PERSONAGENS ALVO DO FARM -->
 <div class="modal-overlay" id="modal-farm-char-selector" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: var(--z-modal-nested); justify-content: center; align-items: center;">
 <div class="modal-card-content" style="background: var(--rpg-surface); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; width: 94%; max-width: 860px; padding: 22px; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.6);">
@@ -3868,47 +3717,7 @@
 </div>
 </div>
 <!-- MODAL 3: ANALISADOR DE RELÍQUIAS LIXO -->
-<div class="modal-overlay" id="modal-trash-relics" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: var(--z-modal); justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: var(--rpg-surface); border: 1px solid var(--border-color); border-radius: 8px; width: 92%; max-width: 700px; padding: 20px; max-height: 85vh; overflow-y: auto;">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-<h3 data-i18n="modal_trash_title" style="margin: 0; color: #ef4444; font-size: 18px;"><i class="fa-solid fa-trash-can"></i> Filtro de Descarte de Equipamentos (Trash Finder)</h3>
-<sakuga-button class="sk-sm" onclick="document.getElementById('modal-trash-relics').style.display='none'" variant="secondary">✕</sakuga-button>
-</div>
-<div style="display: flex; gap: 10px; margin-bottom: 14px;">
-<sakuga-button class="filter-btn active trash-game-tab sk-xs" data-game="genshin" variant="secondary">Genshin</sakuga-button>
-<sakuga-button class="filter-btn trash-game-tab sk-xs" data-game="hsr" variant="secondary">HSR</sakuga-button>
-<sakuga-button class="filter-btn trash-game-tab sk-xs" data-game="zzz" variant="secondary">ZZZ</sakuga-button>
-</div>
-<div id="trash-relics-body">
-<!-- Preenchido via JS -->
-</div>
-</div>
-</div>
 <!-- MODAL 4: AUDIT REPORT & TIER LIST DA CONTA -->
-<div class="modal-overlay" id="modal-audit-report" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: var(--z-modal); justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: var(--rpg-surface); border: 1px solid var(--border-color); border-radius: 8px; width: 92%; max-width: 800px; padding: 20px; max-height: 85vh; overflow-y: auto;">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
-<h3 data-i18n="modal_audit_title" style="margin: 0; color: var(--game-accent); font-size: 18px;"><i class="fa-solid fa-trophy"></i> Tier List &amp; Relatório da Conta</h3>
-<div style="display: flex; align-items: center; gap: 10px;">
-<sakuga-button class="primary-btn sk-sm" data-i18n="roast_modal_trigger_btn" id="btn-modal-roast-trigger" onclick="window.openRoastModal()" style="display: none">
-<i class="fa-solid fa-fire-flame-curved"></i> Roast da Conta
-                    </sakuga-button>
-<sakuga-button class="primary-btn trigger-export-tierlist sk-sm sk-accent-pink" data-i18n="btn_generate_image" style="display: inline-flex">
-<i class="fa-solid fa-camera"></i> Gerar Imagem
-                    </sakuga-button>
-<sakuga-button class="sk-sm" onclick="document.getElementById('modal-audit-report').style.display='none'" variant="secondary">✕</sakuga-button>
-</div>
-</div>
-<div style="display: flex; gap: 10px; margin-bottom: 14px;">
-<sakuga-button class="filter-btn active audit-game-tab sk-xs" data-game="hsr" variant="secondary">HSR</sakuga-button>
-<sakuga-button class="filter-btn audit-game-tab sk-xs" data-game="genshin" variant="secondary">Genshin</sakuga-button>
-<sakuga-button class="filter-btn audit-game-tab sk-xs" data-game="zzz" variant="secondary">ZZZ</sakuga-button>
-</div>
-<div id="audit-report-body">
-<!-- Preenchido via JS -->
-</div>
-</div>
-</div>
 <!-- MODAL 6: ROAST MY ACCOUNT (HERTA / NOUS IA) -->
 <div class="modal-overlay" id="modal-roast" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.88); z-index: var(--z-modal); justify-content: center; align-items: center;">
 <div class="modal-card-content roast-modal-card" style="background: var(--rpg-surface); border: 1px solid rgba(255, 75, 43, 0.4); border-radius: 8px; width: 92%; max-width: 860px; padding: 24px; max-height: 88vh; display: flex; flex-direction: column; box-shadow: none;">
@@ -4374,6 +4183,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=71.7" type="module"></script>
+<script src="js/app.js?v=71.8" type="module"></script>
 </body>
 </html>

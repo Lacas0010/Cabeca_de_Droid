@@ -1,6 +1,8 @@
 import os
 import re
 import json
+import unicodedata
+from difflib import SequenceMatcher
 from typing import Any, Dict
 from core.config import get_resource_path
 
@@ -327,6 +329,8 @@ def traduzir_caminho(caminho: str, lang: str = "pt") -> str:
             return REVERSE_TRANSLATIONS[c_low]
         return c
     else:
+        if c.lower() == "hunt":
+            return PATH_TRANSLATIONS["The Hunt"]
         if c in PATH_TRANSLATIONS:
             return PATH_TRANSLATIONS[c]
         c_low = c.lower()
@@ -478,4 +482,119 @@ def get_frontend_glossary() -> Dict[str, Any]:
         "elements_pt": elements_pt,
         "elements_en": elements_en,
         "characters_en": characters_en,
+        "item_names": _load_official_index()["pairs"],
+        "stats_pt": {k.lower(): v for k, v in STAT_TRANSLATIONS.items()},
     }
+
+# ==============================================================================
+# NOMES OFICIAIS POR ID
+# ==============================================================================
+_STAR_SUFFIX_RE = re.compile(r"\s*\(\d★\)\s*$")
+_official_index: Dict[str, Any] = {"stamp": None, "pt_en": {}, "icons": {}, "pairs": []}
+
+
+def _plain(text: str) -> str:
+    decomposed = unicodedata.normalize("NFD", str(text or "").lower())
+    return re.sub(r"[^a-z0-9]+", " ", "".join(c for c in decomposed if unicodedata.category(c) != "Mn")).strip()
+
+
+def _load_official_index() -> Dict[str, Any]:
+    """Indexa nomes PT/EN pareados por ID oficial. Nome PT com dois EN possíveis fica de fora."""
+    from scrapers.gacha_catalog_scraper import load_gacha_catalog
+    from scrapers.official_names_scraper import load_official_names
+
+    names = load_official_names()
+    catalogs = {game: load_gacha_catalog(game) or {} for game in ("genshin", "hsr", "zzz")}
+    stamp = (str(names.get("updated_at")), *(str(cat.get("updated_at")) for cat in catalogs.values()))
+    if _official_index["stamp"] == stamp:
+        return _official_index
+
+    candidates: Dict[str, set] = {}
+    icons: Dict[str, Dict[str, str]] = {}
+    pairs: set = set()
+    for game, catalog in catalogs.items():
+        for item in (catalog.get("items") or {}).values():
+            pt, en = str(item.get("name_pt") or "").strip(), str(item.get("name_en") or "").strip()
+            if pt and en:
+                candidates.setdefault(_plain(pt), set()).add(en)
+                pairs.add((pt, en))
+        for kind in ("materials", "sets", "pieces"):
+            for row in ((names.get(game) or {}).get(kind) or {}).values():
+                candidates.setdefault(_plain(row["pt"]), set()).add(row["en"])
+                if kind == "materials":
+                    icons[f"{game}:{row.get('icon')}"] = row
+                else:
+                    pairs.add((row["pt"], row["en"]))
+    pt_en = {key: next(iter(found)) for key, found in candidates.items() if len(found) == 1}
+    _official_index.update(
+        stamp=stamp,
+        pt_en=pt_en,
+        icons=icons,
+        pairs=sorted([pt, en] for pt, en in pairs if pt != en and pt_en.get(_plain(pt)) == en),
+    )
+    return _official_index
+
+
+def nome_oficial_en(nome: str) -> str:
+    """Nome EN oficial de um item pelo nome PT-BR do catálogo; vazio quando não há par por ID."""
+    return _load_official_index()["pt_en"].get(_plain(_STAR_SUFFIX_RE.sub("", nome or "")), "")
+
+
+def material_en(game_id: str, nome: str, icon: str, fallback: str) -> str:
+    """Nome EN de um material pelo ID do ícone.
+
+    Parte dos manifestos traz ícone de outro item; o ID só vale quando o nome PT oficial bate com o exibido.
+    """
+    raw = str(nome or "").strip()
+    stars = _STAR_SUFFIX_RE.search(raw)
+    suffix = stars.group(0).rstrip() if stars else ""
+    direct = nome_oficial_en(raw)
+    if direct:
+        return direct + suffix
+    icon_id = os.path.splitext(os.path.basename(str(icon or "")))[0]
+    row = _load_official_index()["icons"].get(f"{game_id}:{icon_id}")
+    if row and SequenceMatcher(None, _plain(row["pt"]), _plain(_STAR_SUFFIX_RE.sub("", raw))).ratio() >= 0.7:
+        return row["en"] + suffix
+    return fallback + suffix
+
+
+_MATERIAL_FALLBACKS_EN = (
+    ("green_book", "Talent material"),
+    ("blue_book", "Talent material"),
+    ("purple_book", "Talent material"),
+    ("w_enemy", "Enemy drop"),
+    ("enemy", "Enemy drop"),
+    ("weekly_boss", "Weekly boss material"),
+    ("boss", "Ascension boss material"),
+    ("crown", "Max-level talent material"),
+    ("ore", "Weapon EXP material"),
+    ("xp_book", "Character EXP material"),
+    ("local_specialty", "Local specialty"),
+    ("w_mat", "Weapon ascension material"),
+)
+
+
+def localize_farm_items(game_id: str, node: Any) -> Any:
+    """Troca nomes de materiais e armas do plano de farm pelos nomes EN oficiais (percorre dicionários e listas)."""
+    if isinstance(node, list):
+        return [localize_farm_items(game_id, child) for child in node]
+    if not isinstance(node, dict):
+        return node
+    out: Dict[str, Any] = {}
+    for key, value in node.items():
+        if isinstance(value, (dict, list)):
+            out[key] = localize_farm_items(game_id, value)
+            continue
+        out[key] = value
+        if not isinstance(value, str) or key.endswith("_icon"):
+            continue
+        if key == "weapon_name":
+            out[key] = nome_oficial_en(value) or value
+        elif key == "currency_name":
+            out[key] = "Credits" if value == "Créditos" else value
+        else:
+            base = re.sub(r"_(item_name|mat_name|name)$", "", key)
+            label = next((text for prefix, text in _MATERIAL_FALLBACKS_EN if base.startswith(prefix)), "")
+            if label:
+                out[key] = material_en(game_id, value, node.get(f"{base}_icon") or node.get(f"{base}_mat_icon"), label)
+    return out

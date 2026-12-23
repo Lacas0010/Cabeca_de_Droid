@@ -12,6 +12,7 @@ from curl_cffi import requests
 from bs4 import BeautifulSoup
 from typing import Dict, List, Tuple, Optional, Any
 
+from core.messages import msg
 from core.config import get_data_path, get_resource_path
 from core.atomic_io import atomic_write_json
 
@@ -2386,24 +2387,18 @@ def analyze_account_luck(game_id: str, roster_data: List[Dict[str, Any]]) -> Dic
 
     account_luck_avg = round(sum(r["luck_score"] for r in all_relic_entries) / len(all_relic_entries), 1)
 
-    if account_luck_avg >= 85.0:
-        account_title = "👑 Rei da Sorte do Servidor (Top 1%)"
-        account_badge = "SSS Luck Account"
-    elif account_luck_avg >= 75.0:
-        account_title = "⚡ Abençoado pelo RNG"
-        account_badge = "SS Luck Account"
-    elif account_luck_avg >= 65.0:
-        account_title = "✨ Conta Sortuda"
-        account_badge = "S Luck Account"
-    elif account_luck_avg >= 50.0:
-        account_title = "⚖️ Equilibrado (Sorte Média)"
-        account_badge = "A Luck Account"
-    elif account_luck_avg >= 35.0:
-        account_title = "🌧️ Conta Azarada"
-        account_badge = "B Luck Account"
-    else:
-        account_title = "💀 Amaldiçoada pela HoYoverse"
-        account_badge = "Cursed Account"
+    account_title, account_badge, luck_key = next(
+        (title, badge, key)
+        for floor, title, badge, key in (
+            (85.0, "👑 Rei da Sorte do Servidor (Top 1%)", "Conta SSS", "sss"),
+            (75.0, "⚡ Abençoado pelo RNG", "Conta SS", "ss"),
+            (65.0, "✨ Conta Sortuda", "Conta S", "s"),
+            (50.0, "⚖️ Equilibrado (Sorte Média)", "Conta A", "a"),
+            (35.0, "🌧️ Conta Azarada", "Conta B", "b"),
+            (float("-inf"), "💀 Amaldiçoada pela HoYoverse", "Conta Amaldiçoada", "cursed"),
+        )
+        if account_luck_avg >= floor
+    )
 
     char_list = list(char_luck_map.values())
     char_list.sort(key=lambda x: x["avg_luck"], reverse=True)
@@ -2415,7 +2410,9 @@ def analyze_account_luck(game_id: str, roster_data: List[Dict[str, Any]]) -> Dic
         "game_id": game_id,
         "overall_account_luck": account_luck_avg,
         "luck_title": account_title,
+        "luck_title_msg": msg(f"luck_account_title_{luck_key}"),
         "luck_badge": account_badge,
+        "luck_badge_msg": msg(f"luck_account_badge_{luck_key}"),
         "total_relics_analyzed": len(all_relic_entries),
         "god_roll": god_roll,
         "cursed_roll": cursed_roll,
@@ -3664,7 +3661,7 @@ def get_daily_farm_recommendations(
 
                 # 3. Detalhamento de Arma / W-Engine Equipado
                 weapon_details = None
-                if has_pending_weapon or weapon:
+                if w_lvl < max_weapon_lvl and (has_pending_weapon or weapon):
                     w_lvl_diff = max(0, max_weapon_lvl - w_lvl)
                     ores_needed = int(w_lvl_diff * 3.5)
                     w_currency_needed = w_lvl_diff * 10000
@@ -3722,7 +3719,14 @@ def get_daily_farm_recommendations(
                 items_needed["weapon_upgrade_details"] = weapon_details
 
                 # 4. Relíquias / Discos
-                relic_info = f"Farm de Relíquias/Artefatos/Discos (Otimizar Nota {grade})"
+                gear_label = {
+                    "genshin": ("Artefatos", "Artifacts"),
+                    "hsr": ("Relíquias", "Relics"),
+                    "zzz": ("Discos", "Drive Discs"),
+                }.get(game_id, ("Relíquias", "Relics"))
+                relic_info = (
+                    f"{gear_label[1]} (current grade: {grade})" if lang == "en" else f"{gear_label[0]} (nota atual: {grade})"
+                )
                 items_needed["relics"] = relic_info
 
                 # Se o personagem precisa de ascensão de nível, materiais de chefe, especialidades ou drops de monstros,
@@ -3920,13 +3924,12 @@ def find_trash_relics(game_id: str, relics: list, meta_data: dict) -> dict:
                 for s in subs:
                     all_useful_subs.add(normalize_stat_name(s))
 
-    # Advice estratégico por jogo
-    if game_id == "genshin":
-        game_advice = "Perfeita como 5ª peça Off-Piece da equipe sem quebrar o bônus de 4 peças do set."
-    elif game_id == "hsr":
-        game_advice = "Excelente para combinações 2pc + 2pc de Caverna ou Ornamentos Planares híbridos."
-    else:
-        game_advice = "Ideal para composições híbridas 4pc + 2pc em Discos de Acionamento."
+    # Uso recomendado da peça avulsa: 5ª peça no Genshin, 2pc+2pc no HSR, 4pc+2pc no ZZZ
+    keep_use, keep_text = {
+        "genshin": ("off_piece", "guardar como Off-Piece."),
+        "hsr": ("two_two", "guardar para 2pc+2pc."),
+    }.get(game_id, ("four_two", "guardar para 4pc+2pc."))
+    use_msg = msg(f"finder_use_{keep_use}")
 
     noble_main_stats = {
         "pyro_dmg",
@@ -3979,31 +3982,37 @@ def find_trash_relics(game_id: str, relics: list, meta_data: dict) -> dict:
         # Caso 1: Duplo Crítico (Taxa CRIT + Dano CRIT)
         if has_double_crit:
             is_coringa = True
-            if cv is not None and cv >= 30.0:
-                coringa_tier = "God-Tier Coringa (CV 30+)"
-                coringa_reason = f"Duplo Crítico supremo com {cv:.1f} Crit Value! Raridade máxima. {game_advice}"
-            elif cv is not None and cv >= 20.0:
-                coringa_tier = "Excelente Peça Coringa (CV 20+)"
-                coringa_reason = f"Duplo Crítico de alto impacto ({cv:.1f} CV). {game_advice}"
+            if cv is not None:
+                cv_txt = f"{cv:.1f}".replace(".", ",")
+                step = 30 if cv >= 30.0 else (20 if cv >= 20.0 else 0)
+                coringa_tier = f"Duplo Crítico CV {step}+" if step else "Duplo Crítico"
+                tier_msg = msg("finder_tier_double_crit_cv", cv=step) if step else msg("finder_tier_double_crit")
+                coringa_reason = f"CV {cv_txt} — {keep_text}"
+                reason_msg = msg("finder_reason_cv", cv=cv, use=use_msg)
             else:
-                cv_str = f" ({cv:.1f} CV)" if cv is not None else ""
-                coringa_tier = "Peça Coringa com Duplo Crítico"
-                coringa_reason = f"Contém Taxa CRIT e Dano CRIT simultâneos{cv_str}. {game_advice}"
+                coringa_tier = "Duplo Crítico"
+                tier_msg = msg("finder_tier_double_crit")
+                coringa_reason = f"Duplo Crítico — {keep_text}"
+                reason_msg = msg("finder_reason_double_crit", use=use_msg)
 
-        # Caso 2: Crit Value Concentrado Alto (CV >= 18.0)
+        # Caso 2: Crit Value concentrado em um só atributo (CV >= 18.0)
         elif cv is not None and cv >= 18.0:
             is_coringa = True
-            coringa_tier = "Peça de Alto Crítico Acumulado"
-            coringa_reason = f"Múltiplos rolls no atributo crítico resultando em {cv:.1f} CV. {game_advice}"
+            coringa_tier = "CRIT concentrado"
+            tier_msg = msg("finder_tier_single_crit")
+            coringa_reason = f"CV {f'{cv:.1f}'.replace('.', ',')} em um só substat — {keep_text}"
+            reason_msg = msg("finder_reason_single_crit", cv=cv, use=use_msg)
 
         # Caso 3: Main Stat Nobre + Crítico ou Velocidade
         elif (main_stat in noble_main_stats or any(n in main_stat for n in ["dmg", "crit", "spd", "er"])) and (
             has_crit or has_spd
         ):
             is_coringa = True
-            coringa_tier = "Peça Híbrida Nobre"
             stat_label = relic.get("main_stat", main_stat)
-            coringa_reason = f"Atributo Principal nobre ({stat_label}) com substatus crítico/velocidade. {game_advice}"
+            coringa_tier = "Main stat raro"
+            tier_msg = msg("finder_tier_rare_main")
+            coringa_reason = f"Main {stat_label} com CRIT ou VEL nos subs — {keep_text}"
+            reason_msg = msg("finder_reason_rare_main", stat=stat_label, use=use_msg)
 
         if is_coringa:
             coringa_candidates.append(
@@ -4014,7 +4023,9 @@ def find_trash_relics(game_id: str, relics: list, meta_data: dict) -> dict:
                     "substats": formatted_subs,
                     "crit_value": cv,
                     "coringa_tier": coringa_tier,
+                    "coringa_tier_msg": tier_msg,
                     "reason": coringa_reason,
+                    "reason_msg": reason_msg,
                     "character_name": character_name,
                     "icon": icon,
                 }
@@ -4039,7 +4050,8 @@ def find_trash_relics(game_id: str, relics: list, meta_data: dict) -> dict:
                     "slot": slot,
                     "main_stat": main_stat_raw,
                     "substats": formatted_subs,
-                    "reason": "Substatus sem acertos de Crítico/Recarga/VEL e atributos irrelevantes para o meta atual.",
+                    "reason": "Sem CRIT, VEL ou recarga nos subs.",
+                    "reason_msg": msg("finder_reason_trash"),
                     "recommendation": "Converter em EXP ou Reciclar no Sintetizador",
                     "character_name": character_name,
                     "icon": icon,
@@ -4203,6 +4215,8 @@ def generate_daily_farm_order(
     if g not in ["genshin", "hsr", "zzz"]:
         g = "genshin"
 
+    from services.translation_service import material_en, traduzir_caminho
+
     now_dt = datetime.now()
     if weekday is None:
         weekday = now_dt.weekday()
@@ -4363,6 +4377,13 @@ def generate_daily_farm_order(
         if not talent_mat_name and cal_info.get("talents"):
             talent_mat_name = cal_info["talents"][0]
 
+        talent_mat_label = (profile or {}).get("talent_tier4_name") or talent_mat_name
+        if lang == "en" and talent_mat_label:
+            talent_mat_label = material_en(
+                g, talent_mat_label, (profile or {}).get("talent_tier4_icon", ""), "talent materials"
+            )
+        grade_label = "" if str(c_grade).upper() in ("", "N/A", "NONE") else c_grade
+
         is_farmable_today = target.get("farmable_today", True)
         if g == "genshin" and not is_farmable_today:
             # Em Genshin, pula se o domínio NÃO estiver aberto hoje (a não ser que seja domingo)
@@ -4381,23 +4402,27 @@ def generate_daily_farm_order(
             if profile and profile.get("region"):
                 location = f"{profile['region']} Region Domain"
             elif g == "hsr":
-                location = f"Crimson Calyx ({profile.get('path', 'Path') if profile else 'Traces'})"
+                location = f"Crimson Calyx ({traduzir_caminho(profile.get('path', ''), 'en') if profile else 'Traces'})"
             elif g == "zzz":
-                location = f"Skill Training ({profile.get('specialty', 'Agent') if profile else 'Attack'})"
+                location = f"Skill Training ({traduzir_caminho(profile.get('specialty', ''), 'en') or 'Agent' if profile else 'Agent'})"
             t_label = "Talent Books"
             p_badge = "Open Today"
-            desc_text = f"Run {runs}x {location} for {talent_mat_name} — {c_name} ({c_grade})."
+            desc_text = f"{runs}x {location}"
+            desc_text += f" for {talent_mat_label}" if talent_mat_label else ""
+            desc_text += f" — {c_name} (Grade {grade_label})." if grade_label else f" — {c_name}."
         else:
             location = "Domínio de Livros de Talento"
             if profile and profile.get("region"):
                 location = f"Domínio da Região de {profile['region']}"
             elif g == "hsr":
-                location = f"Cálice Rubro ({profile.get('path', 'Caminho') if profile else 'Rastros'})"
+                location = f"Cálice Rubro ({traduzir_caminho(profile.get('path', ''), 'pt') if profile else 'Rastros'})"
             elif g == "zzz":
-                location = f"Treinamento de Habilidades ({profile.get('specialty', 'Agente') if profile else 'Ataque'})"
+                location = f"Treinamento de Habilidades ({traduzir_caminho(profile.get('specialty', ''), 'pt') or 'Agente' if profile else 'Agente'})"
             t_label = "Livros de Talento"
             p_badge = "Aberto Hoje"
-            desc_text = f"{runs}x {location} ({talent_mat_name}) — {c_name} (Nota {c_grade})."
+            desc_text = f"{runs}x {location}"
+            desc_text += f" para {talent_mat_label}" if talent_mat_label else ""
+            desc_text += f" — {c_name} (Nota {grade_label})." if grade_label else f" — {c_name}."
 
         task_item = {
             "id": sig,
@@ -4407,8 +4432,8 @@ def generate_daily_farm_order(
             "type_icon": "fa-book-open",
             "target_character": c_name,
             "character_icon": target.get("icon"),
-            "character_grade": c_grade,
-            "material_name": talent_mat_name or ("Elevation Books" if lang == "en" else "Livros de Elevação"),
+            "character_grade": "" if str(c_grade).upper() == "N/A" else c_grade,
+            "material_name": talent_mat_label or ("Talent materials" if lang == "en" else "Materiais de talento"),
             "location": location,
             "runs": runs,
             "cost_energy": cost,
@@ -4456,6 +4481,11 @@ def generate_daily_farm_order(
             if profile
             else ""
         ) or "Chefe do Mundo"
+        boss_label = boss_name
+        if lang == "en":
+            boss_label = material_en(
+                g, boss_name, (profile or {}).get("boss_mat_icon") or (profile or {}).get("boss_icon", ""), ""
+            )
 
         sig = f"boss_{c_name}_{boss_name}"
         if sig in seen_task_signatures:
@@ -4466,9 +4496,9 @@ def generate_daily_farm_order(
         cost = runs * cfg["boss_run_cost"]
 
         if lang == "en":
-            location = f"Ascension Boss ({boss_name})"
+            location = f"Ascension Boss ({boss_label})" if boss_label else "Ascension Boss"
             if profile and profile.get("region"):
-                location = f"{profile['region']} Boss ({boss_name})"
+                location = f"{profile['region']} Boss ({boss_label})"
             t_label = "Ascension Boss"
             p_badge = "Pending Ascension"
             desc_text = f"{location} — {c_name} Lv. {c_lvl} -> {c_max}."
@@ -4488,8 +4518,8 @@ def generate_daily_farm_order(
             "type_icon": "fa-skull",
             "target_character": c_name,
             "character_icon": target.get("icon"),
-            "character_grade": c_grade,
-            "material_name": boss_name,
+            "character_grade": "" if str(c_grade).upper() == "N/A" else c_grade,
+            "material_name": boss_label or "Boss material",
             "location": location,
             "runs": runs,
             "cost_energy": cost,
@@ -4560,7 +4590,7 @@ def generate_daily_farm_order(
             "type_icon": "fa-gem",
             "target_character": c_name,
             "character_icon": target.get("icon"),
-            "character_grade": c_grade,
+            "character_grade": "" if str(c_grade).upper() == "N/A" else c_grade,
             "material_name": mat_name,
             "location": loc_name,
             "runs": runs,
@@ -4601,24 +4631,28 @@ def generate_daily_farm_order(
                 "id": sig,
                 "step": 1,
                 "type": "currency",
-                "type_label": f"Reserva de {cfg['currency_name']}",
+                "type_label": f"{cfg['currency_name']} reserve" if lang == "en" else f"Reserva de {cfg['currency_name']}",
                 "type_icon": "fa-coins",
-                "target_character": "Conta Geral",
+                "target_character": "Account" if lang == "en" else "Conta Geral",
                 "character_icon": None,
                 "character_grade": "S",
                 "material_name": cfg["currency_name"],
-                "location": "Linhas Ley / Cálice Dourado",
+                "location": "Ley Lines / Golden Calyx" if lang == "en" else "Linhas Ley / Cálice Dourado",
                 "runs": 2,
                 "cost_energy": cost,
                 "energy_name": cfg["energy_name"],
-                "priority_badge": "Reserva de Moeda",
+                "priority_badge": "Currency" if lang == "en" else "Reserva de Moeda",
                 "badge_color": "#eab308",
-                "description": f"Personagens prioritários já no cap. Farme {cfg['currency_name']} para os próximos banners.",
+                "description": (
+                    f"Priority characters are capped. Farm {cfg['currency_name']} for upcoming banners."
+                    if lang == "en"
+                    else f"Personagens prioritários já no cap. Farme {cfg['currency_name']} para os próximos banners."
+                ),
                 "completed": sig in completed_task_ids,
                 "cumulative_energy": cost,
                 "available_now": True,
-                "status_text": "Pronto para Executar",
-                "time_estimate": "Disponível Agora",
+                "status_text": "Ready to Execute" if lang == "en" else "Pronto para Executar",
+                "time_estimate": "Available Now" if lang == "en" else "Disponível Agora",
             }
         )
         accumulated_energy = cost

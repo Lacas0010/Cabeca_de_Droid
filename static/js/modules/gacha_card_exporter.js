@@ -1051,7 +1051,7 @@ window.renderCollectionCardCanvas = async function(canvas) {
                 ctx.globalAlpha = 0.28;
                 ctx.font = "900 72px sans-serif";
                 ctx.textAlign = "center";
-                ctx.fillText(String(it.item_name || "?").slice(0, 2).toUpperCase(), x + cardW / 2, y + artH / 2 + 24);
+                ctx.fillText(gameName(it.item_name || "?").slice(0, 2).toUpperCase(), x + cardW / 2, y + artH / 2 + 24);
                 ctx.textAlign = "left";
                 ctx.globalAlpha = 1;
             }
@@ -1077,7 +1077,7 @@ window.renderCollectionCardCanvas = async function(canvas) {
             ctx.textAlign = "left";
 
             // Nome truncado
-            let label = String(it.item_name || "Item");
+            let label = gameName(it.item_name || "Item");
             ctx.font = "800 22px sans-serif";
             while (label.length > 3 && ctx.measureText(label).width > cardW - 24) {
                 label = label.slice(0, -2) + "…";

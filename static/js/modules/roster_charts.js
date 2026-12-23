@@ -57,7 +57,7 @@ const ELEMENT_LABELS_EN = {
         "imaginary": "Imaginary",
         "lightning": "Lightning",
         "physical": "Physical",
-        "quantum": "Quantum",
+        "quantum": "Quântico",
         "wind": "Wind"
     },
     "genshin": {
@@ -153,27 +153,12 @@ function renderGameCharts(gameId) {
         elements[el] = (elements[el] || 0) + 1;
     });
     
-    const elementColors = {
-        "pyro": "#ef4444", "fogo": "#ef4444", "fire": "#ef4444",
-        "hydro": "#3b82f6", "ice": "#60a5fa", "gelo": "#60a5fa",
-        "anemo": "#10b981", "vento": "#10b981", "wind": "#10b981",
-        "electro": "#a78bfa", "electric": "#a78bfa", "raio": "#a78bfa", "lightning": "#a78bfa",
-        "dendro": "#22c55e",
-        "geo": "#eab308",
-        "cryo": "#93c5fd",
-        "physical": "#9ca3af", "físico": "#9ca3af",
-        "quantum": "#c084fc", "quântico": "#c084fc",
-        "imaginary": "#fde047", "imaginário": "#fde047",
-        "ether": "#db2777", "éter": "#db2777",
-        "lumiflux": "#f472b6", "element_300": "#f472b6", "element 300": "#f472b6"
-    };
-    
     const elementData = Object.keys(elements).map(el => {
         const label = getElementLabel(gameId, el);
         return {
             label: label,
             value: elements[el],
-            color: elementColors[el] || "#6b7280"
+            color: window.UiMotion?.getElementAccentColor(el) || "#9BA1AE"
         };
     }).sort((a, b) => b.value - a.value);
     

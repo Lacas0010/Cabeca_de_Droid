@@ -387,10 +387,10 @@ window.loadGachaTracker = async function(gameId) {
                 : `<div class="tracker-empty-box">${en ? "No banner data yet." : "Sem dados de banners ainda."}</div>`;
             const doneStrip = doneBeginners.map(b => {
                 const f5 = (b.recent_five_stars || [])[0];
-                const f5Txt = f5 ? ` · ${f5.name} (P${f5.pity})` : "";
+                const f5Txt = f5 ? ` · ${gameName(f5.name)} (P${f5.pity})` : "";
                 return `<div class="tracker-beginner-done-chip" onclick="window.selectBannerCardFilter('beginner')" role="button" tabindex="0">
                     <i class="fa-solid fa-circle-check" style="color:#34D399;"></i>
-                    <span>${escapeHtml(b.display_name)}</span>
+                    <span>${escapeHtml(_bannerName(gid, b))}</span>
                     <span class="rpg-stamp is-green">${en ? "COMPLETED" : "CONCLUÍDO"}</span>
                     <small>${b.total_pulls} ${en ? "pulls" : "tiros"}${escapeHtml(f5Txt)}</small>
                 </div>`;
@@ -429,6 +429,10 @@ window.loadGachaTracker = async function(gameId) {
         }
     }
 };
+
+function _bannerName(gid, banner) {
+    return window.t(`gacha_banner_${gid}_${banner.banner_category || "character"}`, banner.display_name);
+}
 
 function renderBannerCardHtml(gameId, banner, isFiltered = false) {
     if (!banner) return "";
@@ -534,13 +538,13 @@ function renderBannerCardHtml(gameId, banner, isFiltered = false) {
             const pityTierCls = pVal <= 40 ? "pity-tier-early" : (pVal >= softStart ? "pity-tier-hard" : "pity-tier-mid");
             const winColor = f.is_win_5050 ? "#34d399" : "#f87171";
             const imgTag = f.icon
-                ? `<img src="${escapeHtml(f.icon)}" alt="${escapeHtml(f.name)}" width="32" height="32" loading="lazy" decoding="async" onerror="this.src='${_buildInlineSvgFallback(f.item_type, 5)}'">`
+                ? `<img src="${escapeHtml(f.icon)}" alt="${escapeHtml(gameName(f.name))}" width="32" height="32" loading="lazy" decoding="async" onerror="this.src='${_buildInlineSvgFallback(f.item_type, 5)}'">`
                 : `<i class="fa-solid fa-star" style="color: #F5B82E; font-size: 13px;"></i>`;
             return `
-                <div class="tracker-recent-row tracker-recent-chip ${pityTierCls}" title="${escapeHtml(f.name)} · Pity ${f.pity}">
+                <div class="tracker-recent-row tracker-recent-chip ${pityTierCls}" title="${escapeHtml(gameName(f.name))} · Pity ${f.pity}">
                     <div class="tracker-item-avatar-box rarity-5">${imgTag}</div>
                     <div class="tracker-recent-meta">
-                        <strong class="tracker-recent-name">${escapeHtml(f.name)}</strong>
+                        <strong class="tracker-recent-name">${escapeHtml(gameName(f.name))}</strong>
                         <div class="tracker-recent-tags">
                             <span class="tracker-pity-tag ${pityTierCls}">P${f.pity}</span>
                             ${["character", "weapon", "collab_character", "collab_weapon"].includes(cat) ? `<span class="tracker-wl-tag" style="color:${winColor};">${f.is_win_5050 ? "W" : "L"}</span>` : ""}
@@ -554,7 +558,7 @@ function renderBannerCardHtml(gameId, banner, isFiltered = false) {
         <div class="tracker-banner-card tracker-pity-gauge-card ${customCardClass} ${isFiltered ? "is-filtered" : ""}" data-banner-cat="${cat}" onclick="window.selectBannerCardFilter('${cat}')" role="button" tabindex="0">
             <div class="tracker-gauge-head">
                 <span class="tracker-gauge-title">
-                    <i class="fa-solid ${iconClass}" style="color: ${iconColor};"></i> ${escapeHtml(banner.display_name)}
+                    <i class="fa-solid ${iconClass}" style="color: ${iconColor};"></i> ${escapeHtml(_bannerName(gameId, banner))}
                 </span>
                 <span class="tracker-status-stamp rpg-stamp" style="background: ${badgeBg}; border-color: ${badgeBorder}; color: ${badgeColor};">
                     <span>${escapeHtml(badgeText)}</span>
@@ -897,10 +901,10 @@ function renderHistoryRowHtml(gid, pull) {
             <td class="tracker-history-cell">
                 <div class="tracker-row-item">
                     <div class="tracker-item-avatar-box ${meta.cls}">
-                        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(pull.name)}" width="30" height="30" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fbSvg}'">
+                        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(gameName(pull.name))}" width="30" height="30" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${fbSvg}'">
                     </div>
                     <div>
-                        <strong style="color:${meta.color}; font-size:13px;">${escapeHtml(pull.name)}</strong>
+                        <strong style="color:${meta.color}; font-size:13px;">${escapeHtml(gameName(pull.name))}</strong>
                         <span class="tracker-row-stars" style="color:${meta.color};">${"★".repeat(pull.rarity || 3)}</span>
                     </div>
                 </div>
@@ -929,14 +933,14 @@ function renderPullGridCardHtml(gid, pull) {
     const clickAttr = isChar ? `onclick="window.openGachaCharacterInInspector('${gid}', ${jsArg(pull.name)})"` : "";
     const dateShort = String(pull.time || "").split(" ")[0];
     return `
-        <article class="tracker-pull-card ${meta.cls} ${isChar ? "is-clickable" : ""}" ${clickAttr} title="${escapeHtml(pull.name)} · Pity ${escapeHtml(pVal)}">
+        <article class="tracker-pull-card ${meta.cls} ${isChar ? "is-clickable" : ""}" ${clickAttr} title="${escapeHtml(gameName(pull.name))} · Pity ${escapeHtml(pVal)}">
             <div class="tracker-pull-card-art">
-                <img src="${escapeHtml(artSrc)}" alt="${escapeHtml(pull.name)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${escapeHtml(pull.icon_url || fbSvg)}'">
+                <img src="${escapeHtml(artSrc)}" alt="${escapeHtml(gameName(pull.name))}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${escapeHtml(pull.icon_url || fbSvg)}'">
                 <span class="tracker-pull-card-pity tracker-pity-tag ${pityCls}">P${escapeHtml(pVal)}</span>
                 ${pull.outcome && pull.outcome !== "none" ? `<div class="tracker-pull-card-outcome">${_outcomeBadgeHtml(pull.outcome)}</div>` : ""}
             </div>
             <div class="tracker-pull-card-foot">
-                <strong class="tracker-pull-card-name" style="color:${meta.color};">${escapeHtml(pull.name)}</strong>
+                <strong class="tracker-pull-card-name" style="color:${meta.color};">${escapeHtml(gameName(pull.name))}</strong>
                 <div class="tracker-pull-card-meta">
                     <span>${escapeHtml(meta.label)} · ${escapeHtml(_bannerShortLabel(pull.banner_category))}</span>
                     <span>${escapeHtml(dateShort)}</span>
@@ -1370,11 +1374,11 @@ window.loadGachaCollection = async function(gameId) {
             return `
                 <article class="tracker-pull-card ${meta.cls}">
                     <div class="tracker-pull-card-art">
-                        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.item_name)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${escapeHtml(it.icon_url || fbSvg)}'">
+                        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(gameName(it.item_name))}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${escapeHtml(it.icon_url || fbSvg)}'">
                         <span class="gacha-col-count-badge">${escapeHtml(it.rank_label)}</span>
                     </div>
                     <div class="tracker-pull-card-foot">
-                        <strong class="tracker-pull-card-name" style="color:${meta.color};">${escapeHtml(it.item_name)}</strong>
+                        <strong class="tracker-pull-card-name" style="color:${meta.color};">${escapeHtml(gameName(it.item_name))}</strong>
                         <div class="tracker-pull-card-meta">
                             <span>${escapeHtml(meta.label)}</span>
                             <span>×${it.count}</span>

@@ -15,7 +15,7 @@ class TestSearchDebounceSuite(unittest.TestCase):
         self.base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         self.api_client_path = os.path.join(self.base_dir, "static", "js", "modules", "api_client.js")
         self.roster_path = os.path.join(self.base_dir, "static", "js", "modules", "roster.js")
-        self.chat_rag_path = os.path.join(self.base_dir, "static", "js", "modules", "chat_rag.js")
+        self.team_builder_path = os.path.join(self.base_dir, "static", "js", "modules", "team_builder.js")
         self.farming_path = os.path.join(self.base_dir, "static", "js", "modules", "farming.js")
         self.sync_manager_path = os.path.join(self.base_dir, "static", "js", "modules", "sync_manager.js")
         self.gacha_tracker_path = os.path.join(self.base_dir, "static", "js", "modules", "gacha_tracker.js")
@@ -44,8 +44,8 @@ class TestSearchDebounceSuite(unittest.TestCase):
         self.assertIn("debouncedRosterSearch", content)
 
     def test_team_builder_and_name_debounced(self):
-        """Valida se o filtro de time e a edição do nome do time em chat_rag.js utilizam debouncing."""
-        with open(self.chat_rag_path, "r", encoding="utf-8") as f:
+        """Valida se o filtro de time e a edição do nome do time em team_builder.js utilizam debouncing."""
+        with open(self.team_builder_path, "r", encoding="utf-8") as f:
             content = f.read()
 
         self.assertIn("_teamNameDebouncers", content)

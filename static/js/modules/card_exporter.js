@@ -962,11 +962,12 @@ async function generateBuildCardCanvas(char, gameId) {
         const textX = weaponImg ? wx + 54 : wx + 12;
         ctx.font = "bold 12px 'Inter', sans-serif";
         ctx.fillStyle = "#F2F4F8";
-        ctx.fillText(weapon.name.length > 22 ? weapon.name.substring(0, 22) + "..." : weapon.name, textX, wy + 24);
+        const weaponLabel = gameName(weapon.name);
+        ctx.fillText(weaponLabel.length > 22 ? weaponLabel.substring(0, 22) + "..." : weaponLabel, textX, wy + 24);
 
         ctx.font = "500 11px 'Inter', sans-serif";
         ctx.fillStyle = "#9BA1AE";
-        ctx.fillText(`Nv. ${weapon.level || 90} • Refinamento R${weapon.rank || 1}`, textX, wy + 42);
+        ctx.fillText(`${isEn ? "Lv." : "Nv."} ${weapon.level || 90} • ${weaponRankLabel(gameId, weapon.rank || 1)}`, textX, wy + 42);
     } else {
         ctx.font = "italic 11px 'Inter', sans-serif";
         ctx.fillStyle = "#68707E";

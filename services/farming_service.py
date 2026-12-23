@@ -8,6 +8,7 @@ import build_calculator
 import database
 from core.config import get_config
 from notifications import notifier
+from services.translation_service import localize_farm_items
 
 
 def calculate_ascension_materials(
@@ -20,12 +21,16 @@ def get_today_farming_plan(
     game_id: str, roster: List[Dict[str, Any]], selected_chars: Optional[str] = None, lang: str = "pt"
 ) -> Dict[str, Any]:
     selected_list = [s.strip() for s in selected_chars.split(",") if s.strip()] if selected_chars else None
-    return build_calculator.get_daily_farm_recommendations(
+    plan = build_calculator.get_daily_farm_recommendations(
         game_id=game_id,
         roster=roster,
         selected_chars=selected_list,
         lang=lang or "pt",
     )
+    if lang == "en":
+        for target in plan.get("priority_targets") or []:
+            target["items_needed"] = localize_farm_items(game_id, target.get("items_needed") or {})
+    return plan
 
 
 def generate_daily_farm_order_for_game(

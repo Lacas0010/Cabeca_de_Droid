@@ -53,8 +53,14 @@ const ENDGAME_MODE_EN_MAP = {
     "Cavidade Zero": "Hollow Zero"
 };
 
+// "Atordoamento (Stun)" e "Shiyu Defense" vêm dos arquétipos com o termo em inglês junto
+const ENDGAME_MODE_PT_MAP = Object.fromEntries(
+    Object.entries(ENDGAME_MODE_EN_MAP).filter(([pt]) => !/\(|Investida/.test(pt)).map(([pt, en]) => [en, pt])
+);
+
 function formatEndgameModeName(name) {
-    if (!Boolean(window.isEn) || !name) return name;
+    if (!name) return name;
+    if (!window.isEn) return ENDGAME_MODE_PT_MAP[name] || name;
     if (ENDGAME_MODE_EN_MAP[name]) return ENDGAME_MODE_EN_MAP[name];
     let res = String(name);
     for (const [pt, en] of Object.entries(ENDGAME_MODE_EN_MAP)) {
@@ -100,7 +106,8 @@ function formatEndgameTeamName(teamName) {
 }
 
 function formatEndgameRole(role) {
-    if (!Boolean(window.isEn) || !role) return role;
+    if (!role) return role;
+    if (!window.isEn) return String(role).replace(" (Stun)", "");
     const rLower = String(role).toLowerCase().trim();
     const roleMap = {
         'dps principal': 'Main DPS',
@@ -1120,7 +1127,6 @@ function renderEndgame(gameId, data) {
         const activeMode = data.modes[currentIdx];
         const activeDisplayName = formatEndgameModeName(activeMode.name);
         const activeIconHtml = renderEndgameModeIcon(activeMode.id, activeMode.icon, "lg", activeDisplayName);
-        const metricsHtml = renderModePerformanceChips(activeMode, isEn, false);
         const teamsHtml = renderEndgameTeamsGrid(activeMode.teams || [], gameId);
 
         const heroKpis = [];
@@ -1158,7 +1164,7 @@ function renderEndgame(gameId, data) {
             heroKpis.push(`<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val">${escapeHtml(activeMode.action_value_used)} AV</span><span class="rpg-hero-kpi-lbl">${isEn ? "AV Used" : "AV Gasto"}</span></div>`);
         }
         const heroTimeStr = formatEndgameDuration(activeMode.clear_time_seconds, activeMode.clear_time_display);
-        if (heroTimeStr && heroKpis.length < 3) {
+        if (heroTimeStr) {
             heroKpis.push(`<div class="rpg-hero-kpi"><span class="rpg-hero-kpi-val">${escapeHtml(heroTimeStr)}</span><span class="rpg-hero-kpi-lbl">${isEn ? "Clear Time" : "Tempo"}</span></div>`);
         }
         if (heroKpis.length === 0) {
@@ -1178,7 +1184,7 @@ function renderEndgame(gameId, data) {
             const wCount = (activeMode.total_wins !== null && activeMode.total_wins !== undefined && activeMode.total_wins !== "")
                 ? activeMode.total_wins
                 : (activeMode.win_times !== null && activeMode.win_times !== undefined && activeMode.win_times !== "" ? activeMode.win_times : bCount);
-            rightCells.push(`<div class="rpg-telemetry-cell is-green"><span class="rpg-telemetry-lbl">${isEn ? "Battles / Wins" : "Batalhas / Vitórias"}</span><span class="rpg-telemetry-val">${bCount} / ${wCount}</span></div>`);
+            rightCells.push(`<div class="rpg-telemetry-cell is-green"><span class="rpg-telemetry-lbl">${isEn ? "Wins" : "Vitórias"}</span><span class="rpg-telemetry-val">${wCount}/${bCount}</span></div>`);
         }
 
         heroHtml = buildHeroBanner(
@@ -1192,7 +1198,6 @@ function renderEndgame(gameId, data) {
 
         contentHtml = `
             <div class="endgame-active-mode-pane">
-                ${metricsHtml ? `<div class="endgame-metrics-strip">${metricsHtml}</div>` : ""}
                 ${teamsHtml}
             </div>
         `;

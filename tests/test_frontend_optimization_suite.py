@@ -85,13 +85,6 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
             self.assertNotIn("'app_language'", content, f"Key errada em {js_file.name}")
             self.assertNotIn("hoyo_app_language", content, f"Key errada em {js_file.name}")
 
-        chat_js = _read(MODULES_DIR / "chat_rag.js")
-        self.assertNotIn("document.getElementById(typingId).remove()", chat_js)
-        self.assertIn("document.getElementById(typingId)?.remove()", chat_js)
-        self.assertNotIn("const defaultWelcomeHTML", chat_js)
-        self.assertIn("requestAnimationFrame", chat_js)
-        self.assertIn("streamChatResponse", chat_js)
-
         comp_js = _read(MODULES_DIR / "build_comparator.js")
         self.assertIn("const origBtnHtml = btn.innerHTML", comp_js)
         self.assertIn("btn.innerHTML = origBtnHtml", comp_js)
@@ -176,11 +169,11 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         self.assertIn("css/help_security.css?v=3.6", html)
         self.assertIn("css/gacha.css?v=4.8", html)
         self.assertIn("css/endgame_strategy.css?v=4.4", html)
-        self.assertIn("css/team_card.css?v=2.5", html)
-        self.assertIn("style.css?v=43.5", html)
+        self.assertIn("css/team_card.css?v=2.6", html)
+        self.assertIn("style.css?v=43.6", html)
         self.assertIn("css/rpg_revamp.css?v=5.7", html)
         self.assertIn("css/rpg_motion.css?v=2.7", html)
-        self.assertIn("js/app.js?v=71.7", html)
+        self.assertIn("js/app.js?v=71.8", html)
 
         gacha_css = _read(CSS_DIR / "gacha.css")
         self.assertEqual(gacha_css.count("@keyframes wishCardPop"), 1)
@@ -195,24 +188,24 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
 
         app_js = _read(JS_DIR / "app.js")
         for mod_ver in [
-            "i18n.js?v=44.3",
+            "i18n.js?v=44.4",
             "ui_motion.js?v=2.2",
-            "api_client.js?v=32.0",
-            "navigation.js?v=30.4",
-            "config_manager.js?v=29.2",
+            "api_client.js?v=32.1",
+            "navigation.js?v=30.5",
+            "config_manager.js?v=29.3",
             "sync_manager.js?v=31.1",
-            "endgame.js?v=36.3",
+            "endgame.js?v=36.4",
             "endgame_analytics.js?v=1.0",
             "endgame_tools.js?v=1.0",
             "endgame_card_exporter.js?v=1.2",
-            "roster.js?v=39.3",
-            "card_exporter.js?v=5.1",
-            "build_comparator.js?v=40.5",
-            "chat_rag.js?v=27.4",
-            "farming.js?v=34.3",
-            "quick_search.js?v=3.0",
-            "gacha_sim.js?v=38.5",
-            "gacha_tracker.js?v=31.3",
+            "roster.js?v=39.4",
+            "card_exporter.js?v=5.2",
+            "build_comparator.js?v=40.6",
+            "team_builder.js?v=1.0",
+            "farming.js?v=34.4",
+            "quick_search.js?v=3.1",
+            "gacha_sim.js?v=38.6",
+            "gacha_tracker.js?v=31.4",
         ]:
             self.assertIn(mod_ver, app_js)
 

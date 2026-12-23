@@ -47,58 +47,6 @@ function formatFarmingNote(noteStr) {
     // LOGICA DOS 8 NOVOS MÓDULOS AVANÇADOS
     // ==========================================
 
-    // 1. SIMULADOR DE GACHA
-    const btnRunGacha = document.getElementById("btn-run-gacha-sim");
-    if (btnRunGacha) {
-        btnRunGacha.addEventListener("click", async () => {
-            const gameId = document.getElementById("gacha-game-select").value;
-            const currentPity = parseInt(document.getElementById("gacha-pity").value) || 0;
-            const isGuaranteed = document.getElementById("gacha-guaranteed").value === "true";
-            const pullsAvailable = parseInt(document.getElementById("gacha-pulls").value) || 0;
-            const targetCopies = parseInt(document.getElementById("gacha-target-copies").value) || 1;
-
-            btnRunGacha.innerText = "Simulando...";
-            btnRunGacha.disabled = true;
-
-            try {
-                const res = await fetch("/api/gacha/calculate", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        game_id: gameId,
-                        current_pity: currentPity,
-                        is_guaranteed: isGuaranteed,
-                        pulls_available: pullsAvailable,
-                        target_copies: targetCopies
-                    })
-                });
-                const data = await res.json();
-                
-                document.getElementById("gacha-results-box").style.display = "block";
-
-                document.getElementById("gacha-chance-lbl").innerText = `${isEn ? "Success Chance:" : "Chance de Sucesso:"} ${data.success_rate}%`;
-                document.getElementById("gacha-avg-lbl").innerText = data.avg_pulls_spent 
-                    ? (isEn ? `Average Pulls Spent in wins: ${data.avg_pulls_spent} pulls` : `Média de Tiros Gastos nas vitórias: ${data.avg_pulls_spent} tiros`) 
-                    : (isEn ? "Insufficient pulls to guarantee goal frequently." : "Quantidade de tiros insuficiente para garantir a meta com alta frequência.");
-
-                const distList = document.getElementById("gacha-dist-list");
-                distList.innerHTML = "";
-                for (const [k, v] of Object.entries(data.distribution || {})) {
-                    const row = document.createElement("div");
-                    row.style.display = "flex";
-                    row.style.justifyContent = "space-between";
-                    row.innerHTML = `<span>${escapeHtml(k)}:</span> <strong style="color:#f59e0b;">${v}%</strong>`;
-                    distList.appendChild(row);
-                }
-            } catch (err) {
-                showToast("Erro ao executar simulação de Gacha.");
-            } finally {
-                btnRunGacha.innerText = "Simular 10.000 Tentativas";
-                btnRunGacha.disabled = false;
-            }
-        });
-    }
-
     window.farmRosterCache = window.farmRosterCache || {};
     window.currentFarmModalGame = "genshin";
     window.currentFarmModalContainer = "tab-farm-content-body";
@@ -106,7 +54,7 @@ function formatFarmingNote(noteStr) {
     window.currentFarmFilterPill = "all";
 
     // 2. CENTRAL DE FARM DIÁRIO
-    window.loadFarmData = async (gameId, targetContainerId = "farm-content-body") => {
+    window.loadFarmData = async (gameId, targetContainerId = "tab-farm-content-body") => {
         const body = document.getElementById(targetContainerId);
         if (!body) return;
 
@@ -144,9 +92,9 @@ function formatFarmingNote(noteStr) {
 
             let apiUrl = `/api/farming/today/${gameId}?lang=${isEn ? "en" : "pt"}`;
             if (savedSelected && Array.isArray(savedSelected) && savedSelected.length > 0 && !savedSelected.includes("__none__")) {
-                apiUrl += `?selected_chars=${encodeURIComponent(savedSelected.join(","))}`;
+                apiUrl += `&selected_chars=${encodeURIComponent(savedSelected.join(","))}`;
             } else if (savedSelected && savedSelected.includes("__none__")) {
-                apiUrl += `?selected_chars=__none__`;
+                apiUrl += `&selected_chars=__none__`;
             }
 
             const res = await fetch(apiUrl);
@@ -292,27 +240,10 @@ function formatFarmingNote(noteStr) {
                     `;
                 }
             } else {
-                const elementGlows = {
-                    pyro: { color: "#ef4444", bg: "rgba(239,68,68,0.08)", border: "rgba(239,68,68,0.3)" },
-                    fire: { color: "#ef4444", bg: "rgba(239,68,68,0.08)", border: "rgba(239,68,68,0.3)" },
-                    hydro: { color: "#38bdf8", bg: "rgba(56,189,248,0.08)", border: "rgba(56,189,248,0.3)" },
-                    ice: { color: "#06b6d4", bg: "rgba(6,182,212,0.08)", border: "rgba(6,182,212,0.3)" },
-                    cryo: { color: "#06b6d4", bg: "rgba(6,182,212,0.08)", border: "rgba(6,182,212,0.3)" },
-                    electro: { color: "#a855f7", bg: "rgba(168,85,247,0.08)", border: "rgba(168,85,247,0.3)" },
-                    anemo: { color: "#10b981", bg: "rgba(168,185,129,0.08)", border: "rgba(16,185,129,0.3)" },
-                    geo: { color: "#f59e0b", bg: "rgba(245,158,11,0.08)", border: "rgba(245,158,11,0.3)" },
-                    physical: { color: "#94a3b8", bg: "rgba(148,163,184,0.08)", border: "rgba(148,163,184,0.3)" },
-                    dendro: { color: "#84cc16", bg: "rgba(132,204,22,0.08)", border: "rgba(132,204,22,0.3)" },
-                    quantum: { color: "#6366f1", bg: "rgba(99,102,241,0.08)", border: "rgba(99,102,241,0.3)" },
-                    imaginary: { color: "#eab308", bg: "rgba(234,179,8,0.08)", border: "rgba(234,179,8,0.3)" },
-                    ether: { color: "#eab308", bg: "rgba(234,179,8,0.08)", border: "rgba(234,179,8,0.3)" }
-                };
-
                 displayTargets.forEach(t => {
                     const gradeColors = { SSS: "#F5B82E", SS: "#ec4899", S: "#22C55E", A: "#38BDF8", B: "#9BA1AE", C: "#68707E", D: "#EF4444" };
                     const gColor = gradeColors[t.grade] || "#9BA1AE";
-                    const elemKey = (t.element || "").toLowerCase().trim();
-                    const elemTheme = elementGlows[elemKey] || { color: "#38D6FF", bg: "#14161A", border: "#2B303B" };
+                    const elemColor = window.UiMotion?.getElementAccentColor(t.element) || "var(--game-accent)";
                     const pct = Math.min(100, Math.round((t.level / t.max_level) * 100));
                     const isP1 = t.level < t.max_level && t.farmable_today !== false;
                     const isP2 = t.level < t.max_level || Boolean(t.items_needed && t.items_needed.talents);
@@ -326,17 +257,17 @@ function formatFarmingNote(noteStr) {
                         <article class="rpg-op-row farm-op-row ${pCls}">
                             <div class="farm-op-side">
                                 <span class="rpg-stamp ${pStampCls}"><span>${escapeHtml(pLabel)}</span></span>
-                                ${t.icon ? `<img src="${escapeHtml(t.icon)}" class="farm-op-avatar" width="48" height="48" loading="lazy" decoding="async" style="border-color: ${elemTheme.color};" alt="${escapeHtml(t.name)}">` : ''}
+                                ${t.icon ? `<img src="${escapeHtml(t.icon)}" class="farm-op-avatar" width="48" height="48" loading="lazy" decoding="async" style="border-color: ${elemColor};" alt="${escapeHtml(t.name)}">` : ''}
                                 <span class="farm-op-energy" title="${isEn ? "Estimated energy cost" : "Custo estimado de energia"}">${energyIconHtml}<span>~${estEnergy}</span></span>
                             </div>
                             <div class="farm-op-main">
                                 <div class="farm-op-head">
                                     <div class="farm-op-title-group">
                                         <strong>${escapeHtml(t.name)}</strong>
-                                        <span class="rpg-stamp is-muted" style="border-color: ${elemTheme.color}; color: ${elemTheme.color};"><span>${escapeHtml(window.formatElementDisplayName ? window.formatElementDisplayName(t.element) : (t.element || (isEn ? "Element" : "Elemento")))}</span></span>
+                                        <span class="rpg-stamp is-muted" style="border-color: ${elemColor}; color: ${elemColor};"><span>${escapeHtml(window.formatElementDisplayName ? window.formatElementDisplayName(t.element) : (t.element || (isEn ? "Element" : "Elemento")))}</span></span>
                                         <span class="farm-op-lvl-bar">
                                             <span>${isEn ? "Lv." : "Nv."} ${t.level}/${t.max_level}</span>
-                                            <span class="farm-op-track"><span style="width:${pct}%; background:${elemTheme.color};"></span></span>
+                                            <span class="farm-op-track"><span style="width:${pct}%; background:${elemColor};"></span></span>
                                             <span>${pct}%</span>
                                         </span>
                                     </div>
@@ -659,7 +590,7 @@ function formatFarmingNote(noteStr) {
                     <h4 style="color: var(--text-primary); font-size: 15px; font-weight: 700; margin-bottom: 6px;">Não foi possível carregar a Central de Farm</h4>
                     <p style="color: var(--text-secondary); font-size: 12px; max-width: 440px; margin: 0 auto 16px auto; line-height: 1.4;">Ocorreu uma falha ao obter o cronograma de domínios. Verifique sua conexão e tente novamente.</p>
                     <sakuga-button onclick="window.loadFarmData('${gameId}', '${targetContainerId}')" class="sk-sm sk-accent-danger">
-                        <i class="fa-solid fa-rotate-right"></i> Tentar de novo
+                        <i class="fa-solid fa-rotate-right"></i> ${isEn ? "Try again" : "Tentar de novo"}
                     </sakuga-button>
                 </div>
             `;
@@ -669,7 +600,7 @@ function formatFarmingNote(noteStr) {
     // ==========================================
     // 2.0 CONTROLADOR DO SELETOR VISUAL DE PERSONAGENS ALVO DO FARM
     // ==========================================
-    window.openFarmCharSelectorModal = async (gameId = "genshin", targetContainerId = "farm-content-body") => {
+    window.openFarmCharSelectorModal = async (gameId = "genshin", targetContainerId = "tab-farm-content-body") => {
         window.currentFarmModalGame = gameId;
         window.currentFarmModalContainer = targetContainerId;
 
@@ -948,14 +879,6 @@ function formatFarmingNote(noteStr) {
         }
     };
 
-    document.querySelectorAll(".farm-game-tab").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll(".farm-game-tab").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            window.loadFarmData(btn.dataset.game, "farm-content-body");
-        });
-    });
-
     const farmGameTabs = document.getElementById("farm-game-tabs");
     if (farmGameTabs && !farmGameTabs.dataset.bound) {
         farmGameTabs.dataset.bound = "true";
@@ -977,8 +900,6 @@ function formatFarmingNote(noteStr) {
         if (!container) return;
 
         const weekdayTag = document.getElementById("farm-order-weekday-tag");
-        const energyVal = document.getElementById("farm-order-energy-val");
-        const energyBar = document.getElementById("farm-order-energy-bar");
         const progressText = document.getElementById("farm-order-progress-text");
         const progressBar = document.getElementById("farm-order-progress-bar");
 
@@ -1042,42 +963,9 @@ function formatFarmingNote(noteStr) {
             const data = await res.json();
             window.lastLoadedFarmOrder = data;
 
-            const WEEKDAY_DICT = {
-                "Segunda-feira": "Monday",
-                "Terça-feira": "Tuesday",
-                "Quarta-feira": "Wednesday",
-                "Quinta-feira": "Thursday",
-                "Sexta-feira": "Friday",
-                "Sábado": "Saturday",
-                "Domingo": "Sunday"
-            };
-            const ENERGY_DICT = {
-                "Resina Original": "Original Resin",
-                "Poder de Desbravamento": "Trailblaze Power",
-                "Carga de Bateria": "Battery Charge"
-            };
-            const TYPE_DICT = {
-                "Chefe de Ascensão": "Ascension Boss",
-                "Domínio de Livros de Talento": "Talent Book Domain",
-                "Livros de Talento": "Talent Books",
-                "Domínio de Artefatos": "Artifact Domain",
-                "Domínio de Artefatos Recomendado": "Recommended Artifact Domain",
-                "Cálice (Materiais)": "Calyx (Materials)",
-                "Sombra Estagnada": "Stagnant Shadow",
-                "Caverna da Corrosão": "Cavern of Corrosion",
-                "Limpeza de Rotina": "Routine Cleanup",
-                "Limpeza Periódica": "Periodic Cleanup",
-                "Caçada Notória": "Notorious Hunt",
-                "Especialidade Local": "Local Specialty"
-            };
-
-            const displayWk = (window.isEn && WEEKDAY_DICT[data.weekday_name]) ? WEEKDAY_DICT[data.weekday_name] : (data.weekday_name || (window.isEn ? 'Today' : 'Hoje'));
+            const displayWk = data.weekday_name || (window.isEn ? 'Today' : 'Hoje');
             if (weekdayTag) weekdayTag.innerText = displayWk;
             
-            const energy = data.energy || {};
-            const eName = (window.isEn && ENERGY_DICT[energy.name]) ? ENERGY_DICT[energy.name] : (energy.name || '');
-            if (energyVal) energyVal.innerText = `${energy.current || 0} / ${energy.max || 0} ${eName}`;
-            if (energyBar) energyBar.style.width = `${energy.usage_pct || 0}%`;
 
             const compCount = data.completed_count || 0;
             const totTasks = data.total_tasks || 0;
@@ -1091,10 +979,10 @@ function formatFarmingNote(noteStr) {
                 container.innerHTML = `
                     <div class="rpg-empty-state">
                         <i class="fa-solid fa-clipboard-check"></i>
-                        <h4>Farm do Dia</h4>
-                        <p>Organiza a prioridade de gasto de Resina e energia para os personagens abaixo da meta.</p>
+                        <h4>${isEn ? "Daily Farm Order" : "Farm do Dia"}</h4>
+                        <p>${isEn ? "Sets the energy spending order for characters below target." : "Organiza a prioridade de gasto de energia para os personagens abaixo da meta."}</p>
                         <sakuga-button class="sk-xs sk-accent-emerald" onclick="window.loadDailyFarmOrder('${gameId}')">
-                            <i class="fa-solid fa-rotate-right"></i> Recalcular Roteiro
+                            <i class="fa-solid fa-rotate-right"></i> ${isEn ? "Recalculate" : "Recalcular Roteiro"}
                         </sakuga-button>
                     </div>
                 `;
@@ -1109,12 +997,12 @@ function formatFarmingNote(noteStr) {
                 const isAvail = !!t.available_now;
                 const badgeColor = t.badge_color || '#10b981';
 
-                let curTypeLabel = (window.isEn && TYPE_DICT[t.type_label]) ? TYPE_DICT[t.type_label] : t.type_label;
+                let curTypeLabel = t.type_label;
                 let curPBadge = t.priority_badge;
                 let curEstimate = t.time_estimate;
                 let curLoc = t.location;
                 let curDesc = t.description;
-                let curEnergyName = (window.isEn && ENERGY_DICT[t.energy_name]) ? ENERGY_DICT[t.energy_name] : t.energy_name;
+                let curEnergyName = t.energy_name;
 
                 html += `
                     <article class="rpg-op-row farm-op-row farm-order-step-item ${isDone ? 'is-green is-done' : (isAvail ? 'is-green' : 'is-amber')}" id="order-step-item-${t.id}">
@@ -1180,10 +1068,10 @@ function formatFarmingNote(noteStr) {
             container.innerHTML = `
                 <div class="error-state-box" style="padding: 24px 16px; text-align: center; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 12px;">
                     <i class="fa-solid fa-triangle-exclamation" style="color: #ef4444; font-size: 20px; margin-bottom: 8px; display: inline-block;"></i>
-                    <h4 style="color: var(--text-primary); font-size: 14px; font-weight: 700; margin-bottom: 4px;">Não foi possível calcular a Ordem do Dia</h4>
-                    <p style="color: var(--text-secondary); font-size: 11px; margin-bottom: 12px;">Ocorreu uma falha ao cruzar o elenco com os domínios abertos. Tente novamente.</p>
+                    <h4 style="color: var(--text-primary); font-size: 14px; font-weight: 700; margin-bottom: 4px;">${isEn ? "Could not calculate the daily order" : "Não foi possível calcular a Ordem do Dia"}</h4>
+                    <p style="color: var(--text-secondary); font-size: 11px; margin-bottom: 12px;">${isEn ? "Failed to match the roster with the open domains. Try again." : "Falha ao cruzar o elenco com os domínios abertos. Tente novamente."}</p>
                     <sakuga-button class="sk-xs sk-accent-danger" onclick="window.loadDailyFarmOrder('${gameId}')">
-                        <i class="fa-solid fa-rotate-right"></i> Tentar de novo
+                        <i class="fa-solid fa-rotate-right"></i> ${isEn ? "Try again" : "Tentar de novo"}
                     </sakuga-button>
                 </div>
             `;
@@ -1223,7 +1111,7 @@ function formatFarmingNote(noteStr) {
     if (btnSendOrderNotif) {
         btnSendOrderNotif.addEventListener("click", async () => {
             btnSendOrderNotif.disabled = true;
-            btnSendOrderNotif.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Enviando...`;
+            btnSendOrderNotif.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Sending..." : "Enviando..."}`;
             try {
                 const res = await fetch("/api/farm/order-of-day/send-notification", {
                     method: "POST",
@@ -1237,17 +1125,17 @@ function formatFarmingNote(noteStr) {
                     if (typeof showToast === "function") showToast("Ordem do Dia enviada!", "success");
                     setTimeout(() => {
                         btnSendOrderNotif.disabled = false;
-                        btnSendOrderNotif.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Enviar p/ Discord/Telegram`;
+                        btnSendOrderNotif.innerHTML = `<i class="fa-solid fa-paper-plane"></i> ${window.t("farm_order_send_btn")}`;
                     }, 3000);
                 } else {
                     if (typeof showToast === "function") showToast("Notificações desativadas ou Webhooks não configurados.", "error");
                     btnSendOrderNotif.disabled = false;
-                    btnSendOrderNotif.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Enviar p/ Discord/Telegram`;
+                    btnSendOrderNotif.innerHTML = `<i class="fa-solid fa-paper-plane"></i> ${window.t("farm_order_send_btn")}`;
                 }
             } catch (err) {
                 console.error("Erro ao enviar notificação de farm:", err);
                 btnSendOrderNotif.disabled = false;
-                btnSendOrderNotif.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Enviar p/ Discord/Telegram`;
+                btnSendOrderNotif.innerHTML = `<i class="fa-solid fa-paper-plane"></i> ${window.t("farm_order_send_btn")}`;
             }
         });
     }
@@ -1274,7 +1162,7 @@ function formatFarmingNote(noteStr) {
     });
 
     // 3. RELÍQUIAS LIXO (TRASH FINDER)
-    window.loadTrashRelics = async (gameId, targetContainerId = "trash-relics-body") => {
+    window.loadTrashRelics = async (gameId, targetContainerId = "tab-trash-relics-body") => {
         const body = document.getElementById(targetContainerId);
         if (!body) return;
 
@@ -1307,10 +1195,10 @@ function formatFarmingNote(noteStr) {
                 html = `
                     <div class="rpg-empty-state">
                         <i class="fa-solid fa-trash-can"></i>
-                        <h4>Filtro de Descarte & Peças Coringa</h4>
-                        <p>Esta tela analisa suas peças equipadas e inventário para identificar equipamentos com atributos conflitantes para reciclagem em EXP.</p>
+                        <h4>${escapeHtml(window.t("finder_empty_title"))}</h4>
+                        <p>${escapeHtml(window.t("finder_empty_desc"))}</p>
                         <sakuga-button class="sk-sm" onclick="const btn = document.querySelector('.sync-game-btn[data-game=\\'${gameId}\\']'); if (btn) btn.click(); else window.loadTrashRelics('${gameId}', '${targetContainerId}');">
-                            <i class="fa-solid fa-arrows-rotate"></i> Sincronizar Relíquias da Conta
+                            <i class="fa-solid fa-arrows-rotate"></i> ${escapeHtml(window.t("finder_empty_btn"))}
                         </sakuga-button>
                     </div>
                 `;
@@ -1369,13 +1257,13 @@ function formatFarmingNote(noteStr) {
                             ? `<span style="font-size: 11px; color: var(--game-accent, #38D6FF); background: var(--game-accent-soft, rgba(56, 214, 255, 0.12)); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.35)); padding: 2px 6px; border-radius: 0;"><i class="fa-solid fa-user-check" style="margin-right: 4px;"></i>${escapeHtml(r.character_name)}</span>`
                             : "";
                         const iconImg = r.icon 
-                            ? `<img src="${escapeHtml(r.icon)}" width="36" height="36" loading="lazy" decoding="async" style="width: 36px; height: 36px; border-radius: 0; object-fit: cover; border: 1px solid rgba(245, 184, 46, 0.45); background: #0D0E11;" alt="${escapeHtml(r.name)}">` 
+                            ? `<img src="${escapeHtml(r.icon)}" width="36" height="36" loading="lazy" decoding="async" style="width: 36px; height: 36px; border-radius: 0; object-fit: cover; border: 1px solid rgba(245, 184, 46, 0.45); background: #0D0E11;" alt="${escapeHtml(gameName(r.name))}">` 
                             : `<div style="width: 36px; height: 36px; border-radius: 0; background: #0D0E11; border: 1px solid rgba(245, 184, 46, 0.45); display: flex; align-items: center; justify-content: center; color: #F5B82E;"><i class="fa-solid fa-shield-halved"></i></div>`;
 
                         // Grade compacta dos 4 substatus (alinhada ao #build-inspector)
                         const subGridHtml = (r.substats || []).slice(0, 4).map(s => {
                             const isHot = /crit|taxa|dano|vel|spd/i.test(s);
-                            return `<span class="op-substat-cell ${isHot ? 'is-hot' : ''}">${escapeHtml(s)}</span>`;
+                            return `<span class="op-substat-cell ${isHot ? 'is-hot' : ''}">${escapeHtml(statLabel(s))}</span>`;
                         }).join("");
 
                         html += `
@@ -1384,21 +1272,21 @@ function formatFarmingNote(noteStr) {
                                 <div class="op-relic-body">
                                     <div class="op-relic-head">
                                         <div class="op-relic-title">
-                                            <strong>${escapeHtml(r.name)}</strong>
-                                            <span class="op-relic-slot">${escapeHtml(r.slot)}</span>
+                                            <strong>${escapeHtml(gameName(r.name))}</strong>
+                                            <span class="op-relic-slot">${escapeHtml(window.translateSlotText(r.slot))}</span>
                                             ${charBadge}
                                         </div>
                                         <div class="op-relic-meta">
-                                            <span class="op-main-stat-pill is-gold">${escapeHtml(r.main_stat)}</span>
+                                            <span class="op-main-stat-pill is-gold">${escapeHtml(statLabel(r.main_stat))}</span>
                                             ${cvBadge}
                                         </div>
                                     </div>
                                     <div class="op-substats-grid">${subGridHtml || `<span class="op-substat-cell">${isEn ? "None" : "Nenhum"}</span>`}</div>
-                                    <div class="op-verdict-line is-green"><i class="fa-solid fa-shield"></i> ${escapeHtml(r.reason)}</div>
+                                    <div class="op-verdict-line is-green"><i class="fa-solid fa-shield"></i> ${escapeHtml(tMsg(r.reason_msg, r.reason))}</div>
                                 </div>
                                 <div class="op-verdict-col">
                                     <span class="rpg-stamp is-gold-solid"><span>${isEn ? "KEEP" : "MANTER"}</span></span>
-                                    <span class="rpg-stamp is-muted"><span>${escapeHtml(r.coringa_tier)}</span></span>
+                                    <span class="rpg-stamp is-muted"><span>${escapeHtml(tMsg(r.coringa_tier_msg, r.coringa_tier))}</span></span>
                                 </div>
                             </div>
                         `;
@@ -1422,13 +1310,13 @@ function formatFarmingNote(noteStr) {
                     html += `<div style="display: flex; flex-direction: column; gap: 10px;">`;
                     trashList.forEach(r => {
                         const iconImg = r.icon 
-                            ? `<img src="${escapeHtml(r.icon)}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 0; object-fit: cover; border: 1px solid rgba(239, 68, 68, 0.4); background: #0D0E11;" alt="${escapeHtml(r.name)}">` 
+                            ? `<img src="${escapeHtml(r.icon)}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 0; object-fit: cover; border: 1px solid rgba(239, 68, 68, 0.4); background: #0D0E11;" alt="${escapeHtml(gameName(r.name))}">` 
                             : `<div style="width: 34px; height: 34px; border-radius: 0; background: #0D0E11; border: 1px solid rgba(239, 68, 68, 0.4); display: flex; align-items: center; justify-content: center; color: #f87171;"><i class="fa-solid fa-trash-can"></i></div>`;
                         const charBadge = r.character_name 
-                            ? `<span style="font-size: 11px; color: #9BA1AE; background: #1B1E24; border: 1px solid #2B303B; padding: 2px 6px; border-radius: 0;">Em: ${escapeHtml(r.character_name)}</span>`
+                            ? `<span style="font-size: 11px; color: #9BA1AE; background: #1B1E24; border: 1px solid #2B303B; padding: 2px 6px; border-radius: 0;">${isEn ? "On" : "Em"}: ${escapeHtml(formatCharacterName(r.character_name))}</span>`
                             : "";
 
-                        const trashSubGrid = (r.substats || []).slice(0, 4).map(s => `<span class="op-substat-cell">${escapeHtml(s)}</span>`).join("");
+                        const trashSubGrid = (r.substats || []).slice(0, 4).map(s => `<span class="op-substat-cell">${escapeHtml(statLabel(s))}</span>`).join("");
 
                         html += `
                             <div class="rpg-op-row trash-rpg-row is-trash">
@@ -1436,14 +1324,14 @@ function formatFarmingNote(noteStr) {
                                 <div class="op-relic-body">
                                     <div class="op-relic-head">
                                         <div class="op-relic-title">
-                                            <strong>${escapeHtml(r.name)}</strong>
-                                            <span class="op-relic-slot">${escapeHtml(r.slot)}</span>
+                                            <strong>${escapeHtml(gameName(r.name))}</strong>
+                                            <span class="op-relic-slot">${escapeHtml(window.translateSlotText(r.slot))}</span>
                                             ${charBadge}
                                         </div>
-                                        <span class="op-main-stat-pill is-red">${escapeHtml(r.main_stat)}</span>
+                                        <span class="op-main-stat-pill is-red">${escapeHtml(statLabel(r.main_stat))}</span>
                                     </div>
                                     <div class="op-substats-grid">${trashSubGrid || `<span class="op-substat-cell">${isEn ? "None" : "Nenhum"}</span>`}</div>
-                                    <div class="op-verdict-line is-amber"><i class="fa-solid fa-circle-exclamation"></i> ${escapeHtml(r.reason)}</div>
+                                    <div class="op-verdict-line is-amber"><i class="fa-solid fa-circle-exclamation"></i> ${escapeHtml(tMsg(r.reason_msg, r.reason))}</div>
                                 </div>
                                 <div class="op-verdict-col">
                                     <span class="rpg-stamp is-red-solid"><span>${isEn ? "SALVAGE" : "DESCARTAR"}</span></span>
@@ -1465,20 +1353,12 @@ function formatFarmingNote(noteStr) {
                     <h4 style="color: var(--text-primary); font-size: 15px; font-weight: 700; margin-bottom: 6px;">Não foi possível analisar as relíquias</h4>
                     <p style="color: var(--text-secondary); font-size: 12px; max-width: 420px; margin: 0 auto 14px auto; line-height: 1.4;">Ocorreu uma falha ao processar as pontuações e regras de descarte. Tente novamente.</p>
                     <sakuga-button onclick="window.loadTrashRelics('${gameId}', '${targetContainerId}')" class="sk-sm sk-accent-danger">
-                        <i class="fa-solid fa-rotate-right"></i> Tentar de novo
+                        <i class="fa-solid fa-rotate-right"></i> ${isEn ? "Try again" : "Tentar de novo"}
                     </sakuga-button>
                 </div>
             `;
         }
     };
-
-    document.querySelectorAll(".trash-game-tab").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll(".trash-game-tab").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            window.loadTrashRelics(btn.dataset.game, "trash-relics-body");
-        });
-    });
 
     const trashSubnavTabs = document.getElementById("trash-subnav-tabs");
     if (trashSubnavTabs && !trashSubnavTabs.dataset.bound) {
@@ -1506,7 +1386,7 @@ function formatFarmingNote(noteStr) {
     }
 
     // 4. TIER LIST & AUDIT REPORT
-    window.loadAuditReport = async (gameId, targetContainerId = "audit-report-body") => {
+    window.loadAuditReport = async (gameId, targetContainerId = "tab-audit-report-body") => {
         window.currentAuditGameId = gameId;
         const body = document.getElementById(targetContainerId);
         if (!body) return;
@@ -1642,20 +1522,12 @@ function formatFarmingNote(noteStr) {
                     <h4 style="color: var(--text-primary); font-size: 15px; font-weight: 700; margin-bottom: 6px;">Não foi possível gerar a auditoria da conta</h4>
                     <p style="color: var(--text-secondary); font-size: 12px; max-width: 440px; margin: 0 auto 14px auto; line-height: 1.4;">Ocorreu uma falha ao calcular o ranking dos personagens. Verifique os dados locais e tente novamente.</p>
                     <sakuga-button onclick="window.loadAuditReport('${gameId}', '${targetContainerId}')" class="sk-sm sk-accent-danger">
-                        <i class="fa-solid fa-rotate-right"></i> Tentar de novo
+                        <i class="fa-solid fa-rotate-right"></i> ${isEn ? "Try again" : "Tentar de novo"}
                     </sakuga-button>
                 </div>
             `;
         }
     };
-
-    document.querySelectorAll(".audit-game-tab").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll(".audit-game-tab").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            window.loadAuditReport(btn.dataset.game, "audit-report-body");
-        });
-    });
 
     const auditSubnavTabs = document.getElementById("audit-subnav-tabs");
     if (auditSubnavTabs && !auditSubnavTabs.dataset.bound) {
@@ -1880,8 +1752,8 @@ window.openCharacterDiffModal = function(cData) {
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <img src="${escapeHtml(wBase.icon || '/assets/logo.png')}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,0.15);" onerror="this.src='/assets/logo.png'">
                             <div>
-                                <strong style="font-size: 13px; color: var(--text-primary); display: block;">${escapeHtml(wBase.name)}</strong>
-                                <span style="font-size: 11px; color: var(--text-secondary);">Nv. ${wBase.level || 1} ${wBase.rank ? `• Refinamento R${escapeHtml(wBase.rank)}` : ''}</span>
+                                <strong style="font-size: 13px; color: var(--text-primary); display: block;">${escapeHtml(gameName(wBase.name))}</strong>
+                                <span style="font-size: 11px; color: var(--text-secondary);">${window.t("lvl_short")} ${wBase.level || 1} ${wBase.rank ? `• ${weaponRankLabel(gameId, wBase.rank)}` : ''}</span>
                             </div>
                         </div>
                     ` : `<span style="font-size: 12px; color: var(--text-muted); font-style: italic;">${isEn ? "No weapon in previous snapshot" : "Nenhuma arma no snapshot anterior"}</span>`}
@@ -1895,8 +1767,8 @@ window.openCharacterDiffModal = function(cData) {
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <img src="${escapeHtml(wTarget.icon || '/assets/logo.png')}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 2px solid ${weaponSwapped ? 'var(--game-accent)' : '#10b981'}; box-shadow: 0 0 10px ${weaponSwapped ? 'var(--game-accent-border)' : 'rgba(16,185,129,0.3)'};" onerror="this.src='/assets/logo.png'">
                             <div>
-                                <strong style="font-size: 13px; color: #fff; display: block;">${escapeHtml(wTarget.name)}</strong>
-                                <span style="font-size: 11px; color: #10b981; font-weight: 600;">Nv. ${wTarget.level || 1} ${wTarget.rank ? `• Refinamento R${escapeHtml(wTarget.rank)}` : ''}</span>
+                                <strong style="font-size: 13px; color: #fff; display: block;">${escapeHtml(gameName(wTarget.name))}</strong>
+                                <span style="font-size: 11px; color: #10b981; font-weight: 600;">${window.t("lvl_short")} ${wTarget.level || 1} ${wTarget.rank ? `• ${weaponRankLabel(gameId, wTarget.rank)}` : ''}</span>
                             </div>
                         </div>
                     ` : `<span style="font-size: 12px; color: var(--text-muted); font-style: italic;">${isEn ? "No weapon recorded" : "Nenhuma arma registrada"}</span>`}
@@ -2317,9 +2189,9 @@ window.renderAccountGapsResult = function(data) {
                 <div>
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
                         <span style="background: ${color}22; color: ${color}; border: 1px solid ${color}; padding: 2px 8px; border-radius: 0; font-size: 11px; font-weight: 800;">RANK ${escapeHtml(grade)}</span>
-                        <h3 style="margin: 0; font-size: 16px; color: var(--text-primary); font-weight: 800;">Saúde da Conta</h3>
+                        <h3 style="margin: 0; font-size: 16px; color: var(--text-primary); font-weight: 800;">${escapeHtml(window.t("gaps_health"))}</h3>
                     </div>
-                    <p style="margin: 0; font-size: 12px; color: var(--text-secondary); line-height: 1.4;">${escapeHtml(label)}</p>
+                    <p style="margin: 0; font-size: 12px; color: var(--text-secondary); line-height: 1.4;">${escapeHtml(tText(label))}</p>
                 </div>
             </div>
 
@@ -2327,16 +2199,16 @@ window.renderAccountGapsResult = function(data) {
             <div style="background: #14161A; border: 1px solid #2B303B; border-left: 4px solid var(--game-accent, #38D6FF); border-radius: 0; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 4px 4px 0 rgba(0,0,0,0.45);">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                     <div>
-                        <span style="font-size: 11px; color: #9BA1AE; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">Prontidão de Endgame</span>
+                        <span style="font-size: 11px; color: #9BA1AE; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">${escapeHtml(window.t("gaps_readiness"))}</span>
                         <h4 style="margin: 0; font-size: 17px; color: var(--game-accent, #38D6FF); display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-swords"></i> ${escapeHtml(data.endgame_readiness?.status || '1/2 Equipes')}
+                            <i class="fa-solid fa-swords"></i> ${escapeHtml(window.t("gaps_teams_ready").replace("{n}", parseInt(data.endgame_readiness?.status, 10) || 0))}
                         </h4>
                     </div>
                     <span style="background: var(--game-accent-soft, rgba(56, 214, 255, 0.14)); color: var(--game-accent, #38D6FF); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.4)); padding: 3px 10px; border-radius: 0; font-size: 11px; font-weight: 800;">
-                        ${data.built_characters} / ${data.total_characters} Prontos
+                        ${data.built_characters} / ${data.total_characters} ${escapeHtml(window.t("gaps_ready_count"))}
                     </span>
                 </div>
-                <p style="margin: 8px 0 0 0; font-size: 12px; color: var(--text-secondary); line-height: 1.4;">${escapeHtml(data.endgame_readiness?.summary || '')}</p>
+                <p style="margin: 8px 0 0 0; font-size: 12px; color: var(--text-secondary); line-height: 1.4;">${escapeHtml(tText(data.endgame_readiness?.summary || ''))}</p>
             </div>
         </div>
     `;
@@ -2345,14 +2217,14 @@ window.renderAccountGapsResult = function(data) {
     html += `
         <div style="margin-bottom: 24px;">
             <h4 style="margin: 0 0 12px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #F2F4F8; display: flex; align-items: center; gap: 8px; font-weight: 800;">
-                <i class="fa-solid fa-shield-cat" style="color: var(--game-accent, #38D6FF);"></i> Cobertura de Arquétipos
+                <i class="fa-solid fa-shield-cat" style="color: var(--game-accent, #38D6FF);"></i> ${escapeHtml(window.t("gaps_arch_title"))}
             </h4>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px;">
     `;
 
     (data.archetypes_summary || []).forEach(arch => {
         const charListHtml = (arch.owned_characters && arch.owned_characters.length > 0)
-            ? arch.owned_characters.map(c => `<span style="background: #1B1E24; border: 1px solid #2B303B; padding: 2px 7px; border-radius: 0; font-size: 11px; color: #F2F4F8;">${escapeHtml(c)}</span>`).join(" ")
+            ? arch.owned_characters.map(c => `<span style="background: #1B1E24; border: 1px solid #2B303B; padding: 2px 7px; border-radius: 0; font-size: 11px; color: #F2F4F8;">${escapeHtml(formatCharacterName(c))}</span>`).join(" ")
             : `<span style="color: #fca5a5; font-size: 11px; font-style: italic;">${isEn ? "None identified" : "Nenhum identificado"}</span>`;
 
         html += `
@@ -2360,16 +2232,16 @@ window.renderAccountGapsResult = function(data) {
                 <div>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <span style="font-size: 13px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
-                            <i class="fa-solid ${arch.icon || 'fa-star'}" style="color: ${arch.status_color || 'var(--game-accent, #38D6FF)'};"></i> ${escapeHtml(arch.title)}
+                            <i class="fa-solid ${arch.icon || 'fa-star'}" style="color: ${arch.status_color || 'var(--game-accent, #38D6FF)'};"></i> ${escapeHtml(tText(arch.title))}
                         </span>
                         <span style="background: ${arch.status_color}22; color: ${arch.status_color}; border: 1px solid ${arch.status_color}; padding: 2px 7px; border-radius: 0; font-size: 11px; font-weight: 800;">
-                            ${escapeHtml(arch.status)} (${arch.owned_count}/${arch.target_count})
+                            ${escapeHtml(tText(arch.status))} (${arch.owned_count}/${arch.target_count})
                         </span>
                     </div>
-                    <p style="margin: 0 0 10px 0; font-size: 11px; color: var(--text-muted); line-height: 1.3;">${escapeHtml(arch.description)}</p>
+                    <p style="margin: 0 0 10px 0; font-size: 11px; color: var(--text-muted); line-height: 1.3;">${escapeHtml(tText(arch.description))}</p>
                 </div>
                 <div>
-                    <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Possuídos na Função:</div>
+                    <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">${escapeHtml(window.t("gaps_owned_in_role"))}</div>
                     <div style="display: flex; flex-wrap: wrap; gap: 4px;">${charListHtml}</div>
                 </div>
             </div>
@@ -2393,10 +2265,10 @@ window.renderAccountGapsResult = function(data) {
                 <div class="gaps-elem-cell ${stCls}">
                     <div class="gaps-elem-head">
                         <i class="fa-solid ${el.icon}" style="color: ${el.color}; font-size: 14px;"></i>
-                        <strong>${escapeHtml(el.element)}</strong>
+                        <strong>${escapeHtml(formatElementDisplayName(el.element))}</strong>
                     </div>
                     <div class="gaps-elem-count">${el.built_count}<span>/${el.count}</span></div>
-                    <span class="rpg-stamp ${isGap ? 'is-amber' : (el.status === 'Forte' ? 'is-green' : 'is-muted')}"><span>${isGap ? (isEn ? "GAP" : "LACUNA") : el.status}</span></span>
+                    <span class="rpg-stamp ${isGap ? 'is-amber' : (el.status === 'Forte' ? 'is-green' : 'is-muted')}"><span>${isGap ? (isEn ? "GAP" : "LACUNA") : escapeHtml(tText(el.status))}</span></span>
                 </div>
             `;
         });
@@ -2425,17 +2297,17 @@ window.renderAccountGapsResult = function(data) {
         html += `<div class="gaps-op-stack">`;
         data.critical_gaps.forEach(gap => {
             const sevColor = gap.severity_color || "#EF4444";
-            const recCharsHtml = (gap.recommended_characters || []).map(rc => `<span class="rpg-stamp is-cyan"><span>${rc}</span></span>`).join(" ");
+            const recCharsHtml = (gap.recommended_characters || []).map(rc => `<span class="rpg-stamp is-cyan"><span>${escapeHtml(tText(formatCharacterName(rc)))}</span></span>`).join(" ");
             html += `
                 <div class="rpg-op-row" style="border-left-color: ${sevColor};">
                     <div class="op-relic-body">
                         <div class="op-relic-head">
-                            <strong>${escapeHtml(gap.title)}</strong>
-                            <span class="rpg-stamp is-red"><span>${escapeHtml(gap.severity)}${gap.badge ? ' · ' + escapeHtml(gap.badge) : ''}</span></span>
+                            <strong>${escapeHtml(tText(gap.title))}</strong>
+                            <span class="rpg-stamp is-red"><span>${escapeHtml(tText(gap.severity))}${gap.badge ? ' · ' + escapeHtml(tText(gap.badge)) : ''}</span></span>
                         </div>
-                        <p class="gaps-row-desc">${escapeHtml(gap.description)}</p>
+                        <p class="gaps-row-desc">${escapeHtml(tText(gap.description))}</p>
                         <div class="gaps-impact-line">
-                            <span style="color:#FCA5A5;"><strong>${isEn ? "Impact:" : "Impacto:"}</strong> ${escapeHtml(gap.endgame_impact)}</span>
+                            <span style="color:#FCA5A5;"><strong>${isEn ? "Impact:" : "Impacto:"}</strong> ${escapeHtml(tText(gap.endgame_impact))}</span>
                             ${recCharsHtml ? `<div class="gaps-targets-row">${recCharsHtml}</div>` : ""}
                         </div>
                     </div>
@@ -2456,7 +2328,7 @@ window.renderAccountGapsResult = function(data) {
                 <div class="gaps-op-stack">
         `;
         data.pull_recommendations.forEach(rec => {
-            const charTags = (rec.characters || []).map(c => `<span class="rpg-stamp is-gold"><span>${escapeHtml(c)}</span></span>`).join(" ");
+            const charTags = (rec.characters || []).map(c => `<span class="rpg-stamp is-gold"><span>${escapeHtml(formatCharacterName(c))}</span></span>`).join(" ");
             html += `
                 <div class="rpg-op-row is-gold">
                     <div class="farm-op-side">
@@ -2464,11 +2336,11 @@ window.renderAccountGapsResult = function(data) {
                     </div>
                     <div class="op-relic-body">
                         <div class="op-relic-head">
-                            <strong>${escapeHtml(rec.archetype)}</strong>
-                            ${rec.impact_score ? `<span class="rpg-stamp is-green"><span>${rec.impact_score}</span></span>` : ""}
+                            <strong>${escapeHtml(tText(rec.archetype))}</strong>
+                            ${rec.impact_score ? `<span class="rpg-stamp is-green"><span>${escapeHtml(tText(rec.impact_score))}</span></span>` : ""}
                         </div>
                         <div class="gaps-targets-row">${charTags}</div>
-                        <p class="gaps-row-desc">${escapeHtml(rec.reason)}</p>
+                        <p class="gaps-row-desc">${escapeHtml(tText(rec.reason))}</p>
                     </div>
                 </div>
             `;
@@ -2619,27 +2491,7 @@ window.loadMorningBriefing = async function() {
         const craftVerb = isEn ? "Craft" : "Fabricar";
         const forWord = isEn ? "for" : "para";
 
-        const BRIEFING_WEEKDAY_DICT = {
-            "Segunda-feira": "Monday",
-            "Terça-feira": "Tuesday",
-            "Quarta-feira": "Wednesday",
-            "Quinta-feira": "Thursday",
-            "Sexta-feira": "Friday",
-            "Sábado": "Saturday",
-            "Domingo": "Sunday"
-        };
-        const BRIEFING_DOMAIN_DICT = {
-            "Talentos": "Talents",
-            "Livros de Talento": "Talent Books",
-            "Rastros": "Traces",
-            "Habilidades": "Skills",
-            "Chefe de Ascensão": "Ascension Boss",
-            "Domínio de Artefatos": "Artifact Domain",
-            "Caverna da Corrosão": "Cavern of Corrosion",
-            "Livre": "Free"
-        };
-
-        const displayWkBriefing = (window.isEn && BRIEFING_WEEKDAY_DICT[data.weekday]) ? BRIEFING_WEEKDAY_DICT[data.weekday] : data.weekday;
+        const displayWkBriefing = data.weekday;
 
         if (dateLbl) dateLbl.innerText = `${displayWkBriefing}, ${data.date} • ${consolidatedText}`;
         if (weekdayTag) weekdayTag.innerText = displayWkBriefing;
@@ -2648,41 +2500,19 @@ window.loadMorningBriefing = async function() {
 
         // 1. Cards de Tarefas dos 3 Jogos
         (data.games || []).forEach(g => {
-            let curDomainType = (window.isEn && BRIEFING_DOMAIN_DICT[g.domain_type]) ? BRIEFING_DOMAIN_DICT[g.domain_type] : g.domain_type;
-            let curTopTask = g.top_task || "";
-            if (window.isEn) {
-                if (curTopTask.startsWith("Derrote")) {
-                    curTopTask = curTopTask
-                        .replace("Derrote", "Defeat")
-                        .replace("Chefe de Ascensão", "Ascension Boss")
-                        .replace("para avançar", "to advance")
-                        .replace("do Nv.", "from Lv.")
-                        .replace("rumo ao Nv.", "towards Lv.");
-                } else if (curTopTask.startsWith("Faça")) {
-                    curTopTask = curTopTask
-                        .replace("Faça", "Run")
-                        .replace("Domínio de Livros de Talento", "Talent Book Domain")
-                        .replace("Domínio de Artefatos Recomendado", "Recommended Artifact Domain")
-                        .replace("para obter", "to obtain")
-                        .replace("e avançar os talentos prioritários de", "and advance priority talents for")
-                        .replace("para farmar o conjunto ideal para", "to farm recommended set for")
-                        .replace("Nota", "Grade");
-                }
-            }
-
             html += `
                 <div class="briefing-rpg-card" style="background: #1B1E24; border: 1px solid #2B303B; border-left: 3px solid var(--game-accent, #38D6FF); border-radius: 0; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <span style="font-size: 13px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
                             <span>${g.icon}</span> ${escapeHtml(g.game_name)}
                         </span>
-                        <span style="background: var(--game-accent-soft, rgba(56, 214, 255, 0.14)); color: var(--game-accent, #38D6FF); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.35)); font-size: 11px; padding: 2px 7px; border-radius: 0; font-weight: 800; font-variant-numeric: tabular-nums;">
-                            ${g.characters_count} chars
+                        <span style="white-space: nowrap; background: var(--game-accent-soft, rgba(56, 214, 255, 0.14)); color: var(--game-accent, #38D6FF); border: 1px solid var(--game-accent-border, rgba(56, 214, 255, 0.35)); font-size: 11px; padding: 2px 7px; border-radius: 0; font-weight: 800; font-variant-numeric: tabular-nums;">
+                            ${g.characters_count} ${isEn ? "characters" : "personagens"}
                         </span>
                     </div>
                     <div style="font-size: 12px; color: #cbd5e1; line-height: 1.4; margin-bottom: 10px;">
-                        <strong style="color: #fbbf24; font-size: 11px; text-transform: uppercase; display: block; margin-bottom: 2px;">${escapeHtml(curDomainType)}:</strong>
-                        ${escapeHtml(curTopTask)}
+                        <strong style="color: #fbbf24; font-size: 11px; text-transform: uppercase; display: block; margin-bottom: 2px;">${escapeHtml(g.domain_type)}:</strong>
+                        ${escapeHtml(g.top_task || "")}
                     </div>
                     <sakuga-button onclick="document.querySelector('[data-tab=${g.game_id}]')?.click()" variant="secondary" class="sk-xs sk-block" style="width: 100%;">
                         ${escapeHtml(openGalleryText)}
@@ -2721,41 +2551,9 @@ window.loadMorningBriefing = async function() {
         // 3. Card de Dica de Síntese
         if (data.top_craft) {
             const tc = data.top_craft;
-            let displaySlotName = tc.slot_name || "";
-            let displayMainStat = tc.recommended_main_stat || "";
-            let displayGain = tc.expected_gain || "";
-            if (window.isEn) {
-                displaySlotName = displaySlotName
-                    .replace("Corda de Recuperação de Energia", "Energy Regen Rope")
-                    .replace("Corda de Ligação", "Link Rope")
-                    .replace("Esfera Plana", "Planar Sphere")
-                    .replace("Pés de SPD", "SPD Boots")
-                    .replace("Botas de SPD", "SPD Boots")
-                    .replace("Botas", "Boots")
-                    .replace("Pés", "Boots")
-                    .replace("Corpo", "Body")
-                    .replace("Cabeça", "Head")
-                    .replace("Mãos", "Hands")
-                    .replace("Tiara", "Circlet")
-                    .replace("Cálice", "Goblet")
-                    .replace("Ampulheta", "Sands")
-                    .replace("Pluma", "Plume")
-                    .replace("Flor", "Flower")
-                    .replace(" ou ", " or ");
-
-                displayMainStat = displayMainStat
-                    .replace("Recuperação de Energia", "Energy Regeneration")
-                    .replace("Taxa Crítica", "CRIT Rate")
-                    .replace("Dano Crítico", "CRIT DMG")
-                    .replace("Bônus Elemental", "Elemental DMG Bonus")
-                    .replace("Bônus de Cura", "Healing Bonus")
-                    .replace("Acerto de Efeito", "Effect Hit Rate");
-
-                displayGain = displayGain
-                    .replace("Substitui peça sem status úteis", "Replaces piece with no useful stats")
-                    .replace("Substitui peça com atributos fracos", "Replaces piece with weak attributes")
-                    .replace("Peça BiS", "BiS Piece");
-            }
+            const displaySlotName = window.translateSlotText(tc.slot_name);
+            const displayMainStat = statLabel(tc.recommended_main_stat);
+            const displayGain = tMsg(tc.expected_gain_msg, tc.expected_gain);
 
             html += `
                 <div class="briefing-rpg-card" style="background: #1B1E24; border: 1px solid #2B303B; border-left: 3px solid #F59E0B; border-radius: 0; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
@@ -2767,7 +2565,7 @@ window.loadMorningBriefing = async function() {
                             <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 11px; padding: 2px 7px; border-radius: 0; font-weight: 800; text-transform: uppercase;">${escapeHtml(highPrioText)}</span>
                         </div>
                         <div style="font-size: 12px; color: #e2e8f0; line-height: 1.4;">
-                            ${craftVerb} <strong>${escapeHtml(displaySlotName)}</strong> (${escapeHtml(displayMainStat)}) ${forWord} <strong style="color: var(--game-accent, #38D6FF);">${escapeHtml(tc.character_name)}</strong>.
+                            ${craftVerb} <strong>${escapeHtml(displaySlotName)}</strong> (${escapeHtml(displayMainStat)}) ${forWord} <strong style="color: var(--game-accent, #38D6FF);">${escapeHtml(formatCharacterName(tc.character_name))}</strong>.
                             <div style="color: #34d399; font-size: 11px; margin-top: 4px;"><strong>${escapeHtml(gainText)}</strong> ${escapeHtml(displayGain)}</div>
                         </div>
                     </div>
@@ -2805,7 +2603,7 @@ window.loadMorningBriefing = async function() {
                 <h4 style="color: var(--text-primary); font-size: 15px; font-weight: 700; margin-bottom: 6px;">Não foi possível carregar o resumo matinal</h4>
                 <p style="color: var(--text-secondary); font-size: 12px; max-width: 440px; margin: 0 auto 14px auto; line-height: 1.4;">Ocorreu uma falha ao consultar os dados consolidados do dia. Verifique sua conexão e tente novamente.</p>
                 <sakuga-button onclick="window.loadMorningBriefing()" class="sk-sm sk-accent-danger">
-                    <i class="fa-solid fa-rotate-right"></i> Tentar de novo
+                    <i class="fa-solid fa-rotate-right"></i> ${isEn ? "Try again" : "Tentar de novo"}
                 </sakuga-button>
             </div>
         `;
@@ -2827,7 +2625,7 @@ window.addEventListener("app:languageChanged", () => {
 window.sendMorningBriefingNow = async function() {
     const btn = document.getElementById("btn-send-briefing-webhook");
     if (btn) {
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Enviando...`;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Sending..." : "Enviando..."}`;
         btn.disabled = true;
     }
 
@@ -2923,12 +2721,12 @@ window.loadCraftRecommendations = async function(gameId) {
                         <i class="fa-solid ${data.crafting_item_icon || 'fa-cube'}"></i>
                     </div>
                     <div>
-                        <h3 style="margin: 0; font-size: 16px; color: var(--text-primary); font-weight: 800;">${escapeHtml(data.crafting_item_name)}</h3>
+                        <h3 style="margin: 0; font-size: 16px; color: var(--text-primary); font-weight: 800;">${escapeHtml(tMsg(data.crafting_item_msg, data.crafting_item_name))}</h3>
                         <span style="font-size: 11px; color: var(--text-muted);">${isEn ? "Recommendations based on worst pieces of meta characters in your Roster" : "Recomendações baseadas nas piores peças dos personagens meta do seu Roster"}</span>
                     </div>
                 </div>
                 <div style="font-size: 12px; color: #cbd5e1; line-height: 1.5; background: #0D0E11; padding: 10px 12px; border-radius: 0; border: 1px solid #2B303B;">
-                    ${renderMarkdown(data.summary_tip)}
+                    ${renderMarkdown(tMsg(data.summary_tip_msg, data.summary_tip))}
                 </div>
             </div>
 
@@ -2937,28 +2735,28 @@ window.loadCraftRecommendations = async function(gameId) {
 
         const craftVerb = gameId === "genshin" ? (isEn ? "ELIXIR" : "ELIXIR") : (gameId === "hsr" ? (isEn ? "RESIN" : "RESINA") : (isEn ? "TUNING" : "SINTETIZAR"));
         (data.recommendations || []).forEach(rec => {
-            const substatsHtml = (rec.recommended_substats || []).slice(0, 4).map(s => `<span class="op-substat-cell is-hot">${escapeHtml(s)}</span>`).join("");
+            const substatsHtml = (rec.recommended_substats || []).slice(0, 4).map(s => `<span class="op-substat-cell is-hot">${escapeHtml(statLabel(s))}</span>`).join("");
 
             html += `
                 <div class="rpg-op-row craft-rec-card is-gold">
                     <div class="farm-op-side">
                         <span class="rpg-stamp is-gold-solid"><span>#${rec.priority_rank}</span></span>
-                        ${rec.character_icon ? `<img src="${escapeHtml(rec.character_icon)}" class="farm-op-avatar" width="44" height="44" loading="lazy" decoding="async" style="border-color: #F5B82E;" alt="${escapeHtml(rec.character_name)}">` : ''}
+                        ${rec.character_icon ? `<img src="${escapeHtml(rec.character_icon)}" class="farm-op-avatar" width="44" height="44" loading="lazy" decoding="async" style="border-color: #F5B82E;" alt="${escapeHtml(formatCharacterName(rec.character_name))}">` : ''}
                     </div>
                     <div class="op-relic-body">
                         <div class="op-relic-head">
                             <div class="op-relic-title">
-                                <strong>${escapeHtml(rec.character_name)}</strong>
-                                <span class="op-relic-slot"><i class="fa-solid ${rec.slot_icon || 'fa-gem'}" style="color: #F5B82E;"></i> ${escapeHtml(rec.target_set_name)} · ${escapeHtml(rec.slot_name)}</span>
+                                <strong>${escapeHtml(formatCharacterName(rec.character_name))}</strong>
+                                <span class="op-relic-slot"><i class="fa-solid ${rec.slot_icon || 'fa-gem'}" style="color: #F5B82E;"></i> ${escapeHtml(tText(gameName(rec.target_set_name)))} · ${escapeHtml(window.translateSlotText(rec.slot_name))}</span>
                             </div>
-                            <span class="op-main-stat-pill is-accent">${escapeHtml(rec.recommended_main_stat)}</span>
+                            <span class="op-main-stat-pill is-accent">${escapeHtml(statLabel(rec.recommended_main_stat))}</span>
                         </div>
                         <div class="op-substats-grid">${substatsHtml}</div>
-                        <div class="op-verdict-line is-green"><i class="fa-solid fa-bolt"></i> ${escapeHtml(rec.expected_gain)} <span style="color:#9BA1AE;">— ${escapeHtml(rec.current_piece_status)}</span></div>
+                        <div class="op-verdict-line is-green"><i class="fa-solid fa-bolt"></i> ${escapeHtml(tMsg(rec.expected_gain_msg, rec.expected_gain))} <span style="color:#9BA1AE;">— ${escapeHtml(tMsg(rec.current_piece_status_msg, rec.current_piece_status))}</span></div>
                     </div>
                     <div class="op-verdict-col">
                         <span class="rpg-stamp is-accent"><span>${craftVerb}</span></span>
-                        <span class="rpg-stamp is-amber"><span>${escapeHtml(rec.urgency)}</span></span>
+                        <span class="rpg-stamp is-amber"><span>${escapeHtml(tMsg(rec.urgency_msg, rec.urgency))}</span></span>
                     </div>
                 </div>
             `;

@@ -196,7 +196,7 @@ graph TD
 
 - **Backend:** Python 3.10+, FastAPI, Pydantic v2, Uvicorn, `httpx`, `packaging`, with math helpers in `calculators/`.
 - **Scrapers:** `curl_cffi`, BeautifulSoup4, `genshin`, `rapidfuzz`, Playwright.
-- **Storage:** SQLite (16 tables documented in [docs/db_schema.md](docs/db_schema.md), schema v5 with `sub_stats_procs`, gacha analytics columns, and `endgame_cycle_history`) + JSON files in `static_data/`.
+- **Storage:** SQLite (15 tables documented in [docs/db_schema.md](docs/db_schema.md), schema v5 with `sub_stats_procs`, gacha analytics columns, and `endgame_cycle_history`) + JSON files in `static_data/`.
 - **Windows build:** `pyinstaller`, `pystray`, `Pillow`, workflow in [.github/workflows/release.yml](.github/workflows/release.yml).
 - **Frontend:** HTML5, CSS3 (`:root` + `static/css/`), ES6 modules in `static/js/modules/`, and **Sakuga VFX** Web Components in `static/vendor/sakuga-vfx/`.
 

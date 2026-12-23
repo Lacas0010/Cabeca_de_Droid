@@ -1,425 +1,15 @@
 // ==========================================================================
-// Módulo: chat_rag.js
+// Módulo: team_builder.js — Montador de Card de Time (02 Personagens → Montar Card de Time)
 // Cabeça de Droid - Vanilla ES6 Module
 // ==========================================================================
+function _isTeamEn() {
+    return typeof window.getCurrentLanguage === "function"
+        ? window.getCurrentLanguage() === "en"
+        : Boolean(window.isEn);
+}
 
 // ==========================================================================
-// ASSISTENTE DE CHAT IA RAG
-// ==========================================================================
-function _isChatEn() {
-    return Boolean(
-        window.isEn ||
-        (window.getLanguage && window.getLanguage() === "en") ||
-        window.currentLang === "en" ||
-        (typeof localStorage !== "undefined" && localStorage.getItem("app_lang") === "en")
-    );
-}
-
-function getDefaultWelcomeHTML() {
-    if (_isChatEn()) {
-        return `
-            <div class="chat-msg assistant">
-                <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
-                <div class="msg-content">
-                    <p>Hello! I am your AI assistant integrated with your local database from HoYoLAB, Prydwen, and KQM. How can I help you today?</p>
-                    <ul>
-                        <li><em>"Which HSR team do you suggest based on my current roster?"</em></li>
-                        <li><em>"Based on my Genshin artifacts, how can I improve my damage?"</em></li>
-                        <li><em>"What are the best drive discs for the agent I chose in ZZZ?"</em></li>
-                    </ul>
-                </div>
-            </div>
-        `;
-    }
-    return `
-        <div class="chat-msg assistant">
-            <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
-            <div class="msg-content">
-                <p>Olá! Eu sou o assistente de IA integrado com o seu banco de dados local da HoYoLAB, Prydwen e KQM. Como posso te ajudar hoje?</p>
-                <ul>
-                    <li><em>"Qual time de HSR você me sugere com o que eu tenho no Roster?"</em></li>
-                    <li><em>${window.t ? window.t("rag_prompt_genshin") : "Com base nos meus artefatos de Genshin, como posso melhorar o meu dano?"}</em></li>
-                    <li><em>${window.t ? window.t("rag_prompt_zzz") : "Quais são os melhores discos para o agente que escolhi no ZZZ?"}</em></li>
-                </ul>
-            </div>
-        </div>
-    `;
-}
-
-/**
- * Lê um stream SSE e coalesça a renderização do Markdown + auto-scroll em requestAnimationFrame
- * para evitar re-parse O(N^2) e layout thrashing por token.
- */
-async function streamChatResponse(res, responseEl, messagesArea) {
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let rawText = "";
-    let buffer = "";
-    let rafId = null;
-
-    const renderNow = () => {
-        rafId = null;
-        if (responseEl) {
-            responseEl.innerHTML = renderMarkdown(rawText);
-        }
-        if (messagesArea) {
-            messagesArea.scrollTop = messagesArea.scrollHeight;
-        }
-    };
-
-    const scheduleRender = () => {
-        if (rafId !== null) return;
-        rafId = requestAnimationFrame(renderNow);
-    };
-
-    try {
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split("\n");
-            // Salva a última linha incompleta de volta no buffer
-            buffer = lines.pop();
-
-            for (const line of lines) {
-                if (line.startsWith("data: ")) {
-                    try {
-                        const parsed = JSON.parse(line.substring(6));
-                        if (parsed.token) {
-                            rawText += parsed.token;
-                            scheduleRender();
-                        } else if (parsed.error) {
-                            rawText += `\n\n<i class="fa-solid fa-circle-xmark" style="color: var(--color-danger); margin-right: 6px;"></i> Erro: ${escapeHtml(parsed.error)}`;
-                            scheduleRender();
-                        }
-                    } catch (e) {
-                        // Ignora erros parciais
-                    }
-                }
-            }
-        }
-    } finally {
-        if (rafId !== null) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-        }
-        renderNow();
-    }
-    return rawText;
-}
-
-function setupChatSystem() {
-    const chatInput = document.getElementById("chat-input");
-    const sendBtn = document.getElementById("chat-send-btn");
-    const messagesArea = document.getElementById("chat-messages");
-
-    // Auto-ajuste de altura do Textarea
-    chatInput.addEventListener("input", function() {
-        this.style.height = "auto";
-        this.style.height = (this.scrollHeight) + "px";
-    });
-
-    const triggerSend = async () => {
-        const message = chatInput.value.trim();
-        if (!message) return;
-        
-        chatInput.value = "";
-        chatInput.style.height = "auto";
-        
-        // 1. Renderiza mensagem do usuário no Chat
-        appendChatMessage("user", escapeHtml(message));
-        messagesArea.scrollTop = messagesArea.scrollHeight;
-        
-        // 2. Insere balão de "Pensando..."
-        const typingId = appendChatMessage("assistant", `<div class="typing-loader"><span></span><span></span><span></span></div>`);
-        messagesArea.scrollTop = messagesArea.scrollHeight;
-        
-        // 3. Monta o payload do histórico
-        const contextSelect = document.getElementById("chat-context-select");
-        const game_id = contextSelect.value;
-        
-        try {
-            const res = await fetch("/api/chat", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    message,
-                    game_id,
-                    history: chatHistory
-                })
-            });
-            
-            // Remove o balão de digitando
-            document.getElementById(typingId)?.remove();
-            
-            if (!res.ok) {
-                appendChatMessage("assistant", `<i class="fa-solid fa-circle-xmark" style="color: var(--color-danger); margin-right: 6px;"></i> Erro na API do Chat.`);
-                messagesArea.scrollTop = messagesArea.scrollHeight;
-                return;
-            }
-            if (sendBtn && typeof sendBtn.done === "function") {
-                sendBtn.done();
-            }
-            
-            // Cria um balão vazio para receber a resposta de forma incremental (streaming)
-            const responseId = appendChatMessage("assistant", "");
-            const responseEl = document.getElementById(responseId)?.querySelector(".msg-content");
-            const rawText = await streamChatResponse(res, responseEl, messagesArea);
-            
-            // Grava no histórico de memória
-            chatHistory.push({ role: "user", text: message });
-            chatHistory.push({ role: "model", text: rawText });
-            
-            // Limita histórico local para no máximo 10 mensagens
-            if (chatHistory.length > 20) {
-                chatHistory = chatHistory.slice(-20);
-            }
-            messagesArea.scrollTop = messagesArea.scrollHeight;
-        } catch (err) {
-            document.getElementById(typingId)?.remove();
-
-            appendChatMessage("assistant", `<i class="fa-solid fa-circle-xmark" style="color: var(--color-danger); margin-right: 6px;"></i> ${_isChatEn() ? `Failed to connect to local server: ${escapeHtml(err.message)}` : `Falha ao conectar ao servidor local: ${escapeHtml(err.message)}`}`);
-            messagesArea.scrollTop = messagesArea.scrollHeight;
-        }
-    };
-
-    sendBtn.addEventListener("click", triggerSend);
-    chatInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            triggerSend();
-        }
-    });
-
-    // ==========================================
-    // PERSISTÊNCIA E LIMPEZA DO HISTÓRICO DO CHAT
-    // ==========================================
-    const contextSelect = document.getElementById("chat-context-select");
-    const clearHistoryBtn = document.getElementById("btn-clear-chat-history");
-
-    const loadPersistedChatHistory = async (gameId) => {
-        try {
-            const res = await fetch(`/api/chat/history/${encodeURIComponent(gameId || 'todos')}`);
-            if (!res.ok) return;
-            const data = await res.json();
-            const messages = data.messages || [];
-
-            messagesArea.innerHTML = "";
-            chatHistory = [];
-
-            if (messages.length === 0) {
-                messagesArea.innerHTML = getDefaultWelcomeHTML();
-            } else {
-                messages.forEach(m => {
-                    const role = m.role === "assistant" ? "assistant" : "user";
-                    const content = role === "assistant" ? renderMarkdown(m.content) : escapeHtml(m.content);
-                    appendChatMessage(role, content);
-                    chatHistory.push({
-                        role: role === "assistant" ? "model" : "user",
-                        text: m.content
-                    });
-                });
-                if (chatHistory.length > 20) {
-                    chatHistory = chatHistory.slice(-20);
-                }
-            }
-            messagesArea.scrollTop = messagesArea.scrollHeight;
-        } catch (e) {
-            console.warn("[CHAT] Erro ao carregar histórico persistido:", e);
-        }
-    };
-
-    if (contextSelect) {
-        contextSelect.addEventListener("change", (e) => {
-            loadPersistedChatHistory(e.target.value);
-        });
-    }
-
-    if (clearHistoryBtn) {
-        clearHistoryBtn.addEventListener("click", async () => {
-            const currentGame = contextSelect ? contextSelect.value : "todos";
-            const confirmMsg = currentGame === "todos" 
-                ? "Deseja apagar TODO o histórico global de conversas com a IA?" 
-                : `Deseja apagar o histórico de conversas do ${currentGame.toUpperCase()}?`;
-            
-            if (!(await window.showSakugaConfirm(confirmMsg, "Limpar Histórico"))) return;
-
-            try {
-                const res = await fetch(`/api/chat/history/${encodeURIComponent(currentGame)}`, {
-                    method: "DELETE"
-                });
-                if (res.ok) {
-                    chatHistory = [];
-                    messagesArea.innerHTML = getDefaultWelcomeHTML();
-
-                    showToast(isEn ? "Conversation history cleared." : "Histórico de conversa apagado.", "success");
-                } else {
-                    showToast("Falha ao apagar histórico.", "error");
-                }
-            } catch (err) {
-                showToast("Erro de rede ao apagar histórico.", "error");
-            }
-        });
-    }
-
-    // Carrega o histórico na inicialização com o contexto atual
-    if (contextSelect) {
-        loadPersistedChatHistory(contextSelect.value);
-    }
-
-    // ==========================================
-    // CONFIGURAÇÃO DO MONTADOR DE TIMES (TEAM BUILDER)
-    // ==========================================
-    const teamGameSelect = document.getElementById("team-game-select");
-    const teamAnalyzeBtn = document.getElementById("team-analyze-btn");
-    
-    if (teamGameSelect) {
-        teamGameSelect.addEventListener("change", (e) => {
-            updateTeamBuilderGrid(e.target.value);
-        });
-        
-        // Inicializa com o valor padrão do select após carregamento
-        setTimeout(() => {
-            updateTeamBuilderGrid(teamGameSelect.value);
-        }, 1500);
-    }
-    
-    if (teamAnalyzeBtn) {
-        teamAnalyzeBtn.addEventListener("click", async () => {
-            if (selectedTeam.length === 0) return;
-            const gameId = teamGameSelect.value;
-            const isEn = _isChatEn();
-            const message = isEn ? `Team Analysis: ${selectedTeam.join(", ")}` : `Análise do Time: ${selectedTeam.join(", ")}`;
-            
-            appendChatMessage("user", escapeHtml(isEn ? `Analyze team synergy: **${selectedTeam.join(", ")}**` : `Fazer análise de sinergia da equipe: **${selectedTeam.join(", ")}**`));
-            messagesArea.scrollTop = messagesArea.scrollHeight;
-            
-            const typingId = appendChatMessage("assistant", `<div class="typing-loader"><span></span><span></span><span></span></div>`);
-            messagesArea.scrollTop = messagesArea.scrollHeight;
-            
-            try {
-                const res = await fetch("/api/team/analyze", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        game_id: gameId,
-                        characters: selectedTeam
-                    })
-                });
-                
-                document.getElementById(typingId)?.remove();
-                
-                if (!res.ok) {
-                    appendChatMessage("assistant", `<i class="fa-solid fa-circle-xmark" style="color: var(--color-danger); margin-right: 6px;"></i> Erro ao analisar sinergia.`);
-                    messagesArea.scrollTop = messagesArea.scrollHeight;
-                    return;
-                }
-                if (typeof teamAnalyzeBtn.done === "function") {
-                    teamAnalyzeBtn.done();
-                }
-                
-                const responseId = appendChatMessage("assistant", "");
-                const responseEl = document.getElementById(responseId)?.querySelector(".msg-content");
-                const rawText = await streamChatResponse(res, responseEl, messagesArea);
-                
-                chatHistory.push({ role: "user", text: message });
-                chatHistory.push({ role: "model", text: rawText });
-                
-            } catch (err) {
-                document.getElementById(typingId)?.remove();
-                appendChatMessage("assistant", `<i class="fa-solid fa-circle-xmark" style="color: var(--color-danger); margin-right: 6px;"></i> Erro ao processar: ${escapeHtml(err.message)}`);
-                messagesArea.scrollTop = messagesArea.scrollHeight;
-            }
-        });
-    }
-}
-
-// Funções globais auxiliares do Montador de Times (Chat IA)
-let selectedTeam = [];
-
-function updateTeamBuilderGrid(gameId) {
-    const grid = document.getElementById("team-characters-grid");
-    if (!grid) return;
-    
-    selectedTeam = [];
-    const btn = document.getElementById("team-analyze-btn");
-    if (btn) btn.disabled = true;
-    
-    const roster = (window.globalRoster && window.globalRoster[gameId]) || globalRoster[gameId] || [];
-    if (roster.length === 0) {
-        const isEnGrid = _isChatEn();
-    grid.innerHTML = `<div style="grid-column: span 4; font-size: 11px; color: var(--text-secondary); text-align: center; padding: 12px;">${isEnGrid ? `${gameId.toUpperCase()} roster not synchronized.` : `Roster do ${gameId.toUpperCase()} não sincronizado.`}</div>`;
-        return;
-    }
-    
-    grid.innerHTML = roster.map(char => {
-        const defaultFallback = `/assets/${gameId}_icon.png`;
-        const avatarSrc = char.icon || defaultFallback;
-        const safeDataName = escapeHtml(char.name || "");
-        return `
-            <div class="team-char-select-card" data-name="${safeDataName}" style="position: relative; aspect-ratio: 1; cursor: pointer; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); overflow: hidden; background: rgba(0,0,0,0.3); transition: all 0.2s;" onclick="window.toggleChatTeamCharacter(this, this.dataset.name, '${gameId}')">
-                <img src="${escapeHtml(avatarSrc)}" width="40" height="40" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${defaultFallback}';" style="width: 100%; height: 100%; object-fit: cover;" alt="${safeDataName}">
-                <div class="char-select-overlay" style="position: absolute; inset: 0; background: rgba(167, 139, 250, 0.45); display: none; align-items: center; justify-content: center; font-size: 14px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">
-                    <i class="fa-solid fa-check"></i>
-                </div>
-                <div class="char-select-name" style="position: absolute; bottom: 0; left: 0; right: 0; font-size: 11px; background: rgba(0,0,0,0.85); color: #fff; text-align: center; padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500;">${escapeHtml(typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name)}</div>
-            </div>
-        `;
-    }).join('');
-}
-
-function toggleChatTeamCharacter(element, charName, gameId) {
-    if (!element || typeof element.querySelector !== "function") return;
-    const overlay = element.querySelector(".char-select-overlay");
-    const maxSelect = gameId === "zzz" ? 3 : 4;
-    
-    if (selectedTeam.includes(charName)) {
-        selectedTeam = selectedTeam.filter(name => name !== charName);
-        element.style.borderColor = "rgba(255,255,255,0.06)";
-        element.style.boxShadow = "none";
-        if (overlay) overlay.style.display = "none";
-    } else {
-        if (selectedTeam.length >= maxSelect) {
-            const isEnAlert = _isChatEn();
-            showToast(isEnAlert ? `You can only select up to ${maxSelect} characters for ${gameId.toUpperCase()} team!` : `Você só pode selecionar até ${maxSelect} personagens para o time de ${gameId.toUpperCase()}!`, "error");
-            return;
-        }
-        selectedTeam.push(charName);
-        element.style.borderColor = "#a78bfa";
-        element.style.boxShadow = "0 0 8px rgba(167, 139, 250, 0.3)";
-        if (overlay) overlay.style.display = "flex";
-    }
-    
-    const btn = document.getElementById("team-analyze-btn");
-    if (btn) btn.disabled = selectedTeam.length === 0;
-}
-window.toggleChatTeamCharacter = toggleChatTeamCharacter;
-
-function appendChatMessage(role, content) {
-    const messagesArea = document.getElementById("chat-messages");
-    const msgDiv = document.createElement("div");
-    const msgId = "msg-" + Math.random().toString(36).substr(2, 9);
-    
-    msgDiv.id = msgId;
-    msgDiv.className = `chat-msg ${role}`;
-    
-    const avatar = role === "user" 
-        ? '<i class="fa-solid fa-user"></i>' 
-        : '<i class="fa-solid fa-robot"></i>';
-    
-    msgDiv.innerHTML = `
-        <div class="msg-avatar">${avatar}</div>
-        <div class="msg-content">${content}</div>
-    `;
-    
-    messagesArea.appendChild(msgDiv);
-    return msgId;
-}
-
-
-// ==========================================================================
-// SISTEMA DE MONTAGEM E EXPORTAÇÃO DE CARD DE TIME & BUILDS (GLASSMORPHISM)
+// MONTAGEM E EXPORTAÇÃO DO CARD DE TIME
 // ==========================================================================
 
 const teamBuilderState = {
@@ -444,15 +34,10 @@ const TEAM_MAX_MEMBERS = {
     zzz: 3
 };
 
-// 1. Alterna personagem no time (compatível tanto com Montar Card de Time quanto com Chat IA)
-function toggleCharacterInTeam(arg1, arg2, arg3) {
-    // Se o primeiro argumento for um elemento DOM, veio do seletor lateral do Chat IA: (element, charName, gameId)
-    if (arg1 && typeof arg1 === "object" && typeof arg1.querySelector === "function") {
-        return toggleChatTeamCharacter(arg1, arg2, arg3);
-    }
-
-    const gameId = String(arg1 || "").toLowerCase().trim();
-    const charName = String(arg2 || "").trim();
+// 1. Alterna personagem no time
+function toggleCharacterInTeam(gameIdRaw, charNameRaw) {
+    const gameId = String(gameIdRaw || "").toLowerCase().trim();
+    const charName = String(charNameRaw || "").trim();
     if (!gameId || !charName) return;
 
     const roster = (window.globalRoster && window.globalRoster[gameId]) || (typeof globalRoster !== "undefined" ? globalRoster[gameId] : []) || [];
@@ -468,20 +53,20 @@ function toggleCharacterInTeam(arg1, arg2, arg3) {
     if (existingIdx !== -1) {
         team.members.splice(existingIdx, 1);
         if (typeof showToast === "function") {
-            const isEnToast = _isChatEn();
+            const isEnToast = _isTeamEn();
             showToast(isEnToast ? `${char.name} removed from team.` : `${char.name} removido do time.`, "info");
         }
     } else {
         if (team.members.length >= maxSlots) {
             if (typeof showToast === "function") {
-                const isEnToast = _isChatEn();
+                const isEnToast = _isTeamEn();
                 showToast(isEnToast ? `Limit of ${maxSlots} slots for ${gameId.toUpperCase()} reached! Remove a character to add another.` : `Limite de ${maxSlots} slots para ${gameId.toUpperCase()} atingido! Remova um personagem para adicionar outro.`, "warning");
             }
             return;
         }
         team.members.push(char);
         if (typeof showToast === "function") {
-            const isEnToast = _isChatEn();
+            const isEnToast = _isTeamEn();
             showToast(isEnToast ? `${char.name} added to team (#${team.members.length})!` : `${char.name} adicionado ao time (#${team.members.length})!`, "success");
         }
         ensureCharacterBuildData(gameId, char);
@@ -498,7 +83,7 @@ window.removeTeamMember = function(gameId, slotIndex) {
 
     const removed = team.members.splice(slotIndex, 1);
     if (removed.length > 0 && typeof showToast === "function") {
-        showToast(`${removed[0].name} removido do time.`, "info");
+        showToast(_isTeamEn() ? `${removed[0].name} removed from team.` : `${removed[0].name} removido do time.`, "info");
     }
     updateTeamUI(gameId);
 };
@@ -509,7 +94,7 @@ window.clearTeam = function(gameId) {
     if (!team) return;
     team.members = [];
     if (typeof showToast === "function") {
-        const isEnToast = _isChatEn();
+        const isEnToast = _isTeamEn();
         showToast(isEnToast ? "Team cleared." : "Time limpo.", "info");
     }
     updateTeamUI(gameId);
@@ -677,9 +262,9 @@ window.renderTeamRosterSelector = function(gameId) {
     if (!container) return;
 
     const roster = (window.globalRoster && window.globalRoster[gameId]) || (typeof globalRoster !== "undefined" ? globalRoster[gameId] : []) || [];
+    const isEn = _isTeamEn();
     if (roster.length === 0) {
-
-    container.innerHTML = `<div style="padding: 12px; color: var(--text-muted); font-size: 12px;">${isEn ? "Loading synced roster..." : "Carregando elenco sincronizado..."}</div>`;
+        container.innerHTML = `<div style="padding: 12px; color: var(--text-muted); font-size: 12px;">${isEn ? "Loading synced roster..." : "Carregando elenco sincronizado..."}</div>`;
         fetch(`/api/roster/${gameId}`)
             .then(res => res.ok ? res.json() : [])
             .then(data => {
@@ -1050,7 +635,7 @@ function extractTeamCardRelics(gameId, char) {
     }
     const setIcon = setIcons.length > 0 ? setIcons[0] : null;
 
-    const isEn = _isChatEn();
+    const isEn = _isTeamEn();
     const cleanChipStat = (raw) => formatChipStat(raw, gameId, isEn);
 
     const chips = [];
@@ -1086,7 +671,7 @@ function extractTeamCardRelics(gameId, char) {
 function renderTeamExportCard(gameId) {
     const cardContainer = document.getElementById(`team-export-card-${gameId}`);
     if (!cardContainer) return;
-    const isEnCard = _isChatEn();
+    const isEnCard = _isTeamEn();
 
     const team = teamBuilderState[gameId] || { teamName: "", members: [] };
     const rosterListForTeam = (window.globalRoster && window.globalRoster[gameId]) || [];
@@ -1587,7 +1172,6 @@ window.copyTeamCardClipboard = async function(gameId) {
 
 // Exposição explícita para compatibilidade com handlers inline HTML e outros módulos
 if (typeof TEAM_MAX_MEMBERS !== 'undefined') window.TEAM_MAX_MEMBERS = TEAM_MAX_MEMBERS;
-if (typeof appendChatMessage !== 'undefined') window.appendChatMessage = appendChatMessage;
 if (typeof ensureCharacterBuildData !== 'undefined') window.ensureCharacterBuildData = ensureCharacterBuildData;
 if (typeof extractTeamCardRelics !== 'undefined') window.extractTeamCardRelics = extractTeamCardRelics;
 if (typeof extractTeamCardStats !== 'undefined') window.extractTeamCardStats = extractTeamCardStats;
@@ -1595,23 +1179,22 @@ if (typeof extractTeamCardWeapon !== 'undefined') window.extractTeamCardWeapon =
 if (typeof getCharacterSplashArt !== 'undefined') window.getCharacterSplashArt = getCharacterSplashArt;
 if (typeof prepareClonedTeamCard !== 'undefined') window.prepareClonedTeamCard = prepareClonedTeamCard;
 if (typeof renderTeamExportCard !== 'undefined') window.renderTeamExportCard = renderTeamExportCard;
-if (typeof selectedTeam !== 'undefined') window.selectedTeam = selectedTeam;
-if (typeof setupChatSystem !== 'undefined') window.setupChatSystem = setupChatSystem;
 if (typeof teamBuilderState !== 'undefined') window.teamBuilderState = teamBuilderState;
 if (typeof toggleCharacterInTeam !== 'undefined') window.toggleCharacterInTeam = toggleCharacterInTeam;
-if (typeof updateTeamBuilderGrid !== 'undefined') window.updateTeamBuilderGrid = updateTeamBuilderGrid;
 if (typeof updateTeamUI !== 'undefined') window.updateTeamUI = updateTeamUI;
 // ==========================================
 // LISTENER DE INTERNACIONALIZAÇÃO (i18n)
 // ==========================================
+// A galeria pode terminar de carregar depois que o montador já abriu: a grade acompanha o roster.
+window.addEventListener("app:rosterLoaded", (ev) => {
+    const gameId = ev.detail?.gameId;
+    if (gameId && document.getElementById(`team-roster-grid-${gameId}`)) {
+        window.renderTeamBuilderView(gameId);
+    }
+});
+
 window.addEventListener("app:languageChanged", () => {
     try {
-        const messagesArea = document.getElementById("chat-messages");
-        if (messagesArea && (typeof chatHistory !== "undefined" && chatHistory.length === 0)) {
-            if (typeof getDefaultWelcomeHTML === "function") {
-                messagesArea.innerHTML = getDefaultWelcomeHTML();
-            }
-        }
         ['genshin', 'hsr', 'zzz'].forEach(gid => {
             if (document.getElementById(`team-export-card-${gid}`) && typeof renderTeamExportCard === "function") {
                 renderTeamExportCard(gid);
@@ -1621,6 +1204,6 @@ window.addEventListener("app:languageChanged", () => {
             }
         });
     } catch (e) {
-        console.warn("[CHAT] Erro ao atualizar idioma:", e);
+        console.warn("[TEAM] Erro ao atualizar idioma:", e);
     }
 });

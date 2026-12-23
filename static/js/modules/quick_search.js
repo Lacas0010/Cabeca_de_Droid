@@ -161,8 +161,8 @@
                     : char.name;
                 const lvl = char.level ? `${isEn ? "Lv." : "Nv."}${char.level}` : "";
                 const rank = char.rank_str || "";
-                const elem = char.element || "";
-                const role = char.path || char.weapon_type || char.specialty || "";
+                const elem = formatElementDisplayName(char.element) || "";
+                const role = formatPathName(char.path || char.weapon_type || char.specialty, gid);
                 const subParts = [gMeta.label, lvl, rank, elem, role].filter(Boolean);
                 let iconUrl = char.icon || gMeta.icon;
                 if (iconUrl.startsWith("http://") || iconUrl.startsWith("https://")) {

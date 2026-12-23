@@ -1080,10 +1080,5 @@
         margin-top: 4px !important;
         box-sizing: border-box !important;
     }
-
-    .team-chars-grid {
-        grid-template-columns: repeat(4, 1fr) !important;
-        gap: 6px !important;
-    }
 }
 

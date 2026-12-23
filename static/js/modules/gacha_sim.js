@@ -471,8 +471,8 @@ window.updateGachaLabels = function(gameId, bannerType = "character") {
     
     const lblCurrent = document.getElementById("lbl-gacha-current-rank");
     const lblTarget = document.getElementById("lbl-gacha-target-rank");
-    if (lblCurrent) lblCurrent.innerText = `${terms.term} Atual:`;
-    if (lblTarget) lblTarget.innerText = `Meta de ${terms.term}:`;
+    if (lblCurrent) lblCurrent.innerText = `${terms.term} ${window.t("rank_current_suffix")}`;
+    if (lblTarget) lblTarget.innerText = window.t("forecast_goal_of").replace("{term}", terms.term);
 
     const lblPity = document.getElementById("lbl-gacha-pity-title");
     if (lblPity) lblPity.innerText = terms.pityTitle;
@@ -1440,6 +1440,16 @@ window.forecastState = {
     charList: []
 };
 
+// Título do banner acompanha a sub-aba aberta; applyLanguage reaproveita o data-i18n na troca de idioma.
+function renderGachaBanner(view) {
+    [["gacha-banner-title", `gacha_banner_title_${view}`], ["gacha-banner-desc", `gacha_banner_desc_${view}`]].forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.dataset.i18n = key;
+        el.textContent = window.t(key);
+    });
+}
+
 window.initGachaNavigation = function() {
     const GACHA_SUB_ORDER = { tracker: 0, analytics: 1, collection: 2, import: 3, sim: 4, forecast: 5 };
     let lastGachaSub = "tracker";
@@ -1466,6 +1476,7 @@ window.initGachaNavigation = function() {
                 window.UiMotion?.animateSubview(activeView, dir);
             }
         }
+        renderGachaBanner(viewTarget);
 
         if (viewTarget === "tracker") {
             window.stopGoalsLiveCountdown?.();
@@ -1766,7 +1777,7 @@ window.initGachaForecast = async function() {
 
         const dateLbl = document.getElementById("forecast-target-date-lbl");
         if (dateLbl) {
-            dateLbl.innerText = `Chegada: ${dd}/${mm}/${yyyy} às ${hh}:${min}`;
+            dateLbl.innerText = `${window.t("forecast_arrival")} ${dd}/${mm}/${yyyy} ${window.t("date_at")} ${hh}:${min}`;
         }
         if (dateInput) {
             dateInput.value = `${yyyy}-${mm}-${dd}`;
@@ -1850,8 +1861,8 @@ window.updateForecastRankLabels = function(gameId, bannerType = "character") {
     const terms = window.getGachaTerms(gameId, bannerType);
     const lblCur = document.getElementById("lbl-forecast-current-rank");
     const lblTgt = document.getElementById("lbl-forecast-target-rank");
-    if (lblCur) lblCur.innerText = `${terms.term} Atual:`;
-    if (lblTgt) lblTgt.innerText = `Meta de ${terms.term}:`;
+    if (lblCur) lblCur.innerText = `${terms.term} ${window.t("rank_current_suffix")}`;
+    if (lblTgt) lblTgt.innerText = window.t("forecast_goal_of").replace("{term}", terms.term);
 
     // Atualiza o texto do botão da 2ª Fase conforme o jogo (Genshin: 20h; HSR/ZZZ: 14h)
     const phase2Label = document.getElementById("forecast-phase-2-label");
@@ -2100,12 +2111,12 @@ window.renderGachaForecastResult = function(data) {
     const boxEl = document.getElementById("forecast-verdict-box");
 
     if (badgeEl) {
-        badgeEl.innerText = verdict.badge || "Análise Concluída";
+        badgeEl.innerText = tMsg(verdict.badge_msg, verdict.badge) || window.t("forecast_done");
         badgeEl.style.color = verdict.color || "#34d399";
         badgeEl.style.background = `${verdict.color || '#34d399'}22`;
     }
     if (textEl) {
-        textEl.innerHTML = `<strong>${escapeHtml(data.character_name)} (${escapeHtml(data.target_rank_str)}):</strong> ${escapeHtml(verdict.text)}`;
+        textEl.innerHTML = `<strong>${escapeHtml(data.character_name)} (${escapeHtml(data.target_rank_str)}):</strong> ${escapeHtml(tMsg(verdict.text_msg, verdict.text))}`;
     }
     if (boxEl) {
         boxEl.style.borderColor = `${verdict.color || '#34d399'}44`;
@@ -2125,14 +2136,14 @@ window.renderGachaForecastResult = function(data) {
         kpiChance.style.color = data.success_rate >= 75 ? "#34d399" : (data.success_rate >= 50 ? "#fbbf24" : "#f87171");
     }
     if (kpiF2P) {
-        kpiF2P.innerText = `(F2P Puro: ${data.f2p_pure_success_rate}%)`;
+        kpiF2P.innerText = `(${window.t("forecast_f2p_only")}: ${data.f2p_pure_success_rate}%)`;
     }
     if (kpiTotal) {
 
     kpiTotal.innerText = isEn ? `${data.total_projected_pulls} pulls` : `${data.total_projected_pulls} tiros`;
     }
     if (kpiFuture) {
-        kpiFuture.innerText = `+${Math.round(data.income_breakdown?.total_future_pulls || 0)} novos no período`;
+        kpiFuture.innerText = window.t("forecast_new_in_period").replace("{n}", Math.round(data.income_breakdown?.total_future_pulls || 0));
     }
     if (kpiWorst) {
         kpiWorst.innerText = isEn ? `${data.worst_case_pulls} pulls` : `${data.worst_case_pulls} tiros`;
@@ -2275,7 +2286,7 @@ window.formatGoalDateTimeBR = function(isoStr, includeTime = true) {
     if (!includeTime) return `${dd}/${mm}/${yyyy}`;
     const hh = String(dt.getHours()).padStart(2, '0');
     const min = String(dt.getMinutes()).padStart(2, '0');
-    return `${dd}/${mm}/${yyyy} às ${hh}:${min}`;
+    return `${dd}/${mm}/${yyyy} ${window.t("date_at")} ${hh}:${min}`;
 };
 
 window.formatGoalLiveCountdown = function(remainingSeconds) {
@@ -2497,7 +2508,7 @@ window.loadGachaGoals = async function(gameFilter = "all") {
                             <div class="goal-strip-badges">
                                 <span class="rpg-stamp" style="border-color: ${col}; color: ${col}; background: ${col}1f;"><span>${isEn ? "Goal" : "Meta"} ${escapeHtml(g.target_rank_str)}</span></span>
                                 <span class="rpg-stamp is-gold"><span><i class="fa-solid fa-clock"></i> ${phaseNum}${isEn ? "P" : "ªF"} ${bannerTimeStr}</span></span>
-                                ${gapMap[g.id] ? `<span class="rpg-stamp ${gapMap[g.id].fills_gap ? 'is-green' : 'is-muted'}"><span>${gapMap[g.id].reason}</span></span>` : ''}
+                                ${gapMap[g.id] ? `<span class="rpg-stamp ${gapMap[g.id].fills_gap ? 'is-green' : 'is-muted'}"><span>${escapeHtml(tText(gapMap[g.id].reason))}</span></span>` : ''}
                             </div>
                         </div>
 
@@ -2709,7 +2720,7 @@ function renderSubstatsPillList(substatsAnalyzed, rawFallbackStr) {
             <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
                 ${substatsAnalyzed.map(sub => `
                     <div style="background: #14161A; border: 1px solid #2B303B; border-left: 2px solid ${sub.status_color}; border-radius: 0; padding: 4px 8px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums;">
-                        <span style="color: #F2F4F8; font-weight: 700;">${escapeHtml(sub.raw_text)}</span>
+                        <span style="color: #F2F4F8; font-weight: 700;">${escapeHtml(statLabel(sub.raw_text))}</span>
                         <span style="color: ${sub.status_color}; font-weight: 800; background: #0D0E11; padding: 2px 6px; border-radius: 0; font-size: 11px; border: 1px solid ${sub.status_color}; font-variant-numeric: tabular-nums;">
                             ${escapeHtml(window.translateLuckBadgeText(sub.status_badge))}
                         </span>
@@ -2718,45 +2729,9 @@ function renderSubstatsPillList(substatsAnalyzed, rawFallbackStr) {
             </div>
         `;
     }
-    return `<div style="font-size: 11px; color: #cbd5e1; margin-top: 4px;">${rawFallbackStr}</div>`;
+    return `<div style="font-size: 11px; color: #cbd5e1; margin-top: 4px;">${escapeHtml(String(rawFallbackStr || "").split(/\s*[|•]\s*/).map(statLabel).join(" | "))}</div>`;
 }
 
-
-window.RELIC_NAME_EN_MAP = {
-    "Afiação que Cessou na Criação Maravilhosa": "Finale of the Deep Galleries",
-    "Canção da Vida": "Song of Days Past",
-    "Cálice do Estudioso Viajante": "Traveling Doctor's Medicine Pot",
-    "Determinação do Caçador Verde": "Viridescent Venerer's Determination",
-    "Flor Altruísta": "Ay-Khanoum's Myriad",
-    "Flor de Metal Onírica": "Dreaming Steelbloom",
-    "Inscrição da Flor da Brisa": "Windblume's Ode Plume",
-    "Pena Caída do Pássaro Dourado": "Golden Troupe's Feather",
-    "Pena Pristina dos Abençoados": "Marechaussee Hunter's Feather",
-    "Pena de Flecha do Caçador Verde": "Viridescent Arrow Feather",
-    "Plumas da Opulência": "Plume of Luxury",
-    "Raiz da Medula do Espírito": "Root of the Spirit Medulla",
-    "Rapsódia da Chuva de Icor": "Nymph's Constancy",
-    "Reflexão Noturna do Mar Antigo": "Nighttime Whispers in the Harmonic Gloom",
-    "Variação da Composição Dourada": "Golden Troupe's Variety",
-    "Suposição do Forjador": "Forging Guess",
-    "Observação do Forjador": "Forging Observation",
-    "Ambição do Forjador": "Forging Ambition",
-    "Contagem do Forjador": "Forging Tally",
-    "Magnanimidade do Forjador": "Forging Magnanimity"
-};
-
-window.translateRelicName = function(name, fallbackSlot = "") {
-    if (!name || !window.isEn) return name;
-    if (window.RELIC_NAME_EN_MAP[name]) return window.RELIC_NAME_EN_MAP[name];
-    for (const [pt, en] of Object.entries(window.RELIC_NAME_EN_MAP)) {
-        if (name.includes(pt)) return en;
-    }
-    // Fallback if Portuguese accents remain
-    if (/[áéíóúâêîôûãõç]/i.test(name)) {
-        return fallbackSlot ? `${fallbackSlot}` : "Equipped Artifact";
-    }
-    return name;
-};
 
 window.translateLuckBadgeText = function(badge) {
     if (!badge || !window.isEn) return badge;
@@ -2775,23 +2750,6 @@ window.translateLuckBadgeText = function(badge) {
         .replace("Útil", "Useful")
         .replace("Desperdício", "Wasted")
         .replace("Lixo", "Trash");
-};
-
-window.translateSlotText = function(slot) {
-    if (!slot || !window.isEn) return slot;
-    return slot
-        .replace("Flor da Vida", "Flower of Life")
-        .replace("Pluma da Morte", "Plume of Death")
-        .replace("Ampulheta", "Sands of Eon")
-        .replace("Cálice", "Goblet")
-        .replace("Tiara", "Circlet of Logos")
-        .replace("Cabeça", "Head")
-        .replace("Mãos", "Hands")
-        .replace("Corpo", "Body")
-        .replace("Botas", "Boots")
-        .replace("Esfera Plana", "Planar Sphere")
-        .replace("Corda de Ligação", "Link Rope")
-        .replace("Disco Slot", "Disc Slot");
 };
 
 window.renderLuckDashboard = function(data) {
@@ -2833,15 +2791,15 @@ window.renderLuckDashboard = function(data) {
                 </div>
                 ${god ? `
                 <div class="luck-poster-piece">
-                    <img src="${escapeHtml(god.character_icon || '/assets/logo.png')}" class="luck-poster-char-img is-gold" width="56" height="56" loading="lazy" decoding="async" alt="${escapeHtml(god.character_name)}">
+                    <img src="${escapeHtml(god.character_icon || '/assets/logo.png')}" class="luck-poster-char-img is-gold" width="56" height="56" loading="lazy" decoding="async" alt="${escapeHtml(formatCharacterName(god.character_name))}">
                     <div class="luck-poster-piece-info">
-                        <strong>${escapeHtml(god.character_name)}</strong>
+                        <strong>${escapeHtml(formatCharacterName(god.character_name))}</strong>
                         <div class="luck-poster-relic-line">
                             ${god.relic_icon ? `<img src="${escapeHtml(god.relic_icon)}" class="luck-poster-relic-img is-gold" width="28" height="28" loading="lazy" decoding="async" alt="">` : ''}
                             <span class="rpg-stamp is-gold"><span>${escapeHtml(window.translateSlotText(god.slot_display || god.slot))}</span></span>
-                            <span>${escapeHtml(window.translateRelicName(god.relic_name, window.translateSlotText(god.slot_display)))}</span>
+                            <span>${escapeHtml(gameName(god.relic_name))}</span>
                         </div>
-                        <div class="luck-poster-mainstat">${isEn ? "Main:" : "Principal:"} <strong style="color: var(--game-accent, #38D6FF);">${escapeHtml(god.main_stat)}</strong></div>
+                        <div class="luck-poster-mainstat">${isEn ? "Main:" : "Principal:"} <strong style="color: var(--game-accent, #38D6FF);">${escapeHtml(statLabel(god.main_stat))}</strong></div>
                     </div>
                 </div>
                 <div class="luck-poster-subs">
@@ -2865,15 +2823,15 @@ window.renderLuckDashboard = function(data) {
                 </div>
                 ${cursed ? `
                 <div class="luck-poster-piece">
-                    <img src="${escapeHtml(cursed.character_icon || '/assets/logo.png')}" class="luck-poster-char-img is-red" width="56" height="56" loading="lazy" decoding="async" alt="${escapeHtml(cursed.character_name)}">
+                    <img src="${escapeHtml(cursed.character_icon || '/assets/logo.png')}" class="luck-poster-char-img is-red" width="56" height="56" loading="lazy" decoding="async" alt="${escapeHtml(formatCharacterName(cursed.character_name))}">
                     <div class="luck-poster-piece-info">
-                        <strong>${escapeHtml(cursed.character_name)}</strong>
+                        <strong>${escapeHtml(formatCharacterName(cursed.character_name))}</strong>
                         <div class="luck-poster-relic-line">
                             ${cursed.relic_icon ? `<img src="${escapeHtml(cursed.relic_icon)}" class="luck-poster-relic-img is-red" width="28" height="28" loading="lazy" decoding="async" alt="">` : ''}
                             <span class="rpg-stamp is-red"><span>${escapeHtml(window.translateSlotText(cursed.slot_display || cursed.slot))}</span></span>
-                            <span>${escapeHtml(window.translateRelicName(cursed.relic_name, window.translateSlotText(cursed.slot_display)))}</span>
+                            <span>${escapeHtml(gameName(cursed.relic_name))}</span>
                         </div>
-                        <div class="luck-poster-mainstat">${isEn ? "Main:" : "Principal:"} <strong style="color: #F87171;">${escapeHtml(cursed.main_stat)}</strong></div>
+                        <div class="luck-poster-mainstat">${isEn ? "Main:" : "Principal:"} <strong style="color: #F87171;">${escapeHtml(statLabel(cursed.main_stat))}</strong></div>
                     </div>
                 </div>
                 <div class="luck-poster-subs">
@@ -2895,7 +2853,7 @@ window.renderLuckDashboard = function(data) {
                     <span class="luck-gauge-value" id="luck-gauge-overall-val">${data.overall_account_luck}%</span>
                     ${luckResourceIcons}
                 </div>
-                <span class="rpg-telemetry-sub">${escapeHtml(window.translateLuckBadgeText(data.luck_title))} · ${escapeHtml(window.translateLuckBadgeText(data.luck_badge))}</span>
+                <span class="rpg-telemetry-sub">${escapeHtml(tMsg(data.luck_title_msg, data.luck_title))} · ${escapeHtml(tMsg(data.luck_badge_msg, data.luck_badge))}</span>
             </div>
             <div class="rpg-telemetry-cell is-accent">
                 <span class="rpg-telemetry-lbl">${isEn ? "Relics Analyzed" : "Peças Analisadas"}</span>
@@ -2904,20 +2862,20 @@ window.renderLuckDashboard = function(data) {
             </div>
             ${data.luckiest_character ? `
             <div class="rpg-telemetry-cell is-gold luck-char-mini-cell">
-                <img src="${escapeHtml(data.luckiest_character.character_icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" style="width:42px;height:42px;border-radius:0;border:2px solid #22C55E;object-fit:cover;background:#0D0E11;" alt="${escapeHtml(data.luckiest_character.character_name)}">
+                <img src="${escapeHtml(data.luckiest_character.character_icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" style="width:42px;height:42px;border-radius:0;border:2px solid #22C55E;object-fit:cover;background:#0D0E11;" alt="${escapeHtml(formatCharacterName(data.luckiest_character.character_name))}">
                 <div>
                     <span class="rpg-telemetry-lbl">${isEn ? "Luckiest Character" : "Mais Sortudo"}</span>
-                    <strong class="rpg-telemetry-val" style="font-size:14px;">${escapeHtml(data.luckiest_character.character_name)}</strong>
+                    <strong class="rpg-telemetry-val" style="font-size:14px;">${escapeHtml(formatCharacterName(data.luckiest_character.character_name))}</strong>
                     <span class="rpg-telemetry-sub" style="color:#4ADE80;">${data.luckiest_character.avg_luck}% (${data.luckiest_character.relic_count})</span>
                 </div>
             </div>
             ` : ''}
             ${data.cursed_character ? `
             <div class="rpg-telemetry-cell is-red luck-char-mini-cell">
-                <img src="${escapeHtml(data.cursed_character.character_icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" style="width:42px;height:42px;border-radius:0;border:2px solid #EF4444;object-fit:cover;background:#0D0E11;" alt="${escapeHtml(data.cursed_character.character_name)}">
+                <img src="${escapeHtml(data.cursed_character.character_icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" style="width:42px;height:42px;border-radius:0;border:2px solid #EF4444;object-fit:cover;background:#0D0E11;" alt="${escapeHtml(formatCharacterName(data.cursed_character.character_name))}">
                 <div>
                     <span class="rpg-telemetry-lbl">${isEn ? "Most Cursed" : "Mais Azarado"}</span>
-                    <strong class="rpg-telemetry-val" style="font-size:14px;">${escapeHtml(data.cursed_character.character_name)}</strong>
+                    <strong class="rpg-telemetry-val" style="font-size:14px;">${escapeHtml(formatCharacterName(data.cursed_character.character_name))}</strong>
                     <span class="rpg-telemetry-sub" style="color:#F87171;">${data.cursed_character.avg_luck}% (${data.cursed_character.relic_count})</span>
                 </div>
             </div>
@@ -2935,10 +2893,10 @@ window.renderLuckDashboard = function(data) {
                     const color = c.avg_luck >= 75 ? '#34d399' : (c.avg_luck >= 50 ? '#fbbf24' : '#f87171');
                     return `
                     <div class="luck-char-row" style="border-radius: 0;">
-                        <img src="${escapeHtml(c.character_icon || '/assets/logo.png')}" width="40" height="40" loading="lazy" decoding="async" style="width: 40px; height: 40px; border-radius: 0; object-fit: cover; border: 2px solid ${color}; background: #0D0E11;" alt="${escapeHtml(c.character_name)}">
+                        <img src="${escapeHtml(c.character_icon || '/assets/logo.png')}" width="40" height="40" loading="lazy" decoding="async" style="width: 40px; height: 40px; border-radius: 0; object-fit: cover; border: 2px solid ${color}; background: #0D0E11;" alt="${escapeHtml(formatCharacterName(c.character_name))}">
                         <div style="flex: 1;">
                             <div style="display: flex; justify-content: space-between; margin-bottom: 4px; font-variant-numeric: tabular-nums;">
-                                <span style="font-weight: 700; color: #F2F4F8; font-size: 13.5px;">${escapeHtml(c.character_name)} <small style="color: #9BA1AE; font-weight: normal;">(${isEn ? "Lv." : "Nv."} ${c.level} · ${escapeHtml(c.rank_str)})</small></span>
+                                <span style="font-weight: 700; color: #F2F4F8; font-size: 13.5px;">${escapeHtml(formatCharacterName(c.character_name))} <small style="color: #9BA1AE; font-weight: normal;">(${isEn ? "Lv." : "Nv."} ${c.level} · ${escapeHtml(c.rank_str)})</small></span>
                                 <strong style="color: ${color}; font-size: 14px;">${c.avg_luck}%</strong>
                             </div>
                             <div class="luck-bar-bg">
@@ -2960,14 +2918,14 @@ window.renderLuckDashboard = function(data) {
                 ${(data.all_relics || []).map((r, idx) => `
                 <div class="rpg-op-row ${idx < 3 ? 'is-gold' : 'is-cyan'}">
                     <div class="luck-rank-num ${idx < 3 ? 'is-top' : ''}">#${idx + 1}</div>
-                    <img src="${escapeHtml(r.character_icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" style="width: 42px; height: 42px; border-radius: 0; border: 1px solid #2B303B; object-fit: cover; flex-shrink: 0; background: #0D0E11;" alt="${escapeHtml(r.character_name)}">
+                    <img src="${escapeHtml(r.character_icon || '/assets/logo.png')}" width="42" height="42" loading="lazy" decoding="async" style="width: 42px; height: 42px; border-radius: 0; border: 1px solid #2B303B; object-fit: cover; flex-shrink: 0; background: #0D0E11;" alt="${escapeHtml(formatCharacterName(r.character_name))}">
                     <div class="op-relic-body">
                         <div class="op-relic-head">
                             <div class="op-relic-title">
                                 ${r.relic_icon ? `<img src="${escapeHtml(r.relic_icon)}" width="26" height="26" loading="lazy" decoding="async" style="width: 26px; height: 26px; object-fit: contain; background: #0D0E11; border-radius: 0; border: 1px solid rgba(245, 184, 46, 0.35); padding: 2px;" alt="">` : ''}
                                 <span class="rpg-stamp is-gold"><span>${escapeHtml(window.translateSlotText(r.slot_display || r.slot))}</span></span>
-                                <strong>${escapeHtml(window.translateRelicName(r.relic_name, window.translateSlotText(r.slot_display)))}</strong>
-                                <span class="op-relic-slot">(${escapeHtml(r.character_name)})</span>
+                                <strong>${escapeHtml(gameName(r.relic_name))}</strong>
+                                <span class="op-relic-slot">(${escapeHtml(formatCharacterName(r.character_name))})</span>
                             </div>
                         </div>
                         ${renderSubstatsPillList(r.substats_analyzed, r.substats_str)}

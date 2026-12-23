@@ -469,23 +469,23 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
                                 <div class="cfg-account-head">
                                     <strong>${escapeHtml(acc.nickname || 'Jogador')}</strong>
                                     <span class="rpg-stamp is-muted"><span>${escapeHtml(cfg.badge)}</span></span>
-                                    <span class="rpg-stamp is-gold"><span>Nv. ${acc.level || 1}</span></span>
-                                    ${isAct ? `<span class="rpg-stamp is-green"><span>Ativa</span></span>` : ''}
+                                    <span class="rpg-stamp is-gold"><span>${window.t("lvl_short")} ${acc.level || 1}</span></span>
+                                    ${isAct ? `<span class="rpg-stamp is-green"><span>${isEn ? "Active" : "Ativa"}</span></span>` : ''}
                                 </div>
                                 <div class="cfg-account-meta">
                                     <span>UID: <strong>${escapeHtml(acc.uid)}</strong></span>
-                                    <span>${acc.char_count || 0} Personagens (${acc.five_stars_count || 0} de 5★)</span>
-                                    ${acc.active_days ? `<span>${acc.active_days} dias ativos</span>` : ''}
+                                    <span>${tMsg({ key: "cfg_acc_chars", params: { n: acc.char_count || 0, five: acc.five_stars_count || 0 } })}</span>
+                                    ${acc.active_days ? `<span>${acc.active_days} ${isEn ? "active days" : "dias ativos"}</span>` : ''}
                                 </div>
                             </div>
                             <div class="cfg-account-actions">
                                 ${!isAct ? `
                                     <sakuga-button onclick="window.switchActiveAccount(${jsArg(acc.game_id)}, ${jsArg(acc.uid)})" class="sk-xs sk-accent-cyan">
-                                        <i class="fa-solid fa-right-left"></i> Ativar Conta
+                                        <i class="fa-solid fa-right-left"></i> ${window.t("cfg_acc_activate")}
                                     </sakuga-button>
                                 ` : `
                                     <sakuga-button disabled variant="secondary" class="sk-xs sk-accent-emerald">
-                                        <i class="fa-solid fa-check"></i> Conta Ativa
+                                        <i class="fa-solid fa-check"></i> ${window.t("cfg_acc_active")}
                                     </sakuga-button>
                                 `}
                                 <sakuga-button onclick="window.deleteAccountProfile(${jsArg(acc.uid)}, ${jsArg(acc.game_id)})" aria-label="Remover perfil do SQLite local" variant="secondary" class="sk-xs sk-accent-danger">

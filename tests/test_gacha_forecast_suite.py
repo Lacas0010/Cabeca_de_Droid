@@ -46,8 +46,8 @@ class TestGachaForecastSuite(unittest.TestCase):
         self.assertIn("daily_f2p", res["income_breakdown"])
         self.assertEqual(res["income_breakdown"]["daily_f2p"]["gems"], 21 * 60)
         self.assertIn("verdict", res)
-        self.assertIn("badge", res["verdict"])
-        self.assertIn("text", res["verdict"])
+        self.assertTrue(res["verdict"]["badge_msg"]["key"].startswith("forecast_badge_"))
+        self.assertEqual(res["verdict"]["text_msg"]["params"]["rate"], res["success_rate"])
         self.assertIsInstance(res["success_rate"], float)
 
     def test_forecast_with_welkin_and_pass_hsr(self):

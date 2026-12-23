@@ -7,7 +7,6 @@
 // CONFIGURAÇÕES GERAIS E ESTADO GLOBAL
 // ==========================================================================
 const API_URL = ""; // Relativo ao servidor que serve a página
-let chatHistory = [];
 let activePolling = { zzz: null, genshin: null, hsr: null };
 let globalRoster = { zzz: [], genshin: [], hsr: [] };
 let activeInspectGame = "";
@@ -269,6 +268,14 @@ function formatPathName(rawPath, gameId) {
     }
 }
 
+// Cópias da arma no termo oficial de cada jogo: Sobreposição S1 (HSR), Refinamento R1 (Genshin e ZZZ)
+function weaponRankLabel(gameId, rank) {
+    const isEn = Boolean(window.isEn);
+    if (gameId === "hsr") return `${isEn ? "Superimposition" : "Sobreposição"} S${rank}`;
+    return `${isEn ? "Refinement" : "Refinamento"} R${rank}`;
+}
+window.weaponRankLabel = weaponRankLabel;
+
 // Sincroniza glossário canônico do backend (services/translation_service.py) como fonte única de verdade
 (function hydrateGlossaryFromBackend() {
     if (typeof fetch !== "function") return;
@@ -281,6 +288,7 @@ function formatPathName(rawPath, gameId) {
             if (data.elements_en) Object.assign(ELEMENT_EN_MAP, data.elements_en);
             if (data.elements_pt) Object.assign(ELEMENT_PT_MAP, data.elements_pt);
             if (data.characters_en) Object.assign(CHARACTER_NAME_MAP_EN, data.characters_en);
+            window.hydrateOfficialNames?.(data);
         })
         .catch(() => {});
 })();
@@ -784,7 +792,6 @@ if (typeof STAT_SHORT_NAMES !== 'undefined') window.STAT_SHORT_NAMES = STAT_SHOR
 if (typeof activeInspectChar !== 'undefined') window.activeInspectChar = activeInspectChar;
 if (typeof activeInspectGame !== 'undefined') window.activeInspectGame = activeInspectGame;
 if (typeof activePolling !== 'undefined') window.activePolling = activePolling;
-if (typeof chatHistory !== 'undefined') window.chatHistory = chatHistory;
 if (typeof formatElementDisplayName !== 'undefined') window.formatElementDisplayName = formatElementDisplayName;
 if (typeof getNormalizedSlot !== 'undefined') window.getNormalizedSlot = getNormalizedSlot;
 if (typeof getSafeFileName !== 'undefined') window.getSafeFileName = getSafeFileName;

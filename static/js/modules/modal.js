@@ -121,7 +121,7 @@ function showToast(message, type = "info") {
             sakugaToast.style.setProperty("--sk-pri", "var(--game-accent)");
             sakugaToast.style.setProperty("--sk-ink", "#f8fafc");
         }
-        sakugaToast.show(String(message || ""));
+        sakugaToast.show(window.tText ? window.tText(message) : String(message || ""));
     }
 }
 window.showToast = showToast;

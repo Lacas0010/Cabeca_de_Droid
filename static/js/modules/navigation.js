@@ -16,7 +16,6 @@ const HUD_TAB_ORDER = {
     codes: 6,
     config: 7,
     help: 8,
-    chat: 0,
 };
 const CHAR_SUBVIEW_ORDER = { gallery: 0, charts: 1, teamcard: 2, endgame: 3 };
 const FARM_GEAR_SUB_ORDER = { farm: 0, finder: 1, craft: 2, luck: 3 };
@@ -554,10 +553,6 @@ function navigateToHudTab(hudTab, opts = {}) {
             activePane = _setActiveTabPane("tab-help");
             _syncLegacyNavBtn("help");
             _setHudNavActive("help");
-        } else if (hudTab === "chat") {
-            activePane = _setActiveTabPane("tab-chat");
-            _syncLegacyNavBtn("chat");
-            _setHudNavActive("home");
         }
 
         if (shouldAnimate && prevTab !== hudTab) {
@@ -638,7 +633,7 @@ function navigateToLegacyTab(targetTab) {
         navigateToHudTab("tier-history", { subview: "gaps" });
     } else if (targetTab === "history") {
         navigateToHudTab("tier-history", { subview: "history" });
-    } else if (targetTab === "codes" || targetTab === "config" || targetTab === "help" || targetTab === "chat") {
+    } else if (targetTab === "codes" || targetTab === "config" || targetTab === "help") {
         navigateToHudTab(targetTab);
     }
 }

@@ -57,9 +57,10 @@ class TestTrashCoringaSuite(unittest.TestCase):
         self.assertEqual(len(result["coringa_relics"]), 1)
 
         coringa = result["coringa_relics"][0]
-        self.assertIn("God-Tier Coringa", coringa["coringa_tier"])
+        self.assertEqual(coringa["coringa_tier"], "Duplo Crítico CV 30+")
         self.assertGreaterEqual(coringa["crit_value"], 30.0)
-        self.assertIn("Duplo Crítico", coringa["reason"])
+        self.assertRegex(coringa["reason"], r"^CV \d+,\d — guardar para 2pc\+2pc\.$")
+        self.assertEqual(coringa["reason_msg"]["key"], "finder_reason_cv")
         self.assertEqual(coringa["character_name"], "Gepard")
 
     def test_coringa_noble_main_stat_protection(self):

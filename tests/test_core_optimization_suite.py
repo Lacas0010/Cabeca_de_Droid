@@ -312,9 +312,6 @@ class TestCoreOptimizationSuite(unittest.TestCase):
         )
         database.save_checkin_log("hsr", uid, "ok", "checked")
         database.save_code_redemption("hsr", uid, "CODE1", "success", "ok")
-        database.save_chat_message("hsr", "user", "msg 1")
-        database.save_chat_message("hsr", "assistant", "msg 2")
-        database.save_chat_message("hsr", "user", "msg 3")
         database.save_static_data_manifest("hsr", "1.0", 50, "success", "seed")
         database.set_farm_task_completed("2026-11-19", "hsr", "task1", True)
         database.save_gacha_goal("hsr", "Acheron", "E2", 10, 0, False, 21, False, 50.0, 100)
@@ -331,10 +328,6 @@ class TestCoreOptimizationSuite(unittest.TestCase):
                 "INSERT INTO account_snapshots (uid, game_id, character_count, five_star_count, average_build_score, snapshot_json, created_at) VALUES (?, ?, 1, 1, 80.0, '{}', '2026-01-01 00:00:00')",
                 (uid, "hsr"),
             )
-
-        # Latest 2 chat messages returned chronologically
-        latest_chat = database.get_chat_history("hsr", limit=2)
-        self.assertEqual([m["content"] for m in latest_chat], ["msg 2", "msg 3"])
 
         # Two identical pulls in same second without id both saved
         self.assertEqual(len(database.get_gacha_pulls("hsr", uid=uid)), 2)
@@ -362,7 +355,6 @@ class TestCoreOptimizationSuite(unittest.TestCase):
                 "static_data_manifests",
                 "daily_farm_tasks_completed",
                 "gacha_forecast_goals",
-                "chat_history",
                 "gacha_pulls_history",
             ):
                 cnt = conn.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]

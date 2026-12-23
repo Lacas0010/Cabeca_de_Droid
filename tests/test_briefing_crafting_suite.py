@@ -30,6 +30,9 @@ class TestBriefingCraftingSuite(unittest.TestCase):
         self.assertIn("Resina Automodeladora", result["crafting_item_name"])
         self.assertTrue(len(result["recommendations"]) > 0)
 
+        # Sem roster não há alvo real: a lista vem vazia em vez de uma recomendação de enchimento
+        self.assertEqual(recommend_relic_crafting("hsr", [])["recommendations"], [])
+
         top_rec = result["recommendations"][0]
         self.assertIn("character_name", top_rec)
         self.assertIn("recommended_main_stat", top_rec)

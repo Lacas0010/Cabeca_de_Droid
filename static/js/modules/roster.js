@@ -775,10 +775,8 @@ async function _loadRosterImpl(gameId) {
         // Renderiza só os gráficos deste jogo (antes redesenhava os 3 jogos a cada roster carregado)
         if (typeof window.renderGameCharts === "function") window.renderGameCharts(gameId);
         loadEndgame(gameId);
-        // Só monta o construtor de time se a subview estiver visível; ao abrir a aba ele é renderizado sob demanda
-        const teamView = document.getElementById(`view-teamcard-${gameId}`);
-        if (window.renderTeamBuilderView && teamView && teamView.classList.contains("active")) {
-            window.renderTeamBuilderView(gameId);
+        if (globalRoster[gameId].length > 0) {
+            window.dispatchEvent(new CustomEvent("app:rosterLoaded", { detail: { gameId } }));
         }
         
         if (!roster || roster.length === 0) {

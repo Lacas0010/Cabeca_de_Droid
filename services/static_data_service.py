@@ -43,6 +43,12 @@ def sync_static_data_and_banners(
         results["gacha_catalogs"] = sync_gacha_catalogs(games_to_rebuild)
     except Exception as e:
         print(f"[WARN] Erro ao sincronizar catálogos de gacha em sync_static_data_and_banners: {e}")
+    try:
+        from scrapers.official_names_scraper import sync_official_names
+
+        results["official_names"] = sync_official_names(games_to_rebuild)
+    except Exception as e:
+        print(f"[WARN] Erro ao sincronizar nomes oficiais em sync_static_data_and_banners: {e}")
     return results
 
 

@@ -684,17 +684,6 @@ def _migrate_base_schema(cursor: sqlite3.Cursor) -> None:
         (datetime.now().isoformat(),),
     )
 
-    # 13. Tabela de Histórico de Conversas do Chat IA RAG
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS chat_history (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        game_id TEXT NOT NULL,
-        role TEXT NOT NULL,
-        content TEXT NOT NULL,
-        created_at TEXT NOT NULL
-    )
-    """)
-
     # 14. Tabela de Histórico Real de Tiros / Puxadas (Warp / Wish / Signal Tracker Oficial)
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS gacha_pulls_history (
@@ -751,7 +740,6 @@ def _migrate_base_schema(cursor: sqlite3.Cursor) -> None:
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_static_data_game ON static_data_manifests(game_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_farm_tasks_lookup ON daily_farm_tasks_completed(date, game_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_gacha_goals_game ON gacha_forecast_goals(game_id)")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_chat_history_game ON chat_history(game_id)")
     cursor.execute(
         "CREATE INDEX IF NOT EXISTS idx_gacha_pulls_lookup ON gacha_pulls_history(uid, game_id, banner_category, time)"
     )
@@ -2318,7 +2306,7 @@ def reset_database() -> None:
                 "sync_runs",
                 "daily_farm_tasks_completed",
                 "gacha_forecast_goals",
-                "chat_history",
+                "chat_history",  # legado: bancos criados antes da remoção do Chat
                 "gacha_pulls_history",
             ):
                 cursor.execute(f"DROP TABLE IF EXISTS {table_name}")
@@ -3269,69 +3257,6 @@ def delete_gacha_goal(goal_id: int) -> bool:
         cursor = conn.cursor()
         cursor.execute("DELETE FROM gacha_forecast_goals WHERE id = ?", (goal_id,))
         return cursor.rowcount > 0
-
-
-# ==============================================================================
-# GESTÃO DE HISTÓRICO DE MENSAGENS DO CHAT IA RAG
-# ==============================================================================
-def save_chat_message(game_id: str, role: str, content: str) -> int:
-    """Salva uma mensagem de chat no banco de dados SQLite."""
-    if not content or not content.strip():
-        return 0
-    clean_game = game_id.lower().strip() if game_id else "global"
-    with get_connection() as conn:
-        cursor = conn.cursor()
-        cursor.execute(
-            """
-        INSERT INTO chat_history (game_id, role, content, created_at)
-        VALUES (?, ?, ?, ?)
-        """,
-            (clean_game, role.strip(), content.strip(), datetime.now().isoformat()),
-        )
-        return cursor.lastrowid
-
-
-def get_chat_history(game_id: str = "all", limit: int = 50) -> List[Dict[str, Any]]:
-    """Recupera o histórico recente de mensagens do chat ordenado cronologicamente."""
-    clean_game = (game_id or "all").lower().strip()
-    safe_limit = max(1, min(int(limit or 50), 200))
-    with get_connection() as conn:
-        cursor = conn.cursor()
-        if clean_game not in ["", "all", "todos", "global"]:
-            cursor.execute(
-                """
-            SELECT id, game_id, role, content, created_at
-            FROM chat_history
-            WHERE game_id = ?
-            ORDER BY id DESC
-            LIMIT ?
-            """,
-                (clean_game, safe_limit),
-            )
-        else:
-            cursor.execute(
-                """
-            SELECT id, game_id, role, content, created_at
-            FROM chat_history
-            ORDER BY id DESC
-            LIMIT ?
-            """,
-                (safe_limit,),
-            )
-        rows = list(reversed(cursor.fetchall()))
-        return [dict(r) for r in rows]
-
-
-def clear_chat_history(game_id: str = "all") -> int:
-    """Limpa o histórico de mensagens de chat para um jogo específico ou todos."""
-    clean_game = (game_id or "all").lower().strip()
-    with get_connection() as conn:
-        cursor = conn.cursor()
-        if clean_game not in ["", "all", "todos"]:
-            cursor.execute("DELETE FROM chat_history WHERE game_id = ?", (clean_game,))
-        else:
-            cursor.execute("DELETE FROM chat_history")
-        return cursor.rowcount
 
 
 # ==========================================================================

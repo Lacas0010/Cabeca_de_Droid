@@ -10,7 +10,6 @@ from routers.strategy import router as strategy_router
 from routers.codes import router as codes_router
 from routers.history import router as history_router
 from routers.checkin import router as checkin_router
-from routers.chat import router as chat_router
 from routers.static_data import router as static_data_router
 from routers.system import router as system_router
 from routers.updater import router as updater_router
@@ -28,7 +27,6 @@ all_routers = [
     codes_router,
     history_router,
     checkin_router,
-    chat_router,
     static_data_router,
     system_router,
     updater_router,

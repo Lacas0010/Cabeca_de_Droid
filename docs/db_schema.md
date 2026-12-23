@@ -236,19 +236,7 @@ CREATE TABLE IF NOT EXISTS gacha_forecast_goals (
 );
 ```
 
-### 14. `chat_history`
-Histórico de mensagens trocadas com o assistente de IA RAG local.
-```sql
-CREATE TABLE IF NOT EXISTS chat_history (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    game_id TEXT NOT NULL,
-    role TEXT NOT NULL,
-    content TEXT NOT NULL,
-    created_at TEXT NOT NULL
-);
-```
-
-### 15. `gacha_pulls_history` (SQLite v4)
+### 14. `gacha_pulls_history` (SQLite v4)
 Histórico oficial importado de tiros / saltos (Warp, Wish, Signal) de banners da HoYoverse.
 ```sql
 CREATE TABLE IF NOT EXISTS gacha_pulls_history (
@@ -288,7 +276,6 @@ CREATE INDEX IF NOT EXISTS idx_promo_history_lookup ON promo_code_history(game_i
 CREATE INDEX IF NOT EXISTS idx_static_data_game ON static_data_manifests(game_id);
 CREATE INDEX IF NOT EXISTS idx_farm_tasks_lookup ON daily_farm_tasks_completed(date, game_id);
 CREATE INDEX IF NOT EXISTS idx_gacha_goals_game ON gacha_forecast_goals(game_id);
-CREATE INDEX IF NOT EXISTS idx_chat_history_game ON chat_history(game_id);
 CREATE INDEX IF NOT EXISTS idx_gacha_pulls_lookup ON gacha_pulls_history(uid, game_id, banner_category, time);
 CREATE INDEX IF NOT EXISTS idx_gacha_pulls_game_uid_time ON gacha_pulls_history(game_id, uid, time DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_gacha_pulls_banner_sort ON gacha_pulls_history(game_id, uid, banner_category, time DESC, id DESC);

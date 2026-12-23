@@ -6,6 +6,7 @@ import re
 import unicodedata
 from typing import Any, Dict, List
 
+from core.messages import msg
 from core.paths import get_data_path, get_resource_path
 
 _RE_NON_ALNUM = re.compile(r"[^a-z0-9]")
@@ -1200,9 +1201,9 @@ def recommend_relic_crafting(game_id: str, roster: list) -> dict:
     game_names = {"genshin": "Genshin Impact", "hsr": "Honkai: Star Rail", "zzz": "Zenless Zone Zero"}
 
     item_names = {
-        "genshin": "Elixir Santificador & Relic Strongbox",
-        "hsr": "Resina Automodeladora & Síntese Omnipotente",
-        "zzz": "Sintetizador de Discos & Calibrador Hi-Fi",
+        "genshin": "Elixir Santificador",
+        "hsr": "Resina Automodeladora",
+        "zzz": "Calibrador de Discos",
     }
 
     item_icons = {"genshin": "fa-flask-round-potion", "hsr": "fa-cube", "zzz": "fa-compact-disc"}
@@ -1215,7 +1216,7 @@ def recommend_relic_crafting(game_id: str, roster: list) -> dict:
             c_lvl = _safe_int(item.get("level"), 1)
             c_rarity = _safe_int(item.get("rarity"), 4)
             c_score = _safe_float(item.get("overall_score") or item.get("score"), 0.0)
-            c_grade = str(item.get("overall_grade") or item.get("grade") or "B")
+            c_grade = str(item.get("overall_grade") or item.get("grade") or "")
             c_icon = item.get("icon")
             relics = item.get("relics") or []
             if c_lvl >= 50 or c_rarity == 5:
@@ -1236,29 +1237,27 @@ def recommend_relic_crafting(game_id: str, roster: list) -> dict:
 
     def _derive_dynamic_craft_cfg(cand_name: str, game_key: str) -> dict:
         """Deriva alvo de síntese dinamicamente via guia consolidado e static_data/ (sem tabelas hardcoded)."""
+        # Alvo padrão quando o personagem não tem guia: o main stat de menor drop natural de cada jogo
         default_by_game = {
             "genshin": {
-                "set": "Set BiS do Guia",
-                "slot": "Cálice Elemental (Slot 4) ou Tiara Crítica (Slot 5)",
-                "main": "Bônus Elemental ou Taxa/Dano Crítico",
-                "substats": ["Taxa Crítica", "Dano Crítico", "ATK%/HP%", "Recarga"],
-                "gain": "Fecha main stat raro do set BiS",
+                "set": "Set do guia",
+                "slot": "Cálice",
+                "main": "Dano Elemental",
+                "substats": ["Taxa Crítica", "Dano Crítico", "ATQ%", "Recarga"],
                 "icon": "fa-wand-magic-sparkles",
             },
             "hsr": {
-                "set": "Ornamento Planar / Relíquia BiS",
-                "slot": "Corda de Ligação (Slot 6) ou Pés de VEL (Slot 4)",
-                "main": "Taxa de Regeneração de Energia (ERR) ou Velocidade (SPD)",
-                "substats": ["Velocidade", "Taxa Crítica", "Dano Crítico", "ATK%/HP%"],
-                "gain": "Fecha main stat raro de ERR/VEL ou CRIT",
+                "set": "Ornamento do guia",
+                "slot": "Corda de Ligação",
+                "main": "Recuperação de Energia",
+                "substats": ["Velocidade", "Taxa Crítica", "Dano Crítico", "ATQ%"],
                 "icon": "fa-cube",
             },
             "zzz": {
-                "set": "Disco de Drive BiS",
-                "slot": "Disco 6 (Impacto / ERR) ou Disco 5 (Elemental)",
-                "main": "Impacto% / Regeneração de Energia / Dano Elemental",
-                "substats": ["Taxa Crítica", "Dano Crítico", "ATK%", "PEN"],
-                "gain": "Fecha main stat raro no Disco 5/6",
+                "set": "Disco do guia",
+                "slot": "Disco 6",
+                "main": "Impacto",
+                "substats": ["Taxa Crítica", "Dano Crítico", "ATQ%", "PEN"],
                 "icon": "fa-compact-disc",
             },
         }
@@ -1302,7 +1301,6 @@ def recommend_relic_crafting(game_id: str, roster: list) -> dict:
                 best_slot, best_main = slot_items[0]
                 cfg["slot"] = best_slot
                 cfg["main"] = best_main
-                cfg["gain"] = f"Fecha {best_main} no slot {best_slot}"
 
         subs_raw = parsed.get("substats") or []
         if isinstance(subs_raw, str):
@@ -1322,10 +1320,17 @@ def recommend_relic_crafting(game_id: str, roster: list) -> dict:
     for cand in top_candidates:
         cfg = _derive_dynamic_craft_cfg(cand["name"], g)
 
-        if cand["relics"]:
-            lowest_piece = f"Build Atual: Nota {cand['grade']} ({cand['score']}%)" if g == "hsr" else f"Build Atual: Nota {cand['grade']}"
+        grade = "" if str(cand["grade"]).upper() == "N/A" else str(cand["grade"])
+        has_score = cand["score"] > 0
+        if not cand["relics"]:
+            piece_status, status_msg = "Sem peças equipadas", msg("craft_status_empty")
+        elif not grade:
+            piece_status, status_msg = "Build sem nota", msg("craft_status_ungraded")
+        elif has_score:
+            piece_status = f"Build atual: {grade} ({cand['score']:.0f}%)"
+            status_msg = msg("craft_status_graded_pct", grade=grade, score=round(cand["score"]))
         else:
-            lowest_piece = "Sem peças equipadas"
+            piece_status, status_msg = f"Build atual: {grade}", msg("craft_status_graded", grade=grade)
 
         recommendations.append(
             {
@@ -1337,44 +1342,29 @@ def recommend_relic_crafting(game_id: str, roster: list) -> dict:
                 "slot_icon": cfg["icon"],
                 "recommended_main_stat": cfg["main"],
                 "recommended_substats": cfg["substats"],
-                "current_piece_status": lowest_piece,
-                "expected_gain": cfg["gain"],
+                "current_piece_status": piece_status,
+                "current_piece_status_msg": status_msg,
+                "expected_gain": f"Fecha {cfg['main']} em {cfg['slot']}",
+                "expected_gain_msg": msg("craft_gain", main=cfg["main"], slot=cfg["slot"]),
                 "urgency": "MÁXIMA" if rank_counter <= 2 else "ALTA",
+                "urgency_msg": msg("craft_urgency_max" if rank_counter <= 2 else "craft_urgency_high"),
             }
         )
         rank_counter += 1
         if rank_counter > 5:
             break
 
-    # Fallback se roster estiver vazio
-    if not recommendations:
-        recommendations.append(
-            {
-                "priority_rank": 1,
-                "character_name": "Suporte / Buffer Principal",
-                "character_icon": None,
-                "target_set_name": "Set de Energia ou Velocidade",
-                "slot_name": "Corda de ERR / Cálice Elemental / Disco 6",
-                "slot_icon": item_icons.get(g, "fa-gem"),
-                "recommended_main_stat": "Recuperação de Energia / Dano Elemental / Impacto",
-                "recommended_substats": ["Velocidade", "Taxa Crítica", "Dano Crítico"],
-                "current_piece_status": "Nenhum personagem de alto nível sincronizado",
-                "expected_gain": "Otimização de Rotação Global",
-                "urgency": "ALTA",
-            }
-        )
-
-    summary_tip = (
-        f"Guarde {item_names.get(g, 'Resina')} para **Corda ERR**, **Cálice Elemental** ou **Disco 6 de Impacto** "
-        "(drop natural de ~3–5%)."
-    )
+    rare_slot = {"genshin": "Cálice de dano elemental", "hsr": "Corda de ERR", "zzz": "Disco 6 de Impacto"}
+    summary_tip = f"Guarde para **{rare_slot.get(g, 'slots de main stat raro')}** (drop natural de ~3–5%)."
 
     return {
         "game_id": g,
         "game_name": game_names.get(g, g.upper()),
         "crafting_item_name": item_names.get(g, "Item de Síntese"),
+        "crafting_item_msg": msg(f"craft_item_{g}"),
         "crafting_item_icon": item_icons.get(g, "fa-wand-magic-sparkles"),
         "recommendations": recommendations,
         "summary_tip": summary_tip,
+        "summary_tip_msg": msg(f"craft_tip_{g}"),
     }
 

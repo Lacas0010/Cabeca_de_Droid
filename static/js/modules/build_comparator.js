@@ -1546,9 +1546,9 @@ window.loadSnapshotCharacters = async (detailsEl) => {
             <div style="background: #1B1E24; border: 1px solid #2B303B; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; gap: 10px;">
                 <img src="${escapeHtml(c.icon || '/assets/logo.png')}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid ${c.rarity >= 5 ? '#f59e0b' : 'var(--game-accent)'};" onerror="this.src='/assets/logo.png'">
                 <div style="overflow: hidden; flex: 1; min-width: 0;">
-                    <strong style="display: block; font-size: 12px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(c.name)}</strong>
+                    <strong style="display: block; font-size: 12px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(formatCharacterName(c.name))}</strong>
                     <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
-                        <span>Nv. ${c.level} • ${escapeHtml(c.rank_str || 'E0/C0')}</span>
+                        <span>${window.t("lvl_short")} ${c.level} • ${escapeHtml(c.rank_str || 'E0/C0')}</span>
                         <span style="color: #10b981; font-weight: 700;">${c.score || 0}% (${escapeHtml(c.grade || 'D')})</span>
                     </div>
                 </div>
@@ -1700,7 +1700,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                         </sakuga-button>
                     </div>
                     <div id="snap-compare-status-badge" class="diff-badge-gain history-status-badge" style="font-size: 11px; padding: 4px 10px; white-space: nowrap;">
-                        <i class="fa-solid fa-check"></i> Comparando Snapshots Selecionados
+                        <i class="fa-solid fa-check"></i> ${isEn ? "Comparing selected snapshots" : "Comparando snapshots selecionados"}
                     </div>
                 </div>
             </div>
@@ -1709,7 +1709,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
 
         let timelineHtml = `
             <div style="margin-top: 10px; margin-bottom: 14px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #F2F4F8; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-clock-rotate-left" style="color: var(--game-accent, #38BDF8);"></i> Histórico Completo de Snapshots (${totalSnapshots})
+                <i class="fa-solid fa-clock-rotate-left" style="color: var(--game-accent, #38BDF8);"></i> ${window.t("hist_full_title")} (${totalSnapshots})
             </div>
             <div class="timeline-stepper" style="position: relative; padding-left: 24px; border-left: 2px solid var(--game-accent-border, rgba(245, 184, 46, 0.35)); display: flex; flex-direction: column; gap: 20px; margin-left: 10px;">
                 ${history.map((item, idx) => {
@@ -1742,26 +1742,26 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                             <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> ${escapeHtml(item.created_at)}</span>
                                         </div>
                                         <h3 style="margin: 8px 0 0 0; color: var(--text-primary); font-size: 17px; font-weight: 700;">
-                                            Progresso da Conta <span style="font-size: 13px; color: var(--text-secondary); font-weight: 400;">(UID: ${escapeHtml(item.uid)})</span>
+                                            ${window.t("hist_progress")} <span style="font-size: 13px; color: var(--text-secondary); font-weight: 400;">(UID: ${escapeHtml(item.uid)})</span>
                                         </h3>
                                     </div>
 
                                     <div class="timeline-stats-boxes" style="display: flex; gap: 14px; flex-wrap: wrap;">
                                         <div class="timeline-stat-box" style="background: #1B1E24; border: 1px solid #2B303B; padding: 8px 14px; border-radius: 0; text-align: center; flex: 1; min-width: 90px;">
-                                            <span style="display: block; font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Personagens</span>
+                                            <span style="display: block; font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">${isEn ? "Characters" : "Personagens"}</span>
                                             <strong style="font-size: 15px; color: var(--game-accent, #38D6FF);">${item.character_count}</strong>
                                             <span style="font-size: 11px; color: var(--text-muted); display: block;"> (${details.five_stars || 0}★ 5★ / ${details.four_stars || 0}★ 4★)</span>
-                                            ${item.delta_chars > 0 ? `<span style="font-size: 11px; color: #10b981; font-weight: 700; display: block;">+${item.delta_chars} novos</span>` : ''}
+                                            ${item.delta_chars > 0 ? `<span style="font-size: 11px; color: #10b981; font-weight: 700; display: block;">+${item.delta_chars} ${isEn ? "new" : "novos"}</span>` : ''}
                                         </div>
                                         <div class="timeline-stat-box" style="background: #1B1E24; border: 1px solid #2B303B; padding: 8px 14px; border-radius: 0; text-align: center; flex: 1; min-width: 90px;">
-                                            <span style="display: block; font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Média Build (RV)</span>
+                                            <span style="display: block; font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">${window.t("hist_avg_rv")}</span>
                                             <strong style="font-size: 15px; color: #10b981;">${item.average_build_score}%</strong>
                                             ${item.delta_avg_score > 0 ? `<span style="font-size: 11px; color: #10b981; font-weight: 700; display: block;">+${item.delta_avg_score}%</span>` : (item.delta_avg_score < 0 ? `<span style="font-size: 11px; color: #ef4444; font-weight: 700; display: block;">${item.delta_avg_score}%</span>` : '')}
                                         </div>
                                         <div class="timeline-stat-box" style="background: #1B1E24; border: 1px solid #2B303B; padding: 8px 14px; border-radius: 0; text-align: center; flex: 1; min-width: 90px;">
-                                            <span style="display: block; font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Prontidão Endgame</span>
+                                            <span style="display: block; font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">${window.t("hist_endgame_ready")}</span>
                                             <strong style="font-size: 15px; color: #F5B82E;">${readiness}%</strong>
-                                            <span style="font-size: 11px; color: var(--text-muted); display: block;">${details.endgame_ready_count || 0} prontos</span>
+                                            <span style="font-size: 11px; color: var(--text-muted); display: block;">${details.endgame_ready_count || 0} ${isEn ? "ready" : "prontos"}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -1770,9 +1770,9 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                     <div style="background: #1B1E24; border: 1px solid #2B303B; border-left: 3px solid var(--game-accent, #F5B82E); border-radius: 0; padding: 14px; margin-bottom: 16px;">
                                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
                                             <span style="font-size: 13px; font-weight: 800; color: var(--game-accent, #F5B82E); display: flex; align-items: center; gap: 6px;">
-                                                <i class="fa-solid fa-chart-line"></i> Alterações e Evoluções Detectadas (${diffs.length})
+                                                <i class="fa-solid fa-chart-line"></i> ${window.t("hist_changes")} (${diffs.length})
                                             </span>
-                                            <span style="font-size: 11px; color: var(--text-muted);">Clique no card para expandir a build completa</span>
+                                            <span style="font-size: 11px; color: var(--text-muted);">${window.t("hist_expand_hint")}</span>
                                         </div>
 
                                         <div class="timeline-diff-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px;">
@@ -1787,11 +1787,11 @@ window.loadAccountHistory = async (gameId = "hsr") => {
 
                                                         <div style="flex: 1; min-width: 0;">
                                                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                                                <strong style="display: block; font-size: 13px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(d.name)}</strong>
+                                                                <strong style="display: block; font-size: 13px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(formatCharacterName(d.name))}</strong>
                                                             </div>
 
                                                             <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
-                                                                <span>Nv. ${d.level_curr || d.level_prev || '?'}</span>
+                                                                <span>${window.t("lvl_short")} ${d.level_curr || d.level_prev || '?'}</span>
                                                                 <span>•</span>
                                                                 <span style="color: #f59e0b; font-weight: 600;">${d.rank_curr || 'E0/C0'}</span>
                                                             </div>
@@ -1853,7 +1853,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                 return;
             }
 
-            resContainer.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-secondary);"><i class="fa-solid fa-spinner fa-spin"></i> Calculando diff minuciosa dos snapshots...</div>`;
+            resContainer.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-secondary);"><i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Comparing snapshots..." : "Comparando snapshots..."}</div>`;
 
             try {
                 const cRes = await fetch(`/api/history/${gameId}/compare/${idA}/${idB}`);
@@ -1868,7 +1868,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                     <div style="background: #14161A; border: 1px solid #2B303B; border-left: 4px solid var(--game-accent, #F5B82E); border-radius: 0; padding: 18px; margin-bottom: 24px; font-variant-numeric: tabular-nums;">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
                             <h3 style="margin: 0; font-size: 15px; color: var(--game-accent, #F5B82E); display: flex; align-items: center; gap: 8px; word-break: break-word;">
-                                <i class="fa-solid fa-code-compare"></i> BASE // COMPARADO (Snapshot #${cData.snap_a.id} ➔ #${cData.snap_b.id})
+                                <i class="fa-solid fa-code-compare"></i> ${isEn ? "BASE // COMPARED" : "BASE // COMPARADO"} (Snapshot #${cData.snap_a.id} ➔ #${cData.snap_b.id})
                             </h3>
                             <span style="font-size: 11px; color: var(--text-muted); display: block;">${escapeHtml(cData.snap_a.created_at)} ➔ ${escapeHtml(cData.snap_b.created_at)}</span>
                         </div>
@@ -1876,17 +1876,17 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                         <!-- KPIs Comparativos -->
                         <div class="diff-modal-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 10px; margin-bottom: 16px;">
                             <div style="background: #1B1E24; border: 1px solid #2B303B; padding: 10px 6px; border-radius: 0; text-align: center;">
-                                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; display: block;">Personagens</span>
+                                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; display: block;">${isEn ? "Characters" : "Personagens"}</span>
                                 <strong style="display: block; font-size: 13px; color: var(--game-accent, #38D6FF);">${cData.snap_a.character_count} ➔ ${cData.snap_b.character_count}</strong>
-                                ${sumDiff.delta_chars > 0 ? `<span class="diff-badge-gain" style="font-size: 11px;">+${sumDiff.delta_chars} novos</span>` : ''}
+                                ${sumDiff.delta_chars > 0 ? `<span class="diff-badge-gain" style="font-size: 11px;">+${sumDiff.delta_chars} ${isEn ? "new" : "novos"}</span>` : ''}
                             </div>
                             <div style="background: #1B1E24; border: 1px solid #2B303B; padding: 10px 6px; border-radius: 0; text-align: center;">
-                                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; display: block;">Score Médio (RV)</span>
+                                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; display: block;">${window.t("hist_avg_score")}</span>
                                 <strong style="display: block; font-size: 13px; color: #10b981;">${cData.snap_a.average_build_score}% ➔ ${cData.snap_b.average_build_score}%</strong>
                                 ${sumDiff.delta_avg_score > 0 ? `<span class="diff-badge-gain" style="font-size: 11px;">+${sumDiff.delta_avg_score}%</span>` : (sumDiff.delta_avg_score < 0 ? `<span class="diff-badge-loss" style="font-size: 11px;">${sumDiff.delta_avg_score}%</span>` : '')}
                             </div>
                             <div style="background: #1B1E24; border: 1px solid #2B303B; padding: 10px 6px; border-radius: 0; text-align: center;">
-                                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; display: block;">Prontidão Endgame</span>
+                                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; display: block;">${window.t("hist_endgame_ready")}</span>
                                 <strong style="display: block; font-size: 13px; color: #F5B82E;">${cData.snap_a.endgame_readiness_pct}% ➔ ${cData.snap_b.endgame_readiness_pct}%</strong>
                                 ${sumDiff.delta_readiness > 0 ? `<span class="diff-badge-gain" style="font-size: 11px;">+${sumDiff.delta_readiness}%</span>` : ''}
                             </div>
@@ -1894,8 +1894,8 @@ window.loadAccountHistory = async (gameId = "hsr") => {
 
                         <!-- Lista de Cards de Personagens para Abrir Modal -->
                         <div style="font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px;">
-                            <span><i class="fa-solid fa-users-gear"></i> Todos os Personagens no Período (${cDiffs.length})</span>
-                            <span style="font-size: 11px; color: var(--game-accent, #F5B82E); font-weight: 400;">★ Clique em qualquer card para expandir a build completa</span>
+                            <span><i class="fa-solid fa-users-gear"></i> ${window.t("hist_all_chars")} (${cDiffs.length})</span>
+                            <span style="font-size: 11px; color: var(--game-accent, #F5B82E); font-weight: 400;">★ ${window.t("hist_expand_hint")}</span>
                         </div>
                         <div class="timeline-diff-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px;">
                             ${cDiffs.map(d => {
@@ -1907,17 +1907,17 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                     <div onclick="window.openCharacterDiffModal(JSON.parse(this.dataset.cdiff))" data-cdiff="${dJson}" class="diff-card-clickable" role="button" tabindex="0" style="background: #1B1E24; border: 1px solid ${d.is_new ? '#F5B82E' : (d.is_modified ? 'var(--game-accent, #38D6FF)' : '#2B303B')}; border-radius: 0; padding: 12px; display: flex; gap: 12px; align-items: center;">
                                         <img src="${escapeHtml(d.icon || '/assets/logo.png')}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 0; object-fit: cover; border: 2px solid ${d.is_new ? '#F5B82E' : 'var(--game-accent, #38D6FF)'}; background: #0D0E11;" onerror="this.src='/assets/logo.png'">
                                         <div style="flex: 1; min-width: 0;">
-                                            <strong style="display: block; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(d.name)}</strong>
+                                            <strong style="display: block; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(formatCharacterName(d.name))}</strong>
                                             <div style="display: flex; gap: 6px; font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
-                                                <span>Nv. ${(d.target || d.base || {}).level || '?'}</span>
+                                                <span>${window.t("lvl_short")} ${(d.target || d.base || {}).level || '?'}</span>
                                                 <span>•</span>
                                                 <span style="color: #f59e0b;">${(d.target || d.base || {}).rank_str || 'E0/C0'}</span>
                                             </div>
                                             <div style="margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px;">
-                                                ${d.is_new ? `<span class="diff-badge-gain">Novo!</span>` : ''}
+                                                ${d.is_new ? `<span class="diff-badge-gain">${isEn ? "New!" : "Novo!"}</span>` : ''}
                                                 ${scoreD > 0 ? `<span class="diff-badge-gain">+${scoreD}% RV</span>` : ''}
-                                                ${rankChg ? `<span class="diff-badge-gain">Constelação+</span>` : ''}
-                                                ${!d.is_new && !scoreD && !rankChg ? `<span class="diff-badge-same">Sem alterações</span>` : ''}
+                                                ${rankChg ? `<span class="diff-badge-gain">${isEn ? "Rank up" : "Cópia+"}</span>` : ''}
+                                                ${!d.is_new && !scoreD && !rankChg ? `<span class="diff-badge-same">${window.t("hist_no_change")}</span>` : ''}
                                             </div>
                                         </div>
                                     </div>
@@ -2049,7 +2049,7 @@ window.loadPromoCodes = async (gameId = "hsr") => {
                                     <div class="promo-code-head">
                                         <code>${escapeHtml(c.code)}</code>
                                         ${badgeHtml}
-                                        <span class="rpg-stamp is-muted"><span>${escapeHtml(c.status)}</span></span>
+                                        <span class="rpg-stamp is-muted"><span>${escapeHtml(tText(c.status))}</span></span>
                                     </div>
                                     <span>${window.t ? window.t("codes_rewards_label") : "Recompensas:"} ${escapeHtml(c.rewards)}</span>
                                 </div>
@@ -2080,7 +2080,7 @@ window.loadPromoCodes = async (gameId = "hsr") => {
                                         <span style="color: var(--text-muted); font-size: 11px;">(UID: ${escapeHtml(h.uid)})</span>
                                     </div>
                                     <div style="display: flex; align-items: center; gap: 10px;">
-                                        <span style="color: ${isOk ? '#34d399' : '#f87171'}; font-size: 11px;">${escapeHtml(h.message)}</span>
+                                        <span style="color: ${isOk ? '#34d399' : '#f87171'}; font-size: 11px;">${escapeHtml(tText(h.message))}</span>
                                         <span style="color: var(--text-muted); font-size: 11px;">${h.redeemed_at.replace('T', ' ').substring(0, 19)}</span>
                                     </div>
                                 </div>
@@ -2110,7 +2110,7 @@ window.loadPromoCodes = async (gameId = "hsr") => {
                     if (resData.results && resData.results.length) {
                         const item = resData.results[0];
                         if (r.ok && typeof btn.done === "function") btn.done();
-                        statusBox.innerHTML = `<div style="padding: 10px; border-radius: 6px; background: rgba(16,185,129,0.1); border: 1px solid #10b981; color: #4ade80;">${escapeHtml(item.message)}</div>`;
+                        statusBox.innerHTML = `<div style="padding: 10px; border-radius: 6px; background: rgba(16,185,129,0.1); border: 1px solid #10b981; color: #4ade80;">${escapeHtml(tText(item.message))}</div>`;
                         // Recarrega lista para atualizar badges
                         setTimeout(() => window.loadPromoCodes(game), 1500);
                     }

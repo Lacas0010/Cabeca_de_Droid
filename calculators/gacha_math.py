@@ -5,6 +5,7 @@ import random
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
+from core.messages import msg
 from calculators.gacha_rules import BannerRules, get_banner_rules, is_weapon_banner
 
 
@@ -390,35 +391,28 @@ def calculate_gacha_forecast(
     success_rate = sim_result.get("success_rate", 0.0)
     target_rank_display = target_rank + (1 if is_weapon else 0)
     if needed_new_copies <= 0:
-        verdict_status = "ACQUIRED"
-        verdict_badge = "Meta Já Alcançada"
-        verdict_color = "#34d399"
-        verdict_text = f"Você já possui o nível desejado ({prefix}{target_rank_display}) no seu Roster!"
+        verdict_status, verdict_color = "ACQUIRED", "#34d399"
     elif success_rate >= 95.0:
-        verdict_status = "SAFE"
-        verdict_badge = "Garantia Praticamente Assegurada"
-        verdict_color = "#34d399"
-        verdict_text = f"Excelente planejamento! Sua probabilidade de sucesso é de {success_rate}%. Com ~{total_projected_pulls} tiros projetados, o risco de não bater a meta é quase nulo."
+        verdict_status, verdict_color = "SAFE", "#34d399"
     elif success_rate >= 75.0:
-        verdict_status = "FAVORABLE"
-        verdict_badge = "Cenário Muito Favorável"
-        verdict_color = "#10b981"
-        verdict_text = f"Probabilidade Alta ({success_rate}%). Você acumulará cerca de {int(future_pulls_total)} novos tiros em {target_days} dias. Mantenha as diárias e eventos em dia."
+        verdict_status, verdict_color = "FAVORABLE", "#10b981"
     elif success_rate >= 50.0:
-        verdict_status = "MODERATE"
-        verdict_badge = "Cenário Competitivo (50/50)"
-        verdict_color = "#fbbf24"
-        verdict_text = f"Probabilidade Moderada ({success_rate}%). Você terá ~{total_projected_pulls} tiros até o fim do banner. Faltam {pulls_needed_for_guarantee} tiros para 100% de garantia matemática."
+        verdict_status, verdict_color = "MODERATE", "#fbbf24"
     elif success_rate >= 25.0:
-        verdict_status = "RISKY"
-        verdict_badge = "Cenário de Alto Risco"
-        verdict_color = "#f97316"
-        verdict_text = f"Probabilidade Baixa ({success_rate}%). O saldo projetado de {total_projected_pulls} tiros pode não ser suficiente caso perca o 50/50. Faltam {pulls_needed_for_guarantee} tiros para garantir."
+        verdict_status, verdict_color = "RISKY", "#f97316"
     else:
-        verdict_status = "CRITICAL"
-        verdict_badge = "Cenário Crítico"
-        verdict_color = "#ef4444"
-        verdict_text = f"Probabilidade Crítica ({success_rate}%). Recomenda-se economizar mais recursos ou focar no C0/E0/M0 antes de arriscar cópias adicionais."
+        verdict_status, verdict_color = "CRITICAL", "#ef4444"
+    verdict_key = verdict_status.lower()
+    verdict_badge_msg = msg(f"forecast_badge_{verdict_key}")
+    verdict_text_msg = msg(
+        f"forecast_text_{verdict_key}",
+        rank=f"{prefix}{target_rank_display}",
+        rate=success_rate,
+        pulls=total_projected_pulls,
+        future=int(future_pulls_total),
+        days=target_days,
+        missing=pulls_needed_for_guarantee,
+    )
 
     income_breakdown = {
         "current_pulls": current_pulls,
@@ -486,7 +480,12 @@ def calculate_gacha_forecast(
         "pulls_needed_for_guarantee": pulls_needed_for_guarantee,
         "gems_needed_for_guarantee": gems_needed_for_guarantee,
         "distribution": sim_result.get("distribution", {}),
-        "verdict": {"status": verdict_status, "badge": verdict_badge, "color": verdict_color, "text": verdict_text},
+        "verdict": {
+            "status": verdict_status,
+            "color": verdict_color,
+            "badge_msg": verdict_badge_msg,
+            "text_msg": verdict_text_msg,
+        },
     }
 
 
