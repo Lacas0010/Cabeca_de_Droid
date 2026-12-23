@@ -388,6 +388,34 @@ class TestActionValueCalculator(unittest.TestCase):
         dps_boost_av1 = next(e["av_timestamp"] for e in boosted["timeline"] if e["actor"] == "DPS")
         self.assertLess(dps_boost_av1, dps_base_av1)
 
+    def _solo(self, cycles=0, **actor):
+        return simulate_hsr_action_value([{"name": "X", **actor}], cycles=cycles)
+
+    def test_percent_buff_applies_to_base_speed_only(self):
+        """102 de base + 32 de bota e subs com buff de 30% dá 164,6; sobre o total daria 174,2."""
+        char = self._solo(base_spd=102.0, spd_buff_flat=32.0, spd_buff_pct=30.0)["characters"][0]
+        self.assertAlmostEqual(char["effective_spd"], 164.6, places=2)
+
+    def test_vonwacq_needs_120_speed_before_percent_buffs(self):
+        def first_turn(**actor):
+            event = self._solo(vonwacq=True, **actor)["timeline"][0]
+            return event["av_timestamp"], event["advance_tags"]
+
+        self.assertEqual(first_turn(base_spd=95.0), (105.26, []))
+        self.assertEqual(first_turn(base_spd=100.0, spd_buff_flat=20.0), (50.0, ["Vonwacq"]))
+        self.assertEqual(first_turn(base_spd=100.0, spd_buff_pct=50.0), (66.67, []))
+
+    def test_known_speed_breakpoints(self):
+        actions = lambda spd, cycles: self._solo(cycles=cycles, base_spd=spd)["characters"][0]["total_actions"]
+        self.assertEqual([actions(133.3, 0), actions(133.4, 0), actions(200.0, 0)], [1, 2, 3])
+        self.assertEqual(actions(142.9, 2), 5)
+        self.assertEqual(actions(160.0, 1), 4)
+
+    def test_missing_speed_is_measured_in_flat_speed(self):
+        """O que falta vem de sub e bota, então não é multiplicado pelo buff em %."""
+        char = self._solo(base_spd=100.0, spd_buff_flat=20.0, spd_buff_pct=10.0)["characters"][0]
+        self.assertAlmostEqual(char["needed_spd_delta"], 133.34 - 130.0, delta=0.1)
+
     def test_breakpoint_alert_near_134(self):
         res = simulate_hsr_action_value([{"name": "DPS", "base_spd": 132.5}], cycles=0, lang="pt")
         c = res["characters"][0]

@@ -2732,7 +2732,8 @@ async function inspectCharacter(gameId, char, opts = {}) {
                     body: JSON.stringify({
                         game_id: gameId,
                         char_name: char.name,
-                        stats: build.stats
+                        stats: build.stats,
+                        weapon_name: char.weapon?.name || ""
                     }),
                     signal
                 }).then(r => (r.ok ? r.json() : null))

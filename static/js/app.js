@@ -20,7 +20,7 @@ import "./modules/config_manager.js?v=29.5";
 import "./modules/sync_manager.js?v=31.6";
 import "./modules/endgame.js?v=37.3";
 import "./modules/inspector_diagnosis.js?v=1.0";
-import "./modules/roster.js?v=39.10";
+import "./modules/roster.js?v=39.11";
 import "./modules/card_exporter.js?v=5.5";
 import "./modules/build_comparator.js?v=40.11";
 import "./modules/account_timeline.js?v=1.2";
@@ -38,7 +38,7 @@ window.loadEndgameModules = function() {
     if (!_endgameModulesPromise) {
         _endgameModulesPromise = Promise.all([
             import("./modules/endgame_analytics.js?v=1.1"),
-            import("./modules/endgame_tools.js?v=1.1"),
+            import("./modules/endgame_tools.js?v=1.2"),
             import("./modules/endgame_card_exporter.js?v=1.3")
         ]).catch(err => {
             console.error("[PERF] Falha ao carregar módulos de Endgame sob demanda:", err);

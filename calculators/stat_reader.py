@@ -125,3 +125,28 @@ def split_bonus(lines: List[Tuple[str, float, bool]], game_id: str) -> Tuple[Dic
 def estimate_base(final_value: float, percent: float, flat: float) -> float:
     """Base aproximada quando o sync ainda não gravou a do HoYoLAB (não enxerga rastros e passivas)."""
     return max(0.0, (final_value - flat) / (1.0 + percent / 100.0))
+
+
+def split_speed(char: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Divide a VEL final do HSR em base e flat. Sem a base do HoYoLAB, desconta o que as peças colocam."""
+    total = read_final_stats(char.get("stats"), "hsr").get("spd")
+    if not total:
+        return None
+    base = read_final_stats(char.get("base_stats"), "hsr").get("spd")
+    estimated = not base
+    if not base:
+        lines = [
+            (key, value, is_pct)
+            for piece in char.get("relics") or []
+            for (key, is_pct), value in piece_contribution(
+                piece.get("main") or piece.get("main_stat"), piece.get("sub") or piece.get("sub_stats"), "hsr"
+            ).items()
+        ]
+        for effect in char.get("sets_detail") or []:
+            bonus = parse_set_bonus(effect.get("two_pc"), "hsr") if isinstance(effect, dict) else None
+            if bonus and int(effect.get("pieces") or 0) >= 2:
+                lines.append(bonus)
+        percent, flat = split_bonus(lines, "hsr")
+        base = estimate_base(total, percent.get("spd", 0.0), flat.get("spd", 0.0))
+    base = min(round(base, 1), total)
+    return {"base": base, "flat": round(total - base, 1), "estimated": estimated}

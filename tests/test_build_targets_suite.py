@@ -58,7 +58,8 @@ class TestTwoPieceCombo(unittest.TestCase):
 
 class TestEnergyRechargeTarget(unittest.TestCase):
     def _stats(self, benchmarks):
-        with patch.object(stat_breakpoints, "_get_dynamic_char_context", return_value=(benchmarks, {}, {})):
+        context = {"goals": benchmarks, "source": "guide", "sets": [], "sub_priority": []}
+        with patch.object(stat_breakpoints, "_get_guide_context", return_value=context):
             result = stat_breakpoints.calculate_stat_breakpoints("genshin", "Teste", {"Recarga": "110%"})
         return [b for b in result["breakpoints"] if b["category"] == "energy"]
 

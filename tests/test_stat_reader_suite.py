@@ -15,7 +15,7 @@ import build_calculator
 import database
 from calculators import stat_breakpoints
 from calculators.benchmark_radar import build_radar_benchmark_payload
-from calculators.stat_reader import parse_set_bonus, parse_stat_line, read_final_stats
+from calculators.stat_reader import parse_set_bonus, parse_stat_line, read_final_stats, split_speed
 from extractor import extract_base_stats
 from schemas.simulation import RelicPieceModel, SimulateSwapRequest
 from services.simulation_service import simulate_relic_swap
@@ -65,9 +65,9 @@ class TestStatReader(unittest.TestCase):
 
 
 class TestBreakpointsReading(unittest.TestCase):
-    def _run(self, game, benchmarks, stats, profile=None):
-        context = (benchmarks, profile or {}, {})
-        with patch.object(stat_breakpoints, "_get_dynamic_char_context", return_value=context):
+    def _run(self, game, benchmarks, stats):
+        context = {"goals": benchmarks, "source": "guide", "sets": [], "sub_priority": []}
+        with patch.object(stat_breakpoints, "_get_guide_context", return_value=context):
             return stat_breakpoints.calculate_stat_breakpoints(game, "Teste", stats)["breakpoints"]
 
     def test_hoyolab_short_labels_are_read(self):
@@ -90,6 +90,26 @@ class TestBreakpointsReading(unittest.TestCase):
         )
         axis = next(a for a in payload["axes"] if a["stat_key"] == "err")
         self.assertEqual(axis["status"], "ok")
+
+
+class TestSpeedSplit(unittest.TestCase):
+    RELICS = [
+        {"main": "VEL (25)", "sub": "PV: 38"},
+        {"main": "PV (43.2%)", "sub": "VEL: 4, ATQ: 19"},
+    ]
+
+    def test_hoyolab_base_wins(self):
+        split = split_speed({"stats": {"VEL": "134"}, "base_stats": {"VEL": "102"}, "relics": self.RELICS})
+        self.assertEqual(split, {"base": 102.0, "flat": 32.0, "estimated": False})
+
+    def test_without_base_the_gear_is_discounted(self):
+        char = {"stats": {"VEL": "137"}, "relics": self.RELICS}
+        self.assertEqual(split_speed(char), {"base": 108.0, "flat": 29.0, "estimated": True})
+        char["sets_detail"] = [{"name": "Mensageiro", "pieces": 4, "two_pc": "Aumenta a VEL em 6%."}]
+        self.assertEqual(split_speed(char)["base"], 101.9)
+
+    def test_no_speed_means_no_split(self):
+        self.assertIsNone(split_speed({"stats": {"PV": "3000"}}))
 
 
 class TestGuideTokens(unittest.TestCase):

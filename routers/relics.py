@@ -89,7 +89,11 @@ async def check_breakpoints(req: BreakpointRequest):
     """Verifica limiares de velocidade, EHR, Recarga e Crítico do personagem."""
     try:
         return await asyncio.to_thread(
-            calculate_stat_breakpoints, game_id=req.game_id, char_name=req.char_name, stats=req.stats
+            calculate_stat_breakpoints,
+            game_id=req.game_id,
+            char_name=req.char_name,
+            stats=req.stats,
+            weapon_name=req.weapon_name,
         )
     except Exception as e:
         traceback.print_exc()

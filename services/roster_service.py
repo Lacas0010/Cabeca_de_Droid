@@ -12,6 +12,7 @@ from services.translation_service import traduzir_item
 from extractor import clean_relic_name, sanitize_stat_name, clean_hoyoverse_desc
 from static_data_manager import static_data_manager
 from calculators.grading import score_to_grade
+from calculators.stat_reader import split_speed
 from build_calculator import (
     score_relic,
     compute_relic_substat_procs,
@@ -1414,6 +1415,8 @@ async def get_roster(game_id: str) -> List[Dict[str, Any]]:
 
             overall_grade = score_to_grade(avg_score)
 
+            if game_id == "hsr":
+                char["speed_split"] = split_speed(char)
             char["overall_score"] = avg_score
             char["overall_grade"] = overall_grade
             char["equipped_pieces"] = equipped_count

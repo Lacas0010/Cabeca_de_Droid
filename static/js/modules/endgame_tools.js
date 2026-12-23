@@ -47,18 +47,6 @@ function _egtGradeFromScore(sc) {
     return "D";
 }
 
-function _egtReadStat(charObj, fragments) {
-    const stats = (charObj && charObj.stats) || {};
-    for (const [k, v] of Object.entries(stats)) {
-        const kn = String(k || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        if (fragments.some(f => kn.includes(f))) {
-            const m = String(v || "").replace(",", ".").match(/(\d+(?:\.\d+)?)/);
-            if (m) return parseFloat(m[1]);
-        }
-    }
-    return 0;
-}
-
 function _egtFindCharCost(gameId, charObj) {
     // Usa cost_contribution calculado pelo backend quando disponível no cache de endgame
     const cachedEg = window.cachedEndgameData && window.cachedEndgameData[gameId];
@@ -97,22 +85,6 @@ function _egtSideAlerts(gameId, sideChars, en) {
         const eq = Number(c.equipped_pieces ?? maxSlots);
         if (eq < maxSlots) {
             alerts.push(`${nm}: ${eq}/${maxSlots} ${en ? "pieces" : "peças"}`);
-        }
-        if (gameId === "hsr") {
-            const spd = _egtReadStat(c, ["vel", "spd", "speed"]);
-            if (spd > 0 && spd < 134) {
-                alerts.push(`${nm}: ${spd.toFixed(0)} ${en ? "SPD (<134)" : "VEL (<134)"}`);
-            }
-        } else if (gameId === "genshin") {
-            const er = _egtReadStat(c, ["recarga", "energy recharge", "er"]);
-            if (er > 0 && er < 140) {
-                alerts.push(`${nm}: ${er.toFixed(0)}% ER`);
-            }
-        } else if (gameId === "zzz") {
-            const ap = _egtReadStat(c, ["anomalia", "anomaly prof"]);
-            if (String(c.specialty || "").toLowerCase().includes("anomaly") && ap > 0 && ap < 280) {
-                alerts.push(`${nm}: ${ap.toFixed(0)} AP`);
-            }
         }
     });
     return alerts.slice(0, 4);
@@ -408,7 +380,7 @@ function _egtSideHtml(gameId, side, en) {
         : "";
     const foot = [
         ...alerts.map(a => `<span class="egt-alert-chip">${escapeHtml(a)}</span>`),
-        chars.length === max && !alerts.length ? `<span class="egt-ok-tag">${en ? "Breakpoints ok" : "Breakpoints ok"}</span>` : "",
+        chars.length === max && !alerts.length ? `<span class="egt-ok-tag">${en ? "Full gear" : "Peças completas"}</span>` : "",
         gameId === "hsr" && chars.length ? `<button type="button" class="ega-mini-chip egt-av-open" data-av-side="${side}">${en ? "Simulate AV" : "Simular AV"}</button>` : ""
     ].join("");
     return `<article class="egt-side-card ${st.activeSide === side ? "is-active" : ""}" data-select-side="${side}">
@@ -430,9 +402,9 @@ function _egtAvPanelHtml(gameId, en) {
                 <span class="egt-av-dot" style="background:${_AV_LANE_COLORS[idx % _AV_LANE_COLORS.length]}"></span>
                 <strong>${escapeHtml(_egtName(s.name))}</strong>
             </div>
-            <label class="egt-av-field"><span>${en ? "SPD" : "VEL"}</span><input type="number" step="0.1" min="50" max="400" value="${escapeHtml(s.base_spd)}" data-av-field="base_spd" /></label>
-            <label class="egt-av-field"><span>+%</span><input type="number" step="1" min="-50" max="200" value="${s.spd_buff_pct}" data-av-field="spd_buff_pct" /></label>
-            <label class="egt-av-field"><span>+Flat</span><input type="number" step="1" min="-50" max="200" value="${escapeHtml(s.spd_buff_flat)}" data-av-field="spd_buff_flat" /></label>
+            <label class="egt-av-field"><span>${en ? "Base SPD" : "VEL base"}</span><input type="number" step="0.1" min="50" max="400" value="${escapeHtml(s.base_spd)}" data-av-field="base_spd" /></label>
+            <label class="egt-av-field"><span>Buff %</span><input type="number" step="1" min="-50" max="200" value="${s.spd_buff_pct}" data-av-field="spd_buff_pct" /></label>
+            <label class="egt-av-field"><span>+Flat</span><input type="number" step="0.1" min="-50" max="300" value="${escapeHtml(s.spd_buff_flat)}" data-av-field="spd_buff_flat" /></label>
             <label class="egt-av-toggle"><input type="checkbox" ${s.vonwacq ? "checked" : ""} data-av-field="vonwacq" /><span>Vonwacq</span></label>
             <label class="egt-av-toggle"><input type="checkbox" ${s.eagle_4pc ? "checked" : ""} data-av-field="eagle_4pc" /><span>${en ? "Eagle 4pc" : "Águia 4p"}</span></label>
             <label class="egt-av-field"><span>DDD</span>
@@ -462,6 +434,9 @@ function _egtAvPanelHtml(gameId, en) {
         <div class="egt-av-timeline-wrap">${_egtBuildAvTimelineSvg(st.avResult, en)}</div>
         ${summary ? `<div class="egt-bp-grid">${summary}</div>` : ""}
         <div class="egt-av-controls">${controls}</div>
+        ${(st.avSlots || []).some(s => s.estimated) ? `<p class="gear-queue-note">${en
+            ? "Base SPD estimated from the equipped gear; the next HoYoLAB sync replaces it with the real value."
+            : "VEL base estimada pelas peças equipadas; a próxima sincronização do HoYoLAB traz o valor real."}</p>` : ""}
     </section>`;
 }
 
@@ -477,10 +452,10 @@ function _egtOpenAv(gameId, side) {
     st.avResult = null;
     st.avSlots = names.map(nm => {
         const c = _egtRoster(gameId).find(r => r.name === nm);
-        const spd = c ? _egtReadStat(c, ["vel", "spd", "speed"]) : 0;
+        const split = c?.speed_split || { base: 100, flat: 0, estimated: true };
         return {
-            name: nm, icon_url: _egtProxy(c?.icon || "", 64), base_spd: spd > 0 ? Number(spd.toFixed(1)) : 134.0,
-            vonwacq: false, eagle_4pc: false, ddd_level: 0, spd_buff_pct: 0, spd_buff_flat: 0, ult_every: 3
+            name: nm, icon_url: _egtProxy(c?.icon || "", 64), base_spd: split.base, spd_buff_flat: split.flat,
+            estimated: split.estimated, vonwacq: false, eagle_4pc: false, ddd_level: 0, spd_buff_pct: 0, ult_every: 3
         };
     });
     window.simulateEndgameAv(gameId);

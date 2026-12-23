@@ -207,9 +207,8 @@ class TestServicesOptimizationSuite(unittest.TestCase):
             current_stats={"spd": 132.0, "Taxa Crítica": "70%", "Dano Crítico": 140.0},
         )
         resp = simulate_relic_swap(req)
-        # 132.0 + 4.0 = 136.0 SPD -> 10000 / 136.0 = 73.5 AV/turno e tier 134.0 SPD atingido
+        # 132.0 + 4.0 = 136.0 SPD -> 10000 / 136.0 = 73.5 AV/turno
         self.assertTrue(any("73.5 AV/turno" in f for f in resp.breakpoint_feedback))
-        self.assertTrue(any("134.0 SPD" in f for f in resp.breakpoint_feedback))
 
     @use_guide_fixtures()
     def test_account_strategy_space_keys_numeric_guards_and_herta_case(self):

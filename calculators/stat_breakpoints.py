@@ -1,348 +1,283 @@
-"""Cálculo determinístico de breakpoints de combate (CRIT 1:2, SPD/AV, Recarga, Anomalia).
+"""Breakpoints de combate a partir das metas que o guia do personagem traz.
 
-Lê metas específicas de cada personagem dinamicamente a partir de `static_data/character_benchmarks.json`,
-dos guias consolidados (`meta_comparator.parse_meta_target`) e dos manifestos de `static_data/`.
+Sem meta no guia (ou na tabela de referência, quando o guia não traz números) não há cobrança: caminho,
+especialidade e jogo não bastam para exigir EHR, Impacto, AP ou VEL.
 """
 
-import json
-import os
-import unicodedata
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
-from calculators.benchmark_radar import PERCENT_TOLERANCE, parse_stat_number
+from calculators.benchmark_radar import PERCENT_TOLERANCE, canonicalize_benchmark_key, parse_benchmark_spec
 from calculators.stat_reader import read_final_stats
-from core.paths import get_data_path, get_resource_path
 
-_BENCHMARKS_CACHE: Optional[Dict[str, Any]] = None
+# Taxa CRIT mínima para o proc de Favonius (só ativa em CRIT) sair em quase toda rotação
+FAVONIUS_CRIT_RATE = 40.0
 
-
-def _norm_key(text: str) -> str:
-    if not text:
-        return ""
-    s = unicodedata.normalize("NFKD", str(text)).encode("ASCII", "ignore").decode("utf-8").lower()
-    return "".join(ch for ch in s if ch.isalnum())
-
-
-def _load_benchmarks_json() -> Dict[str, Any]:
-    global _BENCHMARKS_CACHE
-    if _BENCHMARKS_CACHE is None:
-        rel = os.path.join("static_data", "character_benchmarks.json")
-        loaded: Dict[str, Any] = {}
-        for p in (get_data_path(rel), get_resource_path(rel)):
-            if os.path.exists(p):
-                try:
-                    with open(p, "r", encoding="utf-8") as f:
-                        data = json.load(f)
-                    if isinstance(data, dict):
-                        loaded = data
-                        break
-                except Exception:
-                    continue
-        _BENCHMARKS_CACHE = loaded
-    return _BENCHMARKS_CACHE
+SPD_TIERS = (
+    (120.0, "120.0 SPD", "Ativa Planares (Frota, Penacony, Vonwacq)"),
+    (134.0, "134.0 SPD", "2 ações no Ciclo 0 (150 AV) do MoC"),
+    (142.9, "143.0 SPD", "5 ações nos 3 primeiros ciclos"),
+    (160.1, "160.1 SPD", "4 ações em 2 ciclos (suportes hyperspeed)"),
+    (200.0, "200.0 SPD", "2 ações por ciclo (50 AV)"),
+)
 
 
-def _get_dynamic_char_context(game_id: str, char_name: str) -> Tuple[Dict[str, str], Dict[str, Any], Dict[str, Any]]:
-    """Retorna (benchmarks_dict, manifest_profile, guide_target) a partir de static_data/ e guias."""
-    g = (game_id or "hsr").lower().strip()
-    benchmarks: Dict[str, str] = {}
-    profile: Dict[str, Any] = {}
-    guide_target: Dict[str, Any] = {}
+def _get_guide_context(game_id: str, char_name: str) -> Dict[str, Any]:
+    """Metas, origem delas, conjuntos e ordem de subs do guia que o Radar também usa."""
+    from build_calculator import get_meta_data, normalize_char_name
+    from services.roster_service import parse_meta_target
 
-    slug = ""
+    target: Dict[str, Any] = {}
     try:
-        from meta_comparator import resolve_character_canonical_slug
-
-        slug = resolve_character_canonical_slug(g, char_name) or ""
-    except Exception:
-        slug = ""
-
-    # 1. Manifesto de static_data/{game}_manifest.json
-    try:
-        from static_data_manager import static_data_manager
-
-        profile = static_data_manager.get_character_profile(g, char_name) or {}
-        if not profile and slug:
-            profile = static_data_manager.get_character_profile(g, slug) or {}
-    except Exception:
-        profile = {}
-
-    # 2. Benchmarks de static_data/character_benchmarks.json
-    bm_game = _load_benchmarks_json().get(g) or {}
-    if isinstance(bm_game, dict):
-        candidates = [
-            slug,
-            char_name.lower().strip().replace(" ", "_"),
-            _norm_key(char_name),
-            _norm_key(slug),
-            _norm_key(profile.get("name", "")),
-        ]
-        norm_lookup = {_norm_key(k): v for k, v in bm_game.items() if isinstance(v, dict)}
-        for cand in candidates:
-            if not cand:
-                continue
-            if cand in bm_game and isinstance(bm_game[cand], dict):
-                benchmarks = dict(bm_game[cand])
-                break
-            nk = _norm_key(cand)
-            if nk in norm_lookup:
-                benchmarks = dict(norm_lookup[nk])
-                break
-
-    # 3. Guia raspado local (quando disponível, complementa armas/sets/benchmarks)
-    try:
-        from meta_comparator import find_best_guide_file, parse_meta_target
-
-        if find_best_guide_file(g, char_name):
-            parsed = parse_meta_target(g, char_name)
-            if isinstance(parsed, dict):
-                guide_target = parsed
-                for bk, bv in (parsed.get("benchmarks") or {}).items():
-                    if bk not in benchmarks and bv:
-                        benchmarks[bk] = str(bv)
-    except Exception:
-        guide_target = {}
-
-    return benchmarks, profile, guide_target
+        target = parse_meta_target(game_id, char_name) or {}
+    except (OSError, ValueError, KeyError, TypeError):
+        target = {}
+    meta_db = get_meta_data(game_id)
+    meta = meta_db.get(char_name) or meta_db.get(normalize_char_name(char_name)) or {}
+    source = target.get("endgame_source") or "derived"
+    return {
+        "goals": {} if source == "derived" else dict(target.get("endgame_stats") or {}),
+        "source": source,
+        "sets": list(target.get("all_sets_raw") or target.get("all_sets") or []),
+        "sub_priority": list(meta.get("substats_priority") or []),
+    }
 
 
-def _extract_benchmark_target(benchmarks: Dict[str, str], key_fragments: Tuple[str, ...]) -> Tuple[Optional[float], str]:
-    """Busca o valor numérico alvo de um atributo nos benchmarks carregados."""
-    for bk, bv in (benchmarks or {}).items():
-        bk_norm = _norm_key(bk)
-        if any(frag in bk_norm for frag in key_fragments):
-            val = parse_stat_number(bv)
-            if val is not None and val > 0:
-                return float(val), str(bv)
-    return None, ""
+def _find_goal(goals: Dict[str, str], stat_key: str, game_id: str) -> Optional[Dict[str, Any]]:
+    """Meta numérica e obrigatória do guia para o atributo, na leitura do Radar."""
+    for raw_key, raw_value in (goals or {}).items():
+        if canonicalize_benchmark_key(raw_key, game_id=game_id) != stat_key:
+            continue
+        spec = parse_benchmark_spec(stat_key, raw_value, game_id=game_id)
+        if spec["target_min"] and not spec["is_optional"]:
+            return spec
+    return None
 
 
-def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict) -> dict:
+def _progress(value: float, target: float) -> float:
+    return min(100.0, round((value / target) * 100.0, 1)) if target > 0 else 100.0
+
+
+def _goal_entry(
+    title: str, unit: str, value: float, goal: Dict[str, Any], category: str, source_label: str, tip: str
+) -> Dict[str, Any]:
+    """Item padrão: valor atual contra a meta mínima do guia."""
+    target = goal["target_min"]
+    is_percent = unit == "%"
+    reached = value + (PERCENT_TOLERANCE if is_percent else 0.0) >= target
+    digits = 1 if is_percent else 0
+    unit_text = "%" if is_percent else f" {unit}"
+    missing = f"+{max(0.0, target - value):.{digits}f}{unit_text}"
+    return {
+        "stat": title,
+        "current": f"{value:.{digits}f}{unit_text}",
+        "status": f"{'Fechou a' if reached else 'Abaixo da'} {source_label} ({target:.0f}{unit_text})",
+        "next_goal": "Meta fechada" if reached else missing,
+        "is_reached": reached,
+        "tier_progress": _progress(value, target),
+        "category": category,
+        "speed_tuning_tip": tip,
+    }
+
+
+def _spd_tuning_tip(goal: Dict[str, Any], sets_text: str) -> Optional[str]:
+    target = goal["target_min"]
+    if goal["operator"] in ("<", "<="):
+        return "Kit de VEL baixa: rolls de VEL são desperdício."
+    if "relative" in goal["tags"]:
+        return "Setup -1 SPD: deixe 1–2 SPD abaixo do carry para dobrar turnos logo após o DPS."
+    if target >= 160.0:
+        return "Hyperspeed (160.1+ SPD): libera Bota de ATQ% no DPS sem perder turnos."
+    if "vonwacq" in sets_text and 118.0 <= target <= 126.0:
+        return "120–125 SPD + Vonwacq para puxar o primeiro turno e abrir o buff de equipe cedo."
+    if target >= 133.4:
+        return "134 SPD fecha 2 ações no Ciclo 0. Buffers e debuffers agem antes do carry."
+    return None
+
+
+def _speed_entry(speed: float, speed_av: float, goal: Dict[str, Any], source_label: str, sets_text: str) -> Dict[str, Any]:
+    """VEL contra a meta do guia: teto (<95), VEL base aceita, relativa ao carry ou mínimo."""
+    target = goal["target_min"]
+    entry = {
+        "stat": "Velocidade & Ciclos MoC (SPD)",
+        "current": f"{speed:.1f} SPD ({speed_av} AV)",
+        "action_value": speed_av,
+        "category": "speed",
+        "speed_tuning_tip": _spd_tuning_tip(goal, sets_text),
+    }
+    if goal["operator"] in ("<", "<="):
+        reached = speed <= target if goal["operator"] == "<=" else speed < target
+        return {
+            **entry,
+            "status": f"{'Dentro' if reached else 'Acima'} do teto do guia ({goal['operator']}{target:.0f} SPD)",
+            "next_goal": "Não precisa de VEL" if reached else f"-{speed - target:.1f} SPD",
+            "is_reached": reached,
+            "tier_progress": 100.0 if reached else _progress(target, speed),
+        }
+    if speed < target:
+        entry["next_goal"] = f"+{target - speed:.1f} SPD para {target:.0f}"
+        if goal["has_base_option"]:
+            return {
+                **entry,
+                "status": f"Guia aceita VEL base ou {target:.0f} SPD",
+                "is_reached": True,
+                "tier_progress": 100.0,
+            }
+        if "relative" in goal["tags"]:
+            return {
+                **entry,
+                "status": f"Guia aceita 1–2 SPD abaixo do carry ou {target:.0f} SPD",
+                "is_reached": True,
+                "tier_progress": 100.0,
+            }
+        return {
+            **entry,
+            "status": f"Abaixo da {source_label} ({target:.0f} SPD)",
+            "is_reached": False,
+            "tier_progress": _progress(speed, target),
+        }
+
+    reached_desc = f"Fechou a {source_label} ({target:.0f} SPD)"
+    if speed < SPD_TIERS[0][0]:
+        return {**entry, "status": reached_desc, "next_goal": "Meta fechada", "is_reached": True, "tier_progress": 100.0}
+    next_goal, progress = "Breakpoint máximo atingido", 100.0
+    previous = target
+    for value, title, desc in SPD_TIERS:
+        if speed >= value:
+            reached_desc = f"{title}: {desc}"
+            previous = value
+        else:
+            next_goal = f"+{value - speed:.1f} SPD para {title} ({desc})"
+            span = value - min(previous, speed)
+            progress = max(0.0, round(((speed - min(previous, speed)) / span) * 100.0, 1))
+            break
+    return {**entry, "status": reached_desc, "next_goal": next_goal, "is_reached": True, "tier_progress": progress}
+
+
+def _crit_ratio_entry(
+    crit_rate: float,
+    crit_dmg: float,
+    sub_priority: List[str],
+    rate_goal: Optional[Dict[str, Any]],
+    dmg_goal: Optional[Dict[str, Any]],
+) -> Optional[Dict[str, Any]]:
+    """Proporção 1:2, só para quem tem os dois CRIT entre os três primeiros subs do guia."""
+    if not crit_rate or not crit_dmg or not {"crit_rate", "crit_dmg"} <= set(sub_priority[:3]):
+        return None
+    # Kit que converte Taxa CRIT acima de 100% não segue 1:2
+    if rate_goal and rate_goal["target_min"] > 100.0:
+        return None
+    ratio = round(crit_dmg / max(1.0, crit_rate), 2)
+    closed = bool(
+        rate_goal and dmg_goal and crit_rate >= rate_goal["target_min"] and crit_dmg >= dmg_goal["target_min"]
+    )
+    ok = 1.7 <= ratio <= 2.3
+    if closed and not ok:
+        ok = True
+        status = f"Proporção 1:{ratio} (metas de CRIT do guia fechadas)"
+    else:
+        status = f"Proporção 1:{ratio} ({'dentro' if ok else 'fora'} da faixa 1:2)"
+    return {
+        "stat": "Proporção CRIT (1:2)",
+        "current": f"{crit_rate:.1f}% CR / {crit_dmg:.1f}% CD",
+        "status": status,
+        "next_goal": "CRIT equilibrado" if ok else ("Falta Taxa CRIT" if ratio > 2.3 else "Falta Dano CRIT"),
+        "is_reached": ok,
+        "tier_progress": 100.0 if ok else 65.0,
+        "category": "crit",
+        "speed_tuning_tip": "Conte os buffs de CRIT em combate (sets e passivas) antes de fechar 1:2.",
+    }
+
+
+def _cycle_actions(speed: float) -> Tuple[int, float]:
+    action_value = round(10000.0 / speed, 1)
+    return (3 if speed >= 200.0 else (2 if speed >= 133.4 else 1)), action_value
+
+
+def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict, weapon_name: str = "") -> dict:
     """
-    Avalia se os status atuais de um personagem atingiram os limiares (breakpoints) de combate,
-    incluindo Speed Tuning e Action Value por ciclos de MoC/PF/Endgame.
+    Compara os status do personagem com as metas do próprio guia.
+
+    `weapon_name` é a arma equipada: o proc de Favonius só é cobrado de quem está com uma.
     """
     game_id = (game_id or "hsr").lower().strip()
-    breakpoints = []
-    benchmarks, profile, guide_target = _get_dynamic_char_context(game_id, char_name)
+    context = _get_guide_context(game_id, char_name)
+    goals = context["goals"]
+    source_label = "meta do guia" if context["source"] == "guide" else "meta de referência"
+    breakpoints: List[Dict[str, Any]] = []
 
     # Status que a tela não enviou fica None e não gera breakpoint
     read = read_final_stats(stats, game_id)
-    speed = read.get("spd") or 0.0
-    ehr = read.get("ehr")
-    er = read.get("er")
     crit_rate = read.get("crit_rate") or 0.0
     crit_dmg = read.get("crit_dmg") or 0.0
-    impact = read.get("impact")
-    ap = read.get("anomaly_prof")
 
-    speed_av = round(10000.0 / speed, 1) if speed > 0 else None
-    cycles_summary = None
+    def check(stat_key: str, title: str, unit: str, category: str, tip: str) -> None:
+        value, goal = read.get(stat_key), _find_goal(goals, stat_key, game_id)
+        if value is not None and goal:
+            breakpoints.append(_goal_entry(title, unit, value, goal, category, source_label, tip))
 
+    speed_av = cycles_summary = None
     if game_id == "hsr":
-        path_lower = str(profile.get("path") or "").lower()
-        target_spd, raw_spd_str = _extract_benchmark_target(benchmarks, ("vel", "spd", "speed"))
-        guide_sets_str = " ".join(
-            str(s).lower() for s in ((guide_target.get("sets") or []) + (guide_target.get("all_sets") or []))
-        )
-
+        speed = read.get("spd") or 0.0
         if speed > 0:
-            spd_tiers = [
-                (120.0, "120.0 SPD", "Ativa Planares (Frota, Penacony, Vonwacq)"),
-                (134.0, "134.0 SPD", "2 ações no Ciclo 0 (150 AV) do MoC"),
-                (142.9, "143.0 SPD", "5 ações nos 3 primeiros ciclos"),
-                (160.1, "160.1 SPD", "4 ações em 2 ciclos (suportes hyperspeed)"),
-                (200.0, "200.0 SPD", "2 ações por ciclo (50 AV)"),
-            ]
-
-            reached_tier_desc = "Abaixo de 120 SPD (base)"
-            next_goal_desc = "Breakpoint máximo atingido"
-            is_reached = speed >= 134.0
-            tier_prog = 0.0
-
-            for idx, (val, title, desc) in enumerate(spd_tiers):
-                if speed >= val:
-                    reached_tier_desc = f"{title}: {desc}"
-                elif next_goal_desc == "Breakpoint máximo atingido":
-                    diff = val - speed
-                    next_goal_desc = f"+{diff:.1f} SPD para {title} ({desc})"
-                    prev_val = spd_tiers[idx - 1][0] if idx > 0 else 100.0
-                    tier_prog = min(100.0, max(0.0, round(((speed - prev_val) / (val - prev_val)) * 100.0, 1)))
-
-            # Dica de Speed Tuning derivada dinamicamente do caminho, benchmark de SPD e sets do guia
-            has_cd_bm = _extract_benchmark_target(benchmarks, ("danocrit", "critdmg"))[0] is not None
-            raw_spd_lower = raw_spd_str.lower()
-            tuning_tip = "DPS padrão: 134.0 SPD fecha 2 ações no Ciclo 0. Buffers/debuffers devem agir antes do carry."
-            if (target_spd is not None and target_spd >= 160.0) or "160" in raw_spd_lower:
-                tuning_tip = "Hyperspeed (160.1+ SPD): libera Bota de ATQ% no DPS sem perder turnos."
-            elif "slower" in raw_spd_lower or "-1" in raw_spd_lower or (
-                "harmony" in path_lower and has_cd_bm and target_spd is not None and 130.0 <= target_spd <= 140.0
-            ):
-                tuning_tip = "Setup -1 SPD: deixe 1–2 SPD abaixo do carry para dobrar turnos logo após o DPS."
-            elif ("vonwacq" in guide_sets_str) or (
-                "harmony" in path_lower and target_spd is not None and 118.0 <= target_spd <= 126.0
-            ):
-                tuning_tip = "120–125 SPD + Vonwacq para puxar o primeiro turno e abrir o buff de equipe cedo."
-
-            turnos_ciclo0 = 2 if speed >= 134.0 else 1
-            if speed >= 200.0:
-                turnos_ciclo0 = 3
-            cycles_summary = f"{speed_av} AV/turno • Ciclo 0: {turnos_ciclo0} ação(ões) • 134 SPD: {'OK' if speed >= 134.0 else 'Falta'}"
-
-            breakpoints.append(
-                {
-                    "stat": "Velocidade & Ciclos MoC (SPD)",
-                    "current": f"{speed:.1f} SPD ({speed_av} AV)",
-                    "status": reached_tier_desc,
-                    "next_goal": next_goal_desc,
-                    "is_reached": is_reached,
-                    "tier_progress": tier_prog if not (speed >= 200.0) else 100.0,
-                    "action_value": speed_av,
-                    "category": "speed",
-                    "speed_tuning_tip": tuning_tip,
-                }
-            )
-
-        # Check EHR derivado de static_data/character_benchmarks.json e Caminho (Nihility)
-        bm_ehr, _ = _extract_benchmark_target(benchmarks, ("acertodeefeito", "effecthit", "ehr"))
-        if ehr is not None:
-            target_ehr = bm_ehr if bm_ehr is not None else 67.0
-            is_ehr_ok = ehr + PERCENT_TOLERANCE >= target_ehr
-            status_ehr = (
-                f"Cap fechado contra chefes Lv. 95 (meta: {target_ehr:.0f}%)"
-                if is_ehr_ok
-                else f"Abaixo do cap de debuff (meta: {target_ehr:.0f}%)"
-            )
-            breakpoints.append(
-                {
-                    "stat": "Efetividade de Acerto (EHR)",
-                    "current": f"{ehr:.1f}%",
-                    "status": status_ehr,
-                    "next_goal": f"+{max(0.0, target_ehr - ehr):.1f}% EHR"
-                    if not is_ehr_ok
-                    else "Cap atingido",
-                    "is_reached": is_ehr_ok,
-                    "tier_progress": min(100.0, round((ehr / target_ehr) * 100.0, 1)) if target_ehr > 0 else 100.0,
-                    "category": "debuff",
-                    "speed_tuning_tip": "Sem o cap de EHR, debuffs podem falhar em chefes com 40% Effect RES.",
-                }
-            )
-
-    elif game_id == "genshin":
-        # Recarga de Energia (ER) lida dinamicamente de character_benchmarks.json / guia do personagem
-        bm_er, _ = _extract_benchmark_target(benchmarks, ("recargadeenergia", "energyrecharge", "recarga", "er"))
-        # Sem meta de ER no guia ou nos benchmarks não há breakpoint a cobrar
-        if bm_er is not None and er is not None:
-            target_er = bm_er
-            is_er_ok = er + PERCENT_TOLERANCE >= target_er
-            status_er = (
-                f"Ult pronto por rotação de 20s (meta: {target_er:.0f}%)"
-                if is_er_ok
-                else f"ER curto para fechar a rotação (meta: {target_er:.0f}%)"
-            )
-            breakpoints.append(
-                {
-                    "stat": "Recarga de Energia (ER)",
-                    "current": f"{er:.1f}%",
-                    "status": status_er,
-                    "next_goal": f"+{max(0.0, target_er - er):.1f}% ER"
-                    if not is_er_ok
-                    else "ER fechado",
-                    "is_reached": is_er_ok,
-                    "tier_progress": min(100.0, round((er / target_er) * 100.0, 1)) if target_er > 0 else 100.0,
-                    "category": "energy",
-                    "speed_tuning_tip": "Falta de ER estende a rotação e derruba mais DPS que perder rolls de CRIT.",
-                }
-            )
-
-        # Checagem de Favonius baseada dinamicamente nas armas recomendadas do guia ou suporte de alta ER (>=180%)
-        guide_weapons_str = " ".join(
-            str(w).lower() for w in ((guide_target.get("weapons") or []) + (guide_target.get("all_weapons") or []))
+            actions, speed_av = _cycle_actions(speed)
+            cycles_summary = f"{speed_av} AV/turno • Ciclo 0: {actions} ação(ões)"
+            goal = _find_goal(goals, "spd", game_id)
+            if goal:
+                sets_text = " ".join(str(s).lower() for s in context["sets"])
+                breakpoints.append(_speed_entry(speed, speed_av, goal, source_label, sets_text))
+        check(
+            "ehr",
+            "Efetividade de Acerto (EHR)",
+            "%",
+            "debuff",
+            "Sem o cap de EHR, debuffs podem falhar em chefes com 40% Effect RES.",
         )
-        recommends_favonius = "favonius" in guide_weapons_str
-        is_high_er_support = (bm_er or 0.0) >= 180.0 and _extract_benchmark_target(benchmarks, ("danocrit", "critdmg"))[0] is None
-        if 0 < crit_rate < 40.0 and (recommends_favonius or is_high_er_support):
+    elif game_id == "genshin":
+        check(
+            "er",
+            "Recarga de Energia (ER)",
+            "%",
+            "energy",
+            "Falta de ER estende a rotação e derruba mais DPS que perder rolls de CRIT.",
+        )
+        if "favonius" in str(weapon_name or "").lower() and 0 < crit_rate < FAVONIUS_CRIT_RATE:
             breakpoints.append(
                 {
                     "stat": "Proc de Favonius",
                     "current": f"{crit_rate:.1f}% Taxa CRIT",
                     "status": "Taxa CRIT baixa para procar Favonius (alvo: 40–50%)",
-                    "next_goal": f"+{40.0 - crit_rate:.1f}% Taxa CRIT para proc estável",
+                    "next_goal": f"+{FAVONIUS_CRIT_RATE - crit_rate:.1f}% Taxa CRIT para proc estável",
                     "is_reached": False,
-                    "tier_progress": min(100.0, round((crit_rate / 40.0) * 100.0, 1)),
+                    "tier_progress": _progress(crit_rate, FAVONIUS_CRIT_RATE),
                     "category": "energy",
                     "speed_tuning_tip": "Favonius só proca em CRIT em campo.",
                 }
             )
-
     elif game_id == "zzz":
-        spec_lower = str(profile.get("specialty") or "").lower()
-        bm_ap, _ = _extract_benchmark_target(benchmarks, ("proficienciadeanomalia", "proficienciaemanomalia", "anomalyprof"))
-        if ap is not None and (bm_ap is not None or "anomaly" in spec_lower):
-            target_ap = bm_ap if bm_ap is not None else 300.0
-            is_ap_ok = ap >= target_ap
-            breakpoints.append(
-                {
-                    "stat": "Proficiência em Anomalia (AP)",
-                    "current": f"{ap:.0f} AP",
-                    "status": f"Cap de Anomalia atingido (meta: {target_ap:.0f} AP)"
-                    if is_ap_ok
-                    else f"Abaixo do cap de Anomalia (meta: {target_ap:.0f} AP)",
-                    "next_goal": f"+{max(0.0, target_ap - ap):.0f} AP"
-                    if not is_ap_ok
-                    else "Cap fechado",
-                    "is_reached": is_ap_ok,
-                    "tier_progress": min(100.0, round((ap / target_ap) * 100.0, 1)) if target_ap > 0 else 100.0,
-                    "category": "anomaly",
-                    "speed_tuning_tip": f"Feche {target_ap:.0f} AP para maximizar dano de Anomalia/Desordem.",
-                }
-            )
+        check(
+            "anomaly_prof",
+            "Proficiência em Anomalia (AP)",
+            "AP",
+            "anomaly",
+            "AP escala o dano de Anomalia e de Desordem.",
+        )
+        check(
+            "impact",
+            "Impacto (Stun)",
+            "Impacto",
+            "impact",
+            "Disco 6 de Impacto% acelera a janela de Stun e Chain Attack.",
+        )
 
-        bm_imp, _ = _extract_benchmark_target(benchmarks, ("impacto", "impact"))
-        if impact is not None and (bm_imp is not None or "stun" in spec_lower):
-            target_imp = min(bm_imp, 140.0) if bm_imp is not None else 130.0
-            is_imp_ok = impact >= target_imp
-            breakpoints.append(
-                {
-                    "stat": "Impacto (Stun)",
-                    "current": f"{impact:.0f} Impacto",
-                    "status": "Impacto no padrão de stunner"
-                    if is_imp_ok
-                    else "Impacto baixo — falta Disco 6 de Impacto%",
-                    "next_goal": "Trocar Disco 6 para Impacto%" if not is_imp_ok else "Impacto OK",
-                    "is_reached": is_imp_ok,
-                    "tier_progress": min(100.0, round((impact / max(target_imp, 1.0)) * 100.0, 1)) if impact > 0 else 50.0,
-                    "category": "impact",
-                    "speed_tuning_tip": "Disco 6 de Impacto% acelera a janela de Stun e Chain Attack.",
-                }
-            )
-
-    # Proporção Crítica 1:2 Universal
-    if crit_rate > 0 and crit_dmg > 0:
-        ratio = round(crit_dmg / max(1.0, crit_rate), 2)
-        is_ratio_ok = 1.7 <= ratio <= 2.3
-        status_crit = (
-            f"Proporção 1:{ratio} (dentro da faixa 1:2)"
-            if is_ratio_ok
-            else f"Proporção 1:{ratio} (fora da faixa 1:2)"
-        )
-        goal_crit = (
-            "CRIT equilibrado"
-            if is_ratio_ok
-            else ("Falta Taxa CRIT" if ratio > 2.3 else "Falta Dano CRIT")
-        )
-        breakpoints.append(
-            {
-                "stat": "Proporção CRIT (1:2)",
-                "current": f"{crit_rate:.1f}% CR / {crit_dmg:.1f}% CD",
-                "status": status_crit,
-                "next_goal": goal_crit,
-                "is_reached": is_ratio_ok,
-                "tier_progress": 100.0 if is_ratio_ok else 65.0,
-                "category": "crit",
-                "speed_tuning_tip": "Priorize fechar 1:2 considerando buffs de CRIT em combate (sets/passivas).",
-            }
-        )
+    ratio = _crit_ratio_entry(
+        crit_rate,
+        crit_dmg,
+        context["sub_priority"],
+        _find_goal(goals, "crit_rate", game_id),
+        _find_goal(goals, "crit_dmg", game_id),
+    )
+    if ratio:
+        breakpoints.append(ratio)
 
     return {
         "char_name": char_name,
@@ -351,4 +286,3 @@ def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict) -> dic
         "cycles_summary": cycles_summary,
         "breakpoints": breakpoints,
     }
-

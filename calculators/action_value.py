@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 CYCLE_0_AV = 150.0
 NEXT_CYCLE_AV = 100.0
 VONWACQ_ADVANCE = 0.40
+VONWACQ_MIN_SPD = 120.0
 EAGLE_4PC_ADVANCE = 0.25
 DDD_ADVANCE_BY_SI: Dict[int, float] = {
     0: 0.0,
@@ -51,6 +52,19 @@ def _clamp_float(val: Any, low: float, high: float, default: float) -> float:
     return max(low, min(high, fv))
 
 
+def effective_speed(base_spd: float, buff_pct: float, flat_spd: float) -> float:
+    """VEL em combate: buffs em % incidem só sobre a base; botas, subs e buffs fixos somam direto."""
+    return max(1.0, base_spd * (1.0 + buff_pct / 100.0) + flat_spd)
+
+
+def _first_turn_av(actor: Dict[str, Any]) -> float:
+    """AV do primeiro turno; o Vonwacq só adianta quem entra em batalha com 120 de VEL (antes de buffs em %)."""
+    entry_spd = actor["base_spd"] + actor["spd_buff_flat"]
+    if actor["vonwacq"] and entry_spd + _EPS >= VONWACQ_MIN_SPD:
+        return actor["base_av"] * (1.0 - VONWACQ_ADVANCE)
+    return actor["base_av"]
+
+
 def _normalize_actors(characters: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     actors: List[Dict[str, Any]] = []
     for idx, raw in enumerate(characters[:4]):
@@ -60,7 +74,7 @@ def _normalize_actors(characters: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         base_spd = _clamp_float(raw.get("base_spd", raw.get("spd", 100.0)), 1.0, 500.0, 100.0)
         spd_buff_pct = _clamp_float(raw.get("spd_buff_pct", 0.0), -50.0, 300.0, 0.0)
         spd_buff_flat = _clamp_float(raw.get("spd_buff_flat", 0.0), -50.0, 300.0, 0.0)
-        eff_spd = max(1.0, base_spd * (1.0 + spd_buff_pct / 100.0) + spd_buff_flat)
+        eff_spd = effective_speed(base_spd, spd_buff_pct, spd_buff_flat)
         base_av = 10000.0 / eff_spd
         vonwacq = bool(raw.get("vonwacq", False))
         eagle_4pc = bool(raw.get("eagle_4pc", False))
@@ -96,10 +110,7 @@ def _run_timeline(actors: List[Dict[str, Any]], max_av: float) -> Tuple[List[Dic
     if n == 0:
         return [], []
 
-    next_av = [
-        a["base_av"] * (1.0 - VONWACQ_ADVANCE) if a["vonwacq"] else a["base_av"]
-        for a in actors
-    ]
+    next_av = [_first_turn_av(a) for a in actors]
     action_counts = [0] * n
     cycle_counts: List[Dict[str, int]] = [{0: 0, 1: 0, 2: 0} for _ in range(n)]
     timeline: List[Dict[str, Any]] = []
@@ -129,7 +140,7 @@ def _run_timeline(actors: List[Dict[str, Any]], max_av: float) -> Tuple[List[Dic
         eagle_triggered = bool(actor["eagle_4pc"] and triggers_ult)
 
         tags: List[str] = []
-        if act_idx == 1 and actor["vonwacq"]:
+        if act_idx == 1 and _first_turn_av(actor) < actor["base_av"]:
             tags.append("Vonwacq")
         if eagle_triggered:
             tags.append("Águia 4p")
@@ -192,9 +203,9 @@ def _find_next_breakpoint(
     def _with_delta(delta: float) -> Dict[int, int]:
         cloned = [dict(a) for a in base_actors]
         a = cloned[target_idx]
-        new_base = a["base_spd"] + delta
-        new_eff = max(1.0, new_base * (1.0 + a["spd_buff_pct"] / 100.0) + a["spd_buff_flat"])
-        a["base_spd"] = new_base
+        # Quem falta VEL ganha em bota e sub, que são flat
+        a["spd_buff_flat"] += delta
+        new_eff = effective_speed(a["base_spd"], a["spd_buff_pct"], a["spd_buff_flat"])
         a["effective_spd"] = new_eff
         a["base_av"] = 10000.0 / new_eff
         _, cc = _run_timeline(cloned, max_av)

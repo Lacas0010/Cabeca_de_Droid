@@ -6,6 +6,7 @@ class BreakpointRequest(BaseModel):
     game_id: Optional[str] = Field(default="hsr", description="Identificador do jogo ('genshin', 'hsr' ou 'zzz')")
     char_name: str = Field(description="Nome do personagem a ser avaliado contra breakpoints de meta")
     stats: Dict[str, Any] = Field(description="Dicionário com os status finais do personagem")
+    weapon_name: str = Field(default="", max_length=120, description="Arma equipada (checagem de Favonius)")
 
 
 class BreakpointItem(BaseModel):

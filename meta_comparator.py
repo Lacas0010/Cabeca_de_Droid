@@ -530,6 +530,8 @@ def parse_meta_target(
         "all_sets": [],
         "stats": {},
         "endgame_stats": {},
+        # "guide" = números do guia, "preset" = tabela de referência, "derived" = estimado pelos main stats
+        "endgame_source": "guide",
     }
 
     translate = translate_fn if translate_fn else (lambda x: str(x))
@@ -773,6 +775,7 @@ def parse_meta_target(
         endgame_stats = cleaned_guide_endgame
     elif char_bench and not (is_generic_placeholder_benchmark(char_bench, game_id) and cleaned_guide_endgame):
         endgame_stats = deduplicate_endgame_stats(dict(char_bench), game_id=game_id)
+        target["endgame_source"] = "preset"
     elif cleaned_guide_endgame:
         endgame_stats = cleaned_guide_endgame
     elif char_entry and "general_benchmarks" in char_entry and char_entry["general_benchmarks"]:
@@ -782,6 +785,7 @@ def parse_meta_target(
 
     # 6. Fallback Dinâmico por Arquétipo e Kit
     if not endgame_stats:
+        target["endgame_source"] = "derived"
         substats_list = list(char_entry.get("substats_priority", [])) if char_entry else []
         if guide_sub_text:
             substats_list.append(guide_sub_text)

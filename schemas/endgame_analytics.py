@@ -181,13 +181,13 @@ class ActionValueCharInput(BaseModel):
     """Entrada de um personagem para simulação de Action Value (HSR)."""
 
     name: str = Field(..., min_length=1, max_length=80)
-    base_spd: float = Field(..., ge=1.0, le=500.0)
+    base_spd: float = Field(..., ge=1.0, le=500.0, description="VEL base do personagem, sem peças nem buffs")
     icon_url: str = ""
     vonwacq: bool = False
     eagle_4pc: bool = False
     ddd_level: int = Field(0, ge=0, le=5, description="0 = desativado, 1..5 = sobreposição S1..S5")
     spd_buff_pct: float = Field(0.0, ge=-50.0, le=300.0)
-    spd_buff_flat: float = Field(0.0, ge=-50.0, le=300.0)
+    spd_buff_flat: float = Field(0.0, ge=-50.0, le=300.0, description="VEL de botas, subs e buffs fixos")
     ult_every: int = Field(3, ge=1, le=6)
     ult_on_action_1: bool = False
 
