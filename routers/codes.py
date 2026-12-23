@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException
 
 import database
 import build_calculator
+from core.offload import run_off_loop
 from schemas.codes import RedeemCodeRequest
 from services.promo_codes_service import redeem_promo_codes_for_game
 
@@ -40,7 +41,7 @@ async def get_promo_codes_history_endpoint(game_id: str, limit: int = 50, offset
 async def redeem_promo_code_endpoint(req: RedeemCodeRequest):
     """Resgata um ou todos os códigos promocionais ativos usando os cookies da conta e salva no histórico SQLite."""
     try:
-        res = await redeem_promo_codes_for_game(game_id=req.game_id, code=req.code)
+        res = await run_off_loop(redeem_promo_codes_for_game, game_id=req.game_id, code=req.code)
         return res
     except ValueError as ve:
         raise HTTPException(status_code=400, detail=str(ve))

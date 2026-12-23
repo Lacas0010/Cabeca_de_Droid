@@ -10,6 +10,7 @@ from services.sync_service import (
 from services.checkin_service import (
     perform_auto_checkin,
     fetch_realtime_notes,
+    get_realtime_notes,
     start_checkin_scheduler,
     start_energy_watchdog_scheduler,
 )

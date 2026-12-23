@@ -320,6 +320,16 @@ $toast = [Windows.UI.Notifications.ToastNotification]::new($doc)
 
         self.send_notification(title=title, message=desc, config=config, color=color, fields=fields)
 
+    @staticmethod
+    def _format_recovery(data: Dict[str, Any]) -> str:
+        seconds = data.get("recovery_seconds")
+        if seconds is None:
+            return str(data.get("recovery_time") or "Em breve")
+        if seconds <= 0:
+            return "Cheia"
+        hours, minutes = divmod(max(1, round(seconds / 60)), 60)
+        return f"{hours}h {minutes:02d}min" if hours else f"{minutes}min"
+
     def check_energy_and_alert(self, daily_notes: Dict[str, Dict[str, Any]], config: Dict[str, Any]) -> None:
         """
         Verifica o nível de energia/resina/bateria de cada jogo e dispara alertas
@@ -353,7 +363,7 @@ $toast = [Windows.UI.Notifications.ToastNotification]::new($doc)
             if pct >= threshold_pct:
                 if not self._energy_alert_tracker.get(tracker_key, False):
                     self._energy_alert_tracker[tracker_key] = True
-                    rec_time = data.get("recovery_time") or "Em breve"
+                    rec_time = self._format_recovery(data)
                     g_label = game_names.get(game_id, game_id.upper())
 
                     title = f"🔋 Alerta de Energia: {game_id.upper()} Quase Cheia!"
@@ -429,7 +439,9 @@ $toast = [Windows.UI.Notifications.ToastNotification]::new($doc)
         # 1. Status de Energia e Check-in
         cached_notes = {}
         try:
-            cached_notes = database.get_cached_daily_notes()
+            from services.checkin_service import get_projected_notes
+
+            cached_notes = get_projected_notes()
         except Exception:
             pass
 

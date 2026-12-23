@@ -1,4 +1,5 @@
 import asyncio
+import math
 import re
 import threading
 import time
@@ -9,6 +10,10 @@ import genshin
 import database
 from core.config import get_cookies, get_config
 from notifications import notifier
+
+NOTES_MAX_AGE_SEC = 180
+_NOTES_REFRESH_LOCK = threading.Lock()
+_notes_refreshed: Dict[str, Any] = {"at": 0.0, "key": None}
 
 _RE_ISO_DURATION = re.compile(
     r"^P(?:(?P<days>\d+)D)?(?:T(?:(?P<hours>\d+)H)?(?:(?P<minutes>\d+)M)?(?:(?P<seconds>\d+(?:\.\d+)?)S)?)?$",
@@ -85,6 +90,20 @@ def _extract_zzz_coffee_state(notes_zzz: Any, cur_energy: int, max_energy: int) 
     return "unknown"
 
 
+def _project_energy(entry: Dict[str, Any], remaining_seconds: int) -> None:
+    """Soma a energia regenerada desde a última leitura, no ritmo que a própria leitura informou."""
+    try:
+        current, maximum = int(entry["current_energy"]), int(entry["max_energy"])
+    except (KeyError, TypeError, ValueError):
+        return
+    seconds_at_read = parse_duration_seconds(entry.get("recovery_time"))
+    missing = maximum - current
+    if missing <= 0 or seconds_at_read <= 0:
+        return
+    still_missing = math.ceil(remaining_seconds * missing / seconds_at_read)
+    entry["current_energy"] = max(current, min(maximum, maximum - still_missing))
+
+
 def _normalize_cached_notes_response(notes_map: Dict[str, Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
     """Garante que todas as entradas (incluindo cache SQLite) tenham recovery_seconds e full_at atualizados."""
     if not isinstance(notes_map, dict):
@@ -132,6 +151,7 @@ def _normalize_cached_notes_response(notes_map: Dict[str, Dict[str, Any]]) -> Di
         else:
             extra["full_at"] = None
 
+        _project_energy(entry, rec_sec)
         entry["recovery_seconds"] = rec_sec
         entry["full_at"] = extra.get("full_at")
     return notes_map
@@ -208,6 +228,37 @@ async def perform_auto_checkin() -> List[Dict[str, Any]]:
         print(f"[NOTIF] Erro ao despachar notificação de check-in: {notif_err}")
 
     return logs
+
+
+def get_projected_notes() -> Dict[str, Dict[str, Any]]:
+    """Notas salvas, com a energia projetada para agora."""
+    return _normalize_cached_notes_response(database.get_cached_daily_notes())
+
+
+def get_realtime_notes(max_age_sec: float = NOTES_MAX_AGE_SEC) -> Dict[str, Dict[str, Any]]:
+    """Notas do HoYoLAB com cache curto e uma única busca por vez. Bloqueante: chamar fora do event loop.
+
+    Quem chega durante uma busca recebe as notas salvas; só espera se ainda não houver nenhuma.
+    """
+    # Só identifica troca de conta; o hash fica em memória
+    key = hash(tuple(sorted((k, str(v)) for k, v in (get_cookies() or {}).items())))
+
+    def is_fresh() -> bool:
+        return _notes_refreshed["key"] == key and time.monotonic() - _notes_refreshed["at"] < max_age_sec
+
+    if not is_fresh():
+        acquired = _NOTES_REFRESH_LOCK.acquire(blocking=False)
+        if not acquired and not database.get_cached_daily_notes():
+            acquired = _NOTES_REFRESH_LOCK.acquire(timeout=30)
+        if acquired:
+            try:
+                if not is_fresh():
+                    notes = asyncio.run(fetch_realtime_notes())
+                    _notes_refreshed.update(at=time.monotonic(), key=key)
+                    return notes
+            finally:
+                _NOTES_REFRESH_LOCK.release()
+    return get_projected_notes()
 
 
 async def fetch_realtime_notes() -> Dict[str, Any]:
@@ -445,6 +496,19 @@ def start_checkin_scheduler() -> None:
     threading.Thread(target=checkin_loop, daemon=True).start()
 
 
+def run_energy_watchdog(config: Dict[str, Any]) -> None:
+    """Atualiza as notas no HoYoLAB (ou projeta as salvas) e alerta, sem depender da interface aberta."""
+    if not config.get("notifications_enabled") or not config.get("notify_on_energy_cap", True):
+        return
+    try:
+        notes = get_realtime_notes()
+    except Exception as err:
+        print(f"[WATCHDOG] Falha ao atualizar notas, usando projeção: {err}")
+        notes = get_projected_notes()
+    if notes:
+        notifier.check_energy_and_alert(notes, config)
+
+
 def start_energy_watchdog_scheduler() -> None:
     """Inicia thread de monitoramento de energia/resina e alertas a cada 20 minutos."""
 
@@ -452,11 +516,7 @@ def start_energy_watchdog_scheduler() -> None:
         time.sleep(30)
         while True:
             try:
-                config = get_config()
-                if config.get("notifications_enabled") and config.get("notify_on_energy_cap", True):
-                    cached_notes = database.get_cached_daily_notes()
-                    if cached_notes:
-                        notifier.check_energy_and_alert(cached_notes, config)
+                run_energy_watchdog(get_config())
             except Exception as w_err:
                 print(f"[WATCHDOG] Erro no monitor de energia/notificações: {w_err}")
             time.sleep(1200)

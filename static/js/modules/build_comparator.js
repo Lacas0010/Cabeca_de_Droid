@@ -1535,6 +1535,41 @@ function listUniqueDictKeys(dictA, dictB) {
     return Array.from(set);
 }
 
+window.loadSnapshotCharacters = async (detailsEl) => {
+    if (!detailsEl.open || detailsEl.dataset.loaded) return;
+    detailsEl.dataset.loaded = "true";
+    const isEn = Boolean(window.isEn);
+    const grid = detailsEl.querySelector(".snapshot-chars-grid");
+    grid.innerHTML = `<div style="font-size: 12px; color: var(--text-secondary);"><i class="fa-solid fa-spinner fa-spin"></i> ${isEn ? "Loading characters..." : "Carregando personagens..."}</div>`;
+    try {
+        const { gameId, snapId } = detailsEl.dataset;
+        const res = await fetch(`/api/history/${encodeURIComponent(gameId)}/snapshots/${encodeURIComponent(snapId)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        let chars = (await res.json()).characters || [];
+        if (detailsEl.dataset.onlyChanged === "true") {
+            const item = (window.historySnapshotsCache || []).find(s => String(s.id) === snapId);
+            const changed = new Set(((item && item.char_diffs) || []).map(d => d.name));
+            chars = chars.filter(c => changed.has(c.name));
+        }
+        grid.innerHTML = chars.map(c => `
+            <div style="background: #1E2127; border: 1px solid #2A2E37; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; gap: 10px;">
+                <img src="${c.icon || '/assets/logo.png'}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid ${c.rarity >= 5 ? '#f59e0b' : '#a855f7'};" onerror="this.src='/assets/logo.png'">
+                <div style="overflow: hidden; flex: 1; min-width: 0;">
+                    <strong style="display: block; font-size: 12px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.name}</strong>
+                    <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-secondary); margin-top: 2px;">
+                        <span>Nv. ${c.level} • ${c.rank_str || 'E0/C0'}</span>
+                        <span style="color: #10b981; font-weight: 700;">${c.score || 0}% (${c.grade || 'D'})</span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    } catch (err) {
+        console.error("Erro ao carregar personagens do snapshot:", err);
+        delete detailsEl.dataset.loaded;
+        grid.innerHTML = `<div style="font-size: 12px; color: #ef4444;">${isEn ? "Could not load this snapshot. Close and reopen to try again." : "Falha ao carregar o snapshot. Feche e abra de novo para tentar outra vez."}</div>`;
+    }
+};
+
 window.loadAccountHistory = async (gameId = "hsr") => {
     const isEn = Boolean(window.isEn || (window.getCurrentLanguage && window.getCurrentLanguage() === "en"));
     window.currentGameIdHistory = gameId;
@@ -1688,8 +1723,6 @@ window.loadAccountHistory = async (gameId = "hsr") => {
             <div class="timeline-stepper" style="position: relative; padding-left: 24px; border-left: 2px solid var(--game-accent-border, rgba(245, 184, 46, 0.35)); display: flex; flex-direction: column; gap: 20px; margin-left: 10px;">
                 ${history.map((item, idx) => {
                     const details = item.details || {};
-                    const topBuilt = details.top_built_characters || [];
-                    const allChars = details.all_characters || topBuilt;
                     const readiness = details.endgame_readiness_pct || 0.0;
                     const rawDiffs = item.char_diffs || [];
                     const onlyChanged = window.historyOnlyChanged || false;
@@ -1699,9 +1732,6 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                         : rawDiffs;
 
                     const changedCharNames = new Set(rawDiffs.map(d => d.name));
-                    const filteredChars = onlyChanged
-                        ? allChars.filter(c => changedCharNames.has(c.name) || c.is_new || c.has_changes)
-                        : allChars;
 
                     const isLatest = idx === 0;
                     const snapshotNum = totalSnapshots - idx;
@@ -1800,23 +1830,11 @@ window.loadAccountHistory = async (gameId = "hsr") => {
                                     </div>
                                 ` : (idx > 0 ? `<p style="font-size: 12px; color: var(--text-muted); font-style: italic; margin-bottom: 12px;"><i class="fa-solid fa-check-circle" style="color: #10b981;"></i> ${isEn ? "No attribute changes or new characters detected compared to previous snapshot." : "Nenhuma alteração de atributos ou novos personagens detectados em relação ao snapshot anterior."}</p>` : '')}
 
-                                <details style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 10px 14px;">
+                                <details data-game-id="${gameId}" data-snap-id="${item.id}" data-only-changed="${onlyChanged}" ontoggle="window.loadSnapshotCharacters(this)" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 10px 14px;">
                                     <summary style="font-size: 12px; font-weight: 600; color: #38bdf8; cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px;">
-                                        <i class="fa-solid fa-users"></i> ${onlyChanged ? (isEn ? `View ${filteredChars.length} Changed Character(s)` : `Ver ${filteredChars.length} Personagem(ns) Alterado(s)`) : (isEn ? `View All ${allChars.length} Characters` : `Ver Todos os ${allChars.length} Personagens`)} ${isEn ? "from Snapshot #" : "do Snapshot #"}${snapshotNum}
+                                        <i class="fa-solid fa-users"></i> ${onlyChanged ? (isEn ? `View ${changedCharNames.size} Changed Character(s)` : `Ver ${changedCharNames.size} Personagem(ns) Alterado(s)`) : (isEn ? `View All ${item.character_count} Characters` : `Ver Todos os ${item.character_count} Personagens`)} ${isEn ? "from Snapshot #" : "do Snapshot #"}${snapshotNum}
                                     </summary>
-                                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; margin-top: 14px;">
-                                        ${filteredChars.map(c => `
-                                            <div style="background: #1E2127; border: 1px solid #2A2E37; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; gap: 10px;">
-                                                <img src="${c.icon || '/assets/logo.png'}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid ${c.rarity >= 5 ? '#f59e0b' : '#a855f7'};" onerror="this.src='/assets/logo.png'">
-                                                <div style="overflow: hidden; flex: 1; min-width: 0;">
-                                                    <strong style="display: block; font-size: 12px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.name}</strong>
-                                                    <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-secondary); margin-top: 2px;">
-                                                        <span>Nv. ${c.level} • ${c.rank_str || 'E0/C0'}</span>
-                                                        <span style="color: #10b981; font-weight: 700;">${c.score || 0}% (${c.grade || 'D'})</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        `).join('')}
+                                    <div class="snapshot-chars-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; margin-top: 14px;">
                                     </div>
                                 </details>
                             </div>

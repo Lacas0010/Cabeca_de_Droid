@@ -6,7 +6,7 @@ import json
 import logging
 import re
 import threading
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 import math
 from typing import Dict, List, Optional, Any, Tuple, Set
 from extractor import clean_relic_name
@@ -1248,6 +1248,70 @@ def compare_two_snapshots(game_id: str, snap_id_a: int, snap_id_b: int) -> Dict[
         }
 
 
+SNAPSHOT_KEEP_ALL_DAYS = 2
+SNAPSHOT_KEEP_DAILY_DAYS = 30
+SNAPSHOT_LIST_FIELDS = ("id", "name", "icon", "level", "rarity", "rank_str", "score", "grade")
+_VACUUM_MIN_FREE_BYTES = 10 * 1024 * 1024
+
+
+def select_expired_snapshots(rows: List[Tuple[int, str]], today: date) -> List[int]:
+    """Recebe (id, created_at) de uma conta e devolve os ids que saem na retenção.
+
+    Fica tudo dos 2 últimos dias, o último de cada dia por 30 dias, o último de cada semana antes disso
+    e sempre o primeiro snapshot da conta. Datas ilegíveis nunca são apagadas.
+    """
+    ordered = sorted(rows, key=lambda r: (r[1], r[0]), reverse=True)
+    seen, expired = set(), []
+    for snap_id, created_at in ordered[:-1]:
+        try:
+            day = date.fromisoformat(str(created_at)[:10])
+        except ValueError:
+            continue
+        age = (today - day).days
+        if age < SNAPSHOT_KEEP_ALL_DAYS:
+            continue
+        period = day if age < SNAPSHOT_KEEP_DAILY_DAYS else day.isocalendar()[:2]
+        if period in seen:
+            expired.append(snap_id)
+        seen.add(period)
+    return expired
+
+
+def prune_account_snapshots(now: Optional[datetime] = None) -> int:
+    """Aplica a retenção por conta e devolve o espaço ao disco quando sobra muito. Retorna quantos saíram."""
+    today = (now or datetime.now()).date()
+    with get_connection() as conn:
+        accounts: Dict[Tuple[str, str], List[Tuple[int, str]]] = {}
+        for r in conn.execute("SELECT id, game_id, uid, created_at FROM account_snapshots"):
+            accounts.setdefault((r["game_id"], r["uid"]), []).append((r["id"], r["created_at"]))
+        expired = [snap_id for rows in accounts.values() for snap_id in select_expired_snapshots(rows, today)]
+        conn.executemany("DELETE FROM account_snapshots WHERE id = ?", [(i,) for i in expired])
+    if expired:
+        with contextlib.closing(_open_raw_connection()) as conn:
+            free, page_size = (conn.execute(f"PRAGMA {p}").fetchone()[0] for p in ("freelist_count", "page_size"))
+            if free * page_size >= _VACUUM_MIN_FREE_BYTES:
+                try:
+                    conn.execute("VACUUM")
+                except sqlite3.OperationalError as exc:
+                    logger.warning("[DB] VACUUM adiado: %s", exc)
+    return len(expired)
+
+
+def get_snapshot_characters(game_id: str, snapshot_id: int) -> Optional[List[Dict[str, Any]]]:
+    """Personagens de um snapshot, só com os campos do card da timeline. None se ele não existir."""
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT snapshot_json FROM account_snapshots WHERE id = ? AND game_id = ?", (snapshot_id, game_id)
+        ).fetchone()
+    if not row:
+        return None
+    details = _safe_json_loads(row["snapshot_json"], dict, "account_snapshots.snapshot_json")
+    if not isinstance(details, dict):
+        return []
+    chars = details.get("all_characters") or details.get("top_built_characters") or []
+    return [{k: c[k] for k in SNAPSHOT_LIST_FIELDS if c.get(k) is not None} for c in chars]
+
+
 def get_account_history_count(game_id: str, uid: Optional[str] = None) -> int:
     """Retorna o total de snapshots registrados para o jogo (e opcionalmente UID)."""
     with get_connection() as conn:
@@ -1269,7 +1333,7 @@ def get_account_history(
         if uid:
             cursor.execute(
                 """
-            SELECT id, uid, game_id, character_count, five_star_count, average_build_score, snapshot_json, created_at
+            SELECT id, uid, game_id, character_count, five_star_count, average_build_score, created_at
             FROM account_snapshots WHERE game_id = ? AND uid = ? ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?
             """,
                 (game_id, uid, limit, offset),
@@ -1277,7 +1341,7 @@ def get_account_history(
         else:
             cursor.execute(
                 """
-            SELECT id, uid, game_id, character_count, five_star_count, average_build_score, snapshot_json, created_at
+            SELECT id, uid, game_id, character_count, five_star_count, average_build_score, created_at
             FROM account_snapshots WHERE game_id = ? ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?
             """,
                 (game_id, limit, offset),
@@ -1292,11 +1356,16 @@ def get_account_history(
 
         for idx, r in enumerate(rows):
             snap = dict(r)
-            details = _safe_json_loads(snap.get("snapshot_json"), dict, "account_snapshots.snapshot_json")
+            # Um JSON por vez na memória: cada um passa de 500 KB
+            cursor.execute("SELECT snapshot_json FROM account_snapshots WHERE id = ?", (snap["id"],))
+            details = _safe_json_loads(cursor.fetchone()[0], dict, "account_snapshots.snapshot_json")
             if not isinstance(details, dict):
                 details = {}
 
-            snap["details"] = details
+            # A listagem leva só o resumo; os personagens vêm de get_snapshot_characters
+            snap["details"] = {
+                k: v for k, v in details.items() if k not in ("all_characters", "top_built_characters")
+            }
             current_chars = details.get("all_characters") or details.get("top_built_characters") or []
 
             char_diffs = []
@@ -1352,8 +1421,6 @@ def get_account_history(
                 snap["delta_avg_score"] = 0.0
 
             snap["char_diffs"] = char_diffs
-            # Remove a coluna pesada snapshot_json da listagem da timeline (reduz ~95% do payload)
-            snap.pop("snapshot_json", None)
 
             prev_chars_map = {(c.get("norm") or c.get("name", "").lower()): c for c in current_chars}
             prev_total_chars = snap["character_count"]

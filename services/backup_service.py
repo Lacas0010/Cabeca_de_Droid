@@ -18,7 +18,13 @@ def run_daily_backup_if_due(now: Optional[datetime] = None) -> Optional[str]:
     for item in db_backup.list_backups(db_path):
         if item["kind"] == db_backup.KIND_DAILY and item["created_at"].date() == current.date():
             return None
-    return db_backup.create_backup(db_path, db_backup.KIND_DAILY, now=current)
+    created = db_backup.create_backup(db_path, db_backup.KIND_DAILY, now=current)
+    if created:
+        # Só poda com a cópia do dia já validada
+        removed = database.prune_account_snapshots(current)
+        if removed:
+            print(f"[BACKUP] Retenção de snapshots: {removed} removidos (diário por 30 dias, depois semanal).")
+    return created
 
 
 def start_backup_scheduler() -> None:

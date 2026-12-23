@@ -3,22 +3,23 @@ from fastapi import APIRouter, HTTPException
 
 import database
 from core.config import get_config
+from core.offload import run_off_loop
 from notifications import notifier
-from services.checkin_service import perform_auto_checkin, fetch_realtime_notes
+from services.checkin_service import get_realtime_notes, perform_auto_checkin
 
 router = APIRouter(tags=["Checkin, Notes & Morning Briefing"])
 
 
 @router.get("/api/notes")
 async def get_notes():
-    """Busca as notas diárias (resina, energia, diárias) em tempo real via API do HoYoLAB."""
-    return await fetch_realtime_notes()
+    """Notas diárias (resina, energia, diárias) do HoYoLAB, com cache de poucos minutos e energia projetada."""
+    return await asyncio.to_thread(get_realtime_notes)
 
 
 @router.post("/api/checkin/run")
 async def run_manual_checkin():
     """Roda o check-in manual na HoYoLAB e retorna o resultado."""
-    logs = await perform_auto_checkin()
+    logs = await run_off_loop(perform_auto_checkin)
     return {"status": "completed", "logs": logs}
 
 

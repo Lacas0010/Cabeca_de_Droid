@@ -154,7 +154,7 @@ class TestDailyNotesSuite(unittest.TestCase):
             }
         }
         client = TestClient(app)
-        with patch("routers.checkin.fetch_realtime_notes", new=AsyncMock(return_value=sample)):
+        with patch("routers.checkin.get_realtime_notes", return_value=sample):
             r = client.get("/api/notes")
         self.assertEqual(r.status_code, 200)
         body = r.json()

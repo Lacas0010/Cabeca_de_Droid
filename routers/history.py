@@ -3,7 +3,9 @@ import traceback
 from fastapi import APIRouter, Body, HTTPException
 
 import database
-from schemas.history import CreateSnapshotRequest, CreateSnapshotResponse
+from core.config import validate_game_id
+from core.offload import run_off_loop
+from schemas.history import CreateSnapshotRequest, CreateSnapshotResponse, SnapshotCharactersResponse
 from services import history_service
 
 router = APIRouter(tags=["Account History & Evolution"])
@@ -33,6 +35,16 @@ async def get_account_history_endpoint(game_id: str, limit: int = 50, offset: in
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.get("/api/history/{game_id}/snapshots/{snapshot_id}", response_model=SnapshotCharactersResponse)
+async def get_snapshot_characters_endpoint(game_id: str, snapshot_id: int):
+    """Lista os personagens de um snapshot, carregados só quando o card é aberto."""
+    clean_game = validate_game_id(game_id)
+    characters = await asyncio.to_thread(database.get_snapshot_characters, clean_game, snapshot_id)
+    if characters is None:
+        raise HTTPException(status_code=404, detail="Snapshot não encontrado.")
+    return SnapshotCharactersResponse(game_id=clean_game, snapshot_id=snapshot_id, characters=characters)
+
+
 @router.post("/api/history/{game_id}/snapshot", response_model=CreateSnapshotResponse)
 async def create_snapshot_endpoint(
     game_id: str,
@@ -40,7 +52,8 @@ async def create_snapshot_endpoint(
 ):
     """Cria um novo snapshot manual de evolução da conta para o jogo informado."""
     try:
-        res = await history_service.create_manual_snapshot(
+        res = await run_off_loop(
+            history_service.create_manual_snapshot,
             game_id=game_id,
             refresh_from_hoyolab=payload.refresh_from_hoyolab,
         )

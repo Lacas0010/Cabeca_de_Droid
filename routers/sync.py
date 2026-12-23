@@ -1,6 +1,7 @@
 from fastapi import APIRouter, BackgroundTasks
 from fastapi.responses import JSONResponse
 from core.config import validate_game_id
+from core.offload import run_off_loop
 from schemas.sync import SyncRequest
 from schemas.history import GlobalSyncResponse
 from services import history_service
@@ -13,7 +14,7 @@ router = APIRouter(tags=["Sync"])
 async def sync_global_endpoint():
     """Executa sincronização rápida e cria snapshots de evolução para todos os jogos configurados."""
     try:
-        res = await history_service.sync_global_and_snapshot()
+        res = await run_off_loop(history_service.sync_global_and_snapshot)
         return GlobalSyncResponse(**res)
     except Exception as e:
         from fastapi import HTTPException
