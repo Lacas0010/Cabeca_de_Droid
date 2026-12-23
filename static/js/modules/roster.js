@@ -2178,7 +2178,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
     const skStatsGrid = document.getElementById("ins-stats-grid");
     if (skStatsGrid) skStatsGrid.innerHTML = Array(8).fill('<div class="skeleton-box" style="height: 26px;"></div>').join("");
     window.InspectorDiagnosis?.placeEquipment(gameId);
-    window.InspectorDiagnosis?.renderVerdict({ grade: char.overall_grade, score: char.overall_score, pieces: char.relics || [], maxSlots: 6, compare: undefined });
+    window.InspectorDiagnosis?.renderVerdict({ grade: char.overall_grade, score: char.overall_score, pieces: char.relics || [], maxSlots: 6, compare: undefined, subsSource: char.substats_source });
 
     const skBenchCard = document.getElementById("ins-benchmarks-card");
     const skBenchList = document.getElementById("ins-benchmarks-list");
@@ -2687,7 +2687,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
             const { renderPieces, renderStats, renderVerdict } = window.InspectorDiagnosis;
             renderPieces(pieces, char, gameId, compare);
             renderStats(build.stats, compare);
-            renderVerdict({ grade: overallGrade, score: char.overall_score ?? build.overall_score ?? 0, pieces, maxSlots, compare });
+            renderVerdict({ grade: overallGrade, score: char.overall_score ?? build.overall_score ?? 0, pieces, maxSlots, compare, subsSource: char.substats_source });
         };
         paintDiagnosis(undefined);
         window.UiMotion?.applyStagger(document.getElementById("ins-relic-pieces"), ".relic-piece-row", 12);

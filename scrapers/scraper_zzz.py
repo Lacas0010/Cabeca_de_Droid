@@ -6,6 +6,7 @@ from bs4 import BeautifulSoup
 
 from scrapers.scraper_prydwen import extract_prydwen_card_name
 from core.atomic_io import atomic_write_text
+from scrapers.guide_writer import make_translator, would_lose_build
 
 _ZZZ_REPLACEMENTS = {
     "W-Engine": "W-Engine",
@@ -67,16 +68,7 @@ _ZZZ_REPLACEMENTS = {
     "Attack": "Ataque",
     "Defense": "Defesa",
 }
-_ZZZ_LOWER_MAP = {k.lower(): v for k, v in _ZZZ_REPLACEMENTS.items()}
-_ZZZ_TRANSLATE_RE = re.compile(
-    "|".join(rf"\b{re.escape(k)}\b" for k in sorted(_ZZZ_REPLACEMENTS.keys(), key=len, reverse=True)),
-    re.IGNORECASE,
-)
-
-
-def _zzz_replacer(match):
-    matched_str = match.group(0)
-    return _ZZZ_LOWER_MAP.get(matched_str.lower(), matched_str)
+_translate_terms = make_translator(_ZZZ_REPLACEMENTS)
 
 
 class PrydwenZZZScraper:
@@ -191,7 +183,7 @@ class PrydwenZZZScraper:
         """
         if not text:
             return text
-        return _ZZZ_TRANSLATE_RE.sub(_zzz_replacer, text)
+        return _translate_terms(text)
 
     def scrape_agent_guide(self, agent_name: str, url: str) -> dict:
         """
@@ -495,17 +487,10 @@ class PrydwenZZZScraper:
         if not has_any_build:
             return filename
 
-        # Proteção 2: nunca sobrescrever um guia válido existente com um raspado sem Main Stats
-        if not data.get("stats_main") and os.path.exists(filename):
-            try:
-                with open(filename, "r", encoding="utf-8") as existing_f:
-                    existing_txt = existing_f.read()
-                if "### Atributos Recomendados (Stats)" in existing_txt and ("Disk 4" in existing_txt or "Disco 4" in existing_txt):
-                    return filename
-            except OSError:
-                pass
-
+        # Proteção 2: página parcial não apaga os mains nem os subs de um guia já salvo
         markdown_content = "\n".join(lines)
+        if would_lose_build(filename, markdown_content):
+            return filename
         atomic_write_text(filename, markdown_content)
 
         return filename

@@ -34,8 +34,15 @@ def _get_guide_context(game_id: str, char_name: str) -> Dict[str, Any]:
     meta_db = get_meta_data(game_id)
     meta = meta_db.get(char_name) or meta_db.get(normalize_char_name(char_name)) or {}
     source = target.get("endgame_source") or "derived"
+    goals = dict(target.get("endgame_stats") or {})
+    from_guide = [k for k in target.get("guide_goals") or [] if k in goals]
+    if source == "derived":
+        # Meta estimada não vira cobrança; a que o guia publicou, sim
+        goals = {k: goals[k] for k in from_guide}
+        source = "guide" if goals else "derived"
     return {
-        "goals": {} if source == "derived" else dict(target.get("endgame_stats") or {}),
+        "goals": goals,
+        "guide_goals": from_guide,
         "source": source,
         "sets": list(target.get("all_sets_raw") or target.get("all_sets") or []),
         "sub_priority": list(meta.get("substats_priority") or []),
@@ -202,7 +209,12 @@ def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict, weapon
     game_id = (game_id or "hsr").lower().strip()
     context = _get_guide_context(game_id, char_name)
     goals = context["goals"]
-    source_label = "meta do guia" if context["source"] == "guide" else "meta de referência"
+    guide_keys = {canonicalize_benchmark_key(k, game_id=game_id) for k in context.get("guide_goals") or []}
+
+    def label_of(stat_key: str) -> str:
+        from_guide = context["source"] == "guide" or stat_key in guide_keys
+        return "meta do guia" if from_guide else "meta de referência"
+
     breakpoints: List[Dict[str, Any]] = []
 
     # Status que a tela não enviou fica None e não gera breakpoint
@@ -213,7 +225,7 @@ def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict, weapon
     def check(stat_key: str, title: str, unit: str, category: str, tip: str) -> None:
         value, goal = read.get(stat_key), _find_goal(goals, stat_key, game_id)
         if value is not None and goal:
-            breakpoints.append(_goal_entry(title, unit, value, goal, category, source_label, tip))
+            breakpoints.append(_goal_entry(title, unit, value, goal, category, label_of(stat_key), tip))
 
     speed_av = cycles_summary = None
     if game_id == "hsr":
@@ -224,7 +236,7 @@ def calculate_stat_breakpoints(game_id: str, char_name: str, stats: dict, weapon
             goal = _find_goal(goals, "spd", game_id)
             if goal:
                 sets_text = " ".join(str(s).lower() for s in context["sets"])
-                breakpoints.append(_speed_entry(speed, speed_av, goal, source_label, sets_text))
+                breakpoints.append(_speed_entry(speed, speed_av, goal, label_of("spd"), sets_text))
         check(
             "ehr",
             "Efetividade de Acerto (EHR)",

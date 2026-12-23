@@ -1,4 +1,4 @@
-"""Escrita atômica de JSON e texto: arquivo temporário no mesmo diretório + os.replace, sem aceitar resultado vazio."""
+"""Escrita atômica de JSON, texto e bytes: arquivo temporário no mesmo diretório + os.replace, sem aceitar resultado vazio."""
 
 import json
 import os
@@ -26,15 +26,15 @@ def _replace(tmp_path: str, path: str) -> None:
             time.sleep(_REPLACE_WAIT_SEC)
 
 
-def atomic_write_text(path: str, content: str) -> str:
-    """Grava texto UTF-8 por inteiro ou não grava nada. Recusa conteúdo em branco."""
-    if not content or not content.strip():
+def atomic_write_bytes(path: str, content: bytes) -> str:
+    """Grava bytes por inteiro ou não grava nada. Recusa conteúdo vazio."""
+    if not content:
         raise EmptyWriteError(f"Conteúdo vazio recusado para {os.path.basename(path)}.")
     directory = os.path.dirname(path) or "."
     os.makedirs(directory, exist_ok=True)
     tmp_path = os.path.join(directory, f".{os.path.basename(path)}.{uuid.uuid4().hex}.tmp")
     try:
-        with open(tmp_path, "w", encoding="utf-8") as f:
+        with open(tmp_path, "wb") as f:
             f.write(content)
             f.flush()
             os.fsync(f.fileno())
@@ -43,6 +43,13 @@ def atomic_write_text(path: str, content: str) -> str:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
     return path
+
+
+def atomic_write_text(path: str, content: str) -> str:
+    """Grava texto UTF-8 por inteiro ou não grava nada. Recusa conteúdo em branco."""
+    if not content or not content.strip():
+        raise EmptyWriteError(f"Conteúdo vazio recusado para {os.path.basename(path)}.")
+    return atomic_write_bytes(path, content.replace("\n", os.linesep).encode("utf-8"))
 
 
 def atomic_write_json(path: str, payload: Any, indent: int = 2) -> str:

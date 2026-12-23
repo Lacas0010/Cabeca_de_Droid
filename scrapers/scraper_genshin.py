@@ -6,6 +6,7 @@ from bs4 import BeautifulSoup
 
 from scrapers.scraper_prydwen import extract_prydwen_card_name
 from core.atomic_io import atomic_write_text
+from scrapers.guide_writer import make_translator, would_lose_build
 
 _GENSHIN_REPLACEMENTS = {
     "Energy Recharge": "Recarga de Energia",
@@ -61,16 +62,58 @@ _GENSHIN_REPLACEMENTS = {
     "Swirl": "Redemoinho",
     "Crystallize": "Cristalização",
 }
-_GENSHIN_LOWER_MAP = {k.lower(): v for k, v in _GENSHIN_REPLACEMENTS.items()}
-_GENSHIN_TRANSLATE_RE = re.compile(
-    "|".join(re.escape(k) for k in sorted(_GENSHIN_REPLACEMENTS.keys(), key=len, reverse=True)),
-    re.IGNORECASE,
-)
+_translate_terms = make_translator(_GENSHIN_REPLACEMENTS)
+
+# O JSON da página vem dentro de uma string JS: cada aspas chega como \" e o texto tem dois níveis de escape
+_RE_COMMENT = re.compile(r'\\"(statsComments|talentsComments)\\":(\\"(?:[^"\\]|\\\\\\"|\\\\.|\\[^"\\])*?\\")')
+_RE_ER_VALUE = re.compile(r"(?<![\d-])(\d{2,3})(?:\s*-\s*(\d{2,3}))?\s*%")
 
 
-def _genshin_replacer(match):
-    matched_str = match.group(0)
-    return _GENSHIN_LOWER_MAP.get(matched_str.lower(), matched_str)
+def _guide_comments(html: str) -> dict:
+    """Comentários de subs e talentos que a página só traz no JSON embutido."""
+    out = {}
+    for key, raw in _RE_COMMENT.findall(html):
+        try:
+            text = json.loads(json.loads(f'"{raw}"'))
+        except (json.JSONDecodeError, TypeError):
+            continue
+        out.setdefault(key, " ".join(text.split()))
+    return out
+
+
+def _energy_rows(soup) -> list:
+    """Tabela de Recarga por time: [(time, [(coluna, valor), ...]), ...]."""
+    table = soup.find("table", class_="build-energy-table")
+    if not table:
+        return []
+    columns = [th.get_text(" ", strip=True) for th in table.find_all("th", class_="build-energy-col")]
+    rows = []
+    for tr in table.find_all("tr", class_="build-energy-row"):
+        label = tr.find("th")
+        cells = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
+        if label and cells:
+            names = columns if len(columns) == len(cells) else [""] * len(cells)
+            rows.append((label.get_text(" ", strip=True), list(zip(names, cells))))
+    return rows
+
+
+def energy_goal(rows: list) -> str:
+    """Faixa de Recarga entre os times da tabela ('180-300%'), sem as linhas de redução."""
+    numbers = []
+    for label, cells in rows:
+        if re.search(r"reduction|funnel", label, re.IGNORECASE):
+            continue
+        for column, value in cells:
+            if re.search(r"reduction", column, re.IGNORECASE) or value.strip().startswith(("-", "+")):
+                continue
+            if re.search(r"don't|not recommended", value, re.IGNORECASE):
+                continue
+            for low, high in _RE_ER_VALUE.findall(re.sub(r"\([^)]*\)", "", value)):
+                numbers += [n for n in (int(low), int(high or low)) if n >= 100]
+    if not numbers:
+        return ""
+    low, high = min(numbers), max(numbers)
+    return f"{low}%" if low == high else f"{low}-{high}%"
 
 
 class PrydwenGenshinScraper:
@@ -179,9 +222,7 @@ class PrydwenGenshinScraper:
         """
         Traduz termos comuns de Genshin Impact de inglês para português.
         """
-        if not text:
-            return text
-        return _GENSHIN_TRANSLATE_RE.sub(_genshin_replacer, text)
+        return _translate_terms(text)
 
     def scrape_character_guide(self, character_name: str, url: str) -> dict:
         """
@@ -319,12 +360,9 @@ class PrydwenGenshinScraper:
                     data["talent_priority"] = match.group(1).strip()
                     break
 
-        # Observações e informações adicionais
-        for info in soup.find_all("div", class_=re.compile("build-energy|statistics|information")):
-            itxt = info.get_text(separator=" ").strip()
-            itxt = re.sub(r"\s+", " ", itxt)
-            if itxt and len(itxt) > 10 and itxt not in data["stats_info"]:
-                data["stats_info"] += "\n" + itxt
+        # Observações do autor e Recarga por time (o painel de estatísticas do Enka não é recomendação)
+        data["stats_info"] = "\n".join(_guide_comments(r.text).values())
+        data["energy_rows"] = _energy_rows(soup)
 
         # 5. Habilidades Ativas
         for skill_item in soup.find_all("div", class_="skill-database-header"):
@@ -419,6 +457,19 @@ class PrydwenGenshinScraper:
             lines.append(sub_trans)
             lines.append("")
 
+        energy_rows = data.get("energy_rows") or []
+        goal = energy_goal(energy_rows)
+        if goal:
+            lines.append("### Atributos Finais Recomendados (Endgame Stats)")
+            lines.append(f"- **Recarga de Energia:** {goal}")
+            lines.append("")
+        if energy_rows:
+            lines.append("### Recarga de Energia por Time")
+            for team, cells in energy_rows:
+                values = "; ".join(f"{column}: {value}" if column else value for column, value in cells)
+                lines.append(f"- **{team}** - {values}")
+            lines.append("")
+
         if data.get("talent_priority"):
             lines.append("### Prioridade de Talentos")
             talent_trans = self.translate_to_portuguese(data["talent_priority"])
@@ -426,7 +477,7 @@ class PrydwenGenshinScraper:
             lines.append("")
 
         if data["stats_info"]:
-            lines.append("### Observações e Atributos Secundários")
+            lines.append("### Observações do Guia")
             info_trans = self.translate_to_portuguese(data["stats_info"].strip())
             lines.append(info_trans)
             lines.append("")
@@ -477,15 +528,9 @@ class PrydwenGenshinScraper:
         if not has_any_build:
             return filepath
 
-        # Proteção 2: nunca sobrescrever um guia válido existente com um raspado sem Main Stats
-        if not data.get("stats_main") and os.path.exists(filepath):
-            try:
-                with open(filepath, "r", encoding="utf-8") as existing_f:
-                    existing_txt = existing_f.read()
-                if "Atributos Principais (Main Stats)" in existing_txt:
-                    return filepath
-            except OSError:
-                pass
+        # Proteção 2: página parcial não apaga os mains nem os subs de um guia já salvo
+        if would_lose_build(filepath, markdown_content):
+            return filepath
 
         atomic_write_text(filepath, markdown_content)
 

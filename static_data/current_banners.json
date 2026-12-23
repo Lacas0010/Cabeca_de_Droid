@@ -5,7 +5,7 @@
     "banners": [
       {
         "character_name": "Anastasya",
-        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1796428027041-5d66edc83d77969440468ce97d8b1ec2.webp",
+        "banner_image": "/assets/banners/genshin_anastasya_6fd56e26.webp",
         "featured_4stars": [
           "Alyosha",
           "Layla",
@@ -18,11 +18,12 @@
         "end_date": "2027-01-05",
         "phase": 1,
         "duration_type": "phase_1",
-        "is_full_patch": false
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1796428027041-5d66edc83d77969440468ce97d8b1ec2.webp"
       },
       {
         "character_name": "Danica",
-        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1796428501389-f68d40f91c0adb0f1fd5704559b7d24b.webp",
+        "banner_image": "/assets/banners/genshin_danica_b1ee1591.webp",
         "featured_4stars": [
           "Alyosha",
           "Layla",
@@ -35,14 +36,15 @@
         "end_date": "2027-01-05",
         "phase": 1,
         "duration_type": "phase_1",
-        "is_full_patch": false
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1796428501389-f68d40f91c0adb0f1fd5704559b7d24b.webp"
       }
     ],
     "weapon_banners": [
       {
         "character_name": "Silverdawn",
         "banner_title": "Epitome Invocation: Silverdawn & Torrents of Spring",
-        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1797403951390-007f710e999ede0b6ab9965105bdbc81.webp",
+        "banner_image": "/assets/banners/genshin_silverdawn_004e8718.webp",
         "featured_4stars": [
           "Lion's Roar",
           "Rainslasher",
@@ -58,12 +60,13 @@
         "end_date": "2027-01-05",
         "phase": 1,
         "duration_type": "phase_1",
-        "is_full_patch": false
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1797403951390-007f710e999ede0b6ab9965105bdbc81.webp"
       },
       {
         "character_name": "Torrents of Spring",
         "banner_title": "Epitome Invocation: Silverdawn & Torrents of Spring",
-        "banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1797403951390-007f710e999ede0b6ab9965105bdbc81.webp",
+        "banner_image": "/assets/banners/genshin_torrents_of_spring_004e8718.webp",
         "featured_4stars": [
           "Lion's Roar",
           "Rainslasher",
@@ -79,10 +82,11 @@
         "end_date": "2027-01-05",
         "phase": 1,
         "duration_type": "phase_1",
-        "is_full_patch": false
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/genshin-impact/banners/1797403951390-007f710e999ede0b6ab9965105bdbc81.webp"
       }
     ],
-    "last_updated": "2026-12-23T09:05:39.149650"
+    "last_updated": "2026-12-23T18:49:52.678605"
   },
   "hsr": {
     "game_id": "hsr",
@@ -90,7 +94,7 @@
     "banners": [
       {
         "character_name": "Robin Summeretto",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/generic/1782793842329-8807accd5e89144cb28b5c29b54a0b0e.webp",
+        "banner_image": "/assets/banners/hsr_robin_summeretto_065b0b62.webp",
         "featured_4stars": [
           "Natasha",
           "Pela",
@@ -103,65 +107,12 @@
         "end_date": "2027-01-13",
         "phase": 1,
         "duration_type": "phase_1",
-        "is_full_patch": false
-      },
-      {
-        "character_name": "Gilgamesh",
-        "banner_image": "/assets/banners/banner_gilgamesh_char.webp",
-        "featured_4stars": [
-          "Natasha",
-          "Pela",
-          "Hanya"
-        ],
-        "is_primary": false,
-        "patch_label": "Patch 4.4",
-        "date_range": "From Jul 24, 2026",
-        "start_date": "2026-07-24",
-        "end_date": null,
-        "phase": null,
-        "duration_type": "collab",
         "is_full_patch": false,
-        "banner_title": "Of the Beginning, Enuma Elish"
-      },
-      {
-        "character_name": "Rin Tohsaka",
-        "banner_image": "/assets/banners/banner_rin_char.webp",
-        "featured_4stars": [
-          "Natasha",
-          "Pela",
-          "Hanya"
-        ],
-        "is_primary": false,
-        "patch_label": "Patch 4.4",
-        "date_range": "From Jul 24, 2026",
-        "start_date": "2026-07-24",
-        "end_date": null,
-        "phase": null,
-        "duration_type": "collab",
-        "is_full_patch": false,
-        "banner_title": "The Gem Coursing in Red"
-      },
-      {
-        "character_name": "Archer",
-        "banner_image": "/assets/banners/banner_archer_char.webp",
-        "featured_4stars": [
-          "Natasha",
-          "Pela",
-          "Hanya"
-        ],
-        "is_primary": false,
-        "patch_label": "collab",
-        "date_range": "From Jul 11, 2025",
-        "start_date": "2025-07-11",
-        "end_date": null,
-        "phase": null,
-        "duration_type": "collab",
-        "is_full_patch": false,
-        "banner_title": "I Am the Bone of My Sword"
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/generic/1782793842329-8807accd5e89144cb28b5c29b54a0b0e.webp"
       },
       {
         "character_name": "Astra Yao",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1793161299350-02161582dd34dc0a9968ead811c51419.webp",
+        "banner_image": "/assets/banners/hsr_astra_yao_43831a2b.webp",
         "featured_4stars": [
           "Natasha",
           "Pela",
@@ -174,11 +125,12 @@
         "end_date": "2027-01-31",
         "phase": null,
         "duration_type": "collab",
-        "is_full_patch": false
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1793161299350-02161582dd34dc0a9968ead811c51419.webp"
       },
       {
         "character_name": "Ellen",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1793079338460-edfa0d24bf7e34cc94b8aa0df910b117.webp",
+        "banner_image": "/assets/banners/hsr_ellen_a03931d0.webp",
         "featured_4stars": [
           "Natasha",
           "Pela",
@@ -191,11 +143,50 @@
         "end_date": "2027-01-31",
         "phase": null,
         "duration_type": "collab",
-        "is_full_patch": false
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1793079338460-edfa0d24bf7e34cc94b8aa0df910b117.webp"
       },
       {
-        "character_name": "Saber",
-        "banner_image": "/assets/banners/banner_saber_char.webp",
+        "character_name": "Gilgamesh",
+        "banner_image": "/assets/banners/hsr_gilgamesh_ecf31c79.webp",
+        "featured_4stars": [
+          "Natasha",
+          "Pela",
+          "Hanya"
+        ],
+        "is_primary": false,
+        "patch_label": "Patch 4.4",
+        "date_range": "From Jul 24, 2026",
+        "start_date": "2026-07-24",
+        "end_date": null,
+        "phase": null,
+        "duration_type": "collab",
+        "is_full_patch": false,
+        "banner_title": "Of the Beginning, Enuma Elish",
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/gilgamesh_full.webp"
+      },
+      {
+        "character_name": "Rin Tohsaka",
+        "banner_image": "/assets/banners/hsr_rin_tohsaka_788b162a.webp",
+        "featured_4stars": [
+          "Natasha",
+          "Pela",
+          "Hanya"
+        ],
+        "is_primary": false,
+        "patch_label": "Patch 4.4",
+        "date_range": "From Jul 24, 2026",
+        "start_date": "2026-07-24",
+        "end_date": null,
+        "phase": null,
+        "duration_type": "collab",
+        "is_full_patch": false,
+        "banner_title": "The Gem Coursing in Red",
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/rin-tohsaka_full.webp"
+      },
+      {
+        "character_name": "Archer",
+        "banner_image": "/assets/banners/hsr_archer_be71d142.webp",
         "featured_4stars": [
           "Natasha",
           "Pela",
@@ -209,14 +200,34 @@
         "phase": null,
         "duration_type": "collab",
         "is_full_patch": false,
-        "banner_title": "Excalibur Excelsior"
+        "banner_title": "I Am the Bone of My Sword",
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/archer_full.webp"
+      },
+      {
+        "character_name": "Saber",
+        "banner_image": "/assets/banners/hsr_saber_b1f8ab7a.webp",
+        "featured_4stars": [
+          "Natasha",
+          "Pela",
+          "Hanya"
+        ],
+        "is_primary": false,
+        "patch_label": "collab",
+        "date_range": "From Jul 11, 2025",
+        "start_date": "2025-07-11",
+        "end_date": null,
+        "phase": null,
+        "duration_type": "collab",
+        "is_full_patch": false,
+        "banner_title": "Excalibur Excelsior",
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/characters/saber_full.webp"
       }
     ],
     "weapon_banners": [
       {
         "character_name": "Rise and Sing",
         "banner_title": "Rise and Sing",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/rise-and-sing_full.webp",
+        "banner_image": "/assets/banners/hsr_rise_and_sing_7ee72229.webp",
         "featured_4stars": [
           "Make the World Clamor",
           "Resolution Shines As Pearls of Sweat",
@@ -231,12 +242,12 @@
         "phase": 1,
         "duration_type": "phase_1",
         "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/rise-and-sing.webp?v=1794870176310"
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/rise-and-sing_full.webp"
       },
       {
         "character_name": "No Shifts on Rainy Days",
         "banner_title": "No Shifts on Rainy Days",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1797068811521-fbf2c907c9806273cb3d08d05ae4ffe5.webp",
+        "banner_image": "/assets/banners/hsr_no_shifts_on_rainy_days_c36a8628.webp",
         "featured_4stars": [
           "Make the World Clamor",
           "Resolution Shines As Pearls of Sweat",
@@ -250,72 +261,13 @@
         "end_date": "2027-01-31",
         "phase": null,
         "duration_type": "collab",
-        "is_full_patch": false
-      },
-      {
-        "character_name": "Flickering Stars",
-        "banner_title": "Kaleidic Coruscation: Flickering Stars",
-        "banner_image": "/assets/banners/banner_flickering_stars_lc.webp",
-        "featured_4stars": [
-          "Make the World Clamor",
-          "Resolution Shines As Pearls of Sweat",
-          "Concert for Two"
-        ],
-        "is_primary": false,
-        "banner_type": "weapon",
-        "patch_label": "Patch 4.4",
-        "date_range": "From Jul 24, 2026",
-        "start_date": "2026-07-24",
-        "end_date": null,
-        "phase": null,
-        "duration_type": "collab",
         "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/flickering-stars.webp?v=1794965846292"
-      },
-      {
-        "character_name": "I Am As You Behold",
-        "banner_title": "Age of Gods Golden Gate: I Am As You Behold",
-        "banner_image": "/assets/banners/banner_iamasyoubehold_lc.webp",
-        "featured_4stars": [
-          "Make the World Clamor",
-          "Resolution Shines As Pearls of Sweat",
-          "Concert for Two"
-        ],
-        "is_primary": false,
-        "banner_type": "weapon",
-        "patch_label": "Patch 4.4",
-        "date_range": "From Jul 24, 2026",
-        "start_date": "2026-07-24",
-        "end_date": null,
-        "phase": null,
-        "duration_type": "collab",
-        "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/i-am-as-you-behold.webp?v=1794870176293"
-      },
-      {
-        "character_name": "A Thankless Coronation",
-        "banner_title": "Birth of a King: A Thankless Coronation",
-        "banner_image": "/assets/banners/banner_saber_lc.webp",
-        "featured_4stars": [
-          "Make the World Clamor",
-          "Resolution Shines As Pearls of Sweat",
-          "Concert for Two"
-        ],
-        "is_primary": false,
-        "banner_type": "weapon",
-        "patch_label": "collab",
-        "date_range": "From Jul 11, 2025",
-        "start_date": "2025-07-11",
-        "end_date": null,
-        "phase": null,
-        "duration_type": "collab",
-        "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/a-thankless-coronation.webp?v=1795704816977"
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1797068811521-fbf2c907c9806273cb3d08d05ae4ffe5.webp"
       },
       {
         "character_name": "Shine Bright Like Her",
         "banner_title": "Shine Bright Like Her",
-        "banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1797068811610-bbd11cb8b6bc37c05021a36139a541de.webp",
+        "banner_image": "/assets/banners/hsr_shine_bright_like_her_294e36f2.webp",
         "featured_4stars": [
           "Make the World Clamor",
           "Resolution Shines As Pearls of Sweat",
@@ -329,12 +281,53 @@
         "end_date": "2027-01-31",
         "phase": null,
         "duration_type": "collab",
-        "is_full_patch": false
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/banners/1797068811610-bbd11cb8b6bc37c05021a36139a541de.webp"
       },
       {
-        "character_name": "The Hell Where Ideals Burn",
-        "banner_title": "Red Radiance of Fuyuki: The Hell Where Ideals Burn",
-        "banner_image": "/assets/banners/banner_archer_lc.webp",
+        "character_name": "Flickering Stars",
+        "banner_title": "Kaleidic Coruscation: Flickering Stars",
+        "banner_image": "/assets/banners/hsr_flickering_stars_ee814203.webp",
+        "featured_4stars": [
+          "Make the World Clamor",
+          "Resolution Shines As Pearls of Sweat",
+          "Concert for Two"
+        ],
+        "is_primary": false,
+        "banner_type": "weapon",
+        "patch_label": "Patch 4.4",
+        "date_range": "From Jul 24, 2026",
+        "start_date": "2026-07-24",
+        "end_date": null,
+        "phase": null,
+        "duration_type": "collab",
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/flickering-stars_full.webp?v=1794965846292"
+      },
+      {
+        "character_name": "I Am As You Behold",
+        "banner_title": "Age of Gods Golden Gate: I Am As You Behold",
+        "banner_image": "/assets/banners/hsr_i_am_as_you_behold_c5abe1c8.webp",
+        "featured_4stars": [
+          "Make the World Clamor",
+          "Resolution Shines As Pearls of Sweat",
+          "Concert for Two"
+        ],
+        "is_primary": false,
+        "banner_type": "weapon",
+        "patch_label": "Patch 4.4",
+        "date_range": "From Jul 24, 2026",
+        "start_date": "2026-07-24",
+        "end_date": null,
+        "phase": null,
+        "duration_type": "collab",
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/i-am-as-you-behold_full.webp?v=1794870176293"
+      },
+      {
+        "character_name": "A Thankless Coronation",
+        "banner_title": "Birth of a King: A Thankless Coronation",
+        "banner_image": "/assets/banners/hsr_a_thankless_coronation_7a7abbd2.webp",
         "featured_4stars": [
           "Make the World Clamor",
           "Resolution Shines As Pearls of Sweat",
@@ -349,10 +342,30 @@
         "phase": null,
         "duration_type": "collab",
         "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/the-hell-where-ideals-burn.webp?v=1794874290438"
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/a-thankless-coronation_full.webp?v=1795704816977"
+      },
+      {
+        "character_name": "The Hell Where Ideals Burn",
+        "banner_title": "Red Radiance of Fuyuki: The Hell Where Ideals Burn",
+        "banner_image": "/assets/banners/hsr_the_hell_where_ideals_burn_473e7ac0.webp",
+        "featured_4stars": [
+          "Make the World Clamor",
+          "Resolution Shines As Pearls of Sweat",
+          "Concert for Two"
+        ],
+        "is_primary": false,
+        "banner_type": "weapon",
+        "patch_label": "collab",
+        "date_range": "From Jul 11, 2025",
+        "start_date": "2025-07-11",
+        "end_date": null,
+        "phase": null,
+        "duration_type": "collab",
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/honkai-star-rail/light-cones/the-hell-where-ideals-burn_full.webp?v=1794874290438"
       }
     ],
-    "last_updated": "2026-12-23T14:07:55.628585"
+    "last_updated": "2026-12-23T18:49:53.004106"
   },
   "zzz": {
     "game_id": "zzz",
@@ -360,7 +373,7 @@
     "banners": [
       {
         "character_name": "Sunbringer",
-        "banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1795188149621-ade1962573e3e09c47efc6d9f2f12a55.webp",
+        "banner_image": "/assets/banners/zzz_sunbringer_ee177ad6.webp",
         "featured_4stars": [],
         "is_primary": true,
         "patch_label": "Patch 3.4",
@@ -369,11 +382,12 @@
         "end_date": "2027-01-12",
         "phase": null,
         "duration_type": "full_patch",
-        "is_full_patch": true
+        "is_full_patch": true,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1795188149621-ade1962573e3e09c47efc6d9f2f12a55.webp"
       },
       {
         "character_name": "Robin",
-        "banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1795188011448-7ec9af9069b4354a83eb160dedcc1e0e.webp",
+        "banner_image": "/assets/banners/zzz_robin_db925c9a.webp",
         "featured_4stars": [],
         "is_primary": false,
         "patch_label": "Patch 3.4",
@@ -382,14 +396,15 @@
         "end_date": "2027-01-12",
         "phase": null,
         "duration_type": "collab",
-        "is_full_patch": false
+        "is_full_patch": false,
+        "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1795188011448-7ec9af9069b4354a83eb160dedcc1e0e.webp"
       }
     ],
     "weapon_banners": [
       {
         "character_name": "Dragonfire Mirage",
         "banner_title": "Dragonfire Mirage",
-        "banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1795188149621-ade1962573e3e09c47efc6d9f2f12a55.webp",
+        "banner_image": "/assets/banners/zzz_dragonfire_mirage_ee177ad6.webp",
         "featured_4stars": [],
         "is_primary": true,
         "banner_type": "weapon",
@@ -400,12 +415,12 @@
         "phase": null,
         "duration_type": "full_patch",
         "is_full_patch": true,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/w-engines/dragonfire-mirage_image.webp?v=1796183808579"
+        "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1795188149621-ade1962573e3e09c47efc6d9f2f12a55.webp"
       },
       {
         "character_name": "Iridescent Starsong",
         "banner_title": "Iridescent Starsong",
-        "banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1795188011448-7ec9af9069b4354a83eb160dedcc1e0e.webp",
+        "banner_image": "/assets/banners/zzz_iridescent_starsong_db925c9a.webp",
         "featured_4stars": [],
         "is_primary": false,
         "banner_type": "weapon",
@@ -416,9 +431,9 @@
         "phase": null,
         "duration_type": "collab",
         "is_full_patch": false,
-        "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/w-engines/iridescent-starsong_image.webp?v=1796183811013"
+        "remote_banner_image": "https://cdn.prydwen.gg/images/zenless-zone-zero/banners/1795188011448-7ec9af9069b4354a83eb160dedcc1e0e.webp"
       }
     ],
-    "last_updated": "2026-12-23T09:06:28.301876"
+    "last_updated": "2026-12-23T18:49:53.321561"
   }
 }

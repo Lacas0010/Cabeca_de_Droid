@@ -1,0 +1,2031 @@
+{
+  "source": "paimon.moe (MIT) - https://github.com/MadeBaruna/paimon-moe",
+  "last_updated": "2026-12-23T21:49:52+00:00",
+  "characters": {
+    "amber": [
+      {
+        "role": "DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Pyro DMG"
+          ],
+          "circlet": [
+            "Crit DMG"
+          ]
+        },
+        "substats": "Crit DMG > ATK% > Elemental Mastery > Energy Recharge > Flat ATK"
+      },
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "ATK%"
+          ],
+          "goblet": [
+            "Pyro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > Flat ATK"
+      }
+    ],
+    "xiangling": [
+      {
+        "role": "OFF-FIELD DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "ATK%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Pyro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > Flat ATK"
+      }
+    ],
+    "bennett": [
+      {
+        "role": "DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery",
+            "ATK%"
+          ],
+          "goblet": [
+            "Pyro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > Elemental Mastery > ATK% > Energy Recharge"
+      },
+      {
+        "role": "BURST SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Pyro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Elemental Mastery"
+      },
+      {
+        "role": "SUPPORT",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "HP%"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "Healing Bonus%",
+            "HP%"
+          ]
+        },
+        "substats": "Energy Recharge > HP% > Flat HP"
+      }
+    ],
+    "xinyan": [
+      {
+        "role": "PHYSICAL DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Physical DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > DEF%"
+      },
+      {
+        "role": "PYRO DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Pyro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "Crit DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > DEF%"
+      },
+      {
+        "role": "SUPPORT",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "DEF%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "DEF%"
+          ],
+          "circlet": [
+            "DEF%"
+          ]
+        },
+        "substats": "Energy Recharge > ATK% = DEF% > CRIT Rate = CRIT DMG"
+      }
+    ],
+    "yanfei": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Pyro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Elemental Mastery > Flat ATK"
+      },
+      {
+        "role": "SHIELD SUPPORT",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "HP%"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "HP%"
+          ]
+        },
+        "substats": "Energy Recharge > HP% > Flat HP"
+      }
+    ],
+    "thoma": [
+      {
+        "role": "BURGEON",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Energy Recharge > Elemental Mastery > HP% > Flat HP > Crit Rate"
+      },
+      {
+        "role": "SUPPORT",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "HP%"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "HP%"
+          ]
+        },
+        "substats": "Energy Recharge > HP% > Crit Rate"
+      }
+    ],
+    "diluc": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery",
+            "ATK%"
+          ],
+          "goblet": [
+            "Pyro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Elemental Mastery"
+      }
+    ],
+    "klee": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Pyro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > Energy Recharge > Flat ATK"
+      }
+    ],
+    "hu_tao": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "HP%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Pyro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > Elemental Mastery > HP% > ATK% > Energy Recharge"
+      }
+    ],
+    "yoimiya": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Pyro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > Energy Recharge > Flat ATK"
+      }
+    ],
+    "dehya": [
+      {
+        "role": "ON FIELD DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Pyro DMG"
+          ],
+          "circlet": [
+            "Cirt Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > HP% > Flat ATK"
+      },
+      {
+        "role": "OFF FIELD DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "HP%"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "HP%",
+            "Crit Rate"
+          ]
+        },
+        "substats": "HP% > Flat HP > Elemental Mastery > ATK% > Flat ATK"
+      },
+      {
+        "role": "BURGEON",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Elemental Mastery > HP% > Flat HP > Crit Rate"
+      }
+    ],
+    "fischl": [
+      {
+        "role": "OFF-FIELD DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Electro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Elemental Mastery > Flat ATK"
+      },
+      {
+        "role": "OFF-FIELD AGGRAVATE DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Electro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% = Elemental Mastery > Energy Recharge > Flat ATK"
+      }
+    ],
+    "beidou": [
+      {
+        "role": "OFF-FIELD DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Electro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Elemental Mastery > Flat ATK"
+      }
+    ],
+    "lisa": [
+      {
+        "role": "AGGRAVATE DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery",
+            "ATK%"
+          ],
+          "goblet": [
+            "Electro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% = Elemental Mastery > Energy Recharge > Flat ATK"
+      },
+      {
+        "role": "OFF-FIELD DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "ATK%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Electro Damage"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > Flat ATK"
+      },
+      {
+        "role": "EM DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Energy Recharge > Elemental Mastery > ATK% > CRIT Rate = CRIT DMG"
+      }
+    ],
+    "razor": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Physical DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Elemental Mastery > Flat ATK"
+      }
+    ],
+    "kujou_sara": [
+      {
+        "role": "BURST SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "ATK%"
+          ],
+          "goblet": [
+            "Electro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > ATK% > Flat ATK"
+      }
+    ],
+    "kuki_shinobu": [
+      {
+        "role": "HYPERBLOOM",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Elemental Mastery > HP% > Flat HP > Energy Recharge"
+      },
+      {
+        "role": "AGGRAVATE",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Electro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > Elemental Mastery > HP% > Flat HP"
+      },
+      {
+        "role": "SUPPORT",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "HP%"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "Healing Bonus",
+            "HP%",
+            "Crit Rate"
+          ]
+        },
+        "substats": "HP% > Crit Rate > Elemental Mastery = Flat HP"
+      }
+    ],
+    "dori": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "HP%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "HP%",
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Healing Bonus",
+            "HP%",
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Crit Rate > Energy Recharge > HP% > Elemental Mastery"
+      }
+    ],
+    "traveler_electro": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Electro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > ATK% > CRIT Rate = CRIT DMG > Flat ATK"
+      }
+    ],
+    "keqing": [
+      {
+        "role": "PHYSICAL DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Physical DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Flat ATK > Energy Recharge"
+      },
+      {
+        "role": "ELECTRO DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Electro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > Flat ATK > Energy Recharge"
+      },
+      {
+        "role": "AGGRAVATE DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Electro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% = Elemental Mastery > Flat ATK > Energy Recharge"
+      }
+    ],
+    "raiden_shogun": [
+      {
+        "role": "HYPERBLOOM",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Elemental Mastery > ATK% > Energy Recharge > CRIT Rate = CRIT DMG"
+      },
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "ATK%"
+          ],
+          "goblet": [
+            "Electro DMG",
+            "ATK%"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Elemental Mastery > Flat ATK"
+      }
+    ],
+    "yae_miko": [
+      {
+        "role": "OFF-FIELD DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "ATK%"
+          ],
+          "goblet": [
+            "Electro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Elemental Mastery > Flat ATK"
+      }
+    ],
+    "cyno": [
+      {
+        "role": "QUICKBLOOM DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Electro DMG",
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG",
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Energy Recharge > Elemental Mastery > CRIT Rate = CRIT DMG > ATK%"
+      },
+      {
+        "role": "AGGRAVATE DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery",
+            "ATK%"
+          ],
+          "goblet": [
+            "Electro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > ATK% = Elemental Mastery"
+      }
+    ],
+    "xingqiu": [
+      {
+        "role": "LOW ENERGY REQUIREMENTS (OFF-FIELD DPS)",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "ATK%"
+          ],
+          "goblet": [
+            "Hydro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Elemental Mastery > Flat ATK"
+      },
+      {
+        "role": "HIGH ENERGY REQUIREMENTS (OFF-FIELD DPS)",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "ATK%"
+          ],
+          "goblet": [
+            "Hydro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Elemental Mastery > Flat ATK"
+      }
+    ],
+    "barbara": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "HP%"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "Healing Bonus"
+          ]
+        },
+        "substats": "HP% > Flat HP"
+      },
+      {
+        "role": "BLOOM DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Elemental Mastery > Energy Recharge"
+      }
+    ],
+    "candace": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "HP%"
+          ],
+          "goblet": [
+            "HP%",
+            "Hydro DMG"
+          ],
+          "circlet": [
+            "HP%",
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > Crit Rate > HP% > Flat HP"
+      }
+    ],
+    "tartaglia": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Hydro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > Energy Recharge > Flat ATK"
+      }
+    ],
+    "mona": [
+      {
+        "role": "DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Hydro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > Energy Recharge"
+      },
+      {
+        "role": "NUKE",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Energy Recharge",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Hydro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > Energy Recharge > ATK% > Elemental Mastery"
+      },
+      {
+        "role": "FREEZE SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "ATK%"
+          ],
+          "goblet": [
+            "Hydro DMG",
+            "ATK%"
+          ],
+          "circlet": [
+            "Crit Rate"
+          ]
+        },
+        "substats": "Energy Recharge > Crit Rate > ATK%"
+      }
+    ],
+    "sangonomiya_kokomi": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "HP%"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "Healing Bonus",
+            "HP%"
+          ]
+        },
+        "substats": "Energy Recharge > HP% > ATK% > Flat HP > Flat ATK"
+      },
+      {
+        "role": "DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "HP%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Hydro DMG"
+          ],
+          "circlet": [
+            "Healing Bonus"
+          ]
+        },
+        "substats": "HP% > Energy Recharge > ATK% = Flat HP > Elemental Mastery > Flat ATK"
+      },
+      {
+        "role": "BLOOM DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Elemental Mastery > Energy Recharge > HP% > Flat HP"
+      }
+    ],
+    "kamisato_ayato": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Hydro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > HP% > Elemental Mastery > Flat ATK"
+      }
+    ],
+    "yelan": [
+      {
+        "role": "HIGH ENERGY REQUIREMENTS (OFF-FIELD DPS)",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "HP%"
+          ],
+          "goblet": [
+            "Hydro DMG",
+            "HP%"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "Crit DMG",
+            "HP%"
+          ]
+        },
+        "substats": "Energy Recharge > HP% = CRIT Rate = CRIT DMG > Flat HP"
+      },
+      {
+        "role": "LOW ENERGY REQUIREMENTS (OFF-FIELD DPS)",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "HP%"
+          ],
+          "goblet": [
+            "Hydro DMG",
+            "HP%"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "Crit DMG",
+            "HP%"
+          ]
+        },
+        "substats": "Energy Recharge > HP% = CRIT Rate = CRIT DMG > Flat HP"
+      }
+    ],
+    "nilou": [
+      {
+        "role": "BLOOM SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "HP%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "HP%"
+          ]
+        },
+        "substats": "HP% > Flat HP > Energy Recharge > Elemental Mastery > CRIT Rate = CRIT DMG"
+      }
+    ],
+    "diona": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "HP%"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "HP%",
+            "Healing Bonus"
+          ]
+        },
+        "substats": "HP% > Energy Recharge > Flat HP"
+      }
+    ],
+    "chongyun": [
+      {
+        "role": "BURST SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Energy Recharge",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Cryo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > Energy Recharge > Flat ATK"
+      }
+    ],
+    "kaeya": [
+      {
+        "role": "FREEZE",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Cryo DMG"
+          ],
+          "circlet": [
+            "Crit DMG"
+          ]
+        },
+        "substats": "Crit DMG > ATK% > Energy Recharge > Crit Rate > Flat ATK"
+      },
+      {
+        "role": "REVERSE MELT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "ATK%"
+          ],
+          "goblet": [
+            "Cryo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > Flat ATK"
+      }
+    ],
+    "rosaria": [
+      {
+        "role": "REVERSE MELT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery",
+            "ATK%"
+          ],
+          "goblet": [
+            "Cryo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Crit Rate > Crit DMG > Elemental Mastery = ATK% > Energy Recharge > Flat ATK"
+      },
+      {
+        "role": "FREEZE",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Cryo DMG"
+          ],
+          "circlet": [
+            "Crit DMG"
+          ]
+        },
+        "substats": "Crit DMG > ATK% > Energy Recharge > Crit Rate > Flat ATK"
+      },
+      {
+        "role": "SUPPORT",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Cryo DMG"
+          ],
+          "circlet": [
+            "Crit Rate"
+          ]
+        },
+        "substats": "Crit Rate > Energy Recharge > Crit DMG > ATK% > Flat ATK"
+      }
+    ],
+    "layla": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "HP%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "HP%",
+            "Cryo DMG"
+          ],
+          "circlet": [
+            "HP%",
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "HP% > Energy Recharge > CRIT Rate = CRIT DMG"
+      }
+    ],
+    "mika": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "HP%"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "Healing Bonus",
+            "Crit Rate%"
+          ]
+        },
+        "substats": "Energy Recharge > HP% > Flat HP"
+      }
+    ],
+    "qiqi": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "ATK%"
+          ],
+          "circlet": [
+            "Healing Bonus",
+            "ATK%"
+          ]
+        },
+        "substats": "ATK% > Energy Recharge > Flat ATK"
+      }
+    ],
+    "ganyu": [
+      {
+        "role": "MELT DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery",
+            "ATK%"
+          ],
+          "goblet": [
+            "Cryo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > Elemental Mastery > ATK% > Flat ATK"
+      },
+      {
+        "role": "FREEZE DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Cryo DMG"
+          ],
+          "circlet": [
+            "Crit DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Flat ATK"
+      },
+      {
+        "role": "OFF-FIELD DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Cryo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > Flat ATK"
+      }
+    ],
+    "eula": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Physical DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > Energy Recharge > ATK% > Flat ATK"
+      }
+    ],
+    "kamisato_ayaka": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Cryo DMG"
+          ],
+          "circlet": [
+            "Crit DMG",
+            "ATK%"
+          ]
+        },
+        "substats": "Crit DMG > ATK% > Energy Recharge > Crit Rate > Flat ATK"
+      }
+    ],
+    "aloy": [
+      {
+        "role": "BURST SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Cryo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Elemental Mastery > Energy Recharge > Flat ATK"
+      }
+    ],
+    "shenhe": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "ATK%"
+          ],
+          "circlet": [
+            "ATK%"
+          ]
+        },
+        "substats": "ATK% > Energy Recharge > CRIT Rate = CRIT DMG > Flat ATK"
+      }
+    ],
+    "sucrose": [
+      {
+        "role": "EM BUILD",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Elemental Mastery > Energy Recharge > ATK% > CRIT Rate = CRIT DMG"
+      }
+    ],
+    "sayu": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Elemental Mastery",
+            "ATK%"
+          ],
+          "circlet": [
+            "Healing Bonus",
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Energy Recharge > Elemental Mastery > ATK%"
+      }
+    ],
+    "shikanoin_heizou": [
+      {
+        "role": "ANEMO DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Anemo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "Crit DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Elemental Mastery"
+      },
+      {
+        "role": "EM DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Elemental Mastery > ATK% > Energy Recharge > Crit Rate"
+      },
+      {
+        "role": "SUPPORT",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Anemo DMG",
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG",
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Elemental Mastery > ATK% > Energy Recharge > Crit Rate"
+      }
+    ],
+    "faruzan": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Anemo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > Crit Rate > Crit DMG > ATK% > Flat ATK"
+      }
+    ],
+    "traveler_anemo": [
+      {
+        "role": "ANEMO DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery",
+            "ATK%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Elemental Mastery",
+            "Anemo DMG"
+          ],
+          "circlet": [
+            "Elemental Mastery",
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Elemental Mastery > Energy Recharge > ATK% > CRIT Rate = CRIT DMG > Flat ATK"
+      }
+    ],
+    "jean": [
+      {
+        "role": "BURST SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Energy Recharge",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Anemo Damage",
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG",
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Elemental Mastery > Flat ATK"
+      }
+    ],
+    "venti": [
+      {
+        "role": "OFF-FIELD DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Elemental Mastery > Energy Recharge > ATK% > CRIT Rate = CRIT DMG > Flat ATK"
+      }
+    ],
+    "xiao": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Anemo DMG",
+            "ATK%"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Elemental Mastery > Flat ATK"
+      }
+    ],
+    "kaedehara_kazuha": [
+      {
+        "role": "EM BUILD",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Elemental Mastery > Energy Recharge > ATK% > CRIT Rate = CRIT DMG"
+      }
+    ],
+    "wanderer": [
+      {
+        "role": "DPS (WITHOUT BENNETT)",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Anemo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Flat ATK > Elemental Mastery > Energy Recharge"
+      },
+      {
+        "role": "DPS (WITH BENNETT)",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Anemo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Flat ATK > Elemental Mastery > Energy Recharge"
+      }
+    ],
+    "ningguang": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Geo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Flat ATK"
+      }
+    ],
+    "noelle": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "DEF%",
+            "ATK%"
+          ],
+          "goblet": [
+            "Geo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > Energy Recharge > DEF%"
+      }
+    ],
+    "gorou": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "Geo DMG",
+            "DEF%"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DEF%",
+            "Healing Bonus*"
+          ]
+        },
+        "substats": "Energy Recharge > DEF% > Crit Rate"
+      }
+    ],
+    "yun_jin": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "DEF%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "DEF%"
+          ],
+          "circlet": [
+            "DEF%",
+            "Crit Rate"
+          ]
+        },
+        "substats": "DEF% > Energy Recharge > Flat DEF > Crit Rate"
+      }
+    ],
+    "traveler_geo": [
+      {
+        "role": "GEO DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%"
+          ],
+          "goblet": [
+            "Geo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > Energy Recharge > Flat ATK"
+      }
+    ],
+    "zhongli": [
+      {
+        "role": "PHYSICAL DPS",
+        "recommended": false,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "HP%"
+          ],
+          "goblet": [
+            "Physical DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > HP% > Energy Recharge > Flat ATK"
+      },
+      {
+        "role": "SHIELD SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "HP%"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "HP%",
+            "Crit Rate"
+          ]
+        },
+        "substats": "HP% > Flat HP > Energy Recharge"
+      },
+      {
+        "role": "BURST SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "HP%"
+          ],
+          "goblet": [
+            "Geo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > ATK% > HP% > Energy Recharge > Flat ATK > Flat HP"
+      }
+    ],
+    "albedo": [
+      {
+        "role": "OFF-FIELD DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "DEF%"
+          ],
+          "goblet": [
+            "Geo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG",
+            "DEF%"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > DEF% > ATK% > Energy Recharge > Flat DEF > Flat ATK"
+      }
+    ],
+    "arataki_itto": [
+      {
+        "role": "DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "DEF%"
+          ],
+          "goblet": [
+            "Geo DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > DEF% > Energy Recharge > ATK% > Flat DEF > Flat ATK"
+      }
+    ],
+    "collei": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "ATK%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Dendro DMG",
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG",
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > ATK% = Elemental Mastery"
+      }
+    ],
+    "yaoyao": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "HP%",
+            "Energy Recharge%"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "Healing Bonus%"
+          ]
+        },
+        "substats": "HP% > Energy Recharge > Flat HP"
+      }
+    ],
+    "kaveh": [
+      {
+        "role": "BLOOM DRIVER",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Elemental Mastery",
+            "Crit Rate"
+          ]
+        },
+        "substats": "Energy Recharge > Elemental Mastery > Crit Rate"
+      }
+    ],
+    "traveler_dendro": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Energy Recharge",
+            "ATK%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Dendro DMG",
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "Crit DMG",
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > ATK% = Elemental Mastery"
+      }
+    ],
+    "tighnari": [
+      {
+        "role": "QUICK SWAP DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "ATK%",
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Dendro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "CRIT Rate = CRIT DMG > Elemental Mastery > ATK% > Energy Recharge"
+      }
+    ],
+    "nahida": [
+      {
+        "role": "BLOOM",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Elemental Mastery",
+            "Dendro DMG"
+          ],
+          "circlet": [
+            "Elemental Mastery",
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG = Elemental Mastery > ATK%"
+      },
+      {
+        "role": "QUICKEN / HYPERBLOOM / BURGEON",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery"
+          ],
+          "goblet": [
+            "Dendro DMG",
+            "Elemental Mastery"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG",
+            "Elemental Mastery"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > Elemental Mastery > ATK%"
+      }
+    ],
+    "alhaitham": [
+      {
+        "role": "SPREAD DPS",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "Elemental Mastery",
+            "ATK%"
+          ],
+          "goblet": [
+            "Dendro DMG"
+          ],
+          "circlet": [
+            "Crit Rate",
+            "DMG"
+          ]
+        },
+        "substats": "Energy Recharge > CRIT Rate = CRIT DMG > Elemental Mastery > ATK% > Flat ATK"
+      }
+    ],
+    "baizhu": [
+      {
+        "role": "SUPPORT",
+        "recommended": true,
+        "main_stats": {
+          "sands": [
+            "HP%",
+            "Energy Recharge"
+          ],
+          "goblet": [
+            "HP%"
+          ],
+          "circlet": [
+            "HP%"
+          ]
+        },
+        "substats": "Energy Recharge > HP% > Flat HP"
+      }
+    ]
+  }
+}

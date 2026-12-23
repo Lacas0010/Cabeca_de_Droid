@@ -924,11 +924,12 @@ def get_meta_data(game_id: str) -> dict:
 
             # Auto-repara se o arquivo JSON estiver desatualizado em relação ao hoyolab_mappings.json
             # ou contiver artefatos de markdown, stubs vazios ou entradas corrompidas (ex.: crit_dmg em goblet)
-            mappings_file = _resolve_static_file("hoyolab_mappings.json")
+            sources = ["hoyolab_mappings.json"] + (["genshin_substats.json"] if game_id == "genshin" else [])
             stale_vs_mappings = False
             try:
-                if os.path.exists(mappings_file) and os.path.getmtime(mappings_file) > os.path.getmtime(path):
-                    stale_vs_mappings = True
+                for source_file in map(_resolve_static_file, sources):
+                    if os.path.exists(source_file) and os.path.getmtime(source_file) > os.path.getmtime(path):
+                        stale_vs_mappings = True
             except OSError:
                 pass
 
@@ -937,7 +938,7 @@ def get_meta_data(game_id: str) -> dict:
                 and (
                     any("**" in str(s) for ms in v.get("main_stats", {}).values() for s in ms)
                     or not v.get("main_stats")
-                    or (v.get("substats_priority") and "substats_ops" not in v)
+                    or (v.get("substats_priority") and ("substats_ops" not in v or "substats_source" not in v))
                     or (
                         game_id == "genshin"
                         and (
@@ -2566,12 +2567,17 @@ def generate_meta_json_from_markdown(game_id: str):
         circlet = main_stats.get("circlet") or []
         inferred: List[str] = []
 
+        # Ampulheta de Recarga em primeiro lugar: a ultimate depende dela antes do dano (Furina, Escoffier)
+        needs_energy = bool(sands) and sands[0] == "er"
+
         def _add(st: str):
             if st in VALID_SUBSTATS and st not in inferred:
                 inferred.append(st)
 
         primary_circlet = circlet[0] if circlet else ""
         is_crit_build = primary_circlet in ("crit_rate", "crit_dmg")
+        if needs_energy:
+            _add("er")
         if is_crit_build:
             _add("crit_rate")
             _add("crit_dmg")
@@ -2738,11 +2744,42 @@ def generate_meta_json_from_markdown(game_id: str):
             sub_line = sub_match.group(1).strip()
             meta["substats_priority"], meta["substats_ops"] = parse_sub_priority(sub_line, "genshin")
 
-        if not meta["substats_priority"] and meta["main_stats"]:
+        if meta["substats_priority"]:
+            meta["substats_source"] = "guide"
+        elif meta["main_stats"]:
             inferred = _infer_genshin_substats(meta["main_stats"])
             meta["substats_priority"] = inferred
+            meta["substats_source"] = "estimated"
             meta["substats_ops"] = ["=" if s == "crit_rate" and n == "crit_dmg" else ">" for s, n in zip(inferred, inferred[1:])]
+
+        # O guia do Genshin publica a Recarga por time; CRIT, ATQ e Vida ficam com a referência
+        endgame_sec = RE_ENDGAME_SEC.search(content)
+        for line in endgame_sec.group(1).splitlines() if endgame_sec else []:
+            if "recarga de energia" in line.lower() and ":" in line:
+                value = line.split(":", 1)[1].replace("*", "").strip()
+                if RE_HAS_DIGIT.search(value):
+                    meta["general_benchmarks"]["er"] = value
         return meta
+
+    curated_subs = {}
+    if game_id == "genshin":
+        from scrapers.genshin_subs_scraper import load_curated_substats, pick_role
+
+        curated_subs = load_curated_substats()
+
+    def _set_substats_source(char_meta: dict, stem: str, is_prelim: bool) -> None:
+        """Guia > build curada de outra fonte > dedução pelos mains (única marcada como estimada)."""
+        if not char_meta.get("substats_priority"):
+            return
+        if char_meta.get("substats_source") != "estimated" and not is_prelim:
+            char_meta["substats_source"] = "guide"
+            return
+        char_meta["substats_source"] = "estimated"
+        role = pick_role(curated_subs.get(stem.lower()) or [], char_meta.get("main_stats") or {}) if curated_subs else None
+        stats, ops = parse_sub_priority(role["substats"], game_id) if role else ([], [])
+        if stats:
+            char_meta["substats_priority"], char_meta["substats_ops"] = stats, ops
+            char_meta["substats_source"] = "curated"
 
     if game_id == "hsr":
         parse_fn = parse_hsr
@@ -2861,6 +2898,7 @@ def generate_meta_json_from_markdown(game_id: str):
                             continue
 
                         char_meta = parse_fn(content)
+                        _set_substats_source(char_meta, f[:-3], is_prelim)
                         has_stats_payload = bool(
                             char_meta.get("main_stats")
                             or char_meta.get("substats_priority")

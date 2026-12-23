@@ -4,7 +4,7 @@
 
 // Importação ordenada dos módulos desacoplados
 import "./modules/html_safe.js?v=1.0";
-import "./modules/i18n.js?v=45.12";
+import "./modules/i18n.js?v=45.13";
 import "./modules/ui_motion.js?v=2.5";
 import "./modules/i18n_texts.js?v=1.2";
 import "./modules/chart_frame.js?v=1.0";
@@ -19,8 +19,8 @@ import "./modules/home_now.js?v=1.4";
 import "./modules/config_manager.js?v=29.5";
 import "./modules/sync_manager.js?v=31.6";
 import "./modules/endgame.js?v=37.3";
-import "./modules/inspector_diagnosis.js?v=1.0";
-import "./modules/roster.js?v=39.12";
+import "./modules/inspector_diagnosis.js?v=1.1";
+import "./modules/roster.js?v=39.13";
 import "./modules/card_exporter.js?v=5.5";
 import "./modules/build_comparator.js?v=40.11";
 import "./modules/account_timeline.js?v=1.2";

@@ -1216,6 +1216,7 @@ async def get_roster(game_id: str) -> List[Dict[str, Any]]:
             )
             if char_meta:
                 char["substats_priority"] = char_meta.get("substats_priority", [])
+                char["substats_source"] = char_meta.get("substats_source", "guide")
                 char["recommended_weights"] = extract_weights_from_guide(game_id, char_id_val)
 
             # Enriquece caminho (Path/Specialty) e elemento a partir do manifesto se ausente
@@ -1860,7 +1861,7 @@ def parse_meta_target(game_id: str, char_name: str, element: str = "") -> Dict[s
 
 def compare_character_build(game_id: str, char_name: str) -> Dict[str, Any]:
     """Compara a build real do jogador contra as metas oficiais e monta o payload padronizado do Gráfico Radar."""
-    from calculators.benchmark_radar import build_radar_benchmark_payload
+    from calculators.benchmark_radar import build_radar_benchmark_payload, canonicalize_benchmark_key
     from calculators.equipment_comparator import evaluate_build_comparison
 
     element = ""
@@ -1894,6 +1895,11 @@ def compare_character_build(game_id: str, char_name: str) -> Dict[str, Any]:
         include_baseline_stats=True,
         roster_records=roster,
     )
+    # "referência" = tabela de benchmarks; "estimada" = faixa por função; "guide" = número do guia
+    guide_keys = {canonicalize_benchmark_key(k, game_id=game_id) for k in meta_target.get("guide_goals") or []}
+    for axis in meta_radar.get("axes") or []:
+        axis["goal_source"] = "guide" if axis["stat_key"] in guide_keys else meta_target.get("endgame_source", "derived")
+
     comparison_eval = evaluate_build_comparison(
         game_id=game_id,
         player_build=player_build_payload,

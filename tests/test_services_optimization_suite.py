@@ -530,7 +530,8 @@ class TestServicesOptimizationSuite(unittest.TestCase):
                     json.dump(corrupted, mf)
 
                 build_calculator.META_DATA_CACHE.clear()
-                repaired = build_calculator.get_meta_data("genshin")
+                with patch("scrapers.genshin_subs_scraper.load_curated_substats", return_value={}):
+                    repaired = build_calculator.get_meta_data("genshin")
 
                 self.assertEqual(repaired["10000103"]["main_stats"]["goblet"], ["def_pct"])
                 self.assertEqual(repaired["10000103"]["substats_priority"], ["er", "def_pct"])

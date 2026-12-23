@@ -365,6 +365,14 @@ class StaticDataManager:
         except Exception as exc:
             logger.warning("[ESTRATÉGIA] Funções e fraquezas não atualizadas: %s", exc)
 
+        if "genshin" in target_games:
+            try:
+                from scrapers.genshin_subs_scraper import sync_genshin_substats
+
+                sync_results["genshin_substats"] = sync_genshin_substats()
+            except Exception as exc:
+                logger.warning("[GUIA] Subs curados do Genshin não atualizados: %s", exc)
+
         try:
             sync_results["character_elements"] = self._sync_character_elements()
             mappings_count = self._sync_hoyolab_mappings(target_games)

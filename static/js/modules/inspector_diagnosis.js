@@ -100,6 +100,12 @@ function placeInspectorEquipment(gameId) {
 
 const _cleanTarget = (txt) => String(txt || "").replace(/\s*\([^)]*\)/g, "").trim();
 
+/** Meta que não saiu do guia do personagem recebe a marca de referência. */
+function _referenceTag(source) {
+    if (source !== "preset" && source !== "derived") return "";
+    return ` <small class="stat-target-ref" title="${window.t(source === "preset" ? "ins_goal_preset_tip" : "ins_goal_derived_tip")}">${window.t("ins_goal_ref")}</small>`;
+}
+
 /** Status em lista: os que têm meta no guia primeiro, com a meta ao lado. */
 function renderInspectorStats(stats, compare = null) {
     const grid = document.getElementById("ins-stats-grid");
@@ -114,12 +120,12 @@ function renderInspectorStats(stats, compare = null) {
         const same = rest.filter(r => r.value === String(ax.actual_display));
         const hit = same.find(r => r.label === label) || (same.length === 1 ? same[0] : null);
         if (hit) rest.splice(rest.indexOf(hit), 1);
-        return { label: hit?.label || label, value: String(ax.actual_display), target: _cleanTarget(ax.target_display), status: ax.status };
+        return { label: hit?.label || label, value: String(ax.actual_display), target: _cleanTarget(ax.target_display), status: ax.status, source: ax.goal_source };
     });
     grid.innerHTML = [...goals, ...rest].map(r => `<div class="stat-row${r.target ? ` is-goal goal-${escapeHtml(r.status || "ok")}` : ""}">`
         + `<span class="stat-label" title="${escapeHtml(r.label)}">${escapeHtml(r.label)}</span>`
         + `<span class="stat-value">${escapeHtml(r.value)}</span>`
-        + `<span class="stat-target">${r.target ? escapeHtml(r.target) : ""}</span></div>`).join("");
+        + `<span class="stat-target">${r.target ? escapeHtml(r.target) + _referenceTag(r.source) : ""}</span></div>`).join("");
 }
 
 /** Uma troca só: main errado > peça vazia > peça fraca > status longe da meta > conjunto > arma. */
@@ -159,7 +165,7 @@ function metaCompliance(compare) {
 }
 
 /** compare: undefined = carregando, null = guia indisponível. */
-function renderInspectorVerdict({ grade, score, pieces, maxSlots, compare }) {
+function renderInspectorVerdict({ grade, score, pieces, maxSlots, compare, subsSource }) {
     const el = document.getElementById("ins-verdict");
     if (!el) return;
     const none = !pieces.length || !grade || grade === "N/A";
@@ -172,6 +178,7 @@ function renderInspectorVerdict({ grade, score, pieces, maxSlots, compare }) {
         ? `<span class="skeleton-line ins-verdict-sk is-wide"></span>`
         : (swap ? `<i class="fa-solid fa-caret-down" aria-hidden="true"></i> ${escapeHtml(swap)}` : window.t("ins_swap_none"));
     el.innerHTML = `<span class="ins-verdict-grade piece-grade-${none ? "na" : escapeHtml(grade.toLowerCase())}">${none ? "—" : escapeHtml(grade)}<small>${none ? "" : escapeHtml(String(score))}</small></span>`
+        + (!none && subsSource === "estimated" ? `<span class="ins-verdict-est" title="${window.t("ins_subs_estimated_tip")}">${window.t("ins_subs_estimated")}</span>` : "")
         + `<span class="ins-verdict-meta">${metaHtml}</span><span class="ins-verdict-swap${swap ? " has-swap" : ""}">${swapHtml}</span>`;
 }
 

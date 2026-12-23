@@ -4692,6 +4692,13 @@ html[data-motion="reduced"] *::after {
     color: var(--text-secondary);
 }
 
+.ins-verdict-est,
+.stat-target-ref {
+    font-size: var(--fs-label);
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
 .ins-verdict-meta b {
     font-size: var(--fs-title);
     color: var(--text-primary);

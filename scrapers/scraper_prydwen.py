@@ -6,6 +6,7 @@ from typing import Optional
 from curl_cffi import requests
 from bs4 import BeautifulSoup
 from core.atomic_io import atomic_write_json, atomic_write_text
+from scrapers.guide_writer import efficacy_suffix, make_translator, would_lose_build
 
 _HSR_REPLACEMENTS = {
     "Acheron’s signature Light Cone": "o Cone de Luz assinatura de Acheron",
@@ -21,6 +22,7 @@ _HSR_REPLACEMENTS = {
     "Ultimate DMG": "dano da Suprema",
     "Ultimate": "Suprema (Ultimate)",
     "Skill": "Perícia (Skill)",
+    "Basic Attack": "Ataque Básico",
     "Basic ATK": "Ataque Básico",
     "Basic": "Ataque Básico",
     "Technique": "Técnica",
@@ -70,16 +72,7 @@ _HSR_REPLACEMENTS = {
     "Trace": "Rastro",
     "Traces": "Rastros",
 }
-_HSR_LOWER_MAP = {k.lower(): v for k, v in _HSR_REPLACEMENTS.items()}
-_HSR_TRANSLATE_RE = re.compile(
-    "|".join(re.escape(k) for k in sorted(_HSR_REPLACEMENTS.keys(), key=len, reverse=True)),
-    re.IGNORECASE,
-)
-
-
-def _hsr_replacer(match):
-    matched_str = match.group(0)
-    return _HSR_LOWER_MAP.get(matched_str.lower(), matched_str)
+_translate_terms = make_translator(_HSR_REPLACEMENTS)
 
 
 def extract_prydwen_card_name(link, slug: str = "") -> str:
@@ -272,9 +265,7 @@ class PrydwenScraper:
         Traduz termos comuns do jogo de inglês para português de forma segura
         em uma única passagem (evitando substituições duplas).
         """
-        if not text:
-            return text
-        return _HSR_TRANSLATE_RE.sub(_hsr_replacer, text)
+        return _translate_terms(text)
 
     def _load_dynamic_support_names(self) -> list:
         """Carrega dinamicamente nomes de suportes/sustains/debuffers do manifesto HSR em static_data/."""
@@ -956,7 +947,7 @@ class PrydwenScraper:
         if data["light_cones"]:
             for lc in data["light_cones"]:
                 sup_text = f" {lc['super']}" if lc.get("super") else ""
-                lines.append(f"- **{lc['name']}{sup_text}** ({lc['percentage']} de eficácia)")
+                lines.append(f"- **{lc['name']}{sup_text}**{efficacy_suffix(lc['percentage'])}")
                 if lc["justification"]:
                     translated_just = self.translate_to_portuguese(lc["justification"])
                     lines.append(f"  *Justificativa:* {translated_just}")
@@ -968,7 +959,7 @@ class PrydwenScraper:
         lines.append("### Melhores Conjuntos de Relíquias (4 Peças)")
         if data["relics"]:
             for r in data["relics"]:
-                lines.append(f"- **{r['name']}** ({r['percentage']} de eficácia)")
+                lines.append(f"- **{r['name']}**{efficacy_suffix(r['percentage'])}")
                 if r["justification"]:
                     translated_just = self.translate_to_portuguese(r["justification"])
                     lines.append(f"  *Justificativa:* {translated_just}")
@@ -980,7 +971,7 @@ class PrydwenScraper:
         lines.append("### Melhores Ornamentos Planares (2 Peças)")
         if data["planar_ornaments"]:
             for po in data["planar_ornaments"]:
-                lines.append(f"- **{po['name']}** ({po['percentage']} de eficácia)")
+                lines.append(f"- **{po['name']}**{efficacy_suffix(po['percentage'])}")
                 if po["justification"]:
                     translated_just = self.translate_to_portuguese(po["justification"])
                     lines.append(f"  *Justificativa:* {translated_just}")
@@ -1055,15 +1046,9 @@ class PrydwenScraper:
         if not has_any_build:
             return filepath
 
-        # Proteção 2: nunca sobrescrever um guia válido existente com um raspado sem Main Stats
-        if not data.get("stats_main") and os.path.exists(filepath):
-            try:
-                with open(filepath, "r", encoding="utf-8") as existing_f:
-                    existing_txt = existing_f.read()
-                if "Atributos Principais (Main Stats)" in existing_txt:
-                    return filepath
-            except OSError:
-                pass
+        # Proteção 2: página parcial não apaga os mains nem os subs de um guia já salvo
+        if would_lose_build(filepath, markdown_content):
+            return filepath
 
         atomic_write_text(filepath, markdown_content)
 
@@ -1198,6 +1183,7 @@ class PrydwenScraper:
 
         # Carrega dados existentes do cache para não sobrescrever outros jogos
         from core.paths import get_data_path, get_resource_path
+        from scrapers.banner_images import localize_banner_art, previous_art
 
         static_dir = get_data_path("static_data")
         cache_file = os.path.join(static_dir, "current_banners.json")
@@ -1302,7 +1288,7 @@ class PrydwenScraper:
                                         break
 
                             if prev_banner:
-                                prev_img = prev_banner.get("banner_image", "")
+                                prev_img = previous_art(prev_banner)
                                 if prev_img and (
                                     prev_img.startswith("/assets/")
                                     or "_full.webp" in img_src
@@ -1393,11 +1379,8 @@ class PrydwenScraper:
                                             if pwb.get("character_name", "").lower() == w_name.lower():
                                                 prev_wb = pwb
                                                 break
-                                    w_img = (
-                                        prev_wb.get("banner_image", img_src)
-                                        if prev_wb and prev_wb.get("banner_image", "").startswith("/assets/")
-                                        else img_src
-                                    )
+                                    prev_art = previous_art(prev_wb)
+                                    w_img = prev_art if prev_art.startswith("/assets/") else img_src
                                     w_4s = featured_4s or (prev_wb.get("featured_4stars", []) if prev_wb else [])
                                     w_title = prev_wb.get("banner_title", raw_banner_name) if prev_wb else raw_banner_name
 
@@ -1436,11 +1419,8 @@ class PrydwenScraper:
                                                 prev_wb = pwb
                                                 break
 
-                                    w_img = (
-                                        prev_wb.get("banner_image", img_src)
-                                        if prev_wb and prev_wb.get("banner_image", "").startswith("/assets/")
-                                        else img_src
-                                    )
+                                    prev_art = previous_art(prev_wb)
+                                    w_img = prev_art if prev_art.startswith("/assets/") else img_src
                                     w_4s = featured_4s or (prev_wb.get("featured_4stars", []) if prev_wb else [])
                                     w_title = prev_wb.get("banner_title", wp_name) if prev_wb else wp_name
 
@@ -1467,6 +1447,9 @@ class PrydwenScraper:
                     all_banners[g] = game_data
             except Exception as e:
                 print(f"[WARN] Falha ao raspar banners atuais de {g}: {e}")
+
+        # Baixa as artes; sem o arquivo em disco o manifesto fica com a URL remota
+        localize_banner_art(all_banners, targets, self.headers)
 
         # Salva consolidação no manifesto JSON em static_data
         try:

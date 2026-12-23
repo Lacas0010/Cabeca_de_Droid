@@ -511,7 +511,7 @@ def get_gacha_simulator_defaults(
         if raw_b_img and raw_b_img.startswith("/assets/"):
             rel_path = raw_b_img.lstrip("/")
             local_exists = os.path.exists(get_resource_path(rel_path))
-            if not local_exists and alt_b_img:
+            if not local_exists:
                 raw_b_img = alt_b_img
 
         if raw_b_img and not raw_b_img.startswith("/api/proxy_image") and raw_b_img.startswith("http"):

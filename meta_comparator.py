@@ -532,6 +532,8 @@ def parse_meta_target(
         "endgame_stats": {},
         # "guide" = números do guia, "preset" = tabela de referência, "derived" = estimado pelos main stats
         "endgame_source": "guide",
+        # Metas que vieram do guia mesmo quando o resto é referência ou estimativa
+        "guide_goals": [],
     }
 
     translate = translate_fn if translate_fn else (lambda x: str(x))
@@ -793,6 +795,20 @@ def parse_meta_target(
             derive_dynamic_benchmarks(game_id, char_name, stats_found, substats_list),
             game_id=game_id,
         )
+
+    # O guia do Genshin só publica a Recarga: ela substitui a da referência, o resto continua referência
+    if game_id == "genshin" and cleaned_guide_endgame and not is_ai_preliminary and len(cleaned_guide_endgame) < 2:
+        if target["endgame_source"] == "guide":
+            target["endgame_source"] = "derived"
+            substats_list = list(char_entry.get("substats_priority", [])) if char_entry else []
+            endgame_stats = derive_dynamic_benchmarks(game_id, char_name, stats_found, substats_list + [guide_sub_text])
+        endgame_stats = deduplicate_endgame_stats({**endgame_stats, **cleaned_guide_endgame}, game_id=game_id)
+        target["guide_goals"] = [translate(k) for k in cleaned_guide_endgame]
+    elif target["endgame_source"] == "guide":
+        target["guide_goals"] = [translate(k) for k in endgame_stats]
+    if is_ai_preliminary and target["endgame_source"] == "guide":
+        target["endgame_source"] = "derived"
+        target["guide_goals"] = []
 
     # Localiza nomes de armas/sets exclusivamente via catálogo oficial HoYoVerse (sem traduzir palavra por palavra!)
     if weapons_list:
