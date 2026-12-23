@@ -446,13 +446,13 @@ $toast = [Windows.UI.Notifications.ToastNotification]::new($doc)
             max_energy = note.get("max_energy", 240 if g in ["hsr", "zzz"] else 200)
 
             if curr_energy is None or not isinstance(curr_energy, (int, float)) or curr_energy < 0:
-                calc_energy = 180
-                display_curr = 180
+                display_curr = None
+                energy_label = "no data" if lang == "en" else "sem dados"
             else:
-                calc_energy = int(curr_energy)
                 display_curr = int(curr_energy)
+                energy_label = f"{display_curr}/{max_energy}"
 
-            farm_order = generate_daily_farm_order(g, current_energy=calc_energy, roster=roster, lang=lang)
+            farm_order = generate_daily_farm_order(g, current_energy=display_curr, roster=roster, lang=lang)
             default_top_task = "Free farm / Golden Calyx" if lang == "en" else "Farm livre / Cálice Dourado"
             default_domain_type = "Free" if lang == "en" else "Livre"
             top_task = farm_order["tasks"][0]["description"] if farm_order["tasks"] else default_top_task
@@ -465,6 +465,7 @@ $toast = [Windows.UI.Notifications.ToastNotification]::new($doc)
                     "characters_count": len(roster),
                     "current_energy": display_curr,
                     "max_energy": max_energy,
+                    "energy_label": energy_label,
                     "top_task": top_task,
                     "domain_type": farm_order["tasks"][0]["type_label"] if farm_order["tasks"] else default_domain_type,
                 }
@@ -495,7 +496,7 @@ $toast = [Windows.UI.Notifications.ToastNotification]::new($doc)
         # Campo de Farm do Dia
         farm_desc_lines = []
         for gs in game_statuses:
-            energy_badge = f"(⚡ {gs['current_energy']}/{gs['max_energy']})"
+            energy_badge = f"(⚡ {gs['energy_label']})"
             farm_desc_lines.append(f"**{gs['icon']} {gs['game_name']}:** {gs['top_task']} *{energy_badge}*")
         discord_fields.append(
             {"name": "🎯 Roteiro de Farm Prioritário Hoje", "value": "\n".join(farm_desc_lines), "inline": False}

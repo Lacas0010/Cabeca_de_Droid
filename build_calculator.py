@@ -1530,6 +1530,28 @@ def normalize_stat_name(raw_name: str, has_percent: bool = False) -> str:
     return mapped
 
 
+ELEMENTAL_DMG_STATS = frozenset(
+    {
+        "pyro_dmg",
+        "hydro_dmg",
+        "electro_dmg",
+        "cryo_dmg",
+        "anemo_dmg",
+        "geo_dmg",
+        "dendro_dmg",
+        "physical_dmg",
+        "fire_dmg",
+        "ice_dmg",
+        "lightning_dmg",
+        "electric_dmg",
+        "wind_dmg",
+        "ether_dmg",
+        "quantum_dmg",
+        "imaginary_dmg",
+    }
+)
+
+
 def is_stat_equivalent(stat1: str, stat2: str) -> bool:
     """Verifica equivalência entre variantes de nomes de atributos."""
     if stat1 == stat2:
@@ -1666,6 +1688,42 @@ def clean_value(val_str: str) -> Tuple[float, bool]:
     return val, has_pct
 
 
+_CHARACTER_ELEMENT_CACHE: Dict[Tuple[str, str], Tuple[int, str]] = {}
+
+
+def get_character_elemental_stat(game_id: str, char_id: str, char_meta: Optional[dict] = None) -> str:
+    """Bônus de dano do elemento do personagem (ex.: 'pyro_dmg') ou '' se o elemento for desconhecido."""
+    from calculators.account_strategy import _get_static_elements_map, _norm_str as norm_key
+    from static_data_manager import static_data_manager
+
+    # A troca do manifesto em memória (sync) invalida o cache
+    manifest_version = id(static_data_manager._cache.get(game_id))
+    cache_key = (game_id, str(char_id))
+    cached = _CHARACTER_ELEMENT_CACHE.get(cache_key)
+    if cached and cached[0] == manifest_version:
+        return cached[1]
+
+    elements = _get_static_elements_map(game_id)
+    names = (str(char_id), normalize_char_name(str(char_id)), (char_meta or {}).get("name", ""))
+    element = next((elements[n] for n in map(norm_key, names) if n in elements), "")
+    stat = normalize_stat_name(f"{element} dmg") if element else ""
+    stat = stat if stat in ELEMENTAL_DMG_STATS else ""
+    _CHARACTER_ELEMENT_CACHE[cache_key] = (manifest_version, stat)
+    return stat
+
+
+def is_accepted_elemental_main(main_stat: str, own_stat: str, guide_stats: List[str]) -> bool:
+    """
+    Bônus elemental vale como main stat ideal se for o do elemento do personagem ou se o guia citar esse
+    elemento. Sem elemento conhecido e sem elemento citado no guia, não há base para reprovar.
+    """
+    if main_stat not in ELEMENTAL_DMG_STATS:
+        return False
+    listed = [s for s in guide_stats if s in ELEMENTAL_DMG_STATS]
+    accepted = listed + ([own_stat] if own_stat else [])
+    return not accepted or any(is_stat_equivalent(main_stat, s) for s in accepted)
+
+
 def score_relic(game_id: str, char_id: str, slot: str, main_stat: str, substats_str: str) -> Tuple[str, float]:
     """
     Calcula a nota de uma relíquia considerando Main Stat (40%) e Substatus (60%).
@@ -1714,32 +1772,18 @@ def score_relic(game_id: str, char_id: str, slot: str, main_stat: str, substats_
                 break
 
         rec_mains = guide_mains.get(slot_key, []) if slot_key else []
-        elemental_stats = {
-            "pyro_dmg",
-            "hydro_dmg",
-            "electro_dmg",
-            "cryo_dmg",
-            "anemo_dmg",
-            "geo_dmg",
-            "dendro_dmg",
-            "physical_dmg",
-            "fire_dmg",
-            "ice_dmg",
-            "lightning_dmg",
-            "electric_dmg",
-            "wind_dmg",
-            "ether_dmg",
-            "quantum_dmg",
-            "imaginary_dmg",
-        }
+        norm_rec = [normalize_stat_name(m) for m in rec_mains]
+        is_typed_elemental = main_stat_norm in ELEMENTAL_DMG_STATS
+        elemental_ok = is_typed_elemental and is_accepted_elemental_main(
+            main_stat_norm, get_character_elemental_stat(game_id, char_key, char_meta), norm_rec
+        )
 
         if rec_mains:
-            norm_rec = [normalize_stat_name(m) for m in rec_mains]
             flex_tokens = {"anything", "any", "qualquer", "qualquer um", "qualquer atributo", "flexible", "flex"}
             if (
                 any(ft in norm_rec for ft in flex_tokens)
-                or any(is_stat_equivalent(main_stat_norm, m) for m in norm_rec)
-                or main_stat_norm in elemental_stats
+                or elemental_ok
+                or (not is_typed_elemental and any(is_stat_equivalent(main_stat_norm, m) for m in norm_rec))
             ):
                 main_stat_tier = 1.0
             elif weights.get(main_stat_norm, 0.0) > 0.3:
@@ -1747,7 +1791,7 @@ def score_relic(game_id: str, char_id: str, slot: str, main_stat: str, substats_
             else:
                 main_stat_tier = 0.0
         else:
-            if weights.get(main_stat_norm, 0.0) > 0.35 or main_stat_norm in elemental_stats:
+            if weights.get(main_stat_norm, 0.0) > 0.35 or elemental_ok:
                 main_stat_tier = 1.0
             elif weights.get(main_stat_norm, 0.0) > 0.0:
                 main_stat_tier = 0.6

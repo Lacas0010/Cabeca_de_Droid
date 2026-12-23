@@ -4,7 +4,7 @@ from core.config import validate_game_id
 from schemas.sync import SyncRequest
 from schemas.history import GlobalSyncResponse
 from services import history_service
-from services.sync_service import sync_status, _bg_sync_thread
+from services.sync_service import _bg_sync_thread, is_sync_running, new_sync_status, sync_status
 
 router = APIRouter(tags=["Sync"])
 
@@ -26,14 +26,14 @@ async def start_sync(game_id: str, request: SyncRequest, background_tasks: Backg
     """Trigga a sincronização do roster, guias e metagame de um jogo específico."""
     clean_game = validate_game_id(game_id)
 
-    if sync_status[clean_game]["running"]:
+    if is_sync_running(clean_game):
         return JSONResponse(
             status_code=409,
             content={"status": "error", "message": "A sincronização para este jogo já está em execução."},
         )
 
     # Limpa logs anteriores
-    sync_status[clean_game] = {"running": True, "progress": 0.0, "message": "Inicializando...", "logs": []}
+    sync_status[clean_game] = new_sync_status(running=True, message="Inicializando...")
 
     # Executa a thread de background
     background_tasks.add_task(_bg_sync_thread, clean_game, request.run_roster, request.run_guides, request.run_meta)

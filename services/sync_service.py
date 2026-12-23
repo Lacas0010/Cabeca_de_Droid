@@ -4,6 +4,7 @@ import datetime
 import threading
 import time
 import traceback
+from collections import deque
 from typing import Dict, Any, Optional
 
 import database
@@ -19,11 +20,19 @@ from scrapers import (
 )
 
 # Estado global para progresso da sincronização
-sync_status: Dict[str, Dict[str, Any]] = {
-    "zzz": {"running": False, "progress": 0.0, "message": "Aguardando...", "logs": []},
-    "genshin": {"running": False, "progress": 0.0, "message": "Aguardando...", "logs": []},
-    "hsr": {"running": False, "progress": 0.0, "message": "Aguardando...", "logs": []},
-}
+MAX_SYNC_LOG_LINES = 500
+
+
+def new_sync_status(running: bool = False, message: str = "Aguardando...") -> Dict[str, Any]:
+    return {"running": running, "progress": 0.0, "message": message, "logs": deque(maxlen=MAX_SYNC_LOG_LINES)}
+
+
+sync_status: Dict[str, Dict[str, Any]] = {game: new_sync_status() for game in ("zzz", "genshin", "hsr")}
+_SYNC_LOCKS: Dict[str, threading.Lock] = {game: threading.Lock() for game in sync_status}
+
+
+def is_sync_running(game_id: str) -> bool:
+    return bool(sync_status[game_id]["running"]) or _SYNC_LOCKS[game_id].locked()
 
 
 def log_game(game_id: str, msg: str, level: str = "INFO", progresso: Optional[float] = None) -> None:
@@ -64,8 +73,21 @@ def bundle_guides(guides_dir: str, output_file: str, game_name: str) -> None:
         out_f.write("\n".join(lines))
 
 
-def _bg_sync_thread(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) -> None:
+def _bg_sync_thread(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) -> bool:
+    """Sincroniza um jogo. Retorna False, sem mexer no status, se já houver outro sync dele em andamento."""
     game_id = game_id.lower()
+    if not _SYNC_LOCKS[game_id].acquire(blocking=False):
+        print(f"[SYNC] {game_id.upper()} já está sincronizando; pedido ignorado.")
+        return False
+    try:
+        sync_status[game_id] = new_sync_status(running=True, message="Inicializando...")
+        _run_sync(game_id, run_roster, run_guides, run_meta)
+        return True
+    finally:
+        _SYNC_LOCKS[game_id].release()
+
+
+def _run_sync(game_id: str, run_roster: bool, run_guides: bool, run_meta: bool) -> None:
     log_game(game_id, f"Iniciando sincronização de {game_id.upper()}...", "INFO", progresso=0.01)
     sync_status[game_id]["running"] = True
 
@@ -354,49 +376,63 @@ def _bg_sync_thread(game_id: str, run_roster: bool, run_guides: bool, run_meta: 
         sync_status[game_id]["running"] = False
 
 
+def _parse_schedule_time(raw: Any) -> datetime.time:
+    try:
+        return datetime.datetime.strptime(str(raw).strip(), "%H:%M").time()
+    except ValueError:
+        return datetime.time(4, 0)
+
+
+def is_auto_sync_due(config: Dict[str, Any], now: datetime.datetime) -> bool:
+    """True se o horário programado de hoje já passou e o sync ainda não rodou hoje."""
+    if not config.get("auto_sync_enabled", True):
+        return False
+    if config.get("last_auto_sync_date", "") == now.strftime("%Y-%m-%d"):
+        return False
+    return now.time() >= _parse_schedule_time(config.get("auto_sync_time", "04:00"))
+
+
+def run_auto_sync(config: Dict[str, Any], now: datetime.datetime) -> bool:
+    """Sincroniza os três jogos e grava a data no cofre. Retorna False se não houver cookies."""
+    if not get_cookies():
+        return False
+    for game_id in ("hsr", "genshin", "zzz"):
+        try:
+            print(f"[AUTO-SYNC] Sincronizando {game_id.upper()} em segundo plano...")
+            _bg_sync_thread(
+                game_id,
+                run_roster=config.get("auto_sync_roster", True),
+                run_guides=config.get("auto_sync_guides", True),
+                run_meta=False,
+            )
+        except Exception as game_err:
+            print(f"[AUTO-SYNC] Erro ao sincronizar {game_id}: {game_err}")
+    security_vault.update_secure_config({"last_auto_sync_date": now.strftime("%Y-%m-%d")})
+    return True
+
+
 def start_auto_sync_scheduler() -> None:
     """Inicia thread do agendador automático de sincronização diária."""
 
     def auto_sync_loop():
         # Aguarda 15 segundos antes da primeira verificação
         time.sleep(15)
+        # Datas em memória: sem elas, um cofre ilegível repetiria o sync a cada volta do loop
+        done_date = warned_date = ""
         while True:
             try:
+                now = datetime.datetime.now()
+                today = now.strftime("%Y-%m-%d")
                 config = get_config()
-                if config.get("auto_sync_enabled", True):
-                    scheduled_time = config.get("auto_sync_time", "04:00").strip()
-                    now = datetime.datetime.now()
-                    current_time_str = now.strftime("%H:%M")
-                    current_date_str = now.strftime("%Y-%m-%d")
-                    last_run_date = config.get("last_auto_sync_date", "")
-
-                    if current_time_str == scheduled_time and last_run_date != current_date_str:
-                        print(
-                            f"[AUTO-SYNC] Horário programado ({scheduled_time}) atingido! Iniciando atualização automática diária de Rosters e Guias..."
-                        )
-
-                        run_roster = config.get("auto_sync_roster", True)
-                        run_guides = config.get("auto_sync_guides", True)
-                        cookies = get_cookies()
-
-                        if cookies:
-                            for game_id in ["hsr", "genshin", "zzz"]:
-                                try:
-                                    print(f"[AUTO-SYNC] Sincronizando {game_id.upper()} em segundo plano...")
-                                    _bg_sync_thread(
-                                        game_id, run_roster=run_roster, run_guides=run_guides, run_meta=False
-                                    )
-                                except Exception as game_err:
-                                    print(f"[AUTO-SYNC] Erro ao sincronizar {game_id}: {game_err}")
-
-                            security_vault.update_secure_config({"last_auto_sync_date": current_date_str})
-
-                            print(
-                                f"[AUTO-SYNC] Sincronização automática diária concluída para a data {current_date_str}!"
-                            )
-                        else:
-                            print("[AUTO-SYNC] Cookies HoYoLAB não configurados. Sincronização automática em espera.")
-
+                if done_date != today and is_auto_sync_due(config, now):
+                    if get_cookies():
+                        done_date = today
+                        print("[AUTO-SYNC] Iniciando a sincronização diária.")
+                        run_auto_sync(config, now)
+                        print(f"[AUTO-SYNC] Sincronização diária de {today} finalizada.")
+                    elif warned_date != today:
+                        warned_date = today
+                        print("[AUTO-SYNC] Cookies HoYoLAB não configurados. Sincronização automática em espera.")
             except Exception as sched_err:
                 print(f"[AUTO-SYNC] Erro no loop do agendador: {sched_err}")
 
