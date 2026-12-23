@@ -8,8 +8,6 @@ import json
 import logging
 import os
 import re
-import shutil
-import tempfile
 import threading
 import time
 import unicodedata
@@ -71,8 +69,14 @@ OFFICIAL_GACHA_API_HOSTS: Dict[str, Set[str]] = {
     "zzz": {
         "public-operation-nap-sg.hoyoverse.com",
         "public-operation-nap.mihoyo.com",
+        "public-operation-common-sg.hoyoverse.com",
     },
 }
+
+# Prefixo de `game_biz` esperado por jogo (ex.: hkrpg_global, nap_cn)
+_GAME_BIZ_PREFIX = {"genshin": "hk4e", "hsr": "hkrpg", "zzz": "nap"}
+# Hosts compartilhados entre jogos: exigem `game_biz` para confirmar o jogo da URL
+_SHARED_GACHA_HOSTS = {"public-operation-common-sg.hoyoverse.com"}
 
 # Pools oficiais por jogo (gacha_type -> rótulo PT)
 OFFICIAL_SYNC_POOLS: Dict[str, List[Tuple[str, str]]] = {
@@ -134,7 +138,7 @@ _SYNC_STATES: Dict[str, Dict[str, Any]] = {}
 
 _AUTHKEY_PARAM_RE = re.compile(r"([?&](?:authkey|sign|authkey_ver)=)([^&#\s]+)", re.IGNORECASE)
 _ANY_GACHA_URL_RE = re.compile(
-    r"https://[a-z0-9.-]+/(?:gacha_info/api/getGachaLog|common/gacha_record/api/getGachaLog)\?[^\s\"'<>\\\x00-\x1f]+",
+    r"https://[a-z0-9.-]+/(?:gacha_info|common/(?:[a-z0-9]+_)?gacha_record)/api/getGachaLog(?:V\d+)?\?[^\s\"'<>\\\x00-\x1f]+",
     re.IGNORECASE,
 )
 
@@ -509,7 +513,17 @@ def validate_official_gacha_url(game_id: str, raw_url: str) -> urllib.parse.Pars
     if not qs.get("authkey"):
         raise ValueError("A URL não contém o parâmetro obrigatório authkey.")
 
+    game_biz = (qs.get("game_biz") or [""])[0].strip().lower()
+    if (game_biz or host in _SHARED_GACHA_HOSTS) and not game_biz.startswith(f"{_GAME_BIZ_PREFIX[clean_game]}_"):
+        raise ValueError(f"A URL pertence a outro jogo, não a {clean_game.upper()}. Troque o jogo no topo.")
+
     return parsed
+
+
+def _is_authkey_expired(retcode: Any, message: str) -> bool:
+    """Genshin/HSR respondem -101; ZZZ responde -1 com a mensagem 'auth key time out'."""
+    compact = re.sub(r"[^a-z]", "", str(message or "").lower())
+    return retcode == -101 or "authkeytimeout" in compact
 
 
 def _get_sync_state_unlocked(game_id: str) -> Dict[str, Any]:
@@ -562,6 +576,29 @@ def _build_api_page_url(parsed: urllib.parse.ParseResult, game_id: str, gacha_ty
     return urllib.parse.urlunparse((parsed.scheme, parsed.netloc, parsed.path, "", new_query, ""))
 
 
+_REOPEN_HISTORY_HINT = "Abra o histórico de tiros dentro do jogo e tente novamente em seguida."
+
+
+def _drop_legacy_duplicates(
+    game_id: str, uid: str, pulls: List[Dict[str, Any]], known_ids: Set[str]
+) -> Tuple[List[Dict[str, Any]], int]:
+    """
+    Descarta pulls já salvos sem o ID oficial (ex.: Paimon.moe gera 0, 1, 2...).
+    Compara banner + horário + raridade, um a um; o nome fica de fora porque varia com o idioma.
+    """
+    legacy = database.get_legacy_gacha_pull_counts(game_id, uid)
+    if not legacy:
+        return pulls, 0
+    kept: List[Dict[str, Any]] = []
+    for p in pulls:
+        key = (p["gacha_type"], p["time"], p["rarity"])
+        if p["id"] not in known_ids and legacy.get(key, 0) > 0:
+            legacy[key] -= 1
+        else:
+            kept.append(p)
+    return kept, len(pulls) - len(kept)
+
+
 def _run_url_sync_worker(
     game_id: str,
     raw_url: str,
@@ -573,9 +610,8 @@ def _run_url_sync_worker(
     parsed = validate_official_gacha_url(clean_game, raw_url)
     pools = OFFICIAL_SYNC_POOLS.get(clean_game, [])
     active_uid = database.get_active_uid(clean_game)
-    existing_ids: Set[str] = set()
-    if incremental and active_uid:
-        existing_ids = database.get_existing_gacha_pull_ids(clean_game, active_uid)
+    # IDs já salvos, por UID: a authkey pode pertencer a uma conta diferente da ativa
+    known_ids: Dict[str, Set[str]] = {}
 
     all_collected: List[Dict[str, Any]] = []
     detected_uid: Optional[str] = active_uid
@@ -625,8 +661,8 @@ def _run_url_sync_worker(
                             continue
                         raise RuntimeError(_sanitize_error_text(str(exc)))
 
-                if retcode == -101:
-                    raise RuntimeError("Authkey expirada ou inválida (-101). Reabra o histórico no jogo e gere nova URL.")
+                if _is_authkey_expired(retcode, message):
+                    raise RuntimeError(f"Authkey expirada ou inválida ({retcode}). {_REOPEN_HISTORY_HINT}")
                 if retcode == -110:
                     raise RuntimeError("Limite de requisições atingido (-110). Aguarde alguns segundos e tente novamente.")
                 if retcode not in (0, None):
@@ -650,16 +686,17 @@ def _run_url_sync_worker(
                     raw_gt = str(item.get("gacha_type") or gt_code).strip()
                     # Unifica banner duplo Genshin 400 dentro do pool 301
                     canon_gt = "301" if (clean_game == "genshin" and raw_gt == "400") else raw_gt
+                    if clean_game == "zzz":
+                        # Mesmo código da importação por arquivo (2001 -> 2), senão o ID muda e duplica
+                        canon_gt = _ZZZ_GACHA_TYPE_CANON.get(raw_gt, raw_gt)
                     cat = normalize_banner_category(clean_game, canon_gt)
                     raw_id = str(item.get("id") or "").strip()
                     pull_id = f"{clean_game}_{item_uid}_{canon_gt}_{raw_id}" if raw_id else ""
 
-                    if incremental and pull_id and pull_id not in existing_ids:
+                    if item_uid not in known_ids:
+                        known_ids[item_uid] = database.get_existing_gacha_pull_ids(clean_game, item_uid)
+                    if not pull_id or pull_id not in known_ids[item_uid]:
                         page_all_existing = False
-                    elif incremental and detected_uid and not existing_ids:
-                        existing_ids = database.get_existing_gacha_pull_ids(clean_game, detected_uid)
-                        if pull_id and pull_id not in existing_ids:
-                            page_all_existing = False
 
                     rank_raw = str(item.get("rank_type") or item.get("rarity") or "3").strip()
                     if clean_game == "zzz":
@@ -695,7 +732,7 @@ def _run_url_sync_worker(
                 end_id = str(rows[-1].get("id") or "").strip()
                 if not end_id:
                     break
-                if incremental and existing_ids and page_all_existing:
+                if incremental and page_all_existing:
                     break
                 if len(rows) < 20:
                     break
@@ -705,7 +742,11 @@ def _run_url_sync_worker(
         final_uid = detected_uid or "default_uid"
         inserted, ignored = 0, 0
         if all_collected:
-            inserted, ignored = database.save_gacha_pulls(clean_game, final_uid, all_collected)
+            new_pulls, already_saved = _drop_legacy_duplicates(
+                clean_game, final_uid, all_collected, known_ids.get(final_uid, set())
+            )
+            inserted, ignored = database.save_gacha_pulls(clean_game, final_uid, new_pulls)
+            ignored += already_saved
             database.recompute_gacha_pull_metrics(clean_game, final_uid, get_standard_5stars_set(clean_game))
             database.set_active_account(clean_game, final_uid)
             try:
@@ -784,16 +825,54 @@ def start_url_sync(game_id: str, raw_url: str, incremental: bool = True) -> Gach
     return get_url_sync_status(clean_game)
 
 
-def extract_latest_local_cache_url(game_id: str, data_dir_hint: Optional[str] = None) -> Optional[str]:
+def _read_shared_bytes(path: str) -> bytes:
     """
-    Localiza o arquivo `webCaches/*/Cache/Cache_Data/data_2` do jogo no Windows,
-    copia para um diretório temporário somente-leitura e extrai a URL oficial mais recente.
+    Lê um arquivo que o jogo mantém aberto. No Windows, `open()` não concede FILE_SHARE_DELETE
+    e falha com PermissionError enquanto o jogo roda; CreateFileW com compartilhamento total funciona.
+    """
+    if os.name != "nt":
+        with open(path, "rb") as f:
+            return f.read()
+
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    create_file = kernel32.CreateFileW
+    create_file.restype = wintypes.HANDLE
+    create_file.argtypes = [
+        wintypes.LPCWSTR,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        wintypes.LPVOID,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        wintypes.HANDLE,
+    ]
+    generic_read, share_all, open_existing = 0x80000000, 0x1 | 0x2 | 0x4, 3
+    handle = create_file(path, generic_read, share_all, None, open_existing, 0, None)
+    if handle == wintypes.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    with os.fdopen(msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY), "rb") as f:
+        return f.read()
+
+
+def extract_latest_local_cache_url(game_id: str, data_dir_hint: Optional[str] = None) -> Optional[str]:
+    """Retorna a URL oficial mais provável de estar válida no cache local, ou None."""
+    urls = extract_local_cache_urls(game_id, data_dir_hint=data_dir_hint)
+    return urls[0] if urls else None
+
+
+def extract_local_cache_urls(game_id: str, data_dir_hint: Optional[str] = None) -> List[str]:
+    """
+    Localiza o `webCaches/*/Cache/Cache_Data/data_2` mais recente do jogo no Windows e extrai,
+    somente leitura, uma URL oficial por authkey, das mais recentes para as mais antigas.
     Nunca loga ou retorna fora da camada service a URL com authkey.
     """
     clean_game = (game_id or "").lower().strip()
-    allowed_hosts = OFFICIAL_GACHA_API_HOSTS.get(clean_game, set())
-    if not allowed_hosts:
-        return None
+    if clean_game not in OFFICIAL_GACHA_API_HOSTS:
+        return []
 
     candidate_data_dirs: List[str] = []
     if data_dir_hint and os.path.isdir(data_dir_hint):
@@ -846,25 +925,46 @@ def extract_latest_local_cache_url(game_id: str, data_dir_hint: Optional[str] = 
             continue
 
     if not cache_files:
-        return None
+        return []
 
     cache_files.sort(key=lambda p: os.path.getmtime(p), reverse=True)
     target_cache = cache_files[0]
 
-    with tempfile.TemporaryDirectory() as tmpdir:
-        tmp_copy = os.path.join(tmpdir, "data_2_copy")
-        shutil.copy2(target_cache, tmp_copy)
-        with open(tmp_copy, "rb") as f:
-            raw_bytes = f.read()
-
-    text = raw_bytes.decode("utf-8", errors="ignore")
-    found_urls = _ANY_GACHA_URL_RE.findall(text)
-    for url in reversed(found_urls):
+    text = _read_shared_bytes(target_cache).decode("utf-8", errors="ignore")
+    candidates: List[Tuple[int, str]] = []
+    seen_keys: Set[str] = set()
+    for url in reversed(_ANY_GACHA_URL_RE.findall(text)):
         try:
-            validate_official_gacha_url(clean_game, url)
-            return url
+            qs = urllib.parse.parse_qs(validate_official_gacha_url(clean_game, url).query)
         except ValueError:
             continue
+        authkey = qs["authkey"][0]
+        if authkey in seen_keys:
+            continue
+        seen_keys.add(authkey)
+        ts_raw = (qs.get("timestamp") or ["0"])[0]
+        candidates.append((int(ts_raw) if ts_raw.isdecimal() else 0, url))
+    # sort estável: no mesmo timestamp, prevalece a última URL gravada no arquivo
+    candidates.sort(key=lambda c: c[0], reverse=True)
+    return [url for _, url in candidates]
+
+
+def _pick_valid_cache_url(game_id: str, urls: List[str], max_checks: int = 8) -> Optional[str]:
+    """
+    A ordem no cache não garante qual authkey ainda vale; consulta a API até achar uma não expirada.
+    Retorna None apenas se todas as verificadas estiverem expiradas.
+    """
+    first_pool = OFFICIAL_SYNC_POOLS[game_id][0][0]
+    for url in urls[:max_checks]:
+        try:
+            page_url = _build_api_page_url(urllib.parse.urlparse(url), game_id, first_pool, "0")
+            data = cffi_requests.get(page_url, impersonate="chrome", timeout=10).json()
+            expired = _is_authkey_expired(data.get("retcode"), data.get("message"))
+        except Exception:
+            # Falha de rede/API: deixa o worker tentar de novo e reportar o erro
+            return url
+        if not expired:
+            return url
     return None
 
 
@@ -885,8 +985,8 @@ def detect_and_sync_local_cache(
             message="Auto-detecção disponível apenas no Windows.",
         )
 
-    url = extract_latest_local_cache_url(clean_game, data_dir_hint=data_dir_hint)
-    if not url:
+    urls = extract_local_cache_urls(clean_game, data_dir_hint=data_dir_hint)
+    if not urls:
         return GachaSyncStatusResponse(
             game_id=clean_game,
             running=False,
@@ -894,6 +994,18 @@ def detect_and_sync_local_cache(
             detected_local=False,
             error="Nenhuma URL válida encontrada no cache web do jogo. Abra o histórico dentro do jogo e tente novamente.",
             message="Cache local sem URL válida.",
+        )
+
+    url = _pick_valid_cache_url(clean_game, urls)
+    if not url:
+        msg = f"As URLs encontradas no cache já expiraram. {_REOPEN_HISTORY_HINT}"
+        return GachaSyncStatusResponse(
+            game_id=clean_game,
+            running=False,
+            status="not_found",
+            detected_local=True,
+            error=msg,
+            message=msg,
         )
 
     status = start_url_sync(clean_game, url, incremental=incremental)

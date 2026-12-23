@@ -6,6 +6,16 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [Não lançado]
+
+### Corrigido
+- **Auto-detecção e sync por URL em `04 Gacha → Importar` (`services/gacha_tracker_service.py`, `database.py`, `static/js/modules/gacha_tracker.js`):**
+  - Reconhece os endpoints atuais do Star Rail (`hkrpg_gacha_record`) e do ZZZ (`public-operation-common-sg`, `getGachaLogV3`), também nos scripts de Windows e Linux.
+  - Lê o cache com o jogo aberto (antes: `PermissionError`) e ignora authkeys expiradas, avisando quando é preciso reabrir o histórico.
+  - Evita duplicados no ZZZ (`2001` → `2`) e com pulls importados sem ID oficial (ex.: Paimon.moe).
+
+---
+
 ## [6.2.1] / Release Standalone [v2.2.1] - 2026-12-22
 
 ### Adicionado

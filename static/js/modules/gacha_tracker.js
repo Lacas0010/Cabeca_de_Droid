@@ -1028,21 +1028,20 @@ window.renderActiveGachaScript = function() {
             `$txt = Get-Content $log -Raw -ErrorAction Stop`,
             `$dir = ([regex]::Match($txt, '${dataRe}')).Value`,
             `$cache = Get-ChildItem (Join-Path $dir 'webCaches\\*\\Cache\\Cache_Data\\data_2') | Sort-Object LastWriteTime -Desc | Select-Object -First 1`,
-            `$tmp = Join-Path $env:TEMP ('hoyo_cache_' + [guid]::NewGuid().ToString('N'))`,
-            `Copy-Item $cache.FullName $tmp -Force`,
-            `$raw = [IO.File]::ReadAllText($tmp, [Text.Encoding]::UTF8)`,
-            `Remove-Item $tmp -Force`,
-            `$urls = [regex]::Matches($raw, 'https://[a-z0-9.-]+/(?:gacha_info|common/gacha_record)/api/getGachaLog\\?[^\\s"''<>\\\\\\x00-\\x1f]+')`,
-            `$url = ($urls | Select-Object -Last 1).Value`,
+            `$fs = [IO.File]::Open($cache.FullName, 'Open', 'Read', 'ReadWrite, Delete')`,
+            `$raw = (New-Object IO.StreamReader($fs, [Text.Encoding]::UTF8)).ReadToEnd(); $fs.Close()`,
+            `$urls = [regex]::Matches($raw, 'https://[a-z0-9.-]+/(?:gacha_info|common/(?:[a-z0-9]+_)?gacha_record)/api/getGachaLog(?:V[0-9]+)?\\?[^\\s"''<>\\\\\\x00-\\x1f]+')`,
+            `$url = $null; $best = -1`,
+            `foreach ($m in $urls) { $ts = [long]('0' + [regex]::Match($m.Value, '[?&]timestamp=([0-9]+)').Groups[1].Value); if ($ts -ge $best) { $best = $ts; $url = $m.Value } }`,
             `if ($url) { Set-Clipboard $url; Write-Host 'URL copiada! Cole no Cabeça de Droid.' -ForegroundColor Green } else { Write-Host 'Abra o histórico no jogo e tente de novo.' -ForegroundColor Yellow }`,
         ].join("\n");
     } else if (plat === "linux") {
         const subDir = { genshin: "GenshinImpact_Data", hsr: "StarRail_Data", zzz: "ZenlessZoneZero_Data" }[gid] || "StarRail_Data";
         box.textContent = [
             `# Linux / Proton — Extração somente leitura (${gid.toUpperCase()})`,
-            `CACHE=$(find "$HOME" -path "*/${subDir}/webCaches/*/Cache/Cache_Data/data_2" 2>/dev/null | head -n 1)`,
+            `CACHE=$(find "$HOME" -path "*/${subDir}/webCaches/*/Cache/Cache_Data/data_2" -printf '%T@ %p\\n' 2>/dev/null | sort -rn | head -n 1 | cut -d' ' -f2-)`,
             `TMP=$(mktemp) && cp "$CACHE" "$TMP"`,
-            `grep -aoE 'https://[a-z0-9.-]+/(gacha_info|common/gacha_record)/api/getGachaLog\\?[^[:space:]"\\x27<>\\\\]+' "$TMP" | tail -n 1`,
+            `grep -aoE 'https://[a-z0-9.-]+/(gacha_info|common/([a-z0-9]+_)?gacha_record)/api/getGachaLog(V[0-9]+)?\\?[^[:space:]"\\x27<>\\\\]+' "$TMP" | tail -n 1`,
             `rm -f "$TMP"`,
         ].join("\n");
     } else {

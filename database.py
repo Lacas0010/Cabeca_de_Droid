@@ -3200,6 +3200,21 @@ def get_existing_gacha_pull_ids(
         return {str(r[0]) for r in cursor.fetchall()}
 
 
+def get_legacy_gacha_pull_counts(game_id: str, uid: str) -> Dict[Tuple[str, str, int], int]:
+    """Conta pulls salvos sem ID oficial (15+ dígitos), agrupados por (gacha_type, time, rarity)."""
+    counts: Dict[Tuple[str, str, int], int] = {}
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT id, gacha_type, time, rarity FROM gacha_pulls_history WHERE game_id = ? AND uid = ?",
+            ((game_id or "").lower().strip(), str(uid or "").strip()),
+        ).fetchall()
+    for pull_id, gacha_type, time_val, rarity in rows:
+        if not re.search(r"_\d{15,}$", str(pull_id)):
+            key = (str(gacha_type), str(time_val), int(rarity))
+            counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
 def list_gacha_uids(game_id: str) -> List[Dict[str, Any]]:
     """Lista UIDs com histórico de gacha salvo para um jogo e contagem de pulls."""
     clean_game = (game_id or "").lower().strip()
