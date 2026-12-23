@@ -2254,13 +2254,7 @@ box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
    CONFIGURATIONS SCREEN
    ========================================================================== */
 .config-container {
-    max-width: 1360px;
     width: 100%;
-    margin: 0 auto;
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 2px;
-    padding: 28px 32px;
 }
 
 .config-container h2 {
@@ -2277,8 +2271,8 @@ box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 .config-sections-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-    align-items: stretch;
+    gap: 14px;
+    align-items: start;
     margin-bottom: 24px;
 }
 
@@ -2286,9 +2280,11 @@ box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     min-width: 0;
     margin-bottom: 0;
     padding: 20px;
-    background-color: var(--bg-surface, var(--rpg-surface-2));
-    border: 1px solid var(--border-color);
-    border-radius: 2px;
+    background-color: var(--rpg-surface);
+    border: 1px solid var(--rpg-border);
+    border-left: 3px solid var(--game-accent);
+    border-radius: 0;
+    clip-path: var(--rpg-cut-md);
     display: flex;
     flex-direction: column;
 }
@@ -2585,8 +2581,8 @@ sakuga-button.ins-tab-btn:hover::part(button) {
 }
 
 sakuga-button.ins-tab-btn.active::part(button) {
-    background: rgba(139, 92, 246, 0.28);
-    border-color: rgba(168, 85, 247, 0.85);
+    background: var(--game-accent-soft);
+    border-color: var(--game-accent-border);
     color: #ffffff;
     box-shadow: none;
 }
@@ -2691,8 +2687,8 @@ sakuga-button.ins-tab-btn.active::part(button) {
 }
 
 .weapon-detail--interactive:hover {
-    background: rgba(168, 85, 247, 0.1);
-    border-color: rgba(168, 85, 247, 0.42);
+    background: var(--game-accent-soft);
+    border-color: var(--game-accent-border);
     box-shadow: none;
 }
 
@@ -5308,7 +5304,7 @@ position: sticky;
 }
 
 .snap-select:focus {
-    border-color: #ec4899;
+    border-color: var(--game-accent);
     box-shadow: none;
 }
 
@@ -5348,7 +5344,7 @@ position: sticky;
 
 .diff-card-clickable:hover {
     transform: translateY(-2px);
-    border-color: #ec4899 !important;
+    border-color: var(--game-accent) !important;
     box-shadow: none !important;
 }
 
@@ -5377,8 +5373,8 @@ position: sticky;
 }
 
 .diff-relic-card.state-replaced {
-    border-color: rgba(236, 72, 153, 0.4);
-    background: linear-gradient(135deg, var(--rpg-surface), rgba(236, 72, 153, 0.05));
+    border-color: var(--game-accent-border);
+    background: linear-gradient(135deg, var(--rpg-surface), var(--game-accent-border));
 }
 
 .diff-relic-card.state-new {
@@ -5466,7 +5462,7 @@ position: sticky;
 }
 
 .diff-relic-thumb.thumb-active {
-    border-color: #ec4899;
+    border-color: var(--game-accent);
     box-shadow: none;
 }
 
@@ -5511,9 +5507,9 @@ position: sticky;
 }
 
 .diff-substat-pill.is-crit {
-    background: rgba(236, 72, 153, 0.12);
+    background: var(--game-accent-soft);
     color: #f472b6;
-    border-color: rgba(236, 72, 153, 0.3);
+    border-color: var(--game-accent-border);
     font-weight: 600;
 }
 
@@ -5531,11 +5527,11 @@ position: sticky;
     font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
-    background: rgba(236, 72, 153, 0.2);
-    color: #ec4899;
+    background: var(--game-accent-soft);
+    color: var(--game-accent);
     padding: 2px 6px;
     border-radius: 6px;
-    border: 1px solid rgba(236, 72, 153, 0.4);
+    border: 1px solid var(--game-accent-border);
     margin-top: 2px;
     white-space: nowrap;
 }
@@ -5931,7 +5927,7 @@ position: sticky;
 
 .skill-card:hover {
     background: var(--rpg-surface-2);
-    border-color: rgba(168, 85, 247, 0.4);
+    border-color: var(--game-accent-border);
     transform: translateX(2px);
 }
 
@@ -6108,7 +6104,7 @@ position: sticky;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: #a855f7;
+    color: var(--game-accent);
     margin-bottom: 2px;
 }
 
@@ -6172,7 +6168,7 @@ position: sticky;
     position: absolute;
     bottom: 6px;
     right: 6px;
-    background: linear-gradient(135deg, rgba(14, 116, 144, 0.92), rgba(79, 70, 229, 0.88));
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.92), rgba(2, 132, 199, 0.35));
     border: 1px solid var(--affinitive-border);
     color: var(--affinitive-accent-strong);
     font-size: 11px;
@@ -6192,7 +6188,7 @@ position: sticky;
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 4px;
-    background: linear-gradient(135deg, rgba(14, 116, 144, 0.28), rgba(99, 102, 241, 0.24));
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.28), rgba(2, 132, 199, 0.35));
     border: 1px solid var(--affinitive-border);
     color: var(--affinitive-accent-strong);
     white-space: nowrap;
@@ -6206,7 +6202,7 @@ position: sticky;
     font-weight: 700;
     padding: 1px 8px;
     border-radius: 4px;
-    background: linear-gradient(135deg, rgba(14, 116, 144, 0.35), rgba(99, 102, 241, 0.3));
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.35), rgba(2, 132, 199, 0.35));
     border: 1px solid var(--affinitive-border);
     color: var(--affinitive-accent-strong);
     vertical-align: middle;
@@ -6220,7 +6216,7 @@ position: sticky;
 }
 
 .rank-node--affinitive-active {
-    background: linear-gradient(135deg, rgba(14, 116, 144, 0.22) 0%, rgba(99, 102, 241, 0.14) 100%);
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.22) 0%, rgba(2, 132, 199, 0.35) 100%);
     border-color: var(--affinitive-border);
     box-shadow: none;
 }
@@ -6289,7 +6285,7 @@ position: sticky;
     font-weight: 800;
     padding: 1px 5px;
     border-radius: 4px;
-    background: linear-gradient(135deg, rgba(14, 116, 144, 0.92), rgba(79, 70, 229, 0.88));
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.92), rgba(2, 132, 199, 0.35));
     border: 1px solid var(--affinitive-border);
     color: #e0f2fe;
     flex-shrink: 0;
@@ -6433,8 +6429,8 @@ sakuga-button.sk-accent-danger::part(button) {
 }
 
 sakuga-button.sk-accent-pink {
-    --sk-btn-line: rgba(236, 72, 153, 0.5);
-    --sk-alt-line: rgba(236, 72, 153, 0.45);
+    --sk-btn-line: var(--game-accent-border);
+    --sk-alt-line: var(--game-accent-border);
     --sk-card: var(--rpg-surface-2);
 }
 sakuga-button.sk-accent-pink::part(button) {
@@ -7078,7 +7074,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
     align-items: center;
     padding: 6px 12px;
     border-radius: 6px;
-    background: rgba(99, 102, 241, 0.22);
+    background: var(--game-accent-soft);
     border: 1px solid rgba(129, 140, 248, 0.4);
     color: #c7d2fe;
     text-decoration: none;
@@ -7087,7 +7083,7 @@ sakuga-tooltip.sk-inline-tip:focus-within::part(button) {
 }
 
 .updater-release-link:hover {
-    background: rgba(99, 102, 241, 0.36);
+    background: var(--game-accent-soft);
 }
 
 @media (max-width: 768px) {

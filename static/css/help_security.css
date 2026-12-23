@@ -94,8 +94,8 @@
     font-size: 14px;
     font-weight: 800;
     color: #ffffff;
-    background: rgba(99, 102, 241, 0.3);
-    border: 1px solid rgba(129, 140, 248, 0.5);
+    background: var(--game-accent-soft);
+    border: 1px solid var(--game-accent-border);
 }
 
 .step-accent-emerald .help-step-num { background: rgba(16, 185, 129, 0.28); border-color: rgba(52, 211, 153, 0.5); }
@@ -167,7 +167,7 @@
 }
 
 .help-hero-banner {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(16, 185, 129, 0.1), rgba(245, 158, 11, 0.15));
+    background: var(--rpg-surface);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 2px;
     padding: 24px 28px;
@@ -509,14 +509,13 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.25));
+    background: rgba(16, 185, 129, 0.14);
     border: 1px solid rgba(16, 185, 129, 0.4);
     color: #34d399;
     padding: 8px 16px;
     border-radius: 2px;
     font-size: 12px;
     font-weight: 700;
-    margin-bottom: 12px;
     box-shadow: none;
 }
 
@@ -583,7 +582,7 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: radial-gradient(circle at center, var(--rpg-surface), #030712 100%);
+    background: var(--rpg-bg);
 z-index: var(--z-lock);
     display: flex;
     justify-content: center;
@@ -594,7 +593,7 @@ z-index: var(--z-lock);
 
 .pin-lock-card {
     background: linear-gradient(145deg, var(--rpg-surface), var(--rpg-surface-2));
-    border: 1px solid rgba(168, 85, 247, 0.4);
+    border: 1px solid var(--game-accent-border);
     border-radius: 2px;
     padding: 32px 28px;
     width: 92%;
@@ -624,8 +623,8 @@ z-index: var(--z-lock);
 }
 
 .pin-key-btn:hover {
-    background: rgba(168, 85, 247, 0.25);
-    border-color: rgba(168, 85, 247, 0.5);
+    background: var(--game-accent-soft);
+    border-color: var(--game-accent-border);
     transform: scale(1.05);
 }
 
@@ -645,8 +644,8 @@ z-index: var(--z-lock);
 }
 
 .pin-dot.filled {
-    background: #a855f7;
-    border-color: #a855f7;
+    background: var(--game-accent);
+    border-color: var(--game-accent);
     box-shadow: none;
     transform: scale(1.15);
 }

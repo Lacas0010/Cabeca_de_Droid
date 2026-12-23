@@ -15,12 +15,12 @@
 <!-- html2canvas para renderização de cards e infográficos em alta resolução -->
 <script defer="" src="/static/vendor/html2canvas/html2canvas.min.js"></script>
 <!-- CSS Modularizado por Domínio + Core/Sakuga -->
-<link href="css/help_security.css?v=3.5" rel="stylesheet"/>
+<link href="css/help_security.css?v=3.6" rel="stylesheet"/>
 <link href="css/gacha.css?v=4.7" rel="stylesheet"/>
 <link href="css/endgame_strategy.css?v=4.4" rel="stylesheet"/>
 <link href="css/team_card.css?v=2.5" rel="stylesheet"/>
-<link href="style.css?v=43.4" rel="stylesheet"/>
-<link href="css/rpg_revamp.css?v=5.5" rel="stylesheet"/>
+<link href="style.css?v=43.5" rel="stylesheet"/>
+<link href="css/rpg_revamp.css?v=5.6" rel="stylesheet"/>
 <link href="css/rpg_motion.css?v=2.6" rel="stylesheet"/>
 <link href="/assets/logo.svg" rel="icon" type="image/svg+xml"/>
 <script>
@@ -2437,7 +2437,7 @@
 </section>
 <!-- ABA TIER LIST & AUDIT -->
 <section class="tab-pane" id="tab-audit">
-<div class="game-banner" data-stage-num="06" style="background: var(--rpg-surface); border-bottom: 1px solid rgba(168, 85, 247, 0.3);">
+<div class="game-banner" data-stage-num="06">
 <div class="banner-overlay">
 <h2><i class="fa-solid fa-trophy" style="color: var(--game-accent, #F5B82E);"></i> <span data-i18n="audit_banner_title">Tier List do Roster</span></h2>
 <p data-i18n="audit_banner_desc">Tier list do elenco por Roll Value (RV) e lacunas de elementos ou funções</p>
@@ -2554,18 +2554,22 @@
 </section>
 <!-- ABA CONFIGURAÇÕES -->
 <section class="tab-pane" id="tab-config">
-<div class="config-container">
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
-<h2 style="margin: 0;"><i class="fa-solid fa-sliders" style="color: #a855f7;"></i> <span data-i18n="cfg_section_title">Configurações do Aplicativo</span></h2>
+<div class="game-banner" data-stage-num="08">
+<div class="banner-overlay banner-overlay--split">
+<div>
+<h2><i class="fa-solid fa-sliders"></i> <span data-i18n="cfg_section_title">Configurações do Aplicativo</span></h2>
+<p data-i18n="cfg_desc">Todas as chaves de API, cookies de sessão e dados de contas são armazenados exclusivamente no seu computador com criptografia local (Windows DPAPI / AES-256).</p>
+</div>
 <div class="security-vault-badge" id="cfg-vault-badge">
 <i class="fa-solid fa-shield-halved"></i> <span data-i18n="cfg_crypto_active">Proteção Criptográfica Ativa</span>
 </div>
 </div>
-<p class="config-desc" data-i18n="cfg_desc">Todas as chaves de API, cookies de sessão e dados de contas são armazenados exclusivamente no seu computador com criptografia local (Windows DPAPI / AES-256).</p>
+</div>
+<div class="config-container">
 <div class="config-sections-grid">
 <!-- 0. IDIOMA DO SISTEMA / SYSTEM LANGUAGE -->
 <div class="config-section">
-<h3><i class="fa-solid fa-language" style="color: #38bdf8;"></i> <span data-i18n="cfg_lang_title">Idioma do Sistema / System Language</span></h3>
+<h3><i class="fa-solid fa-language"></i> <span data-i18n="cfg_lang_title">Idioma do Sistema / System Language</span></h3>
 <p class="section-desc" data-i18n="cfg_lang_desc">Selecione o idioma de exibição da interface gráfica, relatórios e menus.</p>
 <div class="input-group" style="max-width: 320px;">
 <sakuga-radio id="cfg-app-language" label="Idioma do Sistema" name="app_language" onchange="window.setLanguage(this.value)" value="pt">
@@ -2589,7 +2593,7 @@
 <!-- 4. CONTROLE DE REDE LOCAL (LAN / WI-FI) -->
 <div class="config-section">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-<h3 style="margin: 0;"><i class="fa-solid fa-network-wired" style="color: #06b6d4;"></i> <span data-i18n="cfg_lan_title">Proteção de Rede Local (Isolamento LAN)</span></h3>
+<h3 style="margin: 0;"><i class="fa-solid fa-network-wired"></i> <span data-i18n="cfg_lan_title">Proteção de Rede Local (Isolamento LAN)</span></h3>
 <sakuga-tooltip class="sk-inline-tip" label="Isolamento de Rede LAN" text="Quando desativado, o servidor aceita conexões exclusivamente de 127.0.0.1 neste computador.">?</sakuga-tooltip>
 </div>
 <p class="section-desc" data-i18n="cfg_lan_desc">Por padrão, o servidor escuta exclusivamente no Loopback seguro (127.0.0.1).</p>
@@ -2604,7 +2608,7 @@
 <!-- 2. COFRE DE COOKIES HOYOLAB (ENTRADA SEGURA) -->
 <div class="config-section">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-<h3 style="margin: 0;"><i class="fa-solid fa-cookie-bite" style="color: #f59e0b;"></i> <span data-i18n="cfg_cookies_vault_title">Cookies de Sessão HoYoLAB (Cofre Criptografado)</span></h3>
+<h3 style="margin: 0;"><i class="fa-solid fa-cookie-bite"></i> <span data-i18n="cfg_cookies_vault_title">Cookies de Sessão HoYoLAB (Cofre Criptografado)</span></h3>
 <sakuga-tooltip class="sk-inline-tip" label="Sobre o Cofre DPAPI" text="Seus cookies são criptografados com a API DPAPI/AES-256 e nunca são exibidos em claro após salvos.">?</sakuga-tooltip>
 </div>
 <p class="section-desc" data-i18n="cfg_cookies_vault_desc">Seus tokens são encriptados no disco com a chave do usuário do sistema operacional (Windows DPAPI).</p>
@@ -2625,7 +2629,7 @@
 <!-- 2.1 GERENCIADOR DE PERFIS E MULTI-UID -->
 <div class="config-section">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
-<h3 style="margin: 0;"><i class="fa-solid fa-users-gear" style="color: #38bdf8;"></i> <span data-i18n="cfg_profiles_header">Perfis de Contas &amp; Multi-UID</span></h3>
+<h3 style="margin: 0;"><i class="fa-solid fa-users-gear"></i> <span data-i18n="cfg_profiles_header">Perfis de Contas &amp; Multi-UID</span></h3>
 <sakuga-button class="sk-xs" onclick="window.loadAccountsManagement(true)" variant="secondary"><i class="fa-solid fa-rotate"></i> <span data-i18n="cfg_profiles_refresh">Atualizar Lista</span></sakuga-button>
 </div>
 <p class="section-desc" data-i18n="cfg_profiles_explanation">Alterne rapidamente entre múltiplas contas do mesmo jogo salvas no SQLite local.</p>
@@ -2636,7 +2640,7 @@
 <!-- 3. AUTENTICAÇÃO LOCAL (BLOQUEIO POR PIN) -->
 <div class="config-section">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-<h3 style="margin: 0;"><i class="fa-solid fa-lock" style="color: #ec4899;"></i> <span data-i18n="cfg_pin_title">Bloqueio de Acesso Local por PIN</span></h3>
+<h3 style="margin: 0;"><i class="fa-solid fa-lock"></i> <span data-i18n="cfg_pin_title">Bloqueio de Acesso Local por PIN</span></h3>
 <sakuga-tooltip class="sk-inline-tip" label="Sobre o Bloqueio por PIN" text="Hash seguro com PBKDF2-HMAC-SHA256 (120.000 iterações) bloqueia acesso às rotas sensíveis até digitar o PIN.">?</sakuga-tooltip>
 </div>
 <p class="section-desc" data-i18n="cfg_pin_desc">Exige um PIN numérico (4 a 6 dígitos) para acessar e visualizar as informações das contas.</p>
@@ -2645,7 +2649,7 @@
 <sakuga-toggle class="sk-toggle-inline" id="cfg-pin-enabled" label="Ativar Proteção por PIN"></sakuga-toggle>
 <span class="sk-toggle-row-label" data-i18n="cfg_pin_screen_label">Ativar Proteção de Tela por PIN</span>
 </label>
-<div id="cfg-pin-config-box" style="display: none; background: rgba(0,0,0,0.25); padding: 14px; border-radius: 6px; border: 1px solid rgba(236,72,153,0.3);">
+<div id="cfg-pin-config-box" style="display: none; background: rgba(0,0,0,0.25); padding: 14px; border-radius: 6px; border: 1px solid var(--game-accent-border);">
 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
 <sakuga-input class="sk-inline-input" id="cfg-current-pin" inputmode="numeric" label="PIN atual" maxlength="6" style="width: 190px; display: none;" type="password"></sakuga-input>
 <sakuga-input class="sk-inline-input" id="cfg-new-pin" label="Novo PIN de Acesso" placeholder="Digite 4 a 6 dígitos" style="width: 190px;" type="password"></sakuga-input>
@@ -2658,7 +2662,7 @@
 </div>
 <!-- 5. AGENDAMENTO AUTOMÁTICO DIÁRIO -->
 <div class="config-section">
-<h3><i class="fa-solid fa-clock-rotate-left" style="color: #ec4899;"></i> <span data-i18n="cfg_daily_sync_title">Sincronização Diária Agendada</span></h3>
+<h3><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="cfg_daily_sync_title">Sincronização Diária Agendada</span></h3>
 <p class="section-desc" data-i18n="cfg_cron_schedule_desc">Agende um horário fixo diário para atualizar automaticamente os personagens do roster e guias de metagame dos 3 jogos. Snapshots só serão gravados se houver alterações.</p>
 <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
 <label class="sk-toggle-row">
@@ -2668,7 +2672,7 @@
 <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
 <div style="display: flex; align-items: center; gap: 8px;">
 <label data-i18n="cfg_cron_time_lbl" style="font-size: 12px; color: var(--text-secondary);">Horário de Execução:</label>
-<input class="snap-select" id="cfg-auto-sync-time" style="padding: 4px 10px; border-color: rgba(236,72,153,0.4);" type="time" value="04:00"/>
+<input class="snap-select" id="cfg-auto-sync-time" style="padding: 4px 10px; border-color: var(--game-accent-border);" type="time" value="04:00"/>
 </div>
 <sakuga-checkbox checked="" id="cfg-auto-sync-roster"><span data-i18n="cfg_cron_update_rosters">Atualizar Rosters</span></sakuga-checkbox>
 <sakuga-checkbox checked="" id="cfg-auto-sync-guides"><span data-i18n="cfg_cron_update_guides">Atualizar Guias</span></sakuga-checkbox>
@@ -2680,18 +2684,21 @@
 </div>
 <!-- 6. AUTO CHECK-IN DIÁRIO -->
 <div class="config-section">
-<h3><i class="fa-regular fa-calendar-check" style="color: #10b981;"></i> <span data-i18n="cfg_checkin_title">Resgate de Recompensas Diárias (Check-in Automático)</span></h3>
+<h3><i class="fa-regular fa-calendar-check"></i> <span data-i18n="cfg_checkin_title">Resgate de Recompensas Diárias (Check-in Automático)</span></h3>
 <p class="section-desc" data-i18n="cfg_checkin_auto_desc">O aplicativo realiza automaticamente o resgate de recompensas diárias a cada 6 horas. Você também pode forçar o resgate manual abaixo.</p>
 <div class="btn-row">
 <sakuga-button class="sk-sm sk-accent-emerald" data-i18n="cfg_checkin_claim_now_btn" id="btn-manual-checkin"><i class="fa-solid fa-gift"></i> Resgatar Recompensas Agora</sakuga-button>
 <span class="btn-info" data-i18n="cfg_checkin_btn_info">Executa o check-in diário para todas as contas vinculadas.</span>
 </div>
-<div id="checkin-logs-container" style="display: none; margin-top: 12px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 12px;">
-<strong data-i18n="cfg_checkin_logs_today" style="display: block; margin-bottom: 6px;">Logs de check-in de hoje:</strong>
-<ul id="checkin-logs-list" style="margin-left: 16px; color: var(--text-secondary); line-height: 1.6; list-style: disc;">
+<details class="rpg-collapsible-log cfg-checkin-log" id="checkin-logs-container" style="display: none;">
+<summary>
+<span data-i18n="cfg_checkin_logs_today">Logs de check-in de hoje:</span>
+<i class="fa-solid fa-chevron-down rpg-log-chevron"></i>
+</summary>
+<ul id="checkin-logs-list">
 <!-- Preenchido via JS -->
 </ul>
-</div>
+</details>
 </div>
 <!-- 8. ZONA DE PERIGO / RESET -->
 <div class="config-section config-section--danger">
@@ -2705,9 +2712,9 @@
 </div>
 </div>
 <!-- 7. NOTIFICAÇÕES PROATIVAS (DISCORD & TELEGRAM) -->
-<div class="config-section config-section--wide" style="border-top: 2px solid rgba(56, 189, 248, 0.35);">
+<div class="config-section config-section--wide">
 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
-<h3 data-i18n="cfg_notif_proactive_title" style="margin: 0; color: #38bdf8;"><i class="fa-solid fa-bell" style="color: #38bdf8;"></i> Notificações Proativas (Discord &amp; Telegram)</h3>
+<h3 data-i18n="cfg_notif_proactive_title"><i class="fa-solid fa-bell"></i> Notificações Proativas (Discord &amp; Telegram)</h3>
 <span data-i18n="cfg_notif_assistant_tag" style="font-size: 11px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 2px 8px; border-radius: 4px; font-weight: 700; border: 1px solid rgba(56, 189, 248, 0.3);">ASSISTENTE AUTÔNOMO</span>
 </div>
 <p class="section-desc" data-i18n="cfg_notif_channels_desc">Receba avisos instantâneos no seu celular ou servidor Discord sem precisar abrir o navegador: energia prestes a estourar, check-in concluído e novos códigos resgatados.</p>
@@ -2807,9 +2814,9 @@
 </div>
 </div>
 <!-- 8. SINCRONIZAÇÃO DE DADOS ESTÁTICOS & DATAMINES -->
-<div class="config-section config-section--wide" style="border-top: 2px solid rgba(16, 185, 129, 0.35);">
+<div class="config-section config-section--wide">
 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
-<h3 data-i18n="cfg_datamines_title" style="margin: 0; color: #10b981;"><i class="fa-solid fa-database" style="color: #10b981;"></i> Dados Estáticos &amp; Datamines (GitHub / HoYoWiki)</h3>
+<h3 data-i18n="cfg_datamines_title"><i class="fa-solid fa-database"></i> Dados Estáticos &amp; Datamines (GitHub / HoYoWiki)</h3>
 <span data-i18n="cfg_datamines_tag" style="font-size: 11px; background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 2px 8px; border-radius: 4px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);">ZERO SCRAPING FRÁGIL</span>
 </div>
 <p class="section-desc" data-i18n="cfg_sync_manifest_desc">Sincroniza automaticamente informações estruturadas de personagens, livros de talentos, materiais de ascensão e rotações de domínios via repositórios do GitHub (GenshinData, StarRailRes, ZenlessData) e APIs da HoYoWiki.</p>
@@ -2824,7 +2831,7 @@
 </div>
 <div style="background: var(--rpg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-<strong style="color: #a855f7; font-size: 13px;"><i class="fa-solid fa-train"></i> Honkai: Star Rail</strong>
+<strong style="color: var(--game-accent); font-size: 13px;"><i class="fa-solid fa-train"></i> Honkai: Star Rail</strong>
 <span data-i18n="cfg_sync_offline_ready" id="static-status-hsr-tag" style="font-size: 11px; background: rgba(16,185,129,0.2); color: #34d399; padding: 2px 6px; border-radius: 4px;">Offline Ready</span>
 </div>
 <div data-i18n="cfg_sync_loading_manifest" id="static-status-hsr-desc" style="font-size: 11px; color: var(--text-secondary);">Carregando manifesto...</div>
@@ -2847,8 +2854,8 @@
 <div id="static-sync-result-box" style="display: none; margin-top: 8px; font-size: 12px;"></div>
 </div>
 <!-- 9. TRANSPARÊNCIA & PRIVACIDADE DE DADOS -->
-<div class="config-section config-section--wide" style="border-top: 2px solid rgba(168, 85, 247, 0.35);">
-<h3 data-i18n="cfg_privacy_title" style="color: #c084fc;"><i class="fa-solid fa-shield-halved"></i> Transparência &amp; Privacidade de Dados</h3>
+<div class="config-section config-section--wide">
+<h3 data-i18n="cfg_privacy_title"><i class="fa-solid fa-shield-halved"></i> Transparência &amp; Privacidade de Dados</h3>
 <p class="section-desc" data-i18n="cfg_privacy_intro">Entenda detalhadamente quais dados são armazenados localmente no seu computador e quais nunca são acessados:</p>
 <div class="privacy-table-container">
 <table class="privacy-table">
@@ -2898,10 +2905,10 @@
 </section>
 <!-- ABA TIMELINE DE EVOLUÇÃO -->
 <section class="tab-pane" id="tab-history">
-<div class="game-banner" data-stage-num="06" style="background: var(--rpg-surface); border-bottom: 1px solid rgba(236, 72, 153, 0.4);">
-<div class="banner-overlay" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+<div class="game-banner" data-stage-num="06">
+<div class="banner-overlay banner-overlay--split">
 <div>
-<h2><i class="fa-solid fa-chart-line" style="color: #ec4899;"></i> <span data-i18n="history_banner_title">Linha do Tempo (Evolução da Conta)</span></h2>
+<h2><i class="fa-solid fa-chart-line"></i> <span data-i18n="history_banner_title">Linha do Tempo (Evolução da Conta)</span></h2>
 <p data-i18n="history_banner_desc">Snapshots periódicos com histórico de métricas, evolução de atributos e novos personagens obtidos</p>
 </div>
 <sakuga-button class="sk-sm sk-accent-pink" id="btn-create-snapshot-now"><i class="fa-solid fa-camera-retro"></i> <span data-i18n="history_btn_create">Criar Novo Snapshot Agora</span></sakuga-button>
@@ -2923,15 +2930,13 @@
 </section>
 <!-- ABA CÓDIGOS PROMOCIONAIS -->
 <section class="tab-pane" id="tab-codes">
-<div class="game-banner" data-stage-num="COD" style="background: var(--rpg-surface); border-bottom: 1px solid rgba(245, 158, 11, 0.3);">
-<div class="banner-overlay" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+<div class="game-banner" data-stage-num="07">
+<div class="banner-overlay banner-overlay--split">
 <div>
 <h2><i class="fa-solid fa-gift" style="color: #f59e0b;"></i> <span data-i18n="codes_banner_title">Gerenciador e Resgate de Códigos Promocionais</span></h2>
 <p data-i18n="codes_banner_desc">Busca e resgate automático de códigos de Gemas, Jades Estelares e Polychromes via API da HoYoverse</p>
 </div>
-<div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); padding: 6px 14px; border-radius: 8px; color: #fbbf24; font-size: 12px; font-weight: 700;">
-<i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="codes_auto_badge">Auto-Redeem em Segundo Plano Ativo (a cada 3h)</span>
-</div>
+<span class="rpg-stamp is-amber"><span data-i18n="codes_auto_badge">Auto-Redeem em Segundo Plano Ativo (a cada 3h)</span></span>
 </div>
 </div>
 <div style="margin-top: 20px;">
@@ -2943,7 +2948,7 @@
 </sakuga-tabs>
 <sakuga-button class="sk-sm sk-accent-amber" id="btn-redeem-all-codes"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="codes_btn_redeem_all">Resgatar Todos os Códigos</span></sakuga-button>
 </div>
-<div class="overview-card" id="tab-codes-body" style="padding: 20px;">
+<div id="tab-codes-body">
 <!-- Preenchido via JS -->
 </div>
 </div>
@@ -3031,7 +3036,7 @@
 <div class="help-hero-banner">
 <div class="help-hero-header">
 <div class="help-title-group">
-<h2><i class="fa-solid fa-layer-group" style="color: #6366f1;"></i> <span data-i18n="help_center_title">Todas as Funcionalidades</span></h2>
+<h2><i class="fa-solid fa-layer-group" style="color: var(--game-accent);"></i> <span data-i18n="help_center_title">Todas as Funcionalidades</span></h2>
 <p data-i18n="help_hub_lead_desc">Conheça cada módulo disponível no Cabeça de Droid. Use a busca ou filtre por categoria e clique em Detalhes para ver o passo a passo de cada ferramenta.</p>
 </div>
 <div class="help-search-box">
@@ -3043,8 +3048,8 @@
 <div class="help-category-pills">
 <sakuga-button class="help-pill active sk-xs" data-category="all" variant="secondary"><i class="fa-solid fa-border-all"></i> <span data-i18n="help_pill_all">Todas (18)</span></sakuga-button>
 <sakuga-button class="help-pill sk-xs" data-category="daily" variant="secondary"><i class="fa-solid fa-stopwatch" style="color: #f59e0b;"></i> <span data-i18n="help_pill_daily">Início &amp; Diário</span></sakuga-button>
-<sakuga-button class="help-pill sk-xs" data-category="builds" variant="secondary"><i class="fa-solid fa-shield-halved" style="color: #6366f1;"></i> <span data-i18n="help_pill_builds">Builds &amp; Inspetor</span></sakuga-button>
-<sakuga-button class="help-pill sk-xs" data-category="audit" variant="secondary"><i class="fa-solid fa-trophy" style="color: #a855f7;"></i> <span data-i18n="help_pill_audit">Endgame &amp; Auditoria</span></sakuga-button>
+<sakuga-button class="help-pill sk-xs" data-category="builds" variant="secondary"><i class="fa-solid fa-shield-halved" style="color: var(--game-accent);"></i> <span data-i18n="help_pill_builds">Builds &amp; Inspetor</span></sakuga-button>
+<sakuga-button class="help-pill sk-xs" data-category="audit" variant="secondary"><i class="fa-solid fa-trophy" style="color: var(--game-accent);"></i> <span data-i18n="help_pill_audit">Endgame &amp; Auditoria</span></sakuga-button>
 <sakuga-button class="help-pill sk-xs" data-category="tools" variant="secondary"><i class="fa-solid fa-boxes-stacked" style="color: #10b981;"></i> <span data-i18n="help_pill_tools">Gacha &amp; Farm</span></sakuga-button>
 <sakuga-button class="help-pill sk-xs" data-category="system" variant="secondary"><i class="fa-solid fa-lock" style="color: #06b6d4;"></i> <span data-i18n="help_pill_system">Segurança &amp; Sistema</span></sakuga-button>
 </div>
@@ -3100,9 +3105,9 @@
 <div class="help-card" data-category="daily">
 <div>
 <div class="help-card-header">
-<div class="help-card-icon" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;"><i class="fa-solid fa-magnifying-glass"></i></div>
+<div class="help-card-icon" style="background: var(--game-accent-soft); color: var(--game-accent);"><i class="fa-solid fa-magnifying-glass"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_3">Busca Rápida Global (Ctrl+K)</div>
-<span class="help-card-badge" data-i18n="help_card_badge_3" style="color: #a855f7; border-color: rgba(168, 85, 247, 0.3);">ATALHO</span>
+<span class="help-card-badge" data-i18n="help_card_badge_3" style="color: var(--game-accent); border-color: var(--game-accent-border);">ATALHO</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_3">Paleta de comando acessível de qualquer tela para saltar instantaneamente para qualquer personagem, aba ou modo endgame.</div>
 <div class="help-card-tags">
@@ -3166,9 +3171,9 @@
 <div class="help-card" data-category="builds">
 <div>
 <div class="help-card-header">
-<div class="help-card-icon" style="background: rgba(99, 102, 241, 0.15); color: #6366f1;"><i class="fa-solid fa-shield-halved"></i></div>
+<div class="help-card-icon" style="background: var(--game-accent-soft); color: var(--game-accent);"><i class="fa-solid fa-shield-halved"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_6">Roll Value (RV) &amp; Inspetor de Builds</div>
-<span class="help-card-badge" data-i18n="help_card_badge_6" style="color: #6366f1; border-color: rgba(99, 102, 241, 0.3);">BUILDS</span>
+<span class="help-card-badge" data-i18n="help_card_badge_6" style="color: var(--game-accent); border-color: var(--game-accent-border);">BUILDS</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_6">Avaliação matemática de relíquias, artefatos e discos contra rolagens 5★ máximas com notas de SSS a D, habilidades e Eidolons de Afinidade.</div>
 <div class="help-card-tags">
@@ -3232,9 +3237,9 @@
 <div class="help-card" data-category="audit">
 <div>
 <div class="help-card-header">
-<div class="help-card-icon" style="background: rgba(192, 132, 252, 0.15); color: #c084fc;"><i class="fa-solid fa-swords"></i></div>
+<div class="help-card-icon" style="background: var(--game-accent-soft); color: var(--game-accent);"><i class="fa-solid fa-swords"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_9">Endgame Tático &amp; Team Matcher</div>
-<span class="help-card-badge" data-i18n="help_card_badge_9" style="color: #c084fc; border-color: rgba(192, 132, 252, 0.3);">ENDGAME</span>
+<span class="help-card-badge" data-i18n="help_card_badge_9" style="color: var(--game-accent); border-color: var(--game-accent-border);">ENDGAME</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_9">Acompanhe estrelas, chefes e buffs (com tooltips) em todos os 7 modos endgame e descubra quais times do meta você já consegue montar.</div>
 <div class="help-card-tags">
@@ -3254,9 +3259,9 @@
 <div class="help-card" data-category="audit">
 <div>
 <div class="help-card-header">
-<div class="help-card-icon" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;"><i class="fa-solid fa-trophy"></i></div>
+<div class="help-card-icon" style="background: var(--game-accent-soft); color: var(--game-accent);"><i class="fa-solid fa-trophy"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_10">Tier List &amp; Auditoria da Conta</div>
-<span class="help-card-badge" data-i18n="help_card_badge_10" style="color: #a855f7; border-color: rgba(168, 85, 247, 0.3);">AUDITORIA</span>
+<span class="help-card-badge" data-i18n="help_card_badge_10" style="color: var(--game-accent); border-color: var(--game-accent-border);">AUDITORIA</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_10">Classificação visual dos seus personagens de S+ a C pela nota média de Roll Value, com exportação em PNG HD.</div>
 <div class="help-card-tags">
@@ -3298,9 +3303,9 @@
 <div class="help-card" data-category="audit">
 <div>
 <div class="help-card-header">
-<div class="help-card-icon" style="background: rgba(236, 72, 153, 0.15); color: #ec4899;"><i class="fa-solid fa-chart-line"></i></div>
+<div class="help-card-icon" style="background: var(--game-accent-soft); color: var(--game-accent);"><i class="fa-solid fa-chart-line"></i></div>
 <div class="help-card-title" data-i18n="help_card_title_12">Linha do Tempo &amp; Snapshots</div>
-<span class="help-card-badge" data-i18n="help_card_badge_12" style="color: #ec4899; border-color: rgba(236, 72, 153, 0.3);">EVOLUÇÃO</span>
+<span class="help-card-badge" data-i18n="help_card_badge_12" style="color: var(--game-accent); border-color: var(--game-accent-border);">EVOLUÇÃO</span>
 </div>
 <div class="help-card-desc" data-i18n="help_card_desc_12">Salve snapshots periódicos da conta para comparar progresso de níveis, novos 5★ e upgrades de relíquias com cards de diff.</div>
 <div class="help-card-tags">
@@ -3883,7 +3888,7 @@
 <div class="modal-overlay" id="modal-audit-report" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: var(--z-modal); justify-content: center; align-items: center;">
 <div class="modal-card-content" style="background: var(--rpg-surface); border: 1px solid var(--border-color); border-radius: 8px; width: 92%; max-width: 800px; padding: 20px; max-height: 85vh; overflow-y: auto;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
-<h3 data-i18n="modal_audit_title" style="margin: 0; color: #a855f7; font-size: 18px;"><i class="fa-solid fa-trophy"></i> Tier List &amp; Relatório da Conta</h3>
+<h3 data-i18n="modal_audit_title" style="margin: 0; color: var(--game-accent); font-size: 18px;"><i class="fa-solid fa-trophy"></i> Tier List &amp; Relatório da Conta</h3>
 <div style="display: flex; align-items: center; gap: 10px;">
 <sakuga-button class="primary-btn sk-sm" data-i18n="roast_modal_trigger_btn" id="btn-modal-roast-trigger" onclick="window.openRoastModal()" style="display: none">
 <i class="fa-solid fa-fire-flame-curved"></i> Roast da Conta
@@ -3914,7 +3919,7 @@
 </div>
 <div>
 <h3 style="margin: 0; color: #fff; font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-<span data-i18n="roast_modal_title">Roast da Conta</span> <span data-i18n="roast_badge_ai" style="font-size: 11px; background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; padding: 3px 8px; border-radius: 8px; font-weight: 600;">Herta &amp; Nous IA</span>
+<span data-i18n="roast_modal_title">Roast da Conta</span> <span data-i18n="roast_badge_ai" style="font-size: 11px; background: var(--game-accent); color: #fff; padding: 3px 8px; border-radius: 8px; font-weight: 600;">Herta &amp; Nous IA</span>
 </h3>
 <span data-i18n="roast_modal_subtitle" style="font-size: 12px; color: #9BA1AE;">Julgamento sarcástico e cirúrgico do seu inventário e builds</span>
 </div>
@@ -3933,10 +3938,10 @@
 </div>
 <!-- MODAL 5: COMPARATIVO DETALHADO DE BUILD DO PERSONAGEM -->
 <div class="modal-overlay" id="modal-character-diff-detail" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: var(--z-modal); justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: var(--rpg-surface); border: 1px solid rgba(236, 72, 153, 0.4); border-radius: 8px; width: 94%; max-width: 960px; padding: 22px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
+<div class="modal-card-content" style="background: var(--rpg-surface); border: 1px solid var(--game-accent-border); border-radius: 8px; width: 94%; max-width: 960px; padding: 22px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
 <div style="display: flex; align-items: center; gap: 12px;">
-<img decoding="async" height="50" id="diff-modal-char-icon" loading="lazy" onerror="this.src='/assets/logo.png'" src="" style="width: 50px; height: 50px; border-radius: 50%; border: 2px solid #ec4899; object-fit: cover;" width="50"/>
+<img decoding="async" height="50" id="diff-modal-char-icon" loading="lazy" onerror="this.src='/assets/logo.png'" src="" style="width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--game-accent); object-fit: cover;" width="50"/>
 <div>
 <h3 data-i18n="diff_modal_sample_char" id="diff-modal-char-name" style="margin: 0; color: #fff; font-size: 19px; font-weight: 700;">Nome do Personagem</h3>
 <span data-i18n="diff_modal_sample_sub" id="diff-modal-char-sub" style="font-size: 12px; color: var(--text-secondary);">Análise de Evolução de Build</span>
@@ -3956,10 +3961,10 @@
 </div>
 <!-- MODAL DE EXPORTAÇÃO DO CARD DE COMPARATIVO -->
 <div class="modal-overlay" id="modal-export-diff-card" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.88); z-index: var(--z-modal-nested); justify-content: center; align-items: center;">
-<div class="modal-card-content" style="background: var(--rpg-surface); border: 1px solid rgba(236, 72, 153, 0.5); border-radius: 8px; width: 94%; max-width: 980px; padding: 22px; max-height: 92vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(0,0,0,0.7); text-align: center;">
+<div class="modal-card-content" style="background: var(--rpg-surface); border: 1px solid var(--game-accent-border); border-radius: 8px; width: 94%; max-width: 980px; padding: 22px; max-height: 92vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(0,0,0,0.7); text-align: center;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;">
 <h3 data-i18n="diff_card_modal_title" style="margin: 0; color: #fff; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-<i class="fa-solid fa-id-card" style="color: #ec4899;"></i> Card de Comparação de Build Gerado
+<i class="fa-solid fa-id-card" style="color: var(--game-accent);"></i> Card de Comparação de Build Gerado
                 </h3>
 <sakuga-button class="sk-sm" onclick="document.getElementById('modal-export-diff-card').style.display='none'" style="width: 32px; display: flex" variant="secondary">✕</sakuga-button>
 </div>
@@ -4050,7 +4055,7 @@
 <!-- CONTAINER DA TELA DE RESUMO DOS 10 TIROS (LADO A LADO IGUAL AOS JOGOS) -->
 <div id="wish-summary-container" style="display: none; position: relative; z-index: 10; flex-direction: column; align-items: center; justify-content: center; width: 100vw; height: 100vh; overflow: hidden; pointer-events: auto; padding: 20px;">
 <h2 data-i18n="wish_results_ten_title" style="font-size: 26px; font-weight: 900; color: #ffffff; margin-bottom: 18px; text-shadow: 0 4px 15px rgba(0,0,0,0.85); display: flex; align-items: center; gap: 10px;">
-<i class="fa-solid fa-wand-magic-sparkles" style="color: #a855f7;"></i> Resultado das 10 Invocações
+<i class="fa-solid fa-wand-magic-sparkles" style="color: var(--game-accent);"></i> Resultado das 10 Invocações
             </h2>
 <!-- GRID COM OS 10 ITENS LADO A LADO -->
 <div id="wish-summary-grid-box" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; width: 100%; max-width: 920px; max-height: 65vh; overflow-y: auto; padding: 18px; background: var(--rpg-surface); border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 25px 60px rgba(0,0,0,0.9);">
@@ -4073,7 +4078,7 @@
 <!-- MODAL DE BLOQUEIO POR PIN LOCAL -->
 <div class="pin-lock-overlay" id="modal-pin-lock" style="display: none;">
 <div class="pin-lock-card">
-<div style="width: 56px; height: 56px; border-radius: 8px; background: linear-gradient(135deg, #a855f7, #6366f1); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; font-size: 24px; color: #fff; box-shadow: none;">
+<div style="width: 56px; height: 56px; border-radius: 8px; background: var(--game-accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; font-size: 24px; color: #fff; box-shadow: none;">
 <i class="fa-solid fa-lock"></i>
 </div>
 <h2 data-i18n="pin_lock_modal_title" style="margin: 0 0 6px 0; color: #fff; font-size: 22px; font-weight: 800;">Cabeça de Droid Bloqueado</h2>
@@ -4096,8 +4101,8 @@
 </div>
 </div>
 <!-- MODAL DO SIMULADOR / SANDBOX DE TROCA DE RELÍQUIAS ("E SE EU TROCASSE?") -->
-<div class="pin-lock-overlay" id="modal-relic-sandbox" style="display: none; align-items: center; justify-content: center; z-index: var(--z-modal-nested); padding: 16px;">
-<div style="background: var(--rpg-surface); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; width: 100%; max-width: 960px; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85); position: relative;">
+<div class="modal-overlay" id="modal-relic-sandbox" style="display: none; position: fixed; inset: 0; align-items: center; justify-content: center; z-index: var(--z-modal-nested);">
+<div class="modal-card-content relic-sandbox-card">
 <!-- Header do Sandbox -->
 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 14px; margin-bottom: 18px;">
 <div style="display: flex; align-items: center; gap: 12px;">
@@ -4306,7 +4311,7 @@
 </div>
 <sakuga-toast duration="3.0" id="sakuga-global-toast" message="Pronto!"></sakuga-toast>
 <script src="/static/vendor/sakuga-vfx/button.js?v=2.2"></script>
-<script src="/static/vendor/sakuga-vfx/toggle.js"></script>
+<script src="/static/vendor/sakuga-vfx/toggle.js?v=1.1"></script>
 <script src="/static/vendor/sakuga-vfx/slider.js?v=1.1"></script>
 <script src="/static/vendor/sakuga-vfx/checkbox.js"></script>
 <script src="/static/vendor/sakuga-vfx/radio.js"></script>
@@ -4369,6 +4374,6 @@
 </div>
 </div>
 </div>
-<script src="js/app.js?v=71.5" type="module"></script>
+<script src="js/app.js?v=71.6" type="module"></script>
 </body>
 </html>

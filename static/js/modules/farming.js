@@ -1089,10 +1089,10 @@ function formatFarmingNote(noteStr) {
             const tasks = data.tasks || [];
             if (tasks.length === 0) {
                 container.innerHTML = `
-                    <div class="empty-state-box" style="padding: 28px 16px; text-align: center; background: rgba(15, 23, 42, 0.6); border: 1px dashed rgba(16, 185, 129, 0.3); border-radius: 12px;">
-                        <i class="fa-solid fa-clipboard-check" style="font-size: 24px; color: #10b981; margin-bottom: 8px; display: inline-block;"></i>
-                        <h4 style="color: var(--text-primary); font-size: 15px; font-weight: 700; margin-bottom: 4px;">Farm do Dia</h4>
-                        <p style="color: var(--text-secondary); font-size: 12px; max-width: 440px; margin: 0 auto 14px auto; line-height: 1.4;">Organiza a prioridade de gasto de Resina e energia para os personagens abaixo da meta.</p>
+                    <div class="rpg-empty-state">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                        <h4>Farm do Dia</h4>
+                        <p>Organiza a prioridade de gasto de Resina e energia para os personagens abaixo da meta.</p>
                         <sakuga-button class="sk-xs sk-accent-emerald" onclick="window.loadDailyFarmOrder('${gameId}')">
                             <i class="fa-solid fa-rotate-right"></i> Recalcular Roteiro
                         </sakuga-button>
@@ -1107,10 +1107,7 @@ function formatFarmingNote(noteStr) {
             tasks.forEach(t => {
                 const isDone = !!t.completed;
                 const isAvail = !!t.available_now;
-                const badgeBg = t.badge_color ? `${t.badge_color}22` : 'rgba(16,185,129,0.15)';
                 const badgeColor = t.badge_color || '#10b981';
-                const statusColor = isAvail ? '#10b981' : '#f59e0b';
-                const statusBg = isAvail ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)';
 
                 let curTypeLabel = (window.isEn && TYPE_DICT[t.type_label]) ? TYPE_DICT[t.type_label] : t.type_label;
                 let curPBadge = t.priority_badge;
@@ -1120,42 +1117,29 @@ function formatFarmingNote(noteStr) {
                 let curEnergyName = (window.isEn && ENERGY_DICT[t.energy_name]) ? ENERGY_DICT[t.energy_name] : t.energy_name;
 
                 html += `
-                    <div class="farm-order-step-item" id="order-step-item-${t.id}" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: ${isDone ? 'rgba(16, 185, 129, 0.08)' : 'rgba(15, 23, 42, 0.7)'}; border: 1px solid ${isDone ? 'rgba(16, 185, 129, 0.4)' : 'rgba(255, 255, 255, 0.06)'}; border-radius: 12px; transition: all 0.25s ease; ${isDone ? 'opacity: 0.75;' : ''}">
-                        <!-- Checkbox de Conclusão -->
-                        <div style="padding-top: 2px;">
-                            <sakuga-checkbox class="farm-order-step-cb" data-game="${gameId}" data-task-id="${t.id}" ${isDone ? 'checked' : ''} style="transform: scale(0.75); transform-origin: top left;"></sakuga-checkbox>
+                    <article class="rpg-op-row farm-op-row farm-order-step-item ${isDone ? 'is-green is-done' : (isAvail ? 'is-green' : 'is-amber')}" id="order-step-item-${t.id}">
+                        <div class="farm-op-side">
+                            <sakuga-checkbox class="farm-order-step-cb" data-game="${gameId}" data-task-id="${t.id}" ${isDone ? 'checked' : ''}></sakuga-checkbox>
+                            ${t.character_icon
+                                ? `<img src="${escapeHtml(t.character_icon)}" class="farm-op-avatar" width="48" height="48" loading="lazy" decoding="async" alt="">`
+                                : `<span class="farm-op-avatar farm-op-avatar--icon"><i class="fa-solid ${t.type_icon || 'fa-seedling'}"></i></span>`}
                         </div>
-
-                        <!-- Avatar do Personagem ou Ícone -->
-                        <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; position: relative;">
-                            ${t.character_icon ? `<img src="${escapeHtml(t.character_icon)}" width="38" height="38" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover;">` : `<i class="fa-solid ${t.type_icon || 'fa-seedling'}" style="color: #38bdf8; font-size: 16px;"></i>`}
-                            ${t.character_grade ? `<span style="position: absolute; bottom: 0; right: 0; font-size: 11px; font-weight: 800; background: rgba(0,0,0,0.8); color: #f59e0b; padding: 1px 3px; border-top-left-radius: 4px;">${escapeHtml(t.character_grade)}</span>` : ''}
-                        </div>
-
-                        <!-- Detalhes do Passo -->
-                        <div style="flex: 1; min-width: 0;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
-                                <div style="display: flex; align-items: center; gap: 8px;">
-                                    <strong style="font-size: 13px; color: ${isDone ? '#94a3b8' : '#ffffff'}; ${isDone ? 'text-decoration: line-through;' : ''}">${stepWord} ${t.step}: ${escapeHtml(t.target_character)} • ${escapeHtml(curTypeLabel)}</strong>
-                                    <span style="font-size: 11px; background: ${badgeBg}; color: ${badgeColor}; padding: 1px 6px; border-radius: 4px; font-weight: 600;">${escapeHtml(curPBadge)}</span>
+                        <div class="farm-op-main">
+                            <div class="farm-op-head">
+                                <div class="farm-op-title-group">
+                                    <strong>${stepWord} ${t.step}: ${escapeHtml(t.target_character)} • ${escapeHtml(curTypeLabel)}</strong>
+                                    <span class="rpg-stamp" style="border-color: ${badgeColor}; color: ${badgeColor};"><span>${escapeHtml(curPBadge)}</span></span>
+                                    ${t.character_grade ? `<span class="rpg-stamp is-gold"><span>${escapeHtml(t.character_grade)}</span></span>` : ''}
                                 </div>
-                                <span style="font-size: 11px; background: ${statusBg}; color: ${statusColor}; padding: 2px 8px; border-radius: 10px; font-weight: 700;">
-                                    <i class="fa-solid ${isAvail ? 'fa-circle-check' : 'fa-clock'}"></i> ${escapeHtml(curEstimate)}
-                                </span>
+                                <span class="rpg-stamp ${isAvail ? 'is-green' : 'is-amber'}"><span>${escapeHtml(curEstimate)}</span></span>
                             </div>
-
-                            <div style="font-size: 12px; color: #cbd5e1; margin-top: 4px;">
-                                <span style="color: #38bdf8; font-weight: 600;">${escapeHtml(t.material_name)}</span> • <span style="color: var(--text-muted);">${escapeHtml(curLoc)}</span>
-                            </div>
-
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: var(--text-muted); flex-wrap: wrap; gap: 6px;">
+                            <div class="farm-op-details">
+                                <span><strong class="farm-order-material">${escapeHtml(t.material_name)}</strong> • ${escapeHtml(curLoc)}</span>
                                 <span>${escapeHtml(curDesc)}</span>
-                                <span style="color: #e2e8f0; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px;">
-                                    <i class="fa-solid fa-bolt" style="color: #38bdf8;"></i> ${costWord}: <strong>${t.cost_energy} ${escapeHtml(curEnergyName)}</strong> (${t.runs}x)
-                                </span>
+                                <span class="farm-order-cost"><i class="fa-solid fa-bolt"></i> ${costWord}: <strong>${t.cost_energy} ${escapeHtml(curEnergyName)}</strong> (${t.runs}x)</span>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 `;
             });
 
@@ -1170,9 +1154,7 @@ function formatFarmingNote(noteStr) {
                     const stepEl = document.getElementById(`order-step-item-${taskId}`);
 
                     if (stepEl) {
-                        stepEl.style.opacity = isChecked ? "0.75" : "1";
-                        stepEl.style.background = isChecked ? "rgba(16, 185, 129, 0.08)" : "rgba(15, 23, 42, 0.7)";
-                        stepEl.style.borderColor = isChecked ? "rgba(16, 185, 129, 0.4)" : "rgba(255, 255, 255, 0.06)";
+                        stepEl.classList.toggle("is-done", isChecked);
                     }
 
                     try {
@@ -1323,10 +1305,10 @@ function formatFarmingNote(noteStr) {
             let html = "";
             if (!data.total_analyzed || data.total_analyzed === 0) {
                 html = `
-                    <div class="empty-state-box" style="padding: 40px 20px; text-align: center; background: rgba(15, 23, 42, 0.5); border: 1px dashed rgba(245, 158, 11, 0.3); border-radius: 12px; margin: 16px 0;">
-                        <i class="fa-solid fa-trash-can" style="font-size: 26px; color: #f59e0b; margin-bottom: 12px; display: inline-block;"></i>
-                        <h4 style="color: var(--text-primary); font-size: 16px; font-weight: 700; margin-bottom: 6px;">Filtro de Descarte & Peças Coringa</h4>
-                        <p style="color: var(--text-secondary); font-size: 13px; max-width: 460px; margin: 0 auto 16px auto; line-height: 1.5;">Esta tela analisa suas peças equipadas e inventário para identificar equipamentos com atributos conflitantes para reciclagem em EXP.</p>
+                    <div class="rpg-empty-state">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <h4>Filtro de Descarte & Peças Coringa</h4>
+                        <p>Esta tela analisa suas peças equipadas e inventário para identificar equipamentos com atributos conflitantes para reciclagem em EXP.</p>
                         <sakuga-button class="sk-sm" onclick="const btn = document.querySelector('.sync-game-btn[data-game=\\'${gameId}\\']'); if (btn) btn.click(); else window.loadTrashRelics('${gameId}', '${targetContainerId}');">
                             <i class="fa-solid fa-arrows-rotate"></i> Sincronizar Relíquias da Conta
                         </sakuga-button>
@@ -1553,10 +1535,10 @@ function formatFarmingNote(noteStr) {
             
             if (!data.total_characters || data.total_characters === 0) {
                 body.innerHTML = `
-                    <div class="empty-state-box" style="padding: 40px 20px; text-align: center; background: rgba(15, 23, 42, 0.5); border: 1px dashed rgba(168, 85, 247, 0.3); border-radius: 12px; margin: 16px 0;">
-                        <i class="fa-solid fa-trophy" style="font-size: 28px; color: #a855f7; margin-bottom: 12px; display: inline-block;"></i>
-                        <h4 style="color: var(--text-primary); font-size: 16px; font-weight: 700; margin-bottom: 6px;">Tier List & Auditoria da Conta</h4>
-                        <p style="color: var(--text-secondary); font-size: 13px; max-width: 460px; margin: 0 auto 16px auto; line-height: 1.5;">Esta tela gera o ranking dos seus personagens classificados em tiers de investimento (SSS a D) com base na eficiência das relíquias equipadas.</p>
+                    <div class="rpg-empty-state">
+                        <i class="fa-solid fa-trophy"></i>
+                        <h4>Tier List & Auditoria da Conta</h4>
+                        <p>Esta tela gera o ranking dos seus personagens classificados em tiers de investimento (SSS a D) com base na eficiência das relíquias equipadas.</p>
                         <sakuga-button class="sk-sm" onclick="const btn = document.querySelector('.sync-game-btn[data-game=\\'${gameId}\\']'); if (btn) btn.click(); else window.loadAuditReport('${gameId}', '${targetContainerId}');">
                             <i class="fa-solid fa-arrows-rotate"></i> Sincronizar Personagens Agora
                         </sakuga-button>
@@ -1891,7 +1873,7 @@ window.openCharacterDiffModal = function(cData) {
         const weaponLeveled = (wBase?.level || 0) !== (wTarget?.level || 0) || (wBase?.rank || 1) !== (wTarget?.rank || 1);
 
         html += `
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: rgba(0,0,0,0.25); padding: 14px; border-radius: 12px; border: 1px solid ${weaponSwapped ? 'rgba(236,72,153,0.4)' : 'rgba(255,255,255,0.06)'};">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: rgba(0,0,0,0.25); padding: 14px; border-radius: 12px; border: 1px solid ${weaponSwapped ? 'var(--game-accent-border)' : 'rgba(255,255,255,0.06)'};">
                 <div style="border-right: 1px solid rgba(255,255,255,0.08); padding-right: 10px;">
                     <span style="font-size: 11px; color: #ef4444; display: block; margin-bottom: 6px; font-weight: 700;">SNAPSHOT ANTERIOR (BASE)</span>
                     ${wBase && wBase.name ? `
@@ -1911,7 +1893,7 @@ window.openCharacterDiffModal = function(cData) {
                     </div>
                     ${wTarget && wTarget.name ? `
                         <div style="display: flex; align-items: center; gap: 10px;">
-                            <img src="${escapeHtml(wTarget.icon || '/assets/logo.png')}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 2px solid ${weaponSwapped ? '#ec4899' : '#10b981'}; box-shadow: 0 0 10px ${weaponSwapped ? 'rgba(236,72,153,0.3)' : 'rgba(16,185,129,0.3)'};" onerror="this.src='/assets/logo.png'">
+                            <img src="${escapeHtml(wTarget.icon || '/assets/logo.png')}" width="44" height="44" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 2px solid ${weaponSwapped ? 'var(--game-accent)' : '#10b981'}; box-shadow: 0 0 10px ${weaponSwapped ? 'var(--game-accent-border)' : 'rgba(16,185,129,0.3)'};" onerror="this.src='/assets/logo.png'">
                             <div>
                                 <strong style="font-size: 13px; color: #fff; display: block;">${escapeHtml(wTarget.name)}</strong>
                                 <span style="font-size: 11px; color: #10b981; font-weight: 600;">Nv. ${wTarget.level || 1} ${wTarget.rank ? `• Refinamento R${escapeHtml(wTarget.rank)}` : ''}</span>
@@ -1943,7 +1925,7 @@ window.openCharacterDiffModal = function(cData) {
             const icon = (st || sb || {}).icon || "";
 
             html += `
-                <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="background: var(--rpg-surface-2); border: 1px solid var(--rpg-border); padding: 8px 12px; border-radius: 0; display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 8px;">
                         ${icon ? `<img src="${escapeHtml(icon)}" width="24" height="24" loading="lazy" decoding="async" style="width: 24px; height: 24px; border-radius: 50%;" onerror="this.style.display='none'">` : ''}
                         <span style="font-size: 12px; color: var(--text-primary); font-weight: 500;">${escapeHtml(sName)}</span>
@@ -2896,7 +2878,7 @@ window.loadCraftRecommendations = async function(gameId) {
     if (!bodyEl) return;
 
     bodyEl.innerHTML = `
-        <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+        <div style="background: var(--rpg-surface-2); border: 1px solid var(--rpg-border); border-radius: 0; padding: 18px; margin-bottom: 20px;">
             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
                 <div class="skeleton-box" style="width: 36px; height: 36px; border-radius: 10px;"></div>
                 <div>

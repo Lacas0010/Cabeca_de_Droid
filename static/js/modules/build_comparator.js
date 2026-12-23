@@ -1050,7 +1050,7 @@ window.generateAndOpenDiffCardModal = async function() {
     if (!modal || !container) return;
 
     modal.style.display = "flex";
-    container.innerHTML = `<p style="color: var(--text-muted); padding: 40px; font-size: 14px;"><i class="fa-solid fa-spinner fa-spin fa-2x" style="color: #ec4899; margin-bottom: 12px; display: block;"></i> Renderizando Card em Alta Resolução...</p>`;
+    container.innerHTML = `<p style="color: var(--text-muted); padding: 40px; font-size: 14px;"><i class="fa-solid fa-spinner fa-spin fa-2x" style="color: var(--game-accent); margin-bottom: 12px; display: block;"></i> Renderizando Card em Alta Resolução...</p>`;
 
     try {
         const canvas = await generateDiffCardCanvas(cData);
@@ -1544,7 +1544,7 @@ window.loadSnapshotCharacters = async (detailsEl) => {
         }
         grid.innerHTML = chars.map(c => `
             <div style="background: #1B1E24; border: 1px solid #2B303B; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; gap: 10px;">
-                <img src="${escapeHtml(c.icon || '/assets/logo.png')}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid ${c.rarity >= 5 ? '#f59e0b' : '#a855f7'};" onerror="this.src='/assets/logo.png'">
+                <img src="${escapeHtml(c.icon || '/assets/logo.png')}" width="34" height="34" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid ${c.rarity >= 5 ? '#f59e0b' : 'var(--game-accent)'};" onerror="this.src='/assets/logo.png'">
                 <div style="overflow: hidden; flex: 1; min-width: 0;">
                     <strong style="display: block; font-size: 12px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(c.name)}</strong>
                     <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
@@ -1614,7 +1614,7 @@ window.loadAccountHistory = async (gameId = "hsr") => {
         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
             <div class="skeleton-line" style="width: 220px; height: 16px;"></div>
         </div>
-        <div class="timeline-stepper" style="position: relative; padding-left: 24px; border-left: 3px solid rgba(236, 72, 153, 0.3); display: flex; flex-direction: column; gap: 28px; margin-left: 10px;">
+        <div class="timeline-stepper" style="position: relative; padding-left: 24px; border-left: 3px solid var(--game-accent-border); display: flex; flex-direction: column; gap: 28px; margin-left: 10px;">
             ${[1, 2].map(() => `
                 <div class="timeline-item" style="position: relative;">
                     <div style="position: absolute; left: -33px; top: 18px; width: 16px; height: 16px; border-radius: 50%; background: rgba(56, 189, 248, 0.5); border: 3px solid #0D0E11;"></div>
@@ -1648,8 +1648,8 @@ window.loadAccountHistory = async (gameId = "hsr") => {
 
         if (!rawHistory.length) {
             container.innerHTML = `
-                <div class="overview-card" style="padding: 40px; text-align: center; color: var(--text-secondary); border-left: 4px solid #ec4899;">
-                    <i class="fa-solid fa-clock-rotate-left fa-3x" style="color: #ec4899; margin-bottom: 14px;"></i>
+                <div class="overview-card" style="padding: 40px; text-align: center; color: var(--text-secondary); border-left: 4px solid var(--game-accent);">
+                    <i class="fa-solid fa-clock-rotate-left fa-3x" style="color: var(--game-accent); margin-bottom: 14px;"></i>
                     <h3 style="color: var(--text-primary); font-size: 18px; margin-bottom: 8px;">${window.t ? window.t("history_empty_title") : "Nenhum Snapshot de Evolução Registrado"}</h3>
                     <p style="font-size: 13px; color: var(--text-muted); max-width: 500px; margin: 0 auto 18px auto; line-height: 1.5;">
                         ${window.t ? window.t("history_empty_desc") : "A Linha do Tempo fotografa a progressão e builds da sua conta para comparar evolução com o passar das semanas. Crie seu primeiro snapshot agora!"}
@@ -2010,10 +2010,10 @@ window.loadPromoCodes = async (gameId = "hsr") => {
 
         if (!codes.length && !history.length) {
             container.innerHTML = `
-                <div class="overview-card" style="padding: 40px 20px; text-align: center; color: var(--text-secondary); max-width: 500px; margin: 20px auto;">
-                    <i class="fa-solid fa-gift fa-3x" style="color: #f59e0b; margin-bottom: 14px;"></i>
-                    <h3 style="color: var(--text-primary); font-size: 17px; margin-bottom: 8px;">${window.t ? window.t("codes_empty_title") : "Nenhum Código Ativo no Momento"}</h3>
-                    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px;">
+                <div class="rpg-empty-state">
+                    <i class="fa-solid fa-gift"></i>
+                    <h3>${window.t ? window.t("codes_empty_title") : "Nenhum Código Ativo no Momento"}</h3>
+                    <p>
                         ${window.t ? window.t("codes_empty_desc") : `A Central de Códigos monitora cupons promocionais oficiais de Gemas, Jades Estelares e Polycromes para resgate direto. Não foram encontrados novos códigos ativos para ${gameId.toUpperCase()}.`}
                     </p>
                     <sakuga-button class="sk-sm sk-accent-amber" onclick="window.loadPromoCodes && window.loadPromoCodes('${gameId}')">
@@ -2027,7 +2027,7 @@ window.loadPromoCodes = async (gameId = "hsr") => {
         let html = `
             <!-- CÓDIGOS ATIVOS -->
             <div style="margin-bottom: 24px;">
-                <h4 style="color: #f59e0b; margin-top: 0; margin-bottom: 12px; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+                <h4 class="promo-code-title">
                     <i class="fa-solid fa-fire"></i> ${window.t ? window.t("codes_available_title") : "Códigos Promocionais Disponíveis"} (${codes.length})
                 </h4>
                 <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -2038,25 +2038,25 @@ window.loadPromoCodes = async (gameId = "hsr") => {
 
                         let badgeHtml = "";
                         if (isClaimed) {
-                            badgeHtml = `<span style="font-size: 11px; background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 3px 8px; border-radius: 6px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);"><i class="fa-solid fa-check"></i> ${window.t ? window.t("codes_status_claimed") : "Resgatado"}</span>`;
+                            badgeHtml = `<span class="rpg-stamp is-green"><span>${window.t ? window.t("codes_status_claimed") : "Resgatado"}</span></span>`;
                         } else if (isInvalid) {
-                            badgeHtml = `<span style="font-size: 11px; background: rgba(239, 68, 68, 0.15); color: #f87171; padding: 3px 8px; border-radius: 6px; font-weight: 700; border: 1px solid rgba(239, 68, 68, 0.3);"><i class="fa-solid fa-xmark"></i> ${window.t ? window.t("codes_status_expired") : "Expirado"}</span>`;
+                            badgeHtml = `<span class="rpg-stamp is-red"><span>${window.t ? window.t("codes_status_expired") : "Expirado"}</span></span>`;
                         }
 
                         return `
-                            <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                                <div>
-                                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                        <code style="font-size: 16px; font-weight: 700; color: #f59e0b; background: rgba(245, 158, 11, 0.1); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3);">${escapeHtml(c.code)}</code>
+                            <article class="rpg-op-row promo-code-row ${isClaimed ? 'is-green' : (isInvalid ? 'is-red' : 'is-amber')}">
+                                <div class="promo-code-main">
+                                    <div class="promo-code-head">
+                                        <code>${escapeHtml(c.code)}</code>
                                         ${badgeHtml}
+                                        <span class="rpg-stamp is-muted"><span>${escapeHtml(c.status)}</span></span>
                                     </div>
-                                    <span style="display: block; font-size: 12px; color: var(--text-secondary); margin-top: 6px;"> ${window.t ? window.t("codes_rewards_label") : "Recompensas:"} ${escapeHtml(c.rewards)}</span>
-                                    <span style="display: block; font-size: 11px; color: #10b981; margin-top: 2px;">• ${escapeHtml(c.status)}</span>
+                                    <span>${window.t ? window.t("codes_rewards_label") : "Recompensas:"} ${escapeHtml(c.rewards)}</span>
                                 </div>
                                 <sakuga-button variant="${isClaimed ? 'secondary' : 'primary'}" class="btn-redeem-single sk-xs ${isClaimed ? '' : 'sk-accent-amber'}" data-game="${gameId}" data-code="${escapeHtml(c.code)}">
                                     <i class="fa-solid fa-gift"></i> ${isClaimed ? (window.t ? window.t('codes_btn_redeem_again') : 'Resgatar Novamente') : (window.t ? window.t('codes_btn_redeem') : 'Resgatar Este')}
                                 </sakuga-button>
-                            </div>
+                            </article>
                         `;
                     }).join('')}
                 </div>
@@ -2065,15 +2065,16 @@ window.loadPromoCodes = async (gameId = "hsr") => {
 
             <!-- HISTÓRICO DE RESGATES AUTO-REDEEM -->
             ${history.length > 0 ? `
-                <details style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px; margin-top: 20px;">
-                    <summary style="font-size: 13px; font-weight: 700; color: #38bdf8; cursor: pointer; display: flex; align-items: center; gap: 8px;">
-                        <i class="fa-solid fa-clock-rotate-left"></i> ${window.t ? window.t("codes_history_title") : "Histórico de Resgates Registrados"} (${history.length})
+                <details class="rpg-collapsible-log">
+                    <summary>
+                        <span>${window.t ? window.t("codes_history_title") : "Histórico de Resgates Registrados"} (${history.length})</span>
+                        <i class="fa-solid fa-chevron-down rpg-log-chevron"></i>
                     </summary>
-                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
+                    <div class="promo-code-history">
                         ${history.map(h => {
                             const isOk = h.status === 'success' || h.status === 'claimed';
                             return `
-                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(255,255,255,0.02); border-radius: 6px; border-left: 3px solid ${isOk ? '#10b981' : '#ef4444'}; font-size: 12px; flex-wrap: wrap; gap: 6px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--rpg-surface-2); border-left: 3px solid ${isOk ? '#10b981' : '#ef4444'}; font-size: 12px; flex-wrap: wrap; gap: 6px;">
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <strong style="color: #fff; font-family: monospace;">${escapeHtml(h.code)}</strong>
                                         <span style="color: var(--text-muted); font-size: 11px;">(UID: ${escapeHtml(h.uid)})</span>
@@ -2387,9 +2388,9 @@ window.setSandboxCandidateMode = function(mode) {
         if (customBox) customBox.style.display = "none";
     } else {
         if (customBtn) {
-            customBtn.style.border = "1px solid #a855f7";
-            customBtn.style.background = "rgba(168, 85, 247, 0.2)";
-            customBtn.style.color = "#a855f7";
+            customBtn.style.border = "1px solid var(--game-accent)";
+            customBtn.style.background = "var(--game-accent-border)";
+            customBtn.style.color = "var(--game-accent)";
         }
         if (invBtn) {
             invBtn.style.border = "1px solid rgba(255,255,255,0.15)";

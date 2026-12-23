@@ -173,14 +173,14 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         modal_content_m = re.search(r"(?:^|\n)\.modal-card-content\s*\{([^}]*)\}", style_no_comments)
         self.assertIsNotNone(modal_content_m)
         self.assertIn("overflow-y: auto", modal_content_m.group(1))
-        self.assertIn("css/help_security.css?v=3.5", html)
+        self.assertIn("css/help_security.css?v=3.6", html)
         self.assertIn("css/gacha.css?v=4.7", html)
         self.assertIn("css/endgame_strategy.css?v=4.4", html)
         self.assertIn("css/team_card.css?v=2.5", html)
-        self.assertIn("style.css?v=43.4", html)
-        self.assertIn("css/rpg_revamp.css?v=5.5", html)
+        self.assertIn("style.css?v=43.5", html)
+        self.assertIn("css/rpg_revamp.css?v=5.6", html)
         self.assertIn("css/rpg_motion.css?v=2.6", html)
-        self.assertIn("js/app.js?v=71.5", html)
+        self.assertIn("js/app.js?v=71.6", html)
 
         gacha_css = _read(CSS_DIR / "gacha.css")
         self.assertEqual(gacha_css.count("@keyframes wishCardPop"), 1)
@@ -199,7 +199,7 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
             "ui_motion.js?v=2.1",
             "api_client.js?v=32.0",
             "navigation.js?v=30.3",
-            "config_manager.js?v=29.1",
+            "config_manager.js?v=29.2",
             "sync_manager.js?v=31.1",
             "endgame.js?v=36.2",
             "endgame_analytics.js?v=1.0",
@@ -207,11 +207,11 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
             "endgame_card_exporter.js?v=1.2",
             "roster.js?v=39.2",
             "card_exporter.js?v=5.1",
-            "build_comparator.js?v=40.3",
+            "build_comparator.js?v=40.4",
             "chat_rag.js?v=27.3",
-            "farming.js?v=34.2",
+            "farming.js?v=34.3",
             "quick_search.js?v=3.0",
-            "gacha_sim.js?v=38.4",
+            "gacha_sim.js?v=38.5",
             "gacha_tracker.js?v=31.3",
         ]:
             self.assertIn(mod_ver, app_js)

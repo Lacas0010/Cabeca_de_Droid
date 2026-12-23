@@ -118,7 +118,7 @@ function showToast(message, type = "info") {
             sakugaToast.style.setProperty("--sk-pri", "#10b981");
             sakugaToast.style.setProperty("--sk-ink", "#f8fafc");
         } else {
-            sakugaToast.style.setProperty("--sk-pri", "#8b5cf6");
+            sakugaToast.style.setProperty("--sk-pri", "var(--game-accent)");
             sakugaToast.style.setProperty("--sk-ink", "#f8fafc");
         }
         sakugaToast.show(String(message || ""));

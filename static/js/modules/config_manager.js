@@ -383,7 +383,7 @@ async function setupConfigForm() {
 const GAME_DISPLAY_CONFIG = {
     zzz: { name: "Zenless Zone Zero", icon: "/assets/zzz_icon.png", color: "#fbbf24", badge: "ZZZ" },
     genshin: { name: "Genshin Impact", icon: "/assets/genshin_icon.png", color: "#38bdf8", badge: "GENSHIN" },
-    hsr: { name: "Honkai: Star Rail", icon: "/assets/hsr_icon.png", color: "#c084fc", badge: "HSR" }
+    hsr: { name: "Honkai: Star Rail", icon: "/assets/hsr_icon.png", color: "#F5B82E", badge: "HSR" }
 };
 
 window.loadAccountsManagement = async function(showFeedback = false, preloadedData = null) {
@@ -450,10 +450,10 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
         if (cfgContainer) {
             if (accounts.length === 0) {
                 cfgContainer.innerHTML = `
-                    <div style="background: rgba(15, 23, 42, 0.4); border: 1px dashed rgba(255,255,255,0.15); border-radius: 12px; padding: 24px; text-align: center; color: var(--text-muted);">
-                        <i class="fa-solid fa-users-slash" style="font-size: 28px; margin-bottom: 8px; color: #9BA1AE; display: block;"></i>
-                        <span style="font-size: 13px;">Nenhuma conta salva localmente ainda.</span>
-                        <p style="font-size: 11px; margin: 4px 0 0 0;">Insira seus cookies HoYoLAB ou faça login automático para detectar seus perfis.</p>
+                    <div class="rpg-empty-state">
+                        <i class="fa-solid fa-users-slash"></i>
+                        <h4>Nenhuma conta salva localmente ainda.</h4>
+                        <p>Insira seus cookies HoYoLAB ou faça login automático para detectar seus perfis.</p>
                     </div>
                 `;
             } else {
@@ -463,26 +463,22 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
                     const isAct = (activeAccounts[acc.game_id] && String(activeAccounts[acc.game_id]) === String(acc.uid)) || acc.is_active;
                     
                     html += `
-                        <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid ${isAct ? 'rgba(56, 189, 248, 0.4)' : 'rgba(255,255,255,0.08)'}; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; box-shadow: ${isAct ? '0 0 15px rgba(56, 189, 248, 0.15)' : 'none'};">
-                            <div style="display: flex; align-items: center; gap: 14px;">
-                                <div style="position: relative;">
-                                    <img src="${escapeHtml(cfg.icon)}" alt="${escapeHtml(cfg.name)}" width="42" height="42" loading="lazy" decoding="async" style="width: 42px; height: 42px; border-radius: 10px; object-fit: contain; background: rgba(0,0,0,0.3); padding: 4px; border: 1px solid rgba(255,255,255,0.1);">
-                                    <span style="position: absolute; bottom: -4px; right: -4px; font-size: 11px; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: ${cfg.color}; color: #000;">${cfg.badge}</span>
+                        <article class="rpg-op-row cfg-account-row ${isAct ? 'is-green' : 'is-idle'}">
+                            <img class="cfg-account-icon" src="${escapeHtml(cfg.icon)}" alt="${escapeHtml(cfg.name)}" width="42" height="42" loading="lazy" decoding="async">
+                            <div class="cfg-account-main">
+                                <div class="cfg-account-head">
+                                    <strong>${escapeHtml(acc.nickname || 'Jogador')}</strong>
+                                    <span class="rpg-stamp is-muted"><span>${escapeHtml(cfg.badge)}</span></span>
+                                    <span class="rpg-stamp is-gold"><span>Nv. ${acc.level || 1}</span></span>
+                                    ${isAct ? `<span class="rpg-stamp is-green"><span>Ativa</span></span>` : ''}
                                 </div>
-                                <div>
-                                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                        <h4 style="margin: 0; font-size: 15px; color: #fff; font-weight: 700;">${escapeHtml(acc.nickname || 'Jogador')}</h4>
-                                        <span style="font-size: 11px; font-weight: 700; color: #fbbf24; background: rgba(251, 191, 36, 0.15); border: 1px solid rgba(251, 191, 36, 0.3); padding: 1px 6px; border-radius: 6px;">Nv. ${acc.level || 1}</span>
-                                        ${isAct ? `<span style="font-size: 11px; font-weight: 700; color: #34d399; background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.35); padding: 1px 8px; border-radius: 10px; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-check"></i> Ativa</span>` : ''}
-                                    </div>
-                                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                                        <span><i class="fa-solid fa-id-badge" style="color: #94a3b8;"></i> UID: <strong>${escapeHtml(acc.uid)}</strong></span>
-                                        <span><i class="fa-solid fa-users" style="color: #a855f7;"></i> ${acc.char_count || 0} Personagens (${acc.five_stars_count || 0} de 5★)</span>
-                                        ${acc.active_days ? `<span><i class="fa-solid fa-calendar-day" style="color: #38bdf8;"></i> ${acc.active_days} dias ativos</span>` : ''}
-                                    </div>
+                                <div class="cfg-account-meta">
+                                    <span>UID: <strong>${escapeHtml(acc.uid)}</strong></span>
+                                    <span>${acc.char_count || 0} Personagens (${acc.five_stars_count || 0} de 5★)</span>
+                                    ${acc.active_days ? `<span>${acc.active_days} dias ativos</span>` : ''}
                                 </div>
                             </div>
-                            <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="cfg-account-actions">
                                 ${!isAct ? `
                                     <sakuga-button onclick="window.switchActiveAccount(${jsArg(acc.game_id)}, ${jsArg(acc.uid)})" class="sk-xs sk-accent-cyan">
                                         <i class="fa-solid fa-right-left"></i> Ativar Conta
@@ -496,7 +492,7 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
                                     <i class="fa-solid fa-trash-can"></i>
                                 </sakuga-button>
                             </div>
-                        </div>
+                        </article>
                     `;
                 });
                 cfgContainer.innerHTML = html;

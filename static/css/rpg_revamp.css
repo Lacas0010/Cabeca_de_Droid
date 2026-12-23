@@ -64,6 +64,7 @@ html[data-active-game="hsr"] {
     --sk-fill: #F5B82E;
     --sk-tick: #F5B82E;
     --sk-pri: var(--game-accent);
+    --sk-toggle-filter: hue-rotate(165deg) saturate(1.9);
 }
 
 html[data-active-game="genshin"] {
@@ -80,6 +81,7 @@ html[data-active-game="genshin"] {
     --sk-fill: #38D6FF;
     --sk-tick: #38D6FF;
     --sk-pri: var(--game-accent);
+    --sk-toggle-filter: hue-rotate(-52deg) saturate(1.5);
 }
 
 html[data-active-game="zzz"] {
@@ -96,6 +98,7 @@ html[data-active-game="zzz"] {
     --sk-fill: #FF7A1A;
     --sk-tick: #FF7A1A;
     --sk-pri: var(--game-accent);
+    --sk-toggle-filter: hue-rotate(140deg) saturate(2.2);
 }
 
 /* ==========================================================================
@@ -3512,4 +3515,204 @@ html[data-motion="reduced"] *::after {
 
 .rpg-empty-state sakuga-button {
     margin-top: 8px;
+}
+
+/* Banner com ação ou selo à direita (Linha do Tempo, Códigos, Configurações) */
+.game-banner .banner-overlay--split {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-right: 116px !important;
+    text-align: left;
+}
+
+.game-banner .banner-overlay--split > div:first-child {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+@media (max-width: 768px) {
+    .game-banner .banner-overlay--split {
+        padding-right: 0 !important;
+    }
+
+    .game-banner .banner-overlay--split .rpg-stamp {
+        flex-shrink: 1;
+        max-width: calc(100% - 8px);
+        white-space: normal;
+    }
+}
+
+/* Configurações: contas vinculadas e log de check-in */
+.config-section h3 > i {
+    color: var(--game-accent);
+}
+
+.config-section--danger {
+    border-left-color: #EF4444;
+}
+
+.config-section--danger h3 > i {
+    color: #EF4444;
+}
+
+.rpg-op-row.cfg-account-row,
+.rpg-op-row.promo-code-row {
+    flex-direction: row;
+}
+
+.cfg-account-row {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.cfg-account-row.is-idle {
+    border-left-color: var(--rpg-border-strong);
+}
+
+.cfg-account-icon {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    padding: 4px;
+    object-fit: contain;
+    background: var(--rpg-bg);
+    border: 1px solid var(--rpg-border);
+}
+
+.cfg-account-main {
+    flex: 1 1 190px;
+    min-width: 0;
+}
+
+.cfg-account-head,
+.cfg-account-meta,
+.cfg-account-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+}
+
+.cfg-account-head strong {
+    font-size: 15px;
+    color: #F2F4F8;
+}
+
+.cfg-account-meta {
+    gap: 4px 14px;
+    margin-top: 5px;
+    font-size: 12px;
+    color: #9BA1AE;
+    font-variant-numeric: tabular-nums;
+}
+
+.cfg-checkin-log {
+    margin-top: 12px;
+}
+
+.cfg-checkin-log > ul {
+    padding: 10px 14px 12px 30px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #9BA1AE;
+    list-style: disc;
+}
+
+/* Farm do Dia (Início) sobre .farm-op-row */
+.farm-order-step-item {
+    margin-bottom: 0;
+}
+
+.farm-order-step-item.is-done {
+    opacity: 0.72;
+}
+
+.farm-order-step-item.is-done .farm-op-title-group strong {
+    text-decoration: line-through;
+}
+
+.farm-order-step-item .farm-op-title-group strong {
+    font-size: 13.5px;
+}
+
+.farm-order-step-item .farm-op-details {
+    color: #9BA1AE;
+}
+
+.farm-op-avatar--icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--game-accent);
+}
+
+.farm-order-material {
+    color: #F2F4F8;
+}
+
+.farm-order-cost > i {
+    color: var(--game-accent);
+}
+
+/* Códigos promocionais */
+.promo-code-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--game-accent);
+}
+
+.promo-code-row {
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.promo-code-main {
+    display: flex;
+    flex: 1 1 240px;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+    color: #9BA1AE;
+}
+
+.promo-code-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+}
+
+.promo-code-head code {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #F2F4F8;
+    overflow-wrap: anywhere;
+}
+
+.promo-code-history {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+}
+
+.relic-sandbox-card div:has(> .fa-flask) {
+    flex-shrink: 0;
+}
+
+.relic-sandbox-card {
+    width: 100%;
+    max-width: 960px;
+    padding: 24px;
 }

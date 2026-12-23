@@ -3435,10 +3435,10 @@ window.showWishSummaryGrid = function() {
         gridBox.innerHTML = wishCurrentResults.map((r, idx) => {
             const borderCol = r.rarity === 5 ? '#fbbf24' : (r.rarity === 4 ? '#a855f7' : '#38bdf8');
             const bgGradient = r.rarity === 5 
-                ? 'linear-gradient(180deg, rgba(251, 191, 36, 0.3) 0%, rgba(15, 23, 42, 0.95) 100%)' 
+                ? 'linear-gradient(180deg, rgba(251, 191, 36, 0.3) 0%, var(--rpg-surface) 100%)' 
                 : (r.rarity === 4 
-                    ? 'linear-gradient(180deg, rgba(168, 85, 247, 0.3) 0%, rgba(15, 23, 42, 0.95) 100%)' 
-                    : 'linear-gradient(180deg, rgba(56, 189, 248, 0.2) 0%, rgba(15, 23, 42, 0.95) 100%)');
+                    ? 'linear-gradient(180deg, rgba(168, 85, 247, 0.3) 0%, var(--rpg-surface) 100%)' 
+                    : 'linear-gradient(180deg, rgba(56, 189, 248, 0.2) 0%, var(--rpg-surface) 100%)');
 
             const artUrl = r.rarity >= 4 ? (r.splashArt || getWishCharacterSplash(wishGameId, r.name)) : '/assets/logo.png';
 
