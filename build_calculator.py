@@ -1631,8 +1631,13 @@ def extract_weights_from_guide(game_id: str, char_id: str) -> Dict[str, float]:
     char_meta = (
         meta_db.get(char_key) or meta_db.get(char_key.lower().strip()) or meta_db.get(normalize_char_name(char_key))
     )
+    return weights_from_meta(char_meta)
+
+
+def weights_from_meta(char_meta: Optional[dict]) -> Dict[str, float]:
+    """Converte a prioridade de subs de um guia já carregado em pesos de 0.0 a 1.0."""
     if char_meta:
-        subs = char_meta.get("substats_priority", [])
+        subs = char_meta.get("substats_priority") or char_meta.get("substats") or []
         if subs:
             weights = {}
             scale = [1.0, 0.85, 0.70, 0.55, 0.40]
@@ -1720,6 +1725,84 @@ def is_accepted_elemental_main(main_stat: str, own_stat: str, guide_stats: List[
     return not accepted or any(is_stat_equivalent(main_stat, s) for s in accepted)
 
 
+FIXED_MAIN_SLOTS = frozenset({"flower", "plume", "head", "hands", "slot_1", "slot_2", "slot_3"})
+FLEX_MAIN_TOKENS = frozenset({"anything", "any", "qualquer", "qualquer um", "qualquer atributo", "flexible", "flex"})
+
+
+def parse_main_stat(main_stat: str) -> str:
+    """Chave canônica do main stat, separando versão percentual e flat."""
+    raw = str(main_stat or "")
+    return normalize_stat_name(raw.lower().split("(")[0].strip(), has_percent="%" in raw)
+
+
+def get_guide_mains(char_meta: dict, norm_slot: str, game_id: str) -> List[str]:
+    """Main stats que o guia lista para o slot, já normalizados."""
+    for key, mains in (char_meta.get("main_stats") or {}).items():
+        norm_key = normalize_slot_name(key, game_id)
+        if norm_key == norm_slot or norm_key in norm_slot or norm_slot in norm_key:
+            return [normalize_stat_name(m) for m in mains or []]
+    return []
+
+
+def main_stat_tier(main_stat: str, guide_mains: List[str], weights: Dict[str, float], own_stat: str) -> float:
+    """1.0 = main do guia; 0.6 = fora da lista, mas com peso nos subs; 0.0 = sem uso."""
+    is_elemental = main_stat in ELEMENTAL_DMG_STATS
+    elemental_ok = is_elemental and is_accepted_elemental_main(main_stat, own_stat, guide_mains)
+    weight = weights.get(main_stat, 0.0)
+    if guide_mains:
+        if (
+            FLEX_MAIN_TOKENS.intersection(guide_mains)
+            or elemental_ok
+            or (not is_elemental and any(is_stat_equivalent(main_stat, m) for m in guide_mains))
+        ):
+            return 1.0
+        return 0.6 if weight > 0.3 else 0.0
+    if weight > 0.35 or elemental_ok:
+        return 1.0
+    return 0.6 if weight > 0.0 else 0.0
+
+
+def max_substat_score(weights: Dict[str, float], main_stat: str, is_fixed_main: bool) -> float:
+    """Pontuação de subs usada como teto da peça para aquele guia."""
+    available = [k for k, v in sorted(weights.items(), key=lambda item: item[1], reverse=True) if v > 0.0]
+    if not is_fixed_main:
+        available = [k for k in available if k != main_stat]
+    # Peso acima de 0.30 conta como prioridade; o resto dos rolls cai em "outros atributos"
+    ranked = [weights[k] for k in available if weights[k] > 0.30]
+    if len(ranked) == 1:
+        return (4.0 * ranked[0]) + (5.0 * 0.30)
+    if len(ranked) == 2:
+        return (4.0 * ranked[0]) + (3.0 * ranked[1]) + (2.0 * 0.30)
+    if len(ranked) == 3:
+        return (5.0 * ranked[0]) + (2.0 * ranked[1]) + (1.0 * ranked[2]) + (1.0 * 0.30)
+    total = sum(weights[k] * rolls for k, rolls in zip(available, (6.0, 1.0, 1.0, 1.0)))
+    return total or 3.5
+
+
+def parse_substat_rolls(game_id: str, substats_str: str) -> List[Tuple[str, float]]:
+    """Converte a linha de subs em (atributo, rolls máximos equivalentes)."""
+    specs = GAME_ROLL_SPECS[game_id]["stats"]
+    rolls = []
+    for part in str(substats_str or "").split(","):
+        if ":" not in part:
+            continue
+        name, raw_value = part.split(":", 1)
+        value, has_pct = clean_value(raw_value)
+        stat = normalize_stat_name(name, has_percent=has_pct)
+        spec = specs.get(stat)
+        if spec and spec["max"] > 0.0:
+            rolls.append((stat, value / spec["max"]))
+    return rolls
+
+
+def combine_piece_score(tier: float, is_fixed_main: bool, sub_score: float, max_sub_score: float) -> float:
+    """Junta main (40%) e subs (60%); em slot de main fixo, 30% de base e 70% de subs."""
+    sub_ratio = min(1.0, sub_score / max_sub_score)
+    if is_fixed_main:
+        return round((0.30 + 0.70 * sub_ratio) * 100.0, 1)
+    return round((0.40 * tier + 0.60 * sub_ratio) * 100.0, 1)
+
+
 def score_relic(game_id: str, char_id: str, slot: str, main_stat: str, substats_str: str) -> Tuple[str, float]:
     """
     Calcula a nota de uma relíquia considerando Main Stat (40%) e Substatus (60%).
@@ -1741,131 +1824,18 @@ def score_relic(game_id: str, char_id: str, slot: str, main_stat: str, substats_
         or {}
     )
 
-    main_clean = main_stat.lower()
     norm_slot = normalize_slot_name(slot, game_id)
+    is_fixed_main = norm_slot in FIXED_MAIN_SLOTS
+    main_norm = parse_main_stat(main_stat)
+    tier = 1.0
+    if not is_fixed_main:
+        own_stat = get_character_elemental_stat(game_id, char_key, char_meta)
+        tier = main_stat_tier(main_norm, get_guide_mains(char_meta, norm_slot, game_id), weights, own_stat)
 
-    # 1. Identifica se o slot possui Main Stat Fixo
-    is_fixed_main = False
-    if norm_slot in ["flower", "plume", "head", "hands", "slot_1", "slot_2", "slot_3"]:
-        is_fixed_main = True
-
-    # Extrai main stat normalizado
-    raw_main_name = main_clean.split("(")[0].strip()
-    has_pct = "%" in main_clean or "%" in main_stat
-    main_stat_norm = normalize_stat_name(raw_main_name, has_percent=has_pct)
-
-    # 2. Avalia a validade do Main Stat (Sistema de 3 Níveis: 1.0 Ideal, 0.6 Útil/Alternativo, 0.0 Inútil)
-    main_stat_tier = 0.0
-    if is_fixed_main:
-        main_stat_tier = 1.0
-    else:
-        guide_mains = char_meta.get("main_stats", {})
-        slot_key = None
-        for k in guide_mains:
-            norm_k = normalize_slot_name(k, game_id)
-            if norm_k == norm_slot or norm_k in norm_slot or norm_slot in norm_k:
-                slot_key = k
-                break
-
-        rec_mains = guide_mains.get(slot_key, []) if slot_key else []
-        norm_rec = [normalize_stat_name(m) for m in rec_mains]
-        is_typed_elemental = main_stat_norm in ELEMENTAL_DMG_STATS
-        elemental_ok = is_typed_elemental and is_accepted_elemental_main(
-            main_stat_norm, get_character_elemental_stat(game_id, char_key, char_meta), norm_rec
-        )
-
-        if rec_mains:
-            flex_tokens = {"anything", "any", "qualquer", "qualquer um", "qualquer atributo", "flexible", "flex"}
-            if (
-                any(ft in norm_rec for ft in flex_tokens)
-                or elemental_ok
-                or (not is_typed_elemental and any(is_stat_equivalent(main_stat_norm, m) for m in norm_rec))
-            ):
-                main_stat_tier = 1.0
-            elif weights.get(main_stat_norm, 0.0) > 0.3:
-                main_stat_tier = 0.6
-            else:
-                main_stat_tier = 0.0
-        else:
-            if weights.get(main_stat_norm, 0.0) > 0.35 or elemental_ok:
-                main_stat_tier = 1.0
-            elif weights.get(main_stat_norm, 0.0) > 0.0:
-                main_stat_tier = 0.6
-            else:
-                main_stat_tier = 0.0
-
-    # 3. Pontuação de Substatus (RV - Roll Value) com suporte a Procs
-    sorted_priorities = [k for k, v in sorted(weights.items(), key=lambda item: item[1], reverse=True) if v > 0.0]
-
-    if not is_fixed_main and main_stat_norm in sorted_priorities:
-        available_substats = [s for s in sorted_priorities if s != main_stat_norm]
-    else:
-        available_substats = sorted_priorities
-
-    # Substatus prioritários ativos (com peso > 0.30 pós-exclusão do Main Stat)
-    priority_substats = [s for s in available_substats if weights.get(s, 0.0) > 0.30]
-    num_priority = len(priority_substats)
-
-    max_possible_sub_score = 0.0
-
-    if num_priority == 1:
-        # Caso 1: Apenas 1 substatus prioritário pós-exclusão (ex: apenas ER)
-        # 4.0 rolagens nele + 5.0 rolagens no pool de "Outros Atributos" (peso base 0.30)
-        w1 = weights.get(priority_substats[0], 1.0)
-        max_possible_sub_score = (4.0 * w1) + (5.0 * 0.30)
-    elif num_priority == 2:
-        # Caso 2: Apenas 2 substatus prioritários pós-exclusão
-        # 4.0 rolagens no 1º, 3.0 no 2º + 2.0 rolagens no pool de "Outros Atributos" (peso base 0.30)
-        w1 = weights.get(priority_substats[0], 1.0)
-        w2 = weights.get(priority_substats[1], 0.85)
-        max_possible_sub_score = (4.0 * w1) + (3.0 * w2) + (2.0 * 0.30)
-    elif num_priority == 3:
-        # Caso 3: Apenas 3 substatus prioritários pós-exclusão
-        # 5.0 rolagens no 1º, 2.0 no 2º, 1.0 no 3º + 1.0 rolagem no pool de "Outros Atributos" (peso base 0.30)
-        w1 = weights.get(priority_substats[0], 1.0)
-        w2 = weights.get(priority_substats[1], 0.85)
-        w3 = weights.get(priority_substats[2], 0.70)
-        max_possible_sub_score = (5.0 * w1) + (2.0 * w2) + (1.0 * w3) + (1.0 * 0.30)
-    else:
-        # Caso 4: 4 ou mais substatus prioritários (ou fallback se 0)
-        # Distribuição padrão [6.0, 1.0, 1.0, 1.0] sem rolagens para "Outros Atributos"
-        ideal_substats = available_substats[:4]
-        roll_distribution = [6.0, 1.0, 1.0, 1.0]
-        for i, sub in enumerate(ideal_substats):
-            w = weights.get(sub, 0.0)
-            dist = roll_distribution[i] if i < len(roll_distribution) else 1.0
-            max_possible_sub_score += w * dist
-
-    if max_possible_sub_score <= 0:
-        max_possible_sub_score = 3.5
-
-    game_specs = GAME_ROLL_SPECS[game_id]["stats"]
-    actual_sub_score = 0.0
-
-    parts = substats_str.split(",")
-    for p in parts:
-        if ":" in p:
-            name, val_str = p.split(":", 1)
-            val, has_p = clean_value(val_str)
-            sub_name_norm = normalize_stat_name(name, has_percent=has_p)
-
-            spec = game_specs.get(sub_name_norm)
-            if spec:
-                max_roll = spec["max"]
-                if max_roll > 0.0:
-                    rv = val / max_roll
-                    actual_sub_score += rv * weights.get(sub_name_norm, 0.0)
-
-    sub_ratio = min(1.0, actual_sub_score / max_possible_sub_score)
-
-    # 4. Composição da Nota Final
-    if is_fixed_main:
-        rating_pct = (0.30 + 0.70 * sub_ratio) * 100.0
-    else:
-        main_stat_credit = 0.40 * main_stat_tier
-        rating_pct = (main_stat_credit + 0.60 * sub_ratio) * 100.0
-
-    rating_pct = round(rating_pct, 1)
+    sub_score = sum(rolls * weights.get(stat, 0.0) for stat, rolls in parse_substat_rolls(game_id, substats_str))
+    rating_pct = combine_piece_score(
+        tier, is_fixed_main, sub_score, max_substat_score(weights, main_norm, is_fixed_main)
+    )
 
     if rating_pct >= 90.0:
         grade = "SSS"
@@ -3898,185 +3868,6 @@ def extract_relic_substats_data(raw_substats: Any) -> dict:
 
 
 # ==========================================
-# 3. ANALISADOR DE RELÍQUIAS LIXO & PEÇAS CORINGA (OFF-PIECE FINDER)
-# ==========================================
-def find_trash_relics(game_id: str, relics: list, meta_data: dict) -> dict:
-    """
-    Analisa a lista de relíquias do jogador contra todos os guias de meta.
-    Identifica com segurança peças lixo e PROTEGE peças 'Coringa / Off-Piece' com alto valor universal.
-    """
-    game_id = (game_id or "genshin").lower().strip()
-    trash_candidates = []
-    coringa_candidates = []
-    good_relics_count = 0
-
-    # Coletar todas as combinações de Main Stat + Substats prioritários de TODOS os guias
-    all_useful_mains = set()
-    all_useful_subs = set()
-
-    for char_key, guide in meta_data.items():
-        if isinstance(guide, dict):
-            mains = guide.get("main_stats", {})
-            for slot, m_list in mains.items():
-                if isinstance(m_list, list):
-                    for m in m_list:
-                        all_useful_mains.add(normalize_stat_name(m))
-            subs = guide.get("substats_priority") or guide.get("substats", [])
-            if isinstance(subs, list):
-                for s in subs:
-                    all_useful_subs.add(normalize_stat_name(s))
-
-    # Uso recomendado da peça avulsa: 5ª peça no Genshin, 2pc+2pc no HSR, 4pc+2pc no ZZZ
-    keep_use, keep_text = {
-        "genshin": ("off_piece", "guardar como Off-Piece."),
-        "hsr": ("two_two", "guardar para 2pc+2pc."),
-    }.get(game_id, ("four_two", "guardar para 4pc+2pc."))
-    use_msg = msg(f"finder_use_{keep_use}")
-
-    noble_main_stats = {
-        "pyro_dmg",
-        "hydro_dmg",
-        "cryo_dmg",
-        "electro_dmg",
-        "anemo_dmg",
-        "geo_dmg",
-        "dendro_dmg",
-        "physical_dmg",
-        "quantum_dmg",
-        "imaginary_dmg",
-        "ether_dmg",
-        "lightning_dmg",
-        "ice_dmg",
-        "wind_dmg",
-        "fire_dmg",
-        "electric_dmg",
-        "crit_rate",
-        "crit_dmg",
-        "spd",
-        "er",
-        "err",
-    }
-
-    for relic in relics:
-        name = relic.get("name", "Relíquia Desconhecida")
-        slot = relic.get("slot", "")
-        main_stat_raw = relic.get("main_stat", relic.get("main", ""))
-        main_stat = normalize_stat_name(main_stat_raw)
-        character_name = relic.get("character_name")
-        icon = relic.get("icon")
-
-        raw_subs = relic.get("sub") or relic.get("substats") or relic.get("sub_stats", [])
-        sub_info = extract_relic_substats_data(raw_subs)
-        normalized_subs = sub_info["normalized_subs"]
-        formatted_subs = sub_info["formatted_subs"]
-        cv = sub_info["cv"]
-        has_double_crit = sub_info["has_double_crit"]
-        has_crit = "crit_rate" in normalized_subs or "crit_dmg" in normalized_subs or (cv is not None and cv > 0)
-        has_spd = "spd" in normalized_subs or (sub_info["speed_val"] is not None and sub_info["speed_val"] > 0)
-
-        # ----------------------------------------------------
-        # 1. VERIFICAÇÃO DE PEÇA CORINGA / OFF-PIECE (PROTEÇÃO)
-        # ----------------------------------------------------
-        is_coringa = False
-        coringa_tier = ""
-        coringa_reason = ""
-
-        # Caso 1: Duplo Crítico (Taxa CRIT + Dano CRIT)
-        if has_double_crit:
-            is_coringa = True
-            if cv is not None:
-                cv_txt = f"{cv:.1f}".replace(".", ",")
-                step = 30 if cv >= 30.0 else (20 if cv >= 20.0 else 0)
-                coringa_tier = f"Duplo Crítico CV {step}+" if step else "Duplo Crítico"
-                tier_msg = msg("finder_tier_double_crit_cv", cv=step) if step else msg("finder_tier_double_crit")
-                coringa_reason = f"CV {cv_txt} — {keep_text}"
-                reason_msg = msg("finder_reason_cv", cv=cv, use=use_msg)
-            else:
-                coringa_tier = "Duplo Crítico"
-                tier_msg = msg("finder_tier_double_crit")
-                coringa_reason = f"Duplo Crítico — {keep_text}"
-                reason_msg = msg("finder_reason_double_crit", use=use_msg)
-
-        # Caso 2: Crit Value concentrado em um só atributo (CV >= 18.0)
-        elif cv is not None and cv >= 18.0:
-            is_coringa = True
-            coringa_tier = "CRIT concentrado"
-            tier_msg = msg("finder_tier_single_crit")
-            coringa_reason = f"CV {f'{cv:.1f}'.replace('.', ',')} em um só substat — {keep_text}"
-            reason_msg = msg("finder_reason_single_crit", cv=cv, use=use_msg)
-
-        # Caso 3: Main Stat Nobre + Crítico ou Velocidade
-        elif (main_stat in noble_main_stats or any(n in main_stat for n in ["dmg", "crit", "spd", "er"])) and (
-            has_crit or has_spd
-        ):
-            is_coringa = True
-            stat_label = relic.get("main_stat", main_stat)
-            coringa_tier = "Main stat raro"
-            tier_msg = msg("finder_tier_rare_main")
-            coringa_reason = f"Main {stat_label} com CRIT ou VEL nos subs — {keep_text}"
-            reason_msg = msg("finder_reason_rare_main", stat=stat_label, use=use_msg)
-
-        if is_coringa:
-            coringa_candidates.append(
-                {
-                    "name": name,
-                    "slot": slot,
-                    "main_stat": main_stat_raw,
-                    "substats": formatted_subs,
-                    "crit_value": cv,
-                    "coringa_tier": coringa_tier,
-                    "coringa_tier_msg": tier_msg,
-                    "reason": coringa_reason,
-                    "reason_msg": reason_msg,
-                    "character_name": character_name,
-                    "icon": icon,
-                }
-            )
-            good_relics_count += 1
-            continue  # NUNCA VAI PARA LIXO! PROTEÇÃO ABSOLUTA.
-
-        # ----------------------------------------------------
-        # 2. VERIFICAÇÃO DE RELÍQUIAS LIXO
-        # ----------------------------------------------------
-        useful_subs_count = sum(1 for s in normalized_subs if s in all_useful_subs or "crit" in s or "spd" in s)
-        is_def_flat_heavy = any("def_flat" in s or "hp_flat" in s for s in normalized_subs)
-        is_noble_main = main_stat in noble_main_stats or any(n in main_stat for n in ["dmg", "crit", "spd", "er"])
-
-        if not is_noble_main and (
-            (useful_subs_count == 0 and is_def_flat_heavy)
-            or (useful_subs_count <= 1 and main_stat in ["def_pct", "hp_pct"] and not has_crit and not has_spd)
-        ):
-            trash_candidates.append(
-                {
-                    "name": name,
-                    "slot": slot,
-                    "main_stat": main_stat_raw,
-                    "substats": formatted_subs,
-                    "reason": "Sem CRIT, VEL ou recarga nos subs.",
-                    "reason_msg": msg("finder_reason_trash"),
-                    "recommendation": "Converter em EXP ou Reciclar no Sintetizador",
-                    "character_name": character_name,
-                    "icon": icon,
-                }
-            )
-        else:
-            good_relics_count += 1
-
-    # Ordena coringas: God-Tier e maiores CVs primeiro
-    coringa_candidates.sort(key=lambda x: x.get("crit_value") or 0.0, reverse=True)
-
-    return {
-        "game_id": game_id,
-        "total_analyzed": len(relics),
-        "good_relics_count": good_relics_count,
-        "trash_count": len(trash_candidates),
-        "trash_relics": trash_candidates[:15],
-        "coringa_count": len(coringa_candidates),
-        "coringa_relics": coringa_candidates[:15],
-    }
-
-
-# ==========================================
 # 4. CALCULADORA DE BREAKPOINTS DE STATUS
 # ==========================================
 
@@ -4721,3 +4512,4 @@ def generate_daily_farm_order(
 from calculators.gacha_math import simulate_gacha_probabilities, calculate_gacha_forecast  # noqa: E402,F401
 from calculators.stat_breakpoints import calculate_stat_breakpoints  # noqa: E402,F401
 from calculators.account_strategy import _norm_str, analyze_account_gaps, recommend_relic_crafting  # noqa: E402,F401
+from calculators.relic_finder import find_trash_relics  # noqa: E402,F401

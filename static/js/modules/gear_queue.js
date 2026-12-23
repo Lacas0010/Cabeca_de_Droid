@@ -57,6 +57,7 @@ function _renderEmpty(body, gameId, title, desc) {
 function _pieceRow(gameId, relic, kind) {
     const wearer = relic.character_name ? `${_say("em", "on")} ${_char(relic.character_name)}` : "";
     const tier = kind === "keep" ? tMsg(relic.coringa_tier_msg, relic.coringa_tier) : "";
+    const action = kind === "discard" ? `<b class="gear-row-action">${escapeHtml(window.t(`finder_action_${relic.action || "salvage"}`))}</b> ` : "";
     return `
         <li class="gear-row is-${kind}">
             ${_icon(relic.icon)}
@@ -66,8 +67,25 @@ function _pieceRow(gameId, relic, kind) {
             </div>
             <span class="gear-row-stats">${_stats(gameId, relic.substats) || _say("sem substats", "no substats")}</span>
             <span class="gear-row-why">${escapeHtml(kind === "keep" ? tier : tMsg(relic.reason_msg, relic.reason))}</span>
-            <span class="gear-row-who">${wearer}</span>
+            <span class="gear-row-who">${action}${wearer}</span>
         </li>`;
+}
+
+// Lista longa: mostra a primeira página e abre o resto sob demanda
+const PAGE_SIZE = 15;
+
+function _pagedList(id, rows) {
+    const rest = rows.length - PAGE_SIZE;
+    return `
+        <ul class="gear-queue" id="${id}">${rows.slice(0, PAGE_SIZE).join("")}</ul>
+        ${rest > 0 ? `<sakuga-button class="sk-sm farm-list-more" variant="secondary" data-gear-more="${id}">${_say(`Mostrar mais (${rest})`, `Show more (${rest})`)}</sakuga-button>` : ""}`;
+}
+
+function _bindPagedList(body, id, rows) {
+    body.querySelector(`[data-gear-more="${id}"]`)?.addEventListener("click", (ev) => {
+        body.querySelector(`#${id}`).insertAdjacentHTML("beforeend", rows.slice(PAGE_SIZE).join(""));
+        ev.currentTarget.remove();
+    });
 }
 
 window.loadTrashRelics = async (gameId, targetContainerId = "tab-trash-relics-body") => {
@@ -82,25 +100,26 @@ window.loadTrashRelics = async (gameId, targetContainerId = "tab-trash-relics-bo
             _renderEmpty(body, gameId, escapeHtml(window.t("finder_empty_title")), escapeHtml(window.t("finder_empty_desc")));
             return;
         }
-        const trash = data.trash_relics || [];
-        const keep = data.coringa_relics || [];
+        const trash = (data.trash_relics || []).map((r) => _pieceRow(gameId, r, "discard"));
+        const keep = (data.coringa_relics || []).map((r) => _pieceRow(gameId, r, "keep"));
         body.innerHTML = `
             <header class="gear-queue-head">
-                <h3>${_say("Descartar", "Discard")} <b>${data.trash_count}</b></h3>
+                <h3>${_say("Trocar ou reciclar", "Replace or salvage")} <b>${data.trash_count}</b></h3>
                 <span>${_say(`de ${data.total_analyzed} peças analisadas`, `of ${data.total_analyzed} pieces checked`)}</span>
             </header>
             ${trash.length
-                ? `<ul class="gear-queue" id="gear-discard-list">${trash.map((r) => _pieceRow(gameId, r, "discard")).join("")}</ul>`
-                : `<p class="gear-queue-none">${_say("Nada para descartar: toda peça equipada tem CRIT, VEL ou recarga.", "Nothing to discard: every equipped piece has CRIT, SPD or energy.")}</p>`}
+                ? _pagedList("gear-discard-list", trash)
+                : `<p class="gear-queue-none">${_say("Nada para trocar: toda peça serve a quem usa ou a outro guia.", "Nothing to replace: every piece fits its wearer or another guide.")}</p>`}
             ${data.coringa_count ? `
             <details class="ins-fold gear-keep-fold">
                 <summary>
                     <span class="ins-fold-title">${_say("Protegidas", "Protected")} (${data.coringa_count})</span>
-                    <span class="ins-fold-info">${_say("off-pieces com CRIT alto ou main raro, não descarte", "off-pieces with high CRIT or a rare main, keep them")}</span>
+                    <span class="ins-fold-info">${_say("off-pieces com CRIT alto ou main raro, não recicle", "off-pieces with high CRIT or a rare main, keep them")}</span>
                 </summary>
-                ${keep.length < data.coringa_count ? `<p class="gear-queue-note">${_say(`As ${keep.length} de maior valor`, `Top ${keep.length} by value`)}</p>` : ""}
-                <ul class="gear-queue">${keep.map((r) => _pieceRow(gameId, r, "keep")).join("")}</ul>
+                ${_pagedList("gear-keep-list", keep)}
             </details>` : ""}`;
+        _bindPagedList(body, "gear-discard-list", trash);
+        _bindPagedList(body, "gear-keep-list", keep);
         window.UiMotion?.applyStagger?.(body, "#gear-discard-list > .gear-row", 10);
     } catch (e) {
         console.error("Erro ao analisar relíquias:", e);

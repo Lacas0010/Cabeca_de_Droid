@@ -2784,6 +2784,11 @@ html[data-motion="reduced"] *::after {
     text-align: right;
 }
 
+.gear-row-action {
+    display: block;
+    color: #F87171;
+}
+
 .gear-row-skeleton {
     height: 46px;
 }

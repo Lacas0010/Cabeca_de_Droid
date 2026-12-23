@@ -14,7 +14,11 @@ class TrashRelicItem(BaseModel):
     substats: List[str] = Field(default=[], description="Lista com as linhas de atributos secundários")
     reason: str = Field(description="Diagnóstico detalhado do motivo da peça ser considerada lixo ou ineficiente")
     reason_msg: Optional[I18nMessage] = Field(default=None, description="Motivo como chave + parâmetros do i18n")
-    recommendation: str = Field(description="Recomendação de descarte, síntese ou reciclagem em EXP")
+    recommendation: str = Field(description="Ação sugerida: 'Trocar' se equipada, reciclar em EXP se solta")
+    action: str = Field(default="salvage", description="'swap' para peça equipada; 'salvage' para peça solta")
+    score: float = Field(default=0.0, description="Nota da peça para quem a usa (ou a melhor nota, se solta)")
+    best_score: float = Field(default=0.0, description="Melhor nota da peça entre todos os guias do slot")
+    best_character: Optional[str] = Field(default=None, description="Guia em que a peça pontua melhor")
     character_name: Optional[str] = Field(
         default=None, description="Nome do personagem em que a peça está equipada, se houver"
     )

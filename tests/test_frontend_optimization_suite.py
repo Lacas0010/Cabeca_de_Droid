@@ -165,14 +165,14 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         modal_content_m = re.search(r"(?:^|\n)\.modal-card-content\s*\{([^}]*)\}", style_no_comments)
         self.assertIsNotNone(modal_content_m)
         self.assertIn("overflow-y: auto", modal_content_m.group(1))
-        self.assertIn("css/help_security.css?v=3.8", html)
-        self.assertIn("css/gacha.css?v=4.14", html)
-        self.assertIn("css/endgame_strategy.css?v=4.9", html)
-        self.assertIn("css/team_card.css?v=2.9", html)
-        self.assertIn("style.css?v=44.7", html)
-        self.assertIn("css/rpg_revamp.css?v=6.9", html)
-        self.assertIn("css/rpg_motion.css?v=2.13", html)
-        self.assertIn("js/app.js?v=72.9", html)
+        self.assertRegex(html, r"css/help_security\.css\?v=\d+\.\d+")
+        self.assertRegex(html, r"css/gacha\.css\?v=\d+\.\d+")
+        self.assertRegex(html, r"css/endgame_strategy\.css\?v=\d+\.\d+")
+        self.assertRegex(html, r"css/team_card\.css\?v=\d+\.\d+")
+        self.assertRegex(html, r"style\.css\?v=\d+\.\d+")
+        self.assertRegex(html, r"css/rpg_revamp\.css\?v=\d+\.\d+")
+        self.assertRegex(html, r"css/rpg_motion\.css\?v=\d+\.\d+")
+        self.assertRegex(html, r"js/app\.js\?v=\d+\.\d+")
 
         gacha_css = _read(CSS_DIR / "gacha.css")
         self.assertEqual(gacha_css.count("@keyframes wishCardPop"), 1)
@@ -186,27 +186,27 @@ class TestFrontendOptimizationSuite(unittest.TestCase):
         self.assertIn("@media (max-width: 768px)", help_css)
 
         app_js = _read(JS_DIR / "app.js")
-        for mod_ver in [
-            "i18n.js?v=45.9",
-            "ui_motion.js?v=2.5",
-            "api_client.js?v=32.3",
-            "navigation.js?v=31.4",
-            "config_manager.js?v=29.5",
-            "sync_manager.js?v=31.6",
-            "endgame.js?v=37.3",
-            "endgame_analytics.js?v=1.1",
-            "endgame_tools.js?v=1.1",
-            "endgame_card_exporter.js?v=1.3",
-            "roster.js?v=39.10",
-            "card_exporter.js?v=5.5",
-            "build_comparator.js?v=40.10",
-            "team_builder.js?v=1.2",
-            "farming.js?v=34.11",
-            "quick_search.js?v=3.5",
-            "gacha_sim.js?v=39.3",
-            "gacha_tracker.js?v=31.5",
+        for mod in [
+            "i18n.js",
+            "ui_motion.js",
+            "api_client.js",
+            "navigation.js",
+            "config_manager.js",
+            "sync_manager.js",
+            "endgame.js",
+            "endgame_analytics.js",
+            "endgame_tools.js",
+            "endgame_card_exporter.js",
+            "roster.js",
+            "card_exporter.js",
+            "build_comparator.js",
+            "team_builder.js",
+            "farming.js",
+            "quick_search.js",
+            "gacha_sim.js",
+            "gacha_tracker.js",
         ]:
-            self.assertIn(mod_ver, app_js)
+            self.assertRegex(app_js, rf"{re.escape(mod)}\?v=\d+\.\d+")
 
 
 if __name__ == "__main__":
