@@ -1,6 +1,6 @@
 {
   "game_id": "hsr",
-  "updated_at": "2026-12-21T14:45:25.525812+00:00",
+  "updated_at": "2026-12-23T12:14:43.217158+00:00",
   "source": "StarRailRes Characters + StarRailRes LightCones",
   "standard_5stars": [
     "bailu",
@@ -11,6 +11,2256 @@
     "welt",
     "yanqing"
   ],
+  "standard_item_ids": [
+    "1003",
+    "1004",
+    "1101",
+    "1104",
+    "1107",
+    "1209",
+    "1211",
+    "23000",
+    "23002",
+    "23003",
+    "23004",
+    "23005",
+    "23012",
+    "23013"
+  ],
+  "custom_pool_ids": [
+    "1006",
+    "1102",
+    "1205",
+    "1208",
+    "1221",
+    "1302"
+  ],
+  "featured_banners": {
+    "A Comedy of Stars/2026-11-11": {
+      "category": "character",
+      "start": "2026-11-11 11:00:00",
+      "end": "2026-12-22 15:00:00",
+      "global_start": true,
+      "item_ids": [
+        "1511"
+      ]
+    },
+    "A Hunt Through Night/2026-03-25": {
+      "category": "character",
+      "start": "2026-03-25 11:00:00",
+      "end": "2026-04-21 15:00:00",
+      "global_start": true,
+      "item_ids": [
+        "1504"
+      ]
+    },
+    "A Hunt Through Night/2026-09-12": {
+      "category": "character",
+      "start": "2026-09-12 12:00:00",
+      "end": "2026-09-28 3:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1504"
+      ]
+    },
+    "A Lost Soul/2023-07-19": {
+      "category": "character",
+      "start": "2023-07-19 11:00:00",
+      "end": "2023-08-09 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1205"
+      ]
+    },
+    "A Lost Soul/2023-12-27": {
+      "category": "character",
+      "start": "2023-12-27 11:00:00",
+      "end": "2024-01-17 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1205"
+      ]
+    },
+    "A Rainbow onto Twilight/2025-05-21": {
+      "category": "character",
+      "start": "2025-05-21 11:00:00",
+      "end": "2025-06-11 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1409"
+      ]
+    },
+    "A Rainbow onto Twilight/2026-03-25": {
+      "category": "character",
+      "start": "2026-03-25 11:00:00",
+      "end": "2026-04-08 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1409"
+      ]
+    },
+    "A Rainbow onto Twilight/2026-08-26": {
+      "category": "character",
+      "start": "2026-08-26 11:00:00",
+      "end": "2026-09-12 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1409"
+      ]
+    },
+    "Ad Astra Nova/2026-07-15": {
+      "category": "character",
+      "start": "2026-07-15 11:00:00",
+      "end": "2026-08-25 15:00:00",
+      "global_start": true,
+      "item_ids": [
+        "1510"
+      ]
+    },
+    "Age of Gods Golden Gate/2026-07-24": {
+      "category": "collab_weapon",
+      "start": "2026-07-24 12:00:00",
+      "end": null,
+      "global_start": false,
+      "item_ids": [
+        "23062"
+      ]
+    },
+    "An Ocean in a Pearl/2026-09-28": {
+      "category": "character",
+      "start": "2026-09-28 11:00:00",
+      "end": "2026-11-10 15:00:00",
+      "global_start": true,
+      "item_ids": [
+        "1503"
+      ]
+    },
+    "Back to Fons et Origo/2025-02-26": {
+      "category": "character",
+      "start": "2025-02-26 11:00:00",
+      "end": "2025-03-19 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1403"
+      ]
+    },
+    "Birth of a King/2025-07-11": {
+      "category": "collab_weapon",
+      "start": "2025-07-11 12:00:00",
+      "end": null,
+      "global_start": false,
+      "item_ids": [
+        "23045"
+      ]
+    },
+    "Bloom in Gloom/2023-11-15": {
+      "category": "character",
+      "start": "2023-11-15 11:00:00",
+      "end": "2023-12-06 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1217"
+      ]
+    },
+    "Bloom in Gloom/2024-07-31": {
+      "category": "character",
+      "start": "2024-07-31 11:00:00",
+      "end": "2024-08-21 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1217"
+      ]
+    },
+    "Bloom in Gloom/2025-03-19": {
+      "category": "character",
+      "start": "2025-03-19 12:00:00",
+      "end": "2025-04-08 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1217"
+      ]
+    },
+    "Blossom to the Beyond/2025-04-09": {
+      "category": "character",
+      "start": "2025-04-09 11:00:00",
+      "end": "2025-04-30 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1407"
+      ]
+    },
+    "Brilliant Fixation/2023-04-26": {
+      "category": "weapon",
+      "start": "2023-04-25 10:00:00",
+      "end": "2023-05-17 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23001"
+      ]
+    },
+    "Brilliant Fixation/2023-05-17": {
+      "category": "weapon",
+      "start": "2023-05-17 18:00:00",
+      "end": "2023-06-06 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "23010"
+      ]
+    },
+    "Brilliant Fixation/2023-06-07": {
+      "category": "weapon",
+      "start": "2023-06-07 10:00:00",
+      "end": "2023-06-28 12:00:00",
+      "global_start": true,
+      "item_ids": [
+        "23007"
+      ]
+    },
+    "Brilliant Fixation/2023-06-28": {
+      "category": "weapon",
+      "start": "2023-06-28 12:00:00",
+      "end": "2023-07-18 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23008"
+      ]
+    },
+    "Brilliant Fixation/2023-07-19": {
+      "category": "weapon",
+      "start": "2023-07-19 11:00:00",
+      "end": "2023-08-09 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "23009"
+      ]
+    },
+    "Brilliant Fixation/2023-08-09": {
+      "category": "weapon",
+      "start": "2023-08-09 12:00:00",
+      "end": "2023-08-29 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23006"
+      ]
+    },
+    "Brilliant Fixation/2023-08-30": {
+      "category": "weapon",
+      "start": "2023-08-30 11:00:00",
+      "end": "2023-09-20 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "23015"
+      ]
+    },
+    "Brilliant Fixation/2023-09-20": {
+      "category": "weapon",
+      "start": "2023-09-20 12:00:00",
+      "end": "2023-10-10 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23011"
+      ]
+    },
+    "Brilliant Fixation/2023-10-11": {
+      "category": "weapon",
+      "start": "2023-10-11 11:00:00",
+      "end": "2023-10-27 11:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23014"
+      ]
+    },
+    "Brilliant Fixation/2023-10-27": {
+      "category": "weapon",
+      "start": "2023-10-27 12:00:00",
+      "end": "2023-11-14 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23016"
+      ]
+    },
+    "Brilliant Fixation/2023-11-15": {
+      "category": "weapon",
+      "start": "2023-11-15 11:00:00",
+      "end": "2023-12-06 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23017"
+      ]
+    },
+    "Brilliant Fixation/2023-12-06": {
+      "category": "weapon",
+      "start": "2023-12-06 12:00:00",
+      "end": "2023-12-26 17:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23018"
+      ]
+    },
+    "Brilliant Fixation/2023-12-27": {
+      "category": "weapon",
+      "start": "2023-12-27 11:00:00",
+      "end": "2024-01-17 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "23019"
+      ]
+    },
+    "Brilliant Fixation/2024-01-17": {
+      "category": "weapon",
+      "start": "2024-01-17 12:00:00",
+      "end": "2024-02-05 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23020"
+      ]
+    },
+    "Brilliant Fixation/2024-02-06": {
+      "category": "weapon",
+      "start": "2024-02-06 11:00:00",
+      "end": "2024-02-29 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23022"
+      ]
+    },
+    "Brilliant Fixation/2024-02-29": {
+      "category": "weapon",
+      "start": "2024-02-29 12:00:00",
+      "end": "2024-03-26 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "23021"
+      ]
+    },
+    "Brilliant Fixation/2024-03-27": {
+      "category": "weapon",
+      "start": "2024-03-27 11:00:00",
+      "end": "2024-04-17 12:59:59",
+      "global_start": true,
+      "item_ids": [
+        "23024"
+      ]
+    },
+    "Brilliant Fixation/2024-04-17": {
+      "category": "weapon",
+      "start": "2024-04-17 12:00:00",
+      "end": "2024-05-07 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23023"
+      ]
+    },
+    "Brilliant Fixation/2024-05-08": {
+      "category": "weapon",
+      "start": "2024-05-08 11:00:00",
+      "end": "2024-05-29 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23026"
+      ]
+    },
+    "Brilliant Fixation/2024-05-29": {
+      "category": "weapon",
+      "start": "2024-05-29 12:00:00",
+      "end": "2024-06-18 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23027"
+      ]
+    },
+    "Brilliant Fixation/2024-06-19": {
+      "category": "weapon",
+      "start": "2024-06-19 11:00:00",
+      "end": "2024-07-10 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23025"
+      ]
+    },
+    "Brilliant Fixation/2024-07-10": {
+      "category": "weapon",
+      "start": "2024-07-10 12:00:00",
+      "end": "2024-07-30 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23028"
+      ]
+    },
+    "Brilliant Fixation/2024-07-31": {
+      "category": "weapon",
+      "start": "2024-07-31 11:00:00",
+      "end": "2024-08-21 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23030"
+      ]
+    },
+    "Brilliant Fixation/2024-08-21": {
+      "category": "weapon",
+      "start": "2024-08-21 12:00:00",
+      "end": "2024-09-09 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23029"
+      ]
+    },
+    "Brilliant Fixation/2024-09-10": {
+      "category": "weapon",
+      "start": "2024-09-10 11:00:00",
+      "end": "2024-10-02 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23031"
+      ]
+    },
+    "Brilliant Fixation/2024-10-02": {
+      "category": "weapon",
+      "start": "2024-10-02 12:00:00",
+      "end": "2024-10-22 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23032"
+      ]
+    },
+    "Brilliant Fixation/2024-10-23": {
+      "category": "weapon",
+      "start": "2024-10-23 11:00:00",
+      "end": "2024-11-13 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23033"
+      ]
+    },
+    "Brilliant Fixation/2024-12-04": {
+      "category": "weapon",
+      "start": "2024-12-04 11:00:00",
+      "end": "2024-12-25 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23034"
+      ]
+    },
+    "Brilliant Fixation/2024-12-25": {
+      "category": "weapon",
+      "start": "2024-12-25 12:00:00",
+      "end": "2025-01-14 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23035"
+      ]
+    },
+    "Brilliant Fixation/2025-01-15": {
+      "category": "weapon",
+      "start": "2025-01-15 11:00:00",
+      "end": "2025-02-05 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23037"
+      ]
+    },
+    "Brilliant Fixation/2025-02-05": {
+      "category": "weapon",
+      "start": "2025-02-05 12:00:00",
+      "end": "2025-02-25 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23036"
+      ]
+    },
+    "Brilliant Fixation/2025-02-26": {
+      "category": "weapon",
+      "start": "2025-02-26 11:00:00",
+      "end": "2025-03-19 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23038"
+      ]
+    },
+    "Brilliant Fixation/2025-03-19": {
+      "category": "weapon",
+      "start": "2025-03-19 12:00:00",
+      "end": "2025-04-08 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23039"
+      ]
+    },
+    "Brilliant Fixation/2025-04-09": {
+      "category": "weapon",
+      "start": "2025-04-09 11:00:00",
+      "end": "2025-04-30 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23040"
+      ]
+    },
+    "Brilliant Fixation/2025-04-30": {
+      "category": "weapon",
+      "start": "2025-04-30 12:00",
+      "end": "2025-05-20 15:00",
+      "global_start": false,
+      "item_ids": [
+        "23041"
+      ]
+    },
+    "Brilliant Fixation/2025-05-21": {
+      "category": "weapon",
+      "start": "2025-05-21 11:00:00",
+      "end": "2025-06-11 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23042"
+      ]
+    },
+    "Brilliant Fixation/2025-06-11": {
+      "category": "weapon",
+      "start": "2025-06-11 12:00:00",
+      "end": "2025-07-01 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23043"
+      ]
+    },
+    "Brilliant Fixation/2025-07-02": {
+      "category": "weapon",
+      "start": "2025-07-02 11:00:00",
+      "end": "2025-07-23 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23044"
+      ]
+    },
+    "Brilliant Fixation/2025-08-13": {
+      "category": "weapon",
+      "start": "2025-08-13 11:00:00",
+      "end": "2025-09-02 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23047"
+      ]
+    },
+    "Brilliant Fixation/2025-09-02": {
+      "category": "weapon",
+      "start": "2025-09-02 12:00:00",
+      "end": "2025-09-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23048"
+      ]
+    },
+    "Brilliant Fixation/2025-09-24": {
+      "category": "weapon",
+      "start": "2025-09-24 11:00:00",
+      "end": "2025-10-15 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23049"
+      ]
+    },
+    "Brilliant Fixation/2025-10-15": {
+      "category": "weapon",
+      "start": "2025-10-15 12:00:00",
+      "end": "2025-11-04 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23051"
+      ]
+    },
+    "Brilliant Fixation/2025-11-05": {
+      "category": "weapon",
+      "start": "2025-11-05 11:00:00",
+      "end": "2025-12-16 15:00:00",
+      "global_start": true,
+      "item_ids": [
+        "23052"
+      ]
+    },
+    "Brilliant Fixation/2025-12-17": {
+      "category": "weapon",
+      "start": "2025-12-17 11:00:00",
+      "end": "2026-01-07 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23050"
+      ]
+    },
+    "Brilliant Fixation/2026-02-13": {
+      "category": "weapon",
+      "start": "2026-02-13 11:00:00",
+      "end": "2026-03-24 15:00:00",
+      "global_start": true,
+      "item_ids": [
+        "23054"
+      ]
+    },
+    "Brilliant Fixation/2026-03-03": {
+      "category": "weapon",
+      "start": "2026-03-03 12:00:00",
+      "end": "2026-03-24 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23053"
+      ]
+    },
+    "Brilliant Fixation/2026-03-25": {
+      "category": "weapon",
+      "start": "2026-03-25 11:00:00",
+      "end": "2026-04-21 15:00:00",
+      "global_start": true,
+      "item_ids": [
+        "23056"
+      ]
+    },
+    "Brilliant Fixation/2026-04-22": {
+      "category": "weapon",
+      "start": "2026-04-22 11:00:00",
+      "end": "2026-05-13 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23057"
+      ]
+    },
+    "Brilliant Fixation/2026-05-13": {
+      "category": "weapon",
+      "start": "2026-05-13 12:00:00",
+      "end": "2026-06-01 3:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23058"
+      ]
+    },
+    "Brilliant Fixation/2026-06-01": {
+      "category": "weapon",
+      "start": "2026-06-01 11:00:00",
+      "end": "2026-06-24 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23059"
+      ]
+    },
+    "Brilliant Fixation/2026-07-15": {
+      "category": "weapon",
+      "start": "2026-07-15 11:00:00",
+      "end": "2026-08-25 15:00:00",
+      "global_start": true,
+      "item_ids": [
+        "23060"
+      ]
+    },
+    "Brilliant Fixation/2026-08-26": {
+      "category": "weapon",
+      "start": "2026-08-26 11:00:00",
+      "end": "2026-09-12 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23063"
+      ]
+    },
+    "Brilliant Fixation/2026-09-12": {
+      "category": "weapon",
+      "start": "2026-09-12 12:00:00",
+      "end": "2026-09-28 3:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23064"
+      ]
+    },
+    "Brilliant Fixation/2026-09-28": {
+      "category": "weapon",
+      "start": "2026-09-28 11:00:00",
+      "end": "2026-11-10 15:00:00",
+      "global_start": true,
+      "item_ids": [
+        "23055"
+      ]
+    },
+    "Brilliant Fixation/2026-11-11": {
+      "category": "weapon",
+      "start": "2026-11-11 11:00:00",
+      "end": "2026-12-22 15:00:00",
+      "global_start": true,
+      "item_ids": [
+        "23065"
+      ]
+    },
+    "Butterfly on Swordtip/2023-04-26": {
+      "category": "character",
+      "start": "2023-04-25 10:00:00",
+      "end": "2023-05-17 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1102"
+      ]
+    },
+    "Butterfly on Swordtip/2023-10-27": {
+      "category": "character",
+      "start": "2023-10-27 12:00:00",
+      "end": "2023-11-14 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1102"
+      ]
+    },
+    "Bygone Reminiscence/2023-10-27": {
+      "category": "weapon",
+      "start": "2023-10-27 12:00:00",
+      "end": "2023-11-14 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23001"
+      ]
+    },
+    "Bygone Reminiscence/2023-12-06": {
+      "category": "weapon",
+      "start": "2023-12-06 12:00:00",
+      "end": "2023-12-26 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "23007"
+      ]
+    },
+    "Bygone Reminiscence/2023-12-27": {
+      "category": "weapon",
+      "start": "2023-12-27 11:00:00",
+      "end": "2024-01-17 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "23009"
+      ]
+    },
+    "Bygone Reminiscence/2024-01-17": {
+      "category": "weapon",
+      "start": "2024-01-17 12:00:00",
+      "end": "2024-02-05 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23006"
+      ]
+    },
+    "Bygone Reminiscence/2024-02-06": {
+      "category": "weapon",
+      "start": "2024-02-06 11:00:00",
+      "end": "2024-02-29 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23015"
+      ]
+    },
+    "Bygone Reminiscence/2024-02-29": {
+      "category": "weapon",
+      "start": "2024-02-29 12:00:00",
+      "end": "2024-03-26 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "23010"
+      ]
+    },
+    "Bygone Reminiscence/2024-03-27": {
+      "category": "weapon",
+      "start": "2024-03-27 11:00:00",
+      "end": "2024-04-17 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "23008"
+      ]
+    },
+    "Bygone Reminiscence/2024-04-17": {
+      "category": "weapon",
+      "start": "2024-04-17 12:00:00",
+      "end": "2024-05-07 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23014"
+      ]
+    },
+    "Bygone Reminiscence/2024-05-08": {
+      "category": "weapon",
+      "start": "2024-05-08 11:00:00",
+      "end": "2024-05-29 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23016"
+      ]
+    },
+    "Bygone Reminiscence/2024-05-29": {
+      "category": "weapon",
+      "start": "2024-05-29 12:00:00",
+      "end": "2024-06-18 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23011"
+      ]
+    },
+    "Bygone Reminiscence/2024-06-19": {
+      "category": "weapon",
+      "start": "2024-06-19 11:00:00",
+      "end": "2024-07-10 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23019"
+      ]
+    },
+    "Bygone Reminiscence/2024-07-10": {
+      "category": "weapon",
+      "start": "2024-07-10 12:00:00",
+      "end": "2024-07-30 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23018"
+      ]
+    },
+    "Bygone Reminiscence/2024-07-31": {
+      "category": "weapon",
+      "start": "2024-07-31 11:00:00",
+      "end": "2024-08-21 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23017"
+      ]
+    },
+    "Bygone Reminiscence/2024-08-21": {
+      "category": "weapon",
+      "start": "2024-08-21 12:00:00",
+      "end": "2024-09-09 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23021"
+      ]
+    },
+    "Bygone Reminiscence/2024-10-02": {
+      "category": "weapon",
+      "start": "2024-10-02 12:00:00",
+      "end": "2024-10-22 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23016"
+      ]
+    },
+    "Bygone Reminiscence/2024-10-23": {
+      "category": "weapon",
+      "start": "2024-10-23 11:00:00",
+      "end": "2024-11-13 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23015"
+      ]
+    },
+    "Bygone Reminiscence/2024-11-13 1": {
+      "category": "weapon",
+      "start": "2024-11-13 12:00:00",
+      "end": "2024-12-03 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23024"
+      ]
+    },
+    "Bygone Reminiscence/2024-11-13 2": {
+      "category": "weapon",
+      "start": "2024-11-13 12:00:00",
+      "end": "2024-12-03 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23023"
+      ]
+    },
+    "Bygone Reminiscence/2024-12-04": {
+      "category": "weapon",
+      "start": "2024-12-04 11:00:00",
+      "end": "2024-12-25 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23010"
+      ]
+    },
+    "Bygone Reminiscence/2024-12-25": {
+      "category": "weapon",
+      "start": "2024-12-25 12:00:00",
+      "end": "2025-01-14 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23025"
+      ]
+    },
+    "Bygone Reminiscence/2025-02-26": {
+      "category": "weapon",
+      "start": "2025-02-26 11:00:00",
+      "end": "2025-03-19 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23030"
+      ]
+    },
+    "Bygone Reminiscence/2025-03-19": {
+      "category": "weapon",
+      "start": "2025-03-19 12:00:00",
+      "end": "2025-04-08 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23017"
+      ]
+    },
+    "Bygone Reminiscence/2025-04-30": {
+      "category": "weapon",
+      "start": "2025-04-30 12:00",
+      "end": "2025-05-20 15:00",
+      "global_start": false,
+      "item_ids": [
+        "23020"
+      ]
+    },
+    "Bygone Reminiscence/2025-05-21": {
+      "category": "weapon",
+      "start": "2025-05-21 11:00:00",
+      "end": "2025-06-11 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23037"
+      ]
+    },
+    "Bygone Reminiscence/2025-06-11": {
+      "category": "weapon",
+      "start": "2025-06-11 12:00:00",
+      "end": "2025-07-01 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23036"
+      ]
+    },
+    "Bygone Reminiscence/2025-08-13": {
+      "category": "weapon",
+      "start": "2025-08-13 11:00:00",
+      "end": "2025-09-02 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23006"
+      ]
+    },
+    "Bygone Reminiscence/2025-09-02": {
+      "category": "weapon",
+      "start": "2025-09-02 12:00:00",
+      "end": "2025-09-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23007"
+      ]
+    },
+    "Bygone Reminiscence/2025-09-24": {
+      "category": "weapon",
+      "start": "2025-09-24 11:00:00",
+      "end": "2025-10-15 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23037"
+      ]
+    },
+    "Bygone Reminiscence/2025-10-15": {
+      "category": "weapon",
+      "start": "2025-10-15 12:00:00",
+      "end": "2025-11-04 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23041"
+      ]
+    },
+    "Bygone Reminiscence/2025-12-17": {
+      "category": "weapon",
+      "start": "2025-12-17 11:00:00",
+      "end": "2026-01-07 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23025"
+      ]
+    },
+    "Bygone Reminiscence/2026-01-07 1": {
+      "category": "weapon",
+      "start": "2026-01-07 12:00:00",
+      "end": "2026-01-28 11:59:00",
+      "global_start": false,
+      "item_ids": [
+        "23035"
+      ]
+    },
+    "Bygone Reminiscence/2026-01-07 2": {
+      "category": "weapon",
+      "start": "2026-01-07 12:00:00",
+      "end": "2026-01-28 11:59:00",
+      "global_start": false,
+      "item_ids": [
+        "23032"
+      ]
+    },
+    "Bygone Reminiscence/2026-01-28 1": {
+      "category": "weapon",
+      "start": "2026-01-28 12:00:00",
+      "end": "2026-02-12 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23036"
+      ]
+    },
+    "Bygone Reminiscence/2026-01-28 2": {
+      "category": "weapon",
+      "start": "2026-01-28 12:00:00",
+      "end": "2026-02-12 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23034"
+      ]
+    },
+    "Bygone Reminiscence/2026-03-25": {
+      "category": "weapon",
+      "start": "2026-03-25 11:00:00",
+      "end": "2026-04-08 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "23042"
+      ]
+    },
+    "Bygone Reminiscence/2026-04-08": {
+      "category": "weapon",
+      "start": "2026-04-08 12:00:00",
+      "end": "2026-04-21 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23027"
+      ]
+    },
+    "Bygone Reminiscence/2026-06-01": {
+      "category": "weapon",
+      "start": "2026-06-01 11:00:00",
+      "end": "2026-06-24 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23054"
+      ]
+    },
+    "Bygone Reminiscence/2026-06-24 1": {
+      "category": "weapon",
+      "start": "2026-06-24 12:00:00",
+      "end": "2026-07-14 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23052"
+      ]
+    },
+    "Bygone Reminiscence/2026-06-24 2": {
+      "category": "weapon",
+      "start": "2026-06-24 12:00:00",
+      "end": "2026-07-14 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23044"
+      ]
+    },
+    "Bygone Reminiscence/2026-08-26": {
+      "category": "weapon",
+      "start": "2026-08-26 11:00:00",
+      "end": "2026-09-12 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23042"
+      ]
+    },
+    "Bygone Reminiscence/2026-09-12": {
+      "category": "weapon",
+      "start": "2026-09-12 12:00:00",
+      "end": "2026-09-28 3:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23056"
+      ]
+    },
+    "Bygone Reminiscence/2026-09-28": {
+      "category": "weapon",
+      "start": "2026-09-28 11:00:00",
+      "end": "2026-10-21 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "23058"
+      ]
+    },
+    "Bygone Reminiscence/2026-10-21": {
+      "category": "weapon",
+      "start": "2026-10-21 12:00:00",
+      "end": "2026-11-10 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23059"
+      ]
+    },
+    "Bygone Reminiscence/2026-12-23": {
+      "category": "weapon",
+      "start": "2026-12-23 11:00:00",
+      "end": "2027-01-13 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "23063"
+      ]
+    },
+    "Bygone Reminiscence/2027-01-13": {
+      "category": "weapon",
+      "start": "2027-01-12 12:00:00",
+      "end": "2027-02-01 3:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23064"
+      ]
+    },
+    "Cauldron Contrivance/2024-08-21": {
+      "category": "character",
+      "start": "2024-08-21 12:00:00",
+      "end": "2024-09-09 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1218"
+      ]
+    },
+    "Coalesced Truths/2024-09-10": {
+      "category": "weapon",
+      "start": "2024-09-10 11:00:00",
+      "end": "2024-10-02 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23006",
+        "23022",
+        "23026"
+      ]
+    },
+    "Coalesced Truths/2025-01-15": {
+      "category": "weapon",
+      "start": "2025-01-15 11:00:00",
+      "end": "2025-02-05 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23028",
+        "23031",
+        "23032"
+      ]
+    },
+    "Coalesced Truths/2025-02-05": {
+      "category": "weapon",
+      "start": "2025-02-05 12:00:00",
+      "end": "2025-02-25 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23007",
+        "23026",
+        "23027"
+      ]
+    },
+    "Coalesced Truths/2025-04-09": {
+      "category": "weapon",
+      "start": "2025-04-09 11:00:00",
+      "end": "2025-04-30 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23024",
+        "23029",
+        "23035"
+      ]
+    },
+    "Coalesced Truths/2025-07-02": {
+      "category": "weapon",
+      "start": "2025-07-02 11:00:00",
+      "end": "2025-07-23 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23021",
+        "23034",
+        "23038"
+      ]
+    },
+    "Coalesced Truths/2025-07-23": {
+      "category": "weapon",
+      "start": "2025-07-23 12:00:00",
+      "end": "2025-08-12 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23009",
+        "23014",
+        "23025"
+      ]
+    },
+    "Coalesced Truths/2025-11-05": {
+      "category": "weapon",
+      "start": "2025-11-05 11:00:00",
+      "end": "2025-11-26 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23038",
+        "23040",
+        "23042"
+      ]
+    },
+    "Coalesced Truths/2025-11-26": {
+      "category": "weapon",
+      "start": "2025-11-26 12:00:00",
+      "end": "2025-12-16 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23039",
+        "23043",
+        "23044"
+      ]
+    },
+    "Coalesced Truths/2026-02-13": {
+      "category": "weapon",
+      "start": "2026-02-13 11:00:00",
+      "end": "2026-03-03 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23022",
+        "23047",
+        "23049"
+      ]
+    },
+    "Coalesced Truths/2026-03-03": {
+      "category": "weapon",
+      "start": "2026-03-03 12:00:00",
+      "end": "2026-03-24 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23021",
+        "23033",
+        "23048"
+      ]
+    },
+    "Coalesced Truths/2026-04-22": {
+      "category": "weapon",
+      "start": "2026-04-22 11:00:00",
+      "end": "2026-05-13 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23025",
+        "23040",
+        "23050"
+      ]
+    },
+    "Coalesced Truths/2026-05-13": {
+      "category": "weapon",
+      "start": "2026-05-13 12:00:00",
+      "end": "2026-06-01 3:59:59",
+      "global_start": false,
+      "item_ids": [
+        "23031",
+        "23034",
+        "23038"
+      ]
+    },
+    "Coalesced Truths/2026-07-15": {
+      "category": "weapon",
+      "start": "2026-07-15 11:00:00",
+      "end": "2026-08-05 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23049",
+        "23051",
+        "23053"
+      ]
+    },
+    "Coalesced Truths/2026-08-05": {
+      "category": "weapon",
+      "start": "2026-08-05 12:00:00",
+      "end": "2026-08-25 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23023",
+        "23041",
+        "23048"
+      ]
+    },
+    "Coalesced Truths/2026-11-11": {
+      "category": "weapon",
+      "start": "2026-11-11 11:00:00",
+      "end": "2026-12-02 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "23053",
+        "23054",
+        "23057"
+      ]
+    },
+    "Coalesced Truths/2026-12-02": {
+      "category": "weapon",
+      "start": "2026-12-02 12:00:00",
+      "end": "2026-12-22 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "23010",
+        "23015",
+        "23024"
+      ]
+    },
+    "Contract Zero/2023-06-07": {
+      "category": "character",
+      "start": "2023-06-07 11:00:00",
+      "end": "2023-06-28 12:00:00",
+      "global_start": true,
+      "item_ids": [
+        "1006"
+      ]
+    },
+    "Contract Zero/2023-12-06": {
+      "category": "character",
+      "start": "2023-12-06 12:00:00",
+      "end": "2023-12-26 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1006"
+      ]
+    },
+    "Contract Zero/2025-09-02": {
+      "category": "character",
+      "start": "2025-09-02 12:00:00",
+      "end": "2025-09-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1006"
+      ]
+    },
+    "Dance in Flame/2025-12-17": {
+      "category": "character",
+      "start": "2025-12-17 11:00:00",
+      "end": "2026-01-07 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1321"
+      ]
+    },
+    "Dusty Trail's Lone Star/2024-05-29": {
+      "category": "character",
+      "start": "2024-05-29 12:00:00",
+      "end": "2024-06-18 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1315"
+      ]
+    },
+    "Dusty Trail's Lone Star/2026-04-08": {
+      "category": "character",
+      "start": "2026-04-08 12:00:00",
+      "end": "2026-04-21 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1315"
+      ]
+    },
+    "Earth Hurled, Ether Curled/2024-07-31": {
+      "category": "character",
+      "start": "2024-07-31 11:00:00",
+      "end": "2024-08-21 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1221"
+      ]
+    },
+    "Earth Hurled, Ether Curled/2025-02-26": {
+      "category": "character",
+      "start": "2025-02-26 11:00:00",
+      "end": "2025-03-19 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1221"
+      ]
+    },
+    "Epochal Spectrum/2023-08-30": {
+      "category": "character",
+      "start": "2023-08-30 11:00:00",
+      "end": "2023-09-20 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1213"
+      ]
+    },
+    "Epochal Spectrum/2024-02-06": {
+      "category": "character",
+      "start": "2024-02-06 11:00:00",
+      "end": "2024-02-29 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1213"
+      ]
+    },
+    "Epochal Spectrum/2024-10-23": {
+      "category": "character",
+      "start": "2024-10-23 11:00:00",
+      "end": "2024-11-13 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1213"
+      ]
+    },
+    "Excalibur Excelsior/2025-07-11": {
+      "category": "collab_character",
+      "start": "2025-07-11 12:00:00",
+      "end": null,
+      "global_start": false,
+      "item_ids": [
+        "1014"
+      ]
+    },
+    "Eyes of a Ninja/2024-10-23": {
+      "category": "character",
+      "start": "2024-10-23 11:00:00",
+      "end": "2024-11-13 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1317"
+      ]
+    },
+    "Eyes to the Stars/2024-12-04": {
+      "category": "character",
+      "start": "2024-12-04 11:00:00",
+      "end": "2024-12-25 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1313"
+      ]
+    },
+    "Eyes to the Stars/2026-01-28": {
+      "category": "character",
+      "start": "2026-01-28 12:00:00",
+      "end": "2026-02-12 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1313"
+      ]
+    },
+    "Fiery Lionheart/2025-03-19": {
+      "category": "character",
+      "start": "2025-03-19 12:00:00",
+      "end": "2025-04-08 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1404"
+      ]
+    },
+    "Firefull Flyshine/2024-06-19": {
+      "category": "character",
+      "start": "2024-06-19 11:00:00",
+      "end": "2024-07-10 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1310"
+      ]
+    },
+    "Firefull Flyshine/2024-12-25": {
+      "category": "character",
+      "start": "2024-12-25 12:00:00",
+      "end": "2025-01-14 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1310"
+      ]
+    },
+    "Firefull Flyshine/2025-12-17": {
+      "category": "character",
+      "start": "2025-12-17 11:00:00",
+      "end": "2026-01-07 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1310"
+      ]
+    },
+    "Floral Triptych/2023-12-27": {
+      "category": "character",
+      "start": "2023-12-27 11:00:00",
+      "end": "2024-01-17 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1303"
+      ]
+    },
+    "Floral Triptych/2024-06-19": {
+      "category": "character",
+      "start": "2024-06-19 11:00:00",
+      "end": "2024-07-10 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1303"
+      ]
+    },
+    "Foreseen, Foreknown, Foretold/2023-09-20": {
+      "category": "character",
+      "start": "2023-09-20 12:00:00",
+      "end": "2023-10-10 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1208"
+      ]
+    },
+    "Foreseen, Foreknown, Foretold/2024-05-29": {
+      "category": "character",
+      "start": "2024-05-29 12:00:00",
+      "end": "2024-06-18 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1208"
+      ]
+    },
+    "Gentle Eclipse of the Moon/2023-10-11": {
+      "category": "character",
+      "start": "2023-10-11 11:00:00",
+      "end": "2023-10-27 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1212"
+      ]
+    },
+    "Gentle Eclipse of the Moon/2024-04-17": {
+      "category": "character",
+      "start": "2024-04-17 12:00:00",
+      "end": "2024-05-07 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1212"
+      ]
+    },
+    "Gilded Imprisonment/2024-04-17": {
+      "category": "character",
+      "start": "2024-04-17 12:00:00",
+      "end": "2024-05-07 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1304"
+      ]
+    },
+    "Gilded Imprisonment/2024-11-13": {
+      "category": "character",
+      "start": "2024-11-13 12:00:00",
+      "end": "2024-12-03 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1304"
+      ]
+    },
+    "Gleam of a Thousand Plumes/2026-02-13": {
+      "category": "character",
+      "start": "2026-02-13 11:00:00",
+      "end": "2026-03-24 15:00:00",
+      "global_start": true,
+      "item_ids": [
+        "1502"
+      ]
+    },
+    "Gleam of a Thousand Plumes/2026-06-01": {
+      "category": "character",
+      "start": "2026-06-01 11:00:00",
+      "end": "2026-06-24 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1502"
+      ]
+    },
+    "Godmode Player/2026-04-22": {
+      "category": "character",
+      "start": "2026-04-22 11:00:00",
+      "end": "2026-05-13 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1506"
+      ]
+    },
+    "I Am the Bone of My Sword/2025-07-11": {
+      "category": "collab_character",
+      "start": "2025-07-11 12:00:00",
+      "end": null,
+      "global_start": false,
+      "item_ids": [
+        "1015"
+      ]
+    },
+    "Indelible Coterie/2024-09-10": {
+      "category": "character",
+      "start": "2024-09-10 11:00:00",
+      "end": "2024-10-02 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1005",
+        "1307",
+        "1309"
+      ]
+    },
+    "Indelible Coterie/2025-01-15": {
+      "category": "character",
+      "start": "2025-01-15 11:00:00",
+      "end": "2025-02-05 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1220",
+        "1222",
+        "1314"
+      ]
+    },
+    "Indelible Coterie/2025-02-05": {
+      "category": "character",
+      "start": "2025-02-05 12:00:00",
+      "end": "2025-02-25 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1006",
+        "1309",
+        "1315"
+      ]
+    },
+    "Indelible Coterie/2025-04-09": {
+      "category": "character",
+      "start": "2025-04-09 11:00:00",
+      "end": "2025-04-30 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1218",
+        "1225",
+        "1308"
+      ]
+    },
+    "Indelible Coterie/2025-07-02": {
+      "category": "character",
+      "start": "2025-07-02 11:00:00",
+      "end": "2025-07-23 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1306",
+        "1313",
+        "1403"
+      ]
+    },
+    "Indelible Coterie/2025-07-23": {
+      "category": "character",
+      "start": "2025-07-23 12:00:00",
+      "end": "2025-08-12 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1205",
+        "1212",
+        "1310"
+      ]
+    },
+    "Indelible Coterie/2025-11-05": {
+      "category": "character",
+      "start": "2025-11-05 11:00:00",
+      "end": "2025-11-26 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1403",
+        "1407",
+        "1409"
+      ]
+    },
+    "Indelible Coterie/2025-11-26": {
+      "category": "character",
+      "start": "2025-11-26 12:00:00",
+      "end": "2025-12-16 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1404",
+        "1406",
+        "1408"
+      ]
+    },
+    "Indelible Coterie/2026-02-13": {
+      "category": "character",
+      "start": "2026-02-13 11:00:00",
+      "end": "2026-03-03 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1307",
+        "1410",
+        "1413"
+      ]
+    },
+    "Indelible Coterie/2026-03-03": {
+      "category": "character",
+      "start": "2026-03-03 12:00:00",
+      "end": "2026-03-24 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1306",
+        "1317",
+        "1412"
+      ]
+    },
+    "Indelible Coterie/2026-04-22": {
+      "category": "character",
+      "start": "2026-04-22 11:00:00",
+      "end": "2026-05-13 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1310",
+        "1321",
+        "1407"
+      ]
+    },
+    "Indelible Coterie/2026-05-13": {
+      "category": "character",
+      "start": "2026-05-13 12:00:00",
+      "end": "2026-06-01 3:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1220",
+        "1313",
+        "1403"
+      ]
+    },
+    "Indelible Coterie/2026-07-15": {
+      "category": "character",
+      "start": "2026-07-15 11:00:00",
+      "end": "2026-08-05 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1413",
+        "1414",
+        "1501"
+      ]
+    },
+    "Indelible Coterie/2026-08-05": {
+      "category": "character",
+      "start": "2026-08-05 12:00:00",
+      "end": "2026-08-25 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1304",
+        "1405",
+        "1412"
+      ]
+    },
+    "Indelible Coterie/2026-11-11": {
+      "category": "character",
+      "start": "2026-11-11 11:00:00",
+      "end": "2026-12-02 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1501",
+        "1502",
+        "1506"
+      ]
+    },
+    "Indelible Coterie/2026-12-02": {
+      "category": "character",
+      "start": "2026-12-02 12:00:00",
+      "end": "2026-12-22 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1204",
+        "1213",
+        "1308"
+      ]
+    },
+    "Just Intonation/2024-05-08": {
+      "category": "character",
+      "start": "2024-05-08 11:00:00",
+      "end": "2024-05-29 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1309"
+      ]
+    },
+    "Kaleidic Coruscation/2026-07-24": {
+      "category": "collab_weapon",
+      "start": "2026-07-24 12:00:00",
+      "end": null,
+      "global_start": false,
+      "item_ids": [
+        "23061"
+      ]
+    },
+    "Laic Pursuit/2023-06-28": {
+      "category": "character",
+      "start": "2023-06-28 12:00:00",
+      "end": "2023-07-18 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1203"
+      ]
+    },
+    "Laic Pursuit/2024-03-27": {
+      "category": "character",
+      "start": "2024-03-27 11:00:00",
+      "end": "2024-04-17 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1203"
+      ]
+    },
+    "Let Scent Sink In/2024-10-02": {
+      "category": "character",
+      "start": "2024-10-02 12:00:00",
+      "end": "2024-10-22 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1222"
+      ]
+    },
+    "Let Scent Sink In/2026-01-07": {
+      "category": "character",
+      "start": "2026-01-07 12:00:00",
+      "end": "2026-01-28 11:59:00",
+      "global_start": false,
+      "item_ids": [
+        "1222"
+      ]
+    },
+    "Lien on Life, Lease on Fate/2024-07-10": {
+      "category": "character",
+      "start": "2024-07-10 12:00:00",
+      "end": "2024-07-30 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1314"
+      ]
+    },
+    "Message From Beyond/2025-01-15": {
+      "category": "character",
+      "start": "2025-01-15 11:00:00",
+      "end": "2025-02-05 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1401"
+      ]
+    },
+    "Message From Beyond/2025-05-21": {
+      "category": "character",
+      "start": "2025-05-21 11:00:00",
+      "end": "2025-06-11 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1401"
+      ]
+    },
+    "Message From Beyond/2025-09-24": {
+      "category": "character",
+      "start": "2025-09-24 11:00:00",
+      "end": "2025-10-15 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1401"
+      ]
+    },
+    "Nessun Dorma/2023-08-09": {
+      "category": "character",
+      "start": "2023-08-09 12:00:00",
+      "end": "2023-08-29 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1005"
+      ]
+    },
+    "Nessun Dorma/2024-01-17": {
+      "category": "character",
+      "start": "2024-01-17 12:00:00",
+      "end": "2024-02-05 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1005"
+      ]
+    },
+    "Nessun Dorma/2025-08-13": {
+      "category": "character",
+      "start": "2025-08-13 11:00:00",
+      "end": "2025-09-02 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1005"
+      ]
+    },
+    "Now I Am Become Blade/2026-06-01": {
+      "category": "character",
+      "start": "2026-06-01 11:00:00",
+      "end": "2026-06-24 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1507"
+      ]
+    },
+    "Now I Am Become Blade/2026-10-21": {
+      "category": "character",
+      "start": "2026-10-21 12:00:00",
+      "end": "2026-11-10 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1507"
+      ]
+    },
+    "Of the Beginning, Enuma Elish/2026-07-24": {
+      "category": "collab_character",
+      "start": "2026-07-24 12:00:00",
+      "end": null,
+      "global_start": false,
+      "item_ids": [
+        "1509"
+      ]
+    },
+    "Over the Gilded Tides/2026-09-12": {
+      "category": "character",
+      "start": "2026-09-12 12:00:00",
+      "end": "2026-09-28 3:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1513"
+      ]
+    },
+    "Over the Gilded Tides/2027-01-13": {
+      "category": "character",
+      "start": "2027-01-12 12:00:00",
+      "end": "2027-02-01 3:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1513"
+      ]
+    },
+    "Panta Rhei/2024-01-17": {
+      "category": "character",
+      "start": "2024-01-17 12:00:00",
+      "end": "2024-02-05 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1305"
+      ]
+    },
+    "Panta Rhei/2025-04-30": {
+      "category": "character",
+      "start": "2025-04-30 12:00",
+      "end": "2025-05-20 15:00",
+      "global_start": false,
+      "item_ids": [
+        "1305"
+      ]
+    },
+    "Project Party Time/2026-03-03": {
+      "category": "character",
+      "start": "2026-03-03 12:00:00",
+      "end": "2026-03-24 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1501"
+      ]
+    },
+    "Red Radiance of Fuyuki/2025-07-11": {
+      "category": "collab_weapon",
+      "start": "2025-07-11 12:00:00",
+      "end": null,
+      "global_start": false,
+      "item_ids": [
+        "23046"
+      ]
+    },
+    "Ripples Rejoined/2025-11-05": {
+      "category": "character",
+      "start": "2025-11-05 11:00:00",
+      "end": "2025-12-16 15:00:00",
+      "global_start": true,
+      "item_ids": [
+        "1415"
+      ]
+    },
+    "Ripples Rejoined/2026-06-24": {
+      "category": "character",
+      "start": "2026-06-24 12:00:00",
+      "end": "2026-07-14 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1415"
+      ]
+    },
+    "Ripples in Reflection/2024-02-06": {
+      "category": "character",
+      "start": "2024-02-06 11:00:00",
+      "end": "2024-02-29 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1307"
+      ]
+    },
+    "Slay Until Evil Ends/2025-10-15": {
+      "category": "character",
+      "start": "2025-10-15 12:00:00",
+      "end": "2025-11-04 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1414"
+      ]
+    },
+    "Slick and Speedy Steals the Sky/2025-06-11": {
+      "category": "character",
+      "start": "2025-06-11 12:00:00",
+      "end": "2025-07-01 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1406"
+      ]
+    },
+    "Sparkling Splendor/2024-02-29": {
+      "category": "character",
+      "start": "2024-02-29 12:00:00",
+      "end": "2024-03-26 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "1306"
+      ]
+    },
+    "Sparkling Splendor/2024-08-21": {
+      "category": "character",
+      "start": "2024-08-21 12:00:00",
+      "end": "2024-09-09 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1306"
+      ]
+    },
+    "Stormrider's Bolt/2024-09-10": {
+      "category": "character",
+      "start": "2024-09-10 11:00:00",
+      "end": "2024-10-02 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1220"
+      ]
+    },
+    "Summer Chorus/2026-08-26": {
+      "category": "character",
+      "start": "2026-08-26 11:00:00",
+      "end": "2026-09-12 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1512"
+      ]
+    },
+    "Summer Chorus/2026-12-23": {
+      "category": "character",
+      "start": "2026-12-23 11:00:00",
+      "end": "2027-01-13 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1512"
+      ]
+    },
+    "Sunset Clause/2023-10-27": {
+      "category": "character",
+      "start": "2023-10-27 12:00:00",
+      "end": "2023-11-14 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1112"
+      ]
+    },
+    "Sunset Clause/2024-05-08": {
+      "category": "character",
+      "start": "2024-05-08 11:00:00",
+      "end": "2024-05-29 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1112"
+      ]
+    },
+    "Sunset Clause/2024-10-02": {
+      "category": "character",
+      "start": "2024-10-02 12:00:00",
+      "end": "2024-10-22 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1112"
+      ]
+    },
+    "Swirl of Heavenly Spear/2023-05-17": {
+      "category": "character",
+      "start": "2023-05-17 18:00:00",
+      "end": "2023-06-06 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "1204"
+      ]
+    },
+    "Swirl of Heavenly Spear/2024-02-29": {
+      "category": "character",
+      "start": "2024-02-29 12:00:00",
+      "end": "2024-03-26 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "1204"
+      ]
+    },
+    "Swirl of Heavenly Spear/2024-12-04": {
+      "category": "character",
+      "start": "2024-12-04 11:00:00",
+      "end": "2024-12-25 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1204"
+      ]
+    },
+    "Tailored Fate/2025-02-05": {
+      "category": "character",
+      "start": "2025-02-05 12:00:00",
+      "end": "2025-02-25 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1402"
+      ]
+    },
+    "Tailored Fate/2025-06-11": {
+      "category": "character",
+      "start": "2025-06-11 12:00:00",
+      "end": "2025-07-01 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1402"
+      ]
+    },
+    "Tailored Fate/2026-01-28": {
+      "category": "character",
+      "start": "2026-01-28 12:00:00",
+      "end": "2026-02-12 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1402"
+      ]
+    },
+    "The Demoiselle in Charge/2026-05-13": {
+      "category": "character",
+      "start": "2026-05-13 12:00:00",
+      "end": "2026-06-01 3:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1505"
+      ]
+    },
+    "The Demoiselle in Charge/2026-09-28": {
+      "category": "character",
+      "start": "2026-09-28 11:00:00",
+      "end": "2026-10-21 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1505"
+      ]
+    },
+    "The Gem Coursing in Red/2026-07-24": {
+      "category": "collab_character",
+      "start": "2026-07-24 12:00:00",
+      "end": null,
+      "global_start": false,
+      "item_ids": [
+        "1508"
+      ]
+    },
+    "The Iron Tamer of Tides/2025-09-02": {
+      "category": "character",
+      "start": "2025-09-02 12:00:00",
+      "end": "2025-09-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1412"
+      ]
+    },
+    "The Long Voyage Home/2024-12-25": {
+      "category": "character",
+      "start": "2024-12-25 12:00:00",
+      "end": "2025-01-14 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1225"
+      ]
+    },
+    "The Long Voyage Home/2026-01-07": {
+      "category": "character",
+      "start": "2026-01-07 12:00:00",
+      "end": "2026-01-28 11:59:00",
+      "global_start": false,
+      "item_ids": [
+        "1225"
+      ]
+    },
+    "The Remembrance of None/2025-09-24": {
+      "category": "character",
+      "start": "2025-09-24 11:00:00",
+      "end": "2025-10-15 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1413"
+      ]
+    },
+    "The Universe in a Seed/2025-04-30": {
+      "category": "character",
+      "start": "2025-04-30 12:00",
+      "end": "2025-05-20 15:00",
+      "global_start": false,
+      "item_ids": [
+        "1405"
+      ]
+    },
+    "The Universe in a Seed/2025-10-15": {
+      "category": "character",
+      "start": "2025-10-15 12:00:00",
+      "end": "2025-11-04 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1405"
+      ]
+    },
+    "Thorns of Scented Crown/2023-12-06": {
+      "category": "character",
+      "start": "2023-12-06 12:00:00",
+      "end": "2023-12-26 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1302"
+      ]
+    },
+    "Thorns of Scented Crown/2024-07-10": {
+      "category": "character",
+      "start": "2024-07-10 12:00:00",
+      "end": "2024-07-30 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1302"
+      ]
+    },
+    "To Evermore Burn as the Sun/2025-07-02": {
+      "category": "character",
+      "start": "2025-07-02 11:00:00",
+      "end": "2025-07-23 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1408"
+      ]
+    },
+    "To Evermore Burn as the Sun/2026-06-24": {
+      "category": "character",
+      "start": "2026-06-24 12:00:00",
+      "end": "2026-07-14 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1408"
+      ]
+    },
+    "Winedark Swansong/2025-08-13": {
+      "category": "character",
+      "start": "2025-08-13 11:00:00",
+      "end": "2025-09-02 11:59:00",
+      "global_start": true,
+      "item_ids": [
+        "1410"
+      ]
+    },
+    "Words of Yore/2024-03-27": {
+      "category": "character",
+      "start": "2024-03-27 11:00:00",
+      "end": "2024-04-17 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1308"
+      ]
+    },
+    "Words of Yore/2024-11-13": {
+      "category": "character",
+      "start": "2024-11-13 12:00:00",
+      "end": "2024-12-03 15:00:00",
+      "global_start": false,
+      "item_ids": [
+        "1308"
+      ]
+    }
+  },
   "items": {
     "char_1001": {
       "item_id": "1001",
@@ -2855,7 +5105,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Mage",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23000.png",
       "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23000.png"
     },
@@ -2886,7 +5136,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Warrior",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23002.png",
       "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23002.png"
     },
@@ -2903,7 +5153,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Shaman",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23003.png",
       "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23003.png"
     },
@@ -2918,7 +5168,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Warlock",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23004.png",
       "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23004.png"
     },
@@ -2934,7 +5184,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Knight",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23005.png",
       "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23005.png"
     },
@@ -3043,7 +5293,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Rogue",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23012.png",
       "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23012.png"
     },
@@ -3059,7 +5309,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Priest",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/light_cone/23013.png",
       "splash_url": "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/image/light_cone_portrait/23013.png"
     },

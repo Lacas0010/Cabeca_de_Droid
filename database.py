@@ -6,7 +6,6 @@ import json
 import logging
 import re
 import threading
-import unicodedata
 from datetime import datetime, timedelta
 import math
 from typing import Dict, List, Optional, Any, Tuple, Set
@@ -18,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 BASE_DIR = get_data_dir()
 DATABASE_NAME = os.path.join(BASE_DIR, "hoyo_app.db")
-CURRENT_DB_VERSION = 5
+CURRENT_DB_VERSION = 6
 
 _INIT_LOCK = threading.RLock()
 _INIT_STATE = threading.local()
@@ -352,6 +351,18 @@ def _ensure_table_columns(cursor: sqlite3.Cursor, table_name: str, columns: List
     for col_name, col_type in columns:
         if col_name not in existing:
             cursor.execute(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_type}")
+
+
+def _backfill_gacha_seq(cursor: sqlite3.Cursor) -> None:
+    """Preenche `seq` dos tiros antigos: número do ID ou, para IDs em hash, a ordem de inserção."""
+    from calculators.gacha_rules import official_sequence
+
+    rows = cursor.execute("SELECT rowid, id FROM gacha_pulls_history WHERE seq IS NULL").fetchall()
+    updates = []
+    for rowid, pull_id in rows:
+        official = official_sequence(pull_id)
+        updates.append((rowid if official is None else official, rowid))
+    cursor.executemany("UPDATE gacha_pulls_history SET seq = ? WHERE rowid = ?", updates)
 
 
 def _backup_before_migration() -> None:
@@ -689,6 +700,7 @@ def init_db() -> None:
                         pity_4star INTEGER DEFAULT 1,
                         capturing_radiance INTEGER DEFAULT 0,
                         name_norm TEXT DEFAULT '',
+                        seq INTEGER,
                         created_at TEXT NOT NULL
                     )
                     """)
@@ -703,8 +715,10 @@ def init_db() -> None:
                             ("pity_4star", "INTEGER DEFAULT 1"),
                             ("capturing_radiance", "INTEGER DEFAULT 0"),
                             ("name_norm", "TEXT DEFAULT ''"),
+                            ("seq", "INTEGER"),
                         ],
                     )
+                    _backfill_gacha_seq(cursor)
 
                     # Criação de índices para acelerar consultas frequentes
                     cursor.execute("CREATE INDEX IF NOT EXISTS idx_characters_game_uid ON characters(game_id, uid)")
@@ -2983,12 +2997,25 @@ def clear_chat_history(game_id: str = "all") -> int:
 
 def _normalize_gacha_name(name: str) -> str:
     """Normaliza nome de item para busca textual sem acentos e em minúsculas."""
-    raw = str(name or "").strip().lower()
-    if not raw:
-        return ""
-    decomposed = unicodedata.normalize("NFD", raw)
-    stripped = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
-    return re.sub(r"[^a-z0-9]+", " ", stripped).strip()
+    from calculators.gacha_rules import normalize_item_key
+
+    return normalize_item_key(name)
+
+
+# Ordem cronológica real: o jogo grava os 10 tiros de um multi no mesmo segundo
+_GACHA_ORDER_ASC = "time ASC, COALESCE(seq, 0) ASC, id ASC"
+_GACHA_ORDER_DESC = "time DESC, COALESCE(seq, 0) DESC, id DESC"
+
+
+def _gacha_category_clause(game_id: str, category: str) -> Tuple[str, List[Any]]:
+    """Filtro SQL por categoria; a collab do HSR usa o código do banner, que separa personagem e cone."""
+    from calculators.gacha_rules import COLLAB_GACHA_TYPES, expand_category_filter
+
+    categories = expand_category_filter(category)
+    codes = [code for code, cat in COLLAB_GACHA_TYPES.items() if cat in categories]
+    if game_id == "hsr" and codes:
+        return f"gacha_type IN ({','.join('?' for _ in codes)})", list(codes)
+    return f"banner_category IN ({','.join('?' for _ in categories)})", list(categories)
 
 
 def save_gacha_pulls(game_id: str, uid: str, pulls: List[Dict[str, Any]]) -> Tuple[int, int]:
@@ -3004,11 +3031,14 @@ def save_gacha_pulls(game_id: str, uid: str, pulls: List[Dict[str, Any]]) -> Tup
     inserted_count = 0
     ignored_count = 0
     now_str = datetime.now().isoformat()
+    from calculators.gacha_rules import assign_sequences
+
+    sequences = assign_sequences(pulls)
 
     with get_connection() as conn:
         cursor = conn.cursor()
         occ_counts: Dict[Tuple[str, str, str], int] = {}
-        for p in pulls:
+        for p, seq in zip(pulls, sequences):
             item_name = str(p.get("name") or p.get("item_name") or "Item Desconhecido").strip()
             time_val = str(p.get("time") or p.get("datetime") or now_str).strip()
             gacha_type = str(p.get("gacha_type") or p.get("gacha_id") or "default").strip()
@@ -3038,8 +3068,8 @@ def save_gacha_pulls(game_id: str, uid: str, pulls: List[Dict[str, Any]]) -> Tup
                     """
                 INSERT OR IGNORE INTO gacha_pulls_history (
                     id, uid, game_id, gacha_type, banner_category, item_id, item_name,
-                    item_type, rarity, time, pity_count, name_norm, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    item_type, rarity, time, pity_count, name_norm, seq, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                     (
                         pull_id,
@@ -3054,6 +3084,7 @@ def save_gacha_pulls(game_id: str, uid: str, pulls: List[Dict[str, Any]]) -> Tup
                         time_val,
                         pity_count,
                         name_norm,
+                        seq,
                         now_str,
                     ),
                 )
@@ -3071,118 +3102,51 @@ def save_gacha_pulls(game_id: str, uid: str, pulls: List[Dict[str, Any]]) -> Tup
 def recompute_gacha_pull_metrics(
     game_id: str,
     uid: str,
-    standard_5stars: Optional[Set[str]] = None,
+    loss_pool: Any = None,
 ) -> int:
     """
-    Recalcula cronologicamente pity 5★, pity 4★, pull_index, outcome (win/loss/guaranteed/standard/capturing_radiance),
-    is_up, contador de Capturing Radiance (Genshin) e name_norm para paginação direta no SQLite.
+    Recalcula cronologicamente categoria do banner, pity 5★/4★, pull_index, outcome, is_up, contador de
+    Capturing Radiance (Genshin) e name_norm para paginação direta no SQLite.
+
+    `loss_pool` é um `LossPool` (catálogo completo) ou um conjunto de nomes do pool padrão.
     """
+    from calculators.gacha_rules import track_pulls
+
     clean_game = (game_id or "").lower().strip()
     clean_uid = str(uid or "").strip()
     if not clean_game or not clean_uid:
         return 0
-    std_norm = {_normalize_gacha_name(x) for x in (standard_5stars or set()) if x}
 
     with get_connection() as conn:
-        cursor = conn.cursor()
-        cursor.execute(
-            """
-            SELECT id, gacha_type, banner_category, item_name, item_type, rarity, time
+        rows = conn.execute(
+            f"""
+            SELECT id, gacha_type, banner_category, item_id, item_name, rarity, time
             FROM gacha_pulls_history
             WHERE game_id = ? AND uid = ?
-            ORDER BY time ASC, id ASC
+            ORDER BY {_GACHA_ORDER_ASC}
             """,
             (clean_game, clean_uid),
-        )
-        rows = cursor.fetchall()
-        if not rows:
-            return 0
-
-        by_cat: Dict[str, List[sqlite3.Row]] = {}
-        for r in rows:
-            cat = str(r["banner_category"] or "character").lower().strip()
-            by_cat.setdefault(cat, []).append(r)
-
-        updates: List[Tuple[Any, ...]] = []
-        for cat, items in by_cat.items():
-            pity_5 = 0
-            pity_4 = 0
-            is_guaranteed = False
-            cr_count = 0
-            for idx, r in enumerate(items, 1):
-                pity_5 += 1
-                pity_4 += 1
-                rarity = int(r["rarity"] or 3)
-                name_str = str(r["item_name"] or "")
-                name_n = _normalize_gacha_name(name_str)
-                outcome = "none"
-                is_up = 0
-                cur_pity_5 = pity_5
-                cur_pity_4 = pity_4
-
-                if rarity == 5:
-                    is_std = name_n in std_norm
-                    if cat in ("character", "collab"):
-                        if is_guaranteed:
-                            outcome = "guaranteed"
-                            is_up = 1
-                            is_guaranteed = False
-                        elif is_std:
-                            outcome = "loss"
-                            is_up = 0
-                            is_guaranteed = True
-                            if clean_game == "genshin" and cat == "character":
-                                cr_count = min(3, cr_count + 1)
-                        else:
-                            if clean_game == "genshin" and cat == "character" and cr_count >= 3:
-                                outcome = "capturing_radiance"
-                                cr_count = 0
-                            else:
-                                outcome = "win"
-                                if clean_game == "genshin" and cat == "character" and cr_count > 0:
-                                    cr_count = max(0, cr_count - 1)
-                            is_up = 1
-                            is_guaranteed = False
-                    elif cat == "bangboo":
-                        outcome = "win"
-                        is_up = 1
-                    elif cat == "weapon":
-                        if is_guaranteed:
-                            outcome = "guaranteed"
-                            is_up = 1
-                            is_guaranteed = False
-                        elif is_std:
-                            outcome = "loss"
-                            is_up = 0
-                            is_guaranteed = True
-                        else:
-                            outcome = "win"
-                            is_up = 1
-                    else:
-                        outcome = "standard"
-                        is_up = 0
-                    pity_5 = 0
-                    pity_4 = 0
-                elif rarity == 4:
-                    pity_4 = 0
-
-                updates.append(
-                    (
-                        cur_pity_5,
-                        cur_pity_4,
-                        idx,
-                        outcome,
-                        is_up,
-                        cr_count,
-                        name_n,
-                        r["id"],
-                    )
-                )
-
-        cursor.executemany(
+        ).fetchall()
+        tracks = track_pulls(clean_game, [dict(r) for r in rows], loss_pool)
+        updates = [
+            (
+                p.category,
+                p.pity_5,
+                p.pity_4,
+                p.index,
+                p.outcome,
+                int(p.is_up),
+                p.radiance_count,
+                _normalize_gacha_name(p.pull["item_name"]),
+                p.pull["id"],
+            )
+            for track in tracks.values()
+            for p in track.pulls
+        ]
+        conn.executemany(
             """
             UPDATE gacha_pulls_history
-            SET pity_count = ?, pity_4star = ?, pull_index = ?, outcome = ?,
+            SET banner_category = ?, pity_count = ?, pity_4star = ?, pull_index = ?, outcome = ?,
                 is_up = ?, capturing_radiance = ?, name_norm = ?
             WHERE id = ?
             """,
@@ -3248,6 +3212,20 @@ def list_gacha_uids(game_id: str) -> List[Dict[str, Any]]:
         return [dict(r) for r in cursor.fetchall()]
 
 
+def _gacha_pity_limits_sql(game_id: str) -> Tuple[str, str]:
+    """Expressões SQL (soft pity, hard pity) por categoria, geradas da tabela de regras."""
+    from calculators.gacha_rules import BANNER_RULES, get_banner_rules
+
+    default = get_banner_rules(game_id)
+    rules = BANNER_RULES.get(game_id) or {"character": default}
+
+    def _case(attr: str) -> str:
+        whens = " ".join(f"WHEN '{cat}' THEN {int(getattr(rule, attr))}" for cat, rule in rules.items())
+        return f"(CASE banner_category {whens} ELSE {int(getattr(default, attr))} END)"
+
+    return _case("soft_start"), _case("hard_pity")
+
+
 def get_gacha_pulls_paginated(
     game_id: str,
     uid: Optional[str] = None,
@@ -3280,8 +3258,9 @@ def get_gacha_pulls_paginated(
             params.append(gt)
 
     if banner_category and banner_category.lower().strip() not in ("all", "todos", ""):
-        where_parts.append("banner_category = ?")
-        params.append(banner_category.lower().strip())
+        cat_sql, cat_params = _gacha_category_clause(clean_game, banner_category)
+        where_parts.append(cat_sql)
+        params.extend(cat_params)
 
     if rarities:
         valid_r = [int(r) for r in rarities if r in (3, 4, 5)]
@@ -3304,19 +3283,16 @@ def get_gacha_pulls_paginated(
 
     if pity_band and pity_band.lower().strip() not in ("all", "todos", ""):
         pb = pity_band.lower().strip()
-        soft_expr = "CASE WHEN banner_category IN ('weapon','bangboo') THEN 64 ELSE 74 END"
+        soft_expr, hard_expr = _gacha_pity_limits_sql(clean_game)
+        pity_expr = "COALESCE(pity_count, 1)"
         if pb == "early":
-            where_parts.append("COALESCE(pity_count, 1) <= 30")
+            where_parts.append(f"{pity_expr} <= 30")
         elif pb == "mid":
-            where_parts.append(f"COALESCE(pity_count, 1) > 30 AND COALESCE(pity_count, 1) < {soft_expr}")
+            where_parts.append(f"{pity_expr} > 30 AND {pity_expr} < {soft_expr}")
         elif pb == "soft":
-            where_parts.append(
-                f"COALESCE(pity_count, 1) >= {soft_expr} AND COALESCE(pity_count, 1) < (CASE WHEN banner_category IN ('weapon','bangboo') THEN 80 ELSE 90 END)"
-            )
+            where_parts.append(f"{pity_expr} >= {soft_expr} AND {pity_expr} < {hard_expr}")
         elif pb == "hard":
-            where_parts.append(
-                "COALESCE(pity_count, 1) >= (CASE WHEN banner_category IN ('weapon','bangboo') THEN 80 ELSE 90 END)"
-            )
+            where_parts.append(f"{pity_expr} >= {hard_expr}")
 
     if q and q.strip():
         q_norm = _normalize_gacha_name(q)
@@ -3327,10 +3303,10 @@ def get_gacha_pulls_paginated(
     where_sql = "WHERE " + " AND ".join(where_parts)
 
     sort_map = {
-        "newest": "time DESC, COALESCE(pull_index, 0) DESC, id DESC",
-        "oldest": "time ASC, COALESCE(pull_index, 0) ASC, id ASC",
-        "pity_desc": "COALESCE(pity_count, 0) DESC, time DESC, id DESC",
-        "pity_asc": "COALESCE(pity_count, 999) ASC, time DESC, id DESC",
+        "newest": _GACHA_ORDER_DESC,
+        "oldest": _GACHA_ORDER_ASC,
+        "pity_desc": f"COALESCE(pity_count, 0) DESC, {_GACHA_ORDER_DESC}",
+        "pity_asc": f"COALESCE(pity_count, 999) ASC, {_GACHA_ORDER_DESC}",
     }
     order_sql = sort_map.get((sort or "newest").lower().strip(), sort_map["newest"])
 
@@ -3417,7 +3393,7 @@ def get_gacha_pulls(
     game_id: str, uid: Optional[str] = None, banner_category: Optional[str] = None, limit: int = 50000
 ) -> List[Dict[str, Any]]:
     """
-    Retorna o histórico de puxadas ordenado cronologicamente (time ASC, id ASC).
+    Retorna o histórico de puxadas ordenado cronologicamente (time, seq, id).
     """
     clean_game = (game_id or "").lower().strip()
     target_uid = str(uid).strip() if uid else get_active_uid(clean_game)
@@ -3435,10 +3411,11 @@ def get_gacha_pulls(
         params: List[Any] = [clean_game, target_uid]
 
         if banner_category and banner_category.lower() not in ["all", "todos", ""]:
-            query += " AND banner_category = ?"
-            params.append(banner_category.lower().strip())
+            cat_sql, cat_params = _gacha_category_clause(clean_game, banner_category)
+            query += f" AND {cat_sql}"
+            params.extend(cat_params)
 
-        query += " ORDER BY time ASC, id ASC LIMIT ?"
+        query += f" ORDER BY {_GACHA_ORDER_ASC} LIMIT ?"
         params.append(limit)
 
         cursor.execute(query, params)
@@ -3461,8 +3438,9 @@ def delete_gacha_pulls(game_id: str, uid: Optional[str] = None, banner_category:
         params: List[Any] = [clean_game, target_uid]
 
         if banner_category and banner_category.lower() not in ["all", "todos", ""]:
-            query += " AND banner_category = ?"
-            params.append(banner_category.lower().strip())
+            cat_sql, cat_params = _gacha_category_clause(clean_game, banner_category)
+            query += f" AND {cat_sql}"
+            params.extend(cat_params)
 
         cursor.execute(query, params)
         return cursor.rowcount
@@ -3491,8 +3469,9 @@ def get_gacha_pulls_filtered(
         params: List[Any] = [clean_game, target_uid]
 
         if banner_category and banner_category.lower() not in ["all", "todos", ""]:
-            base_where += " AND banner_category = ?"
-            params.append(banner_category.lower().strip())
+            cat_sql, cat_params = _gacha_category_clause(clean_game, banner_category)
+            base_where += f" AND {cat_sql}"
+            params.extend(cat_params)
 
         if rarity and rarity in [3, 4, 5]:
             base_where += " AND rarity = ?"
@@ -3504,13 +3483,13 @@ def get_gacha_pulls_filtered(
         total_count = cursor.fetchone()[0]
 
         # 2. Registros paginados
-        order_dir = "DESC" if order_desc else "ASC"
+        order_sql = _GACHA_ORDER_DESC if order_desc else _GACHA_ORDER_ASC
         data_query = f"""
         SELECT id, uid, game_id, gacha_type, banner_category, item_id, item_name,
                item_type, rarity, time, pity_count, created_at
         FROM gacha_pulls_history
         {base_where}
-        ORDER BY time {order_dir}, id {order_dir}
+        ORDER BY {order_sql}
         LIMIT ? OFFSET ?
         """
         data_params = list(params) + [limit, offset]

@@ -3,7 +3,24 @@
 import math
 import random
 from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
+
+from calculators.gacha_rules import BannerRules, get_banner_rules, is_weapon_banner
+
+
+def _roll_five_star(rules: BannerRules, guaranteed: bool, fate_points: int) -> Tuple[bool, bool, int]:
+    """Sorteia o 5★ e devolve (veio o alvo, garantido seguinte, pontos do Caminho Divino)."""
+    if rules.featured_count > 1:
+        # Genshin arma: 75% de vir uma das duas em destaque; 1 ponto garante a escolhida
+        if fate_points >= 1:
+            return True, False, 0
+        featured = guaranteed or random.random() < rules.win_rate
+        if featured and random.random() < 1.0 / rules.featured_count:
+            return True, False, 0
+        return False, not featured, fate_points + 1
+    if guaranteed or random.random() < rules.win_rate:
+        return True, False, 0
+    return False, True, 0
 
 
 def simulate_gacha_probabilities(
@@ -23,9 +40,9 @@ def simulate_gacha_probabilities(
     com base no Pity atual, Garantido (50/50 ou 75/25), Desejos/Tiros disponíveis e o nível de Constelação/Eidolon/Refinamento já possuído.
     """
     game_id = (game_id or "genshin").lower().strip()
-    is_weapon = str(banner_type).lower().strip() in ["weapon", "light_cone", "w_engine", "arma", "cone"]
-    max_pity_cap = 79 if is_weapon else 89
-    current_pity = max(0, min(current_pity, max_pity_cap))
+    is_weapon = is_weapon_banner(banner_type)
+    rules = get_banner_rules(game_id, "weapon" if is_weapon else "character")
+    current_pity = max(0, min(current_pity, rules.hard_pity - 1))
     pulls_available = max(0, pulls_available)
 
     # Determina o prefixo e terminologia de acordo com o jogo e tipo de banner
@@ -98,33 +115,6 @@ def simulate_gacha_probabilities(
             "game_id": game_id,
         }
 
-    # Parâmetros da mecânica de Gacha por jogo e tipo de banner
-    if is_weapon:
-        if game_id == "genshin":
-            soft_pity_start = 63
-            base_rate = 0.007  # 0.7%
-            soft_pity_increment = 0.07
-            promo_chance = 0.75  # 75% rate up
-            fate_point_cap = 1  # Limite oficial de 1 ponto de destino na v5.0+
-        elif game_id == "hsr":
-            soft_pity_start = 65
-            base_rate = 0.008  # 0.8%
-            soft_pity_increment = 0.065
-            promo_chance = 0.75  # 75/25
-            fate_point_cap = 0
-        else:  # zzz
-            soft_pity_start = 65
-            base_rate = 0.010  # 1.0%
-            soft_pity_increment = 0.065
-            promo_chance = 0.75  # 75/25
-            fate_point_cap = 0
-    else:
-        soft_pity_start = 74 if game_id in ["genshin", "hsr"] else 75
-        base_rate = 0.006  # 0.6%
-        soft_pity_increment = 0.06
-        promo_chance = 0.50  # 50/50
-        fate_point_cap = 0
-
     if num_simulations <= 0:
         return {
             "success_rate": 0.0,
@@ -146,7 +136,6 @@ def simulate_gacha_probabilities(
             "game_id": game_id,
         }
 
-    hard_pity = 80 if is_weapon else 90
     successful_runs = 0
     total_pulls_spent_list = []
     copies_obtained_distribution = {i: 0 for i in range(needed_new_copies + 1)}
@@ -164,62 +153,10 @@ def simulate_gacha_probabilities(
             pulls_spent += 1
             pity += 1
 
-            # Cálculo de probabilidade do tiro atual com soft pity e hard pity absoluto
-            if pity >= hard_pity:
-                chance = 1.0
-            elif pity < soft_pity_start:
-                chance = base_rate
-            else:
-                chance = min(1.0, base_rate + (pity - soft_pity_start + 1) * soft_pity_increment)
-
-            if random.random() < chance:
-                # Tirou um 5★ / Rank S
+            if random.random() < rules.five_star_rate(pity):
                 pity = 0
-                if is_weapon:
-                    # Mecânica de Armas / Cones / Motores
-                    if game_id == "genshin":
-                        # Genshin Caminho Divino (Fate Points máx 1)
-                        if fate_points >= fate_point_cap:
-                            copies += 1
-                            fate_points = 0
-                            guaranteed = False
-                        elif guaranteed:
-                            # 50% de vir a arma alvo específica entre as 2 promocionais
-                            if random.random() < 0.5:
-                                copies += 1
-                                fate_points = 0
-                                guaranteed = False
-                            else:
-                                fate_points += 1
-                                guaranteed = False
-                        else:
-                            # 75% promocional
-                            if random.random() < 0.75:
-                                if random.random() < 0.5:
-                                    copies += 1
-                                    fate_points = 0
-                                    guaranteed = False
-                                else:
-                                    fate_points += 1
-                                    guaranteed = False
-                            else:
-                                # Perdeu para mochileiro
-                                guaranteed = True
-                                fate_points += 1
-                    else:
-                        # HSR e ZZZ (75/25 garantido puro)
-                        if guaranteed or random.random() < 0.75:
-                            copies += 1
-                            guaranteed = False
-                        else:
-                            guaranteed = True
-                else:
-                    # Mecânica de Personagens (50/50)
-                    if guaranteed or random.random() < 0.5:
-                        copies += 1
-                        guaranteed = False
-                    else:
-                        guaranteed = True
+                hit, guaranteed, fate_points = _roll_five_star(rules, guaranteed, fate_points)
+                copies += hit
 
         copies_obtained_distribution[copies] = copies_obtained_distribution.get(copies, 0) + 1
         if copies >= needed_new_copies:
@@ -569,38 +506,11 @@ def compute_five_star_pity_pmf(game_id: str, banner_category: str = "character")
     """
     Calcula a PMF exata P(primeiro 5★ sai no tiro k) para k = 1..hard_pity.
     """
-    g = (game_id or "genshin").lower().strip()
-    cat = (banner_category or "character").lower().strip()
-
-    if cat == "weapon":
-        hard_pity = 80
-        if g == "genshin":
-            base_rate, soft_start, soft_inc = 0.007, 63, 0.07
-        elif g == "hsr":
-            base_rate, soft_start, soft_inc = 0.008, 65, 0.065
-        else:
-            base_rate, soft_start, soft_inc = 0.010, 65, 0.065
-    elif cat == "bangboo":
-        hard_pity = 80
-        base_rate, soft_start, soft_inc = 0.010, 65, 0.065
-    elif cat == "beginner":
-        hard_pity = 20 if g == "genshin" else 50
-        base_rate, soft_start, soft_inc = 0.006, hard_pity, 0.0
-    else:
-        hard_pity = 90
-        base_rate = 0.006
-        soft_start = 74 if g in ("genshin", "hsr") else 75
-        soft_inc = 0.06
-
+    rules = get_banner_rules(game_id, banner_category)
     pmf: List[float] = []
     surv = 1.0
-    for pity in range(1, hard_pity + 1):
-        if pity >= hard_pity:
-            rate = 1.0
-        elif pity < soft_start:
-            rate = base_rate
-        else:
-            rate = min(1.0, base_rate + (pity - soft_start + 1) * soft_inc)
+    for pity in range(1, rules.hard_pity + 1):
+        rate = rules.five_star_rate(pity)
         prob = surv * rate
         pmf.append(prob)
         surv *= (1.0 - rate)
@@ -710,23 +620,9 @@ def compute_theoretical_benchmarks(game_id: str, banner_category: str = "charact
     expected_pity = sum((idx + 1) * p for idx, p in enumerate(pmf))
     expected_rate = (100.0 / expected_pity) if expected_pity > 0 else 1.6
 
-    if cat == "bangboo":
-        expected_win = 100.0
-        soft_start = 65
-    elif cat == "weapon":
-        expected_win = 75.0
-        soft_start = 63 if g == "genshin" else 65
-    elif cat in ("character", "collab"):
-        if g == "hsr":
-            expected_win = 56.25
-        elif g == "genshin":
-            expected_win = 55.0
-        else:
-            expected_win = 50.0
-        soft_start = 74 if g in ("genshin", "hsr") else 75
-    else:
-        expected_win = 50.0
-        soft_start = 74
+    rules = get_banner_rules(g, cat)
+    expected_win = 100.0 * (rules.win_rate if rules.win_rate is not None else 0.5)
+    soft_start = rules.soft_start
 
     early_pct = sum(p for idx, p in enumerate(pmf) if (idx + 1) <= 30) * 100.0
     hard_pct = sum(p for idx, p in enumerate(pmf) if (idx + 1) >= soft_start) * 100.0
@@ -828,11 +724,7 @@ def simulate_gacha_roadmap(
             "stages": [],
         }
 
-    # Parâmetros por tipo de banner
-    char_soft = 74 if g in ("genshin", "hsr") else 75
-    weap_soft = 63 if g == "genshin" else 65
-    weap_base = 0.007 if g == "genshin" else (0.008 if g == "hsr" else 0.010)
-    weap_inc = 0.07 if g == "genshin" else 0.065
+    rules_by_type = {False: get_banner_rules(g, "character"), True: get_banner_rules(g, "weapon")}
     divisor = 5 if g == "genshin" else 20
     cb_4 = 2 if g == "genshin" else 8
     cb_5 = 10 if g == "genshin" else 40
@@ -850,9 +742,9 @@ def simulate_gacha_roadmap(
         combined_ok = 0
 
         for _ in range(n_runs):
-            c_pity = max(0, min(89, int(char_pity or 0)))
+            c_pity = max(0, min(rules_by_type[False].hard_pity - 1, int(char_pity or 0)))
             c_guar = bool(char_guaranteed)
-            w_pity = max(0, min(79, int(weapon_pity or 0)))
+            w_pity = max(0, min(rules_by_type[True].hard_pity - 1, int(weapon_pity or 0)))
             w_guar = bool(weapon_guaranteed)
             w_fate = 0
             pulls_pool = float(max(0, int(initial_pulls or 0)))
@@ -863,8 +755,8 @@ def simulate_gacha_roadmap(
             pity_4_sim = 0
 
             for idx, tgt in enumerate(clean_targets):
-                btype = str(tgt.get("banner_type") or "character").lower().strip()
-                is_weap = btype in ("weapon", "light_cone", "w_engine", "arma", "cone")
+                is_weap = is_weapon_banner(tgt.get("banner_type"))
+                rules = rules_by_type[is_weap]
                 copies_needed = max(1, min(7, int(tgt.get("copies") or 1)))
                 days_u = max(prev_days, int(tgt.get("days_until") or prev_days))
                 pulls_pool += (days_u - prev_days) * daily_income
@@ -872,10 +764,6 @@ def simulate_gacha_roadmap(
 
                 got = 0
                 spent = 0
-                hard_cap = 80 if is_weap else 90
-                soft_st = weap_soft if is_weap else char_soft
-                base_r = weap_base if is_weap else 0.006
-                soft_i = weap_inc if is_weap else 0.06
 
                 while got < copies_needed and pulls_pool >= 1.0:
                     pulls_pool -= 1.0
@@ -889,14 +777,7 @@ def simulate_gacha_roadmap(
                         c_pity += 1
                         cur_p = c_pity
 
-                    if cur_p >= hard_cap:
-                        chance = 1.0
-                    elif cur_p < soft_st:
-                        chance = base_r
-                    else:
-                        chance = min(1.0, base_r + (cur_p - soft_st + 1) * soft_i)
-
-                    if random.random() < chance:
+                    if random.random() < rules.five_star_rate(cur_p):
                         pity_4_sim = 0
                         if use_cb:
                             cb_curr += cb_5
@@ -907,41 +788,11 @@ def simulate_gacha_roadmap(
                                 cb_pulls_generated += gained
                         if is_weap:
                             w_pity = 0
-                            if g == "genshin":
-                                if w_fate >= 1:
-                                    got += 1
-                                    w_fate = 0
-                                    w_guar = False
-                                elif w_guar:
-                                    if random.random() < 0.5:
-                                        got += 1
-                                        w_fate = 0
-                                    else:
-                                        w_fate += 1
-                                    w_guar = False
-                                elif random.random() < 0.75:
-                                    if random.random() < 0.5:
-                                        got += 1
-                                        w_fate = 0
-                                    else:
-                                        w_fate += 1
-                                    w_guar = False
-                                else:
-                                    w_guar = True
-                                    w_fate += 1
-                            else:
-                                if w_guar or random.random() < 0.75:
-                                    got += 1
-                                    w_guar = False
-                                else:
-                                    w_guar = True
+                            hit, w_guar, w_fate = _roll_five_star(rules, w_guar, w_fate)
                         else:
                             c_pity = 0
-                            if c_guar or random.random() < 0.5:
-                                got += 1
-                                c_guar = False
-                            else:
-                                c_guar = True
+                            hit, c_guar, _ = _roll_five_star(rules, c_guar, 0)
+                        got += hit
                     elif pity_4_sim >= 10 or random.random() < 0.051:
                         pity_4_sim = 0
                         if use_cb:
@@ -991,12 +842,11 @@ def simulate_gacha_roadmap(
 
     stages_out = []
     for idx, tgt in enumerate(clean_targets):
-        btype = str(tgt.get("banner_type") or "character").lower().strip()
         stages_out.append(
             {
                 "index": idx + 1,
                 "name": str(tgt.get("name") or f"Alvo {idx + 1}"),
-                "banner_type": "weapon" if btype in ("weapon", "light_cone", "w_engine", "arma", "cone") else "character",
+                "banner_type": "weapon" if is_weapon_banner(tgt.get("banner_type")) else "character",
                 "copies": max(1, min(7, int(tgt.get("copies") or 1))),
                 "days_until": int(tgt.get("days_until") or 0),
                 "stage_success_rate": round((main_res["stage_hit_only"][idx] / runs) * 100.0, 1),

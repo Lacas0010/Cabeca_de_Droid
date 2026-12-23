@@ -17,6 +17,18 @@ from calculators.gacha_math import (
     compute_theoretical_benchmarks,
     estimate_cashback_pulls,
 )
+from calculators.gacha_rules import (
+    CHARACTER_CATEGORIES,
+    COLLAB_FILTER,
+    CONTESTED_CATEGORIES,
+    BannerTrack,
+    TrackedPull,
+    coinflip_win_rate,
+    compute_streaks,
+    get_banner_rules,
+    resolve_banner_category,
+    track_pulls,
+)
 from core.paths import get_data_path, get_resource_path
 from schemas.gacha_tracker import (
     GachaAnalyticsResponse,
@@ -42,8 +54,8 @@ from scrapers.gacha_catalog_scraper import load_gacha_catalog, normalize_lookup_
 from services.gacha_tracker_service import (
     _get_db_icons_map,
     get_gacha_item_icon,
+    get_loss_pool,
     get_standard_5stars_set,
-    normalize_banner_category,
 )
 
 _CACHE_LOCK = threading.Lock()
@@ -126,29 +138,30 @@ def _canon_name(name: str, lookup: Dict[str, str]) -> str:
     return lookup.get(nk, nk)
 
 
-def _fetch_pulls_for_analytics(game_id: str, uid: str, gacha_type: str = "all") -> List[Dict[str, Any]]:
-    """Consulta SQLite projetando apenas colunas necessárias (sem SELECT *)."""
-    gt = (gacha_type or "all").strip().lower()
-    sql = """
-        SELECT id, gacha_type, banner_category, item_id, item_name, item_type,
-               rarity, time, pity_count, outcome, is_up
-        FROM gacha_pulls_history
-        WHERE game_id = ? AND uid = ?
+_CATEGORY_FILTERS = CONTESTED_CATEGORIES | {"standard", "beginner", "bangboo", "chronicled"}
+
+
+def _fetch_tracked_pulls(
+    game_id: str, uid: str, gacha_type: str = "all"
+) -> Tuple[List[TrackedPull], Dict[str, BannerTrack]]:
+    """Tiros em ordem cronológica já com pity e resultado, filtrados por categoria ou código de banner.
+
+    O pity é calculado sobre o histórico inteiro: banners que dividem o contador não perdem tiros no filtro.
     """
-    params: List[Any] = [game_id, uid]
-    if gt not in ("", "all", "todos"):
-        if gt in ("character", "weapon", "standard", "beginner", "collab", "bangboo", "chronicled"):
-            sql += " AND banner_category = ?"
-            params.append(gt)
-        elif game_id == "genshin" and gt in ("301", "400"):
-            sql += " AND gacha_type IN ('301', '400')"
-        else:
-            sql += " AND gacha_type = ?"
-            params.append(gt)
-    sql += " ORDER BY time ASC, id ASC"
-    with database.get_connection() as conn:
-        rows = conn.execute(sql, params).fetchall()
-        return [dict(r) for r in rows]
+    gt = (gacha_type or "all").strip().lower()
+    pulls = database.get_gacha_pulls(game_id, uid=uid, limit=-1)
+    tracks = track_pulls(game_id, pulls, get_loss_pool(game_id))
+    if gt in ("", "all", "todos"):
+        categories = set(tracks)
+    elif gt == COLLAB_FILTER:
+        categories = {"collab_character", "collab_weapon"}
+    elif gt in _CATEGORY_FILTERS:
+        categories = {gt}
+    else:
+        categories = {resolve_banner_category(game_id, gt)}
+    selected = {cat: track for cat, track in tracks.items() if cat in categories}
+    by_id = {p.pull["id"]: p for track in selected.values() for p in track.pulls}
+    return [by_id[p["id"]] for p in pulls if p["id"] in by_id], selected
 
 
 def _clamp_score(val: float) -> float:
@@ -159,9 +172,11 @@ def _resolve_filter_category(game_id: str, gacha_type: str) -> str:
     gt = (gacha_type or "all").strip().lower()
     if gt in ("", "all", "todos"):
         return "character"
-    if gt in ("character", "weapon", "standard", "beginner", "collab", "bangboo", "chronicled"):
+    if gt == COLLAB_FILTER:
+        return "collab_character"
+    if gt in _CATEGORY_FILTERS:
         return gt
-    return normalize_banner_category(game_id, gt)
+    return resolve_banner_category(game_id, gt)
 
 
 def get_gacha_deep_analytics(
@@ -190,35 +205,34 @@ def get_gacha_deep_analytics(
         empty = GachaAnalyticsResponse(game_id=clean_game, uid="", gacha_type=gt_key)
         return empty
 
-    pulls = _fetch_pulls_for_analytics(clean_game, target_uid, gt_key)
-    if not pulls:
+    tracked, tracks = _fetch_tracked_pulls(clean_game, target_uid, gt_key)
+    if not tracked:
         empty = GachaAnalyticsResponse(game_id=clean_game, uid=target_uid, gacha_type=gt_key)
         with _CACHE_LOCK:
             _ANALYTICS_CACHE[cache_key] = (now, empty)
         return empty
 
-    std_set = get_standard_5stars_set(clean_game)
+    pulls = [p.pull for p in tracked]
     db_icons = _get_db_icons_map(clean_game)
     cat_for_bench = _resolve_filter_category(clean_game, gt_key)
     bench = compute_theoretical_benchmarks(clean_game, cat_for_bench)
     soft_start = int(bench["soft_pity_start"])
     hard_cap = int(bench["hard_pity_cap"])
 
-    # Rastreamento por categoria para não misturar pity de banners distintos
-    pity5_by_cat: Dict[str, int] = {}
-    pity4_by_cat: Dict[str, int] = {}
-    guar_by_cat: Dict[str, bool] = {}
-    cr_count = 0
     recent_5_by_cat: Dict[str, List[Tuple[int, str, str, int]]] = {}  # (idx_in_cat, time, name, pity)
 
     pity_timeline: List[GachaPityPoint] = []
     five_pities: List[int] = []
     four_pities: List[int] = []
-    coinflip_outcomes: List[str] = []
-    wins = 0
-    losses = 0
-    guaranteed_hits = 0
-    cr_hits = 0
+    coinflip_outcomes = [
+        p.outcome
+        for p in tracked
+        if p.category in CONTESTED_CATEGORIES and p.outcome in ("win", "loss", "capturing_radiance")
+    ]
+    losses = coinflip_outcomes.count("loss")
+    wins = len(coinflip_outcomes) - losses
+    cr_hits = coinflip_outcomes.count("capturing_radiance")
+    guaranteed_hits = sum(track.guaranteed_hits for track in tracks.values())
     saboteurs_map: Dict[str, Dict[str, Any]] = {}
     longest_dry = 0
     limited_pulls_total = 0
@@ -233,10 +247,9 @@ def get_gacha_deep_analytics(
     four_weap_cnt = 0
     four_top_map: Dict[str, Dict[str, Any]] = {}
     multi_sessions: List[GachaMultiSession] = []
-    cat_seq: Dict[str, int] = {}
 
-    for p in pulls:
-        cat = normalize_banner_category(clean_game, p.get("gacha_type", ""), p.get("banner_category", ""))
+    for item in tracked:
+        p, cat = item.pull, item.category
         rarity = int(p.get("rarity") or 3)
         name = str(p.get("item_name") or "Item").strip()
         item_id = str(p.get("item_id") or "")
@@ -244,15 +257,11 @@ def get_gacha_deep_analytics(
         t_str = str(p.get("time") or "")
         gt_val = str(p.get("gacha_type") or "")
 
-        cat_seq[cat] = cat_seq.get(cat, 0) + 1
-        cur_p5 = pity5_by_cat.get(cat, 0) + 1
-        cur_p4 = pity4_by_cat.get(cat, 0) + 1
-        pity5_by_cat[cat] = cur_p5
-        pity4_by_cat[cat] = cur_p4
+        cur_p5, cur_p4 = item.pity_5, item.pity_4
         if cur_p5 > longest_dry:
             longest_dry = cur_p5
 
-        if cat in ("character", "collab"):
+        if cat in CHARACTER_CATEGORIES:
             limited_pulls_total += 1
 
         # Data / heatmap / dia da semana / economia
@@ -284,85 +293,33 @@ def get_gacha_deep_analytics(
                 em["five_stars"] += 1
 
         if rarity == 5:
-            pity5_by_cat[cat] = 0
-            pity4_by_cat[cat] = 0
             five_pities.append(cur_p5)
-            is_std = normalize_lookup_key(name) in std_set
-            is_guar = guar_by_cat.get(cat, False)
-            outcome = "standard"
-
-            if cat in ("character", "collab"):
-                if is_guar:
-                    outcome = "guaranteed"
-                    guar_by_cat[cat] = False
-                    guaranteed_hits += 1
-                    limited_5_count += 1
-                elif is_std:
-                    outcome = "loss"
-                    guar_by_cat[cat] = True
-                    losses += 1
-                    coinflip_outcomes.append("loss")
-                    if clean_game == "genshin" and cat == "character":
-                        cr_count = min(3, cr_count + 1)
-                    sab = saboteurs_map.setdefault(
-                        normalize_lookup_key(name),
-                        {"name": name, "item_id": item_id, "losses": 0, "drained": 0},
-                    )
-                    sab["losses"] += 1
-                    sab["drained"] += cur_p5
-                else:
-                    if clean_game == "genshin" and cat == "character" and cr_count >= 3:
-                        outcome = "capturing_radiance"
-                        cr_count = 0
-                        cr_hits += 1
-                    else:
-                        outcome = "win"
-                        if clean_game == "genshin" and cat == "character" and cr_count > 0:
-                            cr_count = max(0, cr_count - 1)
-                    wins += 1
-                    limited_5_count += 1
-                    coinflip_outcomes.append(outcome)
-            elif cat == "weapon":
-                if is_guar:
-                    outcome = "guaranteed"
-                    guar_by_cat[cat] = False
-                    guaranteed_hits += 1
-                elif is_std:
-                    outcome = "loss"
-                    guar_by_cat[cat] = True
-                    losses += 1
-                    coinflip_outcomes.append("loss")
-                    sab = saboteurs_map.setdefault(
-                        normalize_lookup_key(name),
-                        {"name": name, "item_id": item_id, "losses": 0, "drained": 0},
-                    )
-                    sab["losses"] += 1
-                    sab["drained"] += cur_p5
-                else:
-                    outcome = "win"
-                    wins += 1
-                    coinflip_outcomes.append("win")
-            elif cat == "bangboo":
-                outcome = "win"
-                wins += 1
-            else:
-                outcome = "standard"
+            outcome = item.outcome
+            if outcome == "loss":
+                sab = saboteurs_map.setdefault(
+                    normalize_lookup_key(name),
+                    {"name": name, "item_id": item_id, "item_type": itype, "losses": 0, "drained": 0},
+                )
+                sab["losses"] += 1
+                sab["drained"] += cur_p5
+            elif cat in CHARACTER_CATEGORIES:
+                limited_5_count += 1
 
             if fastest_5 is None or cur_p5 < fastest_5[0]:
                 fastest_5 = (cur_p5, name, t_str)
 
             # Detecção de Double/Triple 5★ (intervalo <= 10 tiros consecutivos no mesmo banner)
             hist_c = recent_5_by_cat.setdefault(cat, [])
-            hist_c.append((cat_seq[cat], t_str, name, cur_p5))
+            hist_c.append((item.index, t_str, name, cur_p5))
             if len(hist_c) >= 2:
                 prev_idx, _, _, _ = hist_c[-2]
-                if (cat_seq[cat] - prev_idx) <= 10:
+                if (item.index - prev_idx) <= 10:
                     # Agrupa se já pertence à última sessão daquele banner
                     if multi_sessions and multi_sessions[-1].banner_category == cat and (
-                        cat_seq[cat] - prev_idx <= 10 and multi_sessions[-1].items[-1] == hist_c[-2][2]
+                        item.index - prev_idx <= 10 and multi_sessions[-1].items[-1] == hist_c[-2][2]
                     ):
                         multi_sessions[-1].count += 1
-                        multi_sessions[-1].pull_span += (cat_seq[cat] - prev_idx)
+                        multi_sessions[-1].pull_span += (item.index - prev_idx)
                         multi_sessions[-1].items.append(name)
                         multi_sessions[-1].pities.append(cur_p5)
                     else:
@@ -370,7 +327,7 @@ def get_gacha_deep_analytics(
                             GachaMultiSession(
                                 time=t_str,
                                 banner_category=cat,
-                                pull_span=(cat_seq[cat] - prev_idx),
+                                pull_span=(item.index - prev_idx),
                                 count=2,
                                 items=[hist_c[-2][2], name],
                                 pities=[hist_c[-2][3], cur_p5],
@@ -394,7 +351,6 @@ def get_gacha_deep_analytics(
                 )
             )
         elif rarity == 4:
-            pity4_by_cat[cat] = 0
             four_pities.append(cur_p4)
             if itype == "character":
                 four_char_cnt += 1
@@ -415,26 +371,12 @@ def get_gacha_deep_analytics(
         pt.global_avg = global_avg
 
     # Streaks
-    cur_st_type: Optional[str] = None
-    cur_st_len = 0
-    best_win = 0
-    worst_loss = 0
-    for o in coinflip_outcomes:
-        norm_o = "win" if o in ("win", "capturing_radiance") else "loss"
-        if norm_o == cur_st_type:
-            cur_st_len += 1
-        else:
-            cur_st_type = norm_o
-            cur_st_len = 1
-        if norm_o == "win":
-            best_win = max(best_win, cur_st_len)
-        else:
-            worst_loss = max(worst_loss, cur_st_len)
+    cur_st_type, cur_st_len, best_win, worst_loss = compute_streaks(coinflip_outcomes)
 
     # Sabotadores 50/50
     saboteurs = []
     for s in sorted(saboteurs_map.values(), key=lambda x: (-x["losses"], -x["drained"])):
-        s_icon = get_gacha_item_icon(clean_game, s["name"], "character", db_icons_map=db_icons, item_id=s["item_id"], rarity=5)
+        s_icon = get_gacha_item_icon(clean_game, s["name"], s["item_type"], db_icons_map=db_icons, item_id=s["item_id"], rarity=5)
         saboteurs.append(
             GachaSaboteurItem(
                 name=s["name"],
@@ -466,7 +408,13 @@ def get_gacha_deep_analytics(
     total_4 = len(four_pities)
     real_4_rate = round((total_4 / total_pulls) * 100.0, 2) if total_pulls else 0.0
     coinflips = wins + losses
-    real_wr = round((wins / coinflips) * 100.0, 1) if coinflips else bench["expected_win_rate_pct"]
+    real_wr = coinflip_win_rate(wins, losses)
+    if gt_key in ("", "all", "todos", COLLAB_FILTER) and coinflips:
+        # Mistura personagem (50/50) e arma (75/25): o esperado é a média ponderada pelas disputas
+        expected = sum(len(tr.coinflips) * get_banner_rules(clean_game, c).win_rate for c, tr in tracks.items() if tr.coinflips)
+        bench["expected_win_rate_pct"] = round(expected / coinflips * 100.0, 2)
+    if real_wr is None:
+        real_wr = bench["expected_win_rate_pct"]
     early_pct = round((sum(1 for x in five_pities if x <= 30) / total_5) * 100.0, 1) if total_5 else 0.0
     hard_pct = round((sum(1 for x in five_pities if x >= soft_start) / total_5) * 100.0, 1) if total_5 else 0.0
 
@@ -914,41 +862,27 @@ def get_gacha_cross_analysis(
         if ck:
             roster_by_canon[ck] = ch
 
-    pulls = _fetch_pulls_for_analytics(clean_game, target_uid, "all") if target_uid else []
+    tracked = _fetch_tracked_pulls(clean_game, target_uid, "all")[0] if target_uid else []
 
     # Calcula custo direto vs custo real (somando a derrota de 50/50 imediatamente anterior quando guaranteed)
-    pity5_by_cat: Dict[str, int] = {}
-    guar_by_cat: Dict[str, bool] = {}
     last_loss_pity_by_cat: Dict[str, int] = {}
     roi_agg: Dict[str, Dict[str, Any]] = {}
 
-    for p in pulls:
-        cat = normalize_banner_category(clean_game, p.get("gacha_type", ""), p.get("banner_category", ""))
-        rarity = int(p.get("rarity") or 3)
+    for tracked_pull in tracked:
+        if tracked_pull.rarity != 5:
+            continue
+        p, cat, cur_p = tracked_pull.pull, tracked_pull.category, tracked_pull.pity_5
         name = str(p.get("item_name") or "Item").strip()
         item_id = str(p.get("item_id") or "")
         itype = str(p.get("item_type") or "weapon").lower().strip()
-
-        cur_p = pity5_by_cat.get(cat, 0) + 1
-        pity5_by_cat[cat] = cur_p
-
-        if rarity != 5:
-            continue
-        pity5_by_cat[cat] = 0
         ck = _canon_name(name, lookup)
         is_std = normalize_lookup_key(name) in std_set or ck in std_set
 
         true_cost = cur_p
-        if cat in ("character", "collab"):
-            if guar_by_cat.get(cat, False):
-                true_cost = cur_p + last_loss_pity_by_cat.pop(cat, 0)
-                guar_by_cat[cat] = False
-            elif is_std:
-                guar_by_cat[cat] = True
-                last_loss_pity_by_cat[cat] = cur_p
-            else:
-                guar_by_cat[cat] = False
-                last_loss_pity_by_cat.pop(cat, None)
+        if tracked_pull.outcome == "loss":
+            last_loss_pity_by_cat[cat] = cur_p
+        elif tracked_pull.outcome == "guaranteed":
+            true_cost += last_loss_pity_by_cat.pop(cat, 0)
 
         if itype != "character":
             continue

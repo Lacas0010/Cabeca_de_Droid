@@ -19,6 +19,20 @@ from curl_cffi import requests as cffi_requests
 
 import database
 from calculators.gacha_math import compute_5050_luck_percentile, compute_pity_luck_percentile
+from calculators.gacha_rules import (
+    BANNER_RULES,
+    CHARACTER_CATEGORIES,
+    CONTESTED_CATEGORIES,
+    BannerTrack,
+    LossPool,
+    TrackedPull,
+    build_loss_pool,
+    coinflip_win_rate,
+    compute_streaks,
+    get_banner_rules,
+    resolve_banner_category,
+    track_pulls,
+)
 from core.config import get_data_path, get_resource_path
 from core.security import mask_token
 from schemas.gacha_tracker import (
@@ -103,32 +117,10 @@ OFFICIAL_SYNC_POOLS: Dict[str, List[Tuple[str, str]]] = {
     ],
 }
 
-# Mapeamento oficial de gacha_type das APIs da HoYoverse para categorias canônicas
-GACHA_TYPE_MAPPING = {
-    # Genshin Impact
-    "100": "beginner",
-    "200": "standard",
-    "301": "character",
-    "400": "character",
-    "302": "weapon",
-    "500": "chronicled",
-    # Honkai: Star Rail
-    "1": "standard",
-    "2": "beginner",
-    "11": "character",
-    "12": "weapon",
-    "21": "collab",
-    "22": "collab",
-    # Zenless Zone Zero
-    "1001": "standard",
-    "2001": "character",
-    "3001": "weapon",
-    "5001": "bangboo",
-}
-
 # Cache em memória para manifestos e índices de catálogo
 _STATIC_ICONS_CACHE: Dict[str, Dict[str, str]] = {}
 _CATALOG_INDEX_CACHE: Dict[str, Tuple[float, Dict[str, Dict[str, Any]], Dict[str, Dict[str, Any]], Set[str]]] = {}
+_LOSS_POOL_CACHE: Dict[str, Tuple[float, LossPool]] = {}
 _DB_ICONS_CACHE: Dict[str, Tuple[float, Dict[str, str]]] = {}
 _DB_ICONS_TTL = 60.0
 
@@ -195,6 +187,23 @@ def get_standard_5stars_set(game_id: str) -> Set[str]:
     clean_game = (game_id or "hsr").lower().strip()
     _, _, std_set = _get_catalog_indices(clean_game)
     return set(std_set)
+
+
+def get_loss_pool(game_id: str) -> LossPool:
+    """Pool de derrota do jogo (padrão, customizável e destaques por data) a partir do catálogo."""
+    clean_game = (game_id or "hsr").lower().strip()
+    now = time.time()
+    cached = _LOSS_POOL_CACHE.get(clean_game)
+    if cached and (now - cached[0]) < 120.0:
+        return cached[1]
+    pool = build_loss_pool(load_gacha_catalog(clean_game))
+    _LOSS_POOL_CACHE[clean_game] = (now, pool)
+    return pool
+
+
+def recompute_gacha_history(game_id: str, uid: str) -> int:
+    """Recalcula as métricas salvas do histórico com o pool de derrota atual do catálogo."""
+    return database.recompute_gacha_pull_metrics(game_id, uid, get_loss_pool(game_id))
 
 
 def _get_db_icons_map(clean_game: str) -> Dict[str, str]:
@@ -406,7 +415,7 @@ def get_gacha_item_icon(
 
 def reload_icons_cache(game_id: Optional[str] = None) -> None:
     """Invalida os caches em memória de ícones, catálogo e ícones do SQLite."""
-    global _STATIC_ICONS_CACHE, _DB_ICONS_CACHE, _CATALOG_INDEX_CACHE
+    global _STATIC_ICONS_CACHE, _DB_ICONS_CACHE, _CATALOG_INDEX_CACHE, _LOSS_POOL_CACHE
     from scrapers.gacha_catalog_scraper import invalidate_catalog_cache
 
     invalidate_catalog_cache(game_id)
@@ -415,62 +424,17 @@ def reload_icons_cache(game_id: Optional[str] = None) -> None:
         _STATIC_ICONS_CACHE.pop(clean, None)
         _DB_ICONS_CACHE.pop(clean, None)
         _CATALOG_INDEX_CACHE.pop(clean, None)
+        _LOSS_POOL_CACHE.pop(clean, None)
     else:
         _STATIC_ICONS_CACHE.clear()
         _DB_ICONS_CACHE.clear()
         _CATALOG_INDEX_CACHE.clear()
+        _LOSS_POOL_CACHE.clear()
 
 
 def normalize_banner_category(game_id: str, gacha_type: str, fallback_cat: str = "") -> str:
     """Normaliza o tipo de banner a partir do gacha_type numérico ou textual."""
-    clean_game = (game_id or "").lower().strip()
-    gt_clean = str(gacha_type or "").strip()
-    fb = (fallback_cat or "").lower().strip()
-
-    if fb in ("collab", "beginner", "bangboo", "chronicled"):
-        return fb
-
-    if clean_game == "zzz":
-        if gt_clean in ("1", "1001"):
-            return "standard"
-        if gt_clean in ("2", "2001"):
-            return "character"
-        if gt_clean in ("3", "3001"):
-            return "weapon"
-        if gt_clean in ("5", "5001"):
-            return "bangboo"
-
-    if clean_game == "hsr":
-        if gt_clean in ("21", "22"):
-            return "collab"
-        if gt_clean == "2":
-            return "beginner"
-
-    if clean_game == "genshin":
-        if gt_clean == "100":
-            return "beginner"
-        if gt_clean == "500":
-            return "chronicled"
-
-    if gt_clean in GACHA_TYPE_MAPPING:
-        return GACHA_TYPE_MAPPING[gt_clean]
-
-    if any(k in fb for k in ("collab", "colabora")):
-        return "collab"
-    if any(k in fb for k in ("beginner", "iniciante", "novato", "partida")):
-        return "beginner"
-    if "bangboo" in fb:
-        return "bangboo"
-    if any(k in fb for k in ("chronicled", "crônica", "cronica")):
-        return "chronicled"
-    if any(k in fb for k in ("char", "personagem", "limitado", "event")):
-        return "character"
-    if any(k in fb for k in ("weapon", "cone", "arma", "engine", "motor")):
-        return "weapon"
-    if any(k in fb for k in ("standard", "mochileiro", "padrao", "padrão", "regular")):
-        return "standard"
-
-    return "character"
+    return resolve_banner_category(game_id, gacha_type, fallback_cat)
 
 
 def is_standard_5_star(game_id: str, item_name: str) -> bool:
@@ -747,7 +711,7 @@ def _run_url_sync_worker(
             )
             inserted, ignored = database.save_gacha_pulls(clean_game, final_uid, new_pulls)
             ignored += already_saved
-            database.recompute_gacha_pull_metrics(clean_game, final_uid, get_standard_5stars_set(clean_game))
+            recompute_gacha_history(clean_game, final_uid)
             database.set_active_account(clean_game, final_uid)
             try:
                 from services.gacha_analytics_service import invalidate_gacha_analytics_cache
@@ -1017,37 +981,6 @@ def detect_and_sync_local_cache(
 # ==========================================================================
 
 
-def _banner_configs_for_game(clean_game: str) -> List[Tuple[str, str, int, int]]:
-    if clean_game == "genshin":
-        return [
-            ("character", "Banner de Personagem Limitado", 90, 74),
-            ("weapon", "Banner de Armas de Evento", 80, 63),
-            ("standard", "Banner Padrão / Mochileiro", 90, 74),
-            ("beginner", "Desejo dos Novatos (Iniciante)", 20, 20),
-            ("chronicled", "Oração das Crônicas (Regional)", 90, 74),
-        ]
-    if clean_game == "hsr":
-        return [
-            ("character", "Salto Hiperespacial de Personagem", 90, 74),
-            ("weapon", "Salto de Cones de Luz", 80, 65),
-            ("collab", "Salto de Colaboração (Fate/stay night)", 90, 74),
-            ("standard", "Salto Estelar Padrão", 90, 74),
-            ("beginner", "Salto de Partida (Iniciante)", 50, 50),
-        ]
-    if clean_game == "zzz":
-        return [
-            ("character", "Canal Exclusivo de Agente", 90, 75),
-            ("weapon", "Canal de Motores-W", 80, 65),
-            ("bangboo", "Canal de Bangboos de Destaque", 80, 65),
-            ("standard", "Canal Estelar Padrão", 90, 74),
-        ]
-    return [
-        ("character", "Banner de Personagem", 90, 74),
-        ("weapon", "Banner de Armas", 80, 64),
-        ("standard", "Banner Padrão", 90, 74),
-    ]
-
-
 def _build_pity_histogram(pity_values: List[int], hard_pity_cap: int = 90) -> List[Dict[str, Any]]:
     if hard_pity_cap <= 80:
         bins = [
@@ -1074,26 +1007,49 @@ def _build_pity_histogram(pity_values: List[int], hard_pity_cap: int = 90) -> Li
     return counts
 
 
-def _compute_streaks(outcomes: List[str]) -> Tuple[Optional[str], int, int, int]:
-    """Recebe lista cronológica de outcomes ('win'/'loss'/'capturing_radiance')."""
-    cur_type: Optional[str] = None
-    cur_len = 0
-    max_win = 0
-    max_loss = 0
-    for o in outcomes:
-        norm = "win" if o in ("win", "capturing_radiance") else ("loss" if o == "loss" else None)
-        if not norm:
-            continue
-        if norm == cur_type:
-            cur_len += 1
-        else:
-            cur_type = norm
-            cur_len = 1
-        if norm == "win":
-            max_win = max(max_win, cur_len)
-        else:
-            max_loss = max(max_loss, cur_len)
-    return cur_type, cur_len, max_win, max_loss
+def _five_star_record(clean_game: str, tracked: TrackedPull, icons: Dict[str, str]) -> FiveStarRecord:
+    pull = tracked.pull
+    name = str(pull.get("item_name") or "Item Desconhecido")
+    item_type = str(pull.get("item_type") or "character")
+    return FiveStarRecord(
+        name=name,
+        rarity=5,
+        time=str(pull.get("time") or ""),
+        pity=tracked.pity_5,
+        is_win_5050=tracked.outcome != "loss",
+        is_rate_up=tracked.is_up,
+        banner_category=tracked.category,
+        icon=get_gacha_item_icon(
+            clean_game, name, item_type, db_icons_map=icons, item_id=str(pull.get("item_id") or ""), rarity=5
+        ),
+        item_type=item_type,
+    )
+
+
+def _average(values: List[int]) -> float:
+    return round(sum(values) / len(values), 1) if values else 0.0
+
+
+def _banner_stats(clean_game: str, track: BannerTrack, icons: Dict[str, str]) -> BannerTrackerStats:
+    rules = get_banner_rules(clean_game, track.category)
+    fives = track.five_stars
+    return BannerTrackerStats(
+        banner_category=track.category,
+        display_name=rules.display_name,
+        current_pity=track.pity_5,
+        is_guaranteed=track.is_guaranteed,
+        total_pulls=len(track.pulls),
+        five_stars_count=len(fives),
+        four_stars_count=track.count(4),
+        three_stars_count=track.count(3),
+        avg_five_star_pity=_average(track.five_pities),
+        win_5050_rate=coinflip_win_rate(track.wins, track.losses) or 0.0,
+        recent_five_stars=[_five_star_record(clean_game, p, icons) for p in fives[-15:][::-1]],
+        next_soft_pity_in=max(0, rules.soft_start - track.pity_5),
+        pulls_to_hard_pity=max(0, rules.hard_pity - track.pity_5),
+        hard_pity_cap=rules.hard_pity,
+        soft_pity_start=rules.soft_start,
+    )
 
 
 def calculate_gacha_tracker_stats(game_id: str, uid: Optional[str] = None) -> GachaTrackerOverviewResponse:
@@ -1104,136 +1060,28 @@ def calculate_gacha_tracker_stats(game_id: str, uid: Optional[str] = None) -> Ga
     clean_game = (game_id or "hsr").lower().strip()
     target_uid = str(uid).strip() if uid else database.get_active_uid(clean_game)
     if not target_uid:
-        empty_banner = lambda cat, name, hard=90, soft=74: BannerTrackerStats(
-            banner_category=cat, display_name=name, hard_pity_cap=hard, soft_pity_start=soft
-        )
+        empty = {cat: _banner_stats(clean_game, BannerTrack(cat), {}) for cat in ("character", "weapon", "standard")}
         return GachaTrackerOverviewResponse(
             game_id=clean_game,
             uid="Não sincronizado",
-            character_banner=empty_banner("character", "Banner de Personagem"),
-            weapon_banner=empty_banner("weapon", "Banner de Arma/Cone", hard=80, soft=64),
-            standard_banner=empty_banner("standard", "Banner Padrão"),
+            character_banner=empty["character"],
+            weapon_banner=empty["weapon"],
+            standard_banner=empty["standard"],
             overall_luck_rating="Sem dados",
             banners=[],
         )
 
     all_pulls = database.get_gacha_pulls(clean_game, uid=target_uid, limit=50000)
-    db_icons_map = _get_db_icons_map(clean_game)
-    std_set = get_standard_5stars_set(clean_game)
-
-    pulls_by_cat: Dict[str, List[Dict[str, Any]]] = {
-        "character": [],
-        "weapon": [],
-        "standard": [],
-        "beginner": [],
-        "collab": [],
-        "bangboo": [],
-        "chronicled": [],
+    icons = _get_db_icons_map(clean_game)
+    tracks = track_pulls(clean_game, all_pulls, get_loss_pool(clean_game))
+    stats_map: Dict[str, BannerTrackerStats] = {
+        cat: _banner_stats(clean_game, tracks.get(cat) or BannerTrack(cat), icons)
+        for cat in BANNER_RULES.get(clean_game, BANNER_RULES["genshin"])
     }
-
-    for p in all_pulls:
-        cat = normalize_banner_category(clean_game, p.get("gacha_type", ""), p.get("banner_category", ""))
-        pulls_by_cat.setdefault(cat, []).append(p)
-
-    def process_banner(
-        cat: str, display_name: str, hard_pity_cap: int = 90, soft_pity_start: int = 74
-    ) -> BannerTrackerStats:
-        items_sorted = sorted(
-            pulls_by_cat.get(cat, []),
-            key=lambda x: (str(x.get("time", "")), str(x.get("id", ""))),
-        )
-        current_pity = 0
-        is_guaranteed = False
-        five_stars: List[FiveStarRecord] = []
-        four_stars_count = 0
-        three_stars_count = 0
-
-        for p in items_sorted:
-            current_pity += 1
-            rarity = int(p.get("rarity") or 3)
-            name = str(p.get("item_name") or "Item Desconhecido")
-            time_val = str(p.get("time") or "")
-            itype = str(p.get("item_type") or "character")
-            item_id = str(p.get("item_id") or "")
-
-            if rarity == 5:
-                is_std = normalize_lookup_key(name) in std_set
-                if cat in ("character", "collab"):
-                    if is_guaranteed:
-                        is_win, is_rate_up, is_guaranteed = True, True, False
-                    elif is_std:
-                        is_win, is_rate_up, is_guaranteed = False, False, True
-                    else:
-                        is_win, is_rate_up, is_guaranteed = True, True, False
-                elif cat == "bangboo":
-                    is_win, is_rate_up = True, True
-                elif cat == "weapon":
-                    if is_guaranteed:
-                        is_win, is_rate_up, is_guaranteed = True, True, False
-                    elif is_std:
-                        is_win, is_rate_up, is_guaranteed = False, False, True
-                    else:
-                        is_win, is_rate_up = True, True
-                else:
-                    is_win, is_rate_up = not is_std, not is_std
-
-                icon_url = get_gacha_item_icon(
-                    clean_game, name, itype, db_icons_map=db_icons_map, item_id=item_id, rarity=5
-                )
-                five_stars.append(
-                    FiveStarRecord(
-                        name=name,
-                        rarity=5,
-                        time=time_val,
-                        pity=current_pity,
-                        is_win_5050=is_win,
-                        is_rate_up=is_rate_up,
-                        banner_category=cat,
-                        icon=icon_url,
-                        item_type=itype,
-                    )
-                )
-                current_pity = 0
-            elif rarity == 4:
-                four_stars_count += 1
-            else:
-                three_stars_count += 1
-
-        five_stars_count = len(five_stars)
-        avg_pity = round(sum(f.pity for f in five_stars) / five_stars_count, 1) if five_stars_count > 0 else 0.0
-        wins = sum(1 for f in five_stars if f.is_win_5050)
-        win_rate = round((wins / five_stars_count) * 100, 1) if five_stars_count > 0 else 100.0
-        return BannerTrackerStats(
-            banner_category=cat,
-            display_name=display_name,
-            current_pity=current_pity,
-            is_guaranteed=is_guaranteed,
-            total_pulls=len(items_sorted),
-            five_stars_count=five_stars_count,
-            four_stars_count=four_stars_count,
-            three_stars_count=three_stars_count,
-            avg_five_star_pity=avg_pity,
-            win_5050_rate=win_rate,
-            recent_five_stars=list(reversed(five_stars))[:15],
-            next_soft_pity_in=max(0, soft_pity_start - current_pity),
-            pulls_to_hard_pity=max(0, hard_pity_cap - current_pity),
-            hard_pity_cap=hard_pity_cap,
-            soft_pity_start=soft_pity_start,
-        )
-
-    configs = _banner_configs_for_game(clean_game)
-    stats_map: Dict[str, BannerTrackerStats] = {}
-    ordered_banners: List[BannerTrackerStats] = []
-    for cat, label, hard, soft in configs:
-        st = process_banner(cat, label, hard_pity_cap=hard, soft_pity_start=soft)
-        stats_map[cat] = st
-        if cat == "chronicled" and st.total_pulls == 0:
-            continue
-        ordered_banners.append(st)
-
-    char_stats = stats_map.get("character") or process_banner("character", "Banner de Personagem")
-    weapon_stats = stats_map.get("weapon") or process_banner("weapon", "Banner de Armas", 80, 64)
-    standard_stats = stats_map.get("standard") or process_banner("standard", "Banner Padrão")
+    ordered_banners = [st for cat, st in stats_map.items() if cat != "chronicled" or st.total_pulls]
+    char_stats = stats_map["character"]
+    weapon_stats = stats_map["weapon"]
+    standard_stats = stats_map["standard"]
 
     if char_stats.five_stars_count >= 2:
         if char_stats.avg_five_star_pity <= 62:
@@ -1254,7 +1102,8 @@ def calculate_gacha_tracker_stats(game_id: str, uid: Optional[str] = None) -> Ga
         weapon_banner=weapon_stats,
         standard_banner=standard_stats,
         beginner_banner=stats_map.get("beginner"),
-        collab_banner=stats_map.get("collab"),
+        collab_character_banner=stats_map.get("collab_character"),
+        collab_weapon_banner=stats_map.get("collab_weapon"),
         bangboo_banner=stats_map.get("bangboo"),
         chronicled_banner=stats_map.get("chronicled"),
         banners=ordered_banners,
@@ -1282,14 +1131,11 @@ def get_gacha_tracker_summary(game_id: str, uid: Optional[str] = None) -> GachaS
         )
 
     all_pulls = database.get_gacha_pulls(clean_game, uid=target_uid, limit=100000)
-    db_icons_map = _get_db_icons_map(clean_game)
-    std_set = get_standard_5stars_set(clean_game)
+    icons = _get_db_icons_map(clean_game)
+    tracks = track_pulls(clean_game, all_pulls, get_loss_pool(clean_game))
 
-    pulls_by_cat: Dict[str, List[Dict[str, Any]]] = {}
     monthly_map: Dict[str, Dict[str, int]] = {}
     for p in all_pulls:
-        cat = normalize_banner_category(clean_game, p.get("gacha_type", ""), p.get("banner_category", ""))
-        pulls_by_cat.setdefault(cat, []).append(p)
         t_str = str(p.get("time") or "")
         ym = t_str[:7] if len(t_str) >= 7 and t_str[4] == "-" else "0000-00"
         if ym != "0000-00":
@@ -1305,134 +1151,40 @@ def get_gacha_tracker_summary(game_id: str, uid: Optional[str] = None) -> GachaS
     global_5_pities: List[int] = []
     global_up_pities: List[int] = []
     global_4_pities: List[int] = []
-    global_outcomes: List[str] = []
+    global_outcomes: List[Tuple[str, str]] = []
     global_wins = 0
     global_losses = 0
     global_cr_count = 0
     banner_windows: List[GachaBannerWindow] = []
 
-    for cat, display_name, hard_cap, soft_start in _banner_configs_for_game(clean_game):
-        items = sorted(
-            pulls_by_cat.get(cat, []),
-            key=lambda x: (str(x.get("time", "")), str(x.get("id", ""))),
-        )
-        pity_5 = 0
-        pity_4 = 0
-        is_guaranteed = False
-        cr_count = 0
-        five_pities: List[int] = []
-        up_pities: List[int] = []
-        four_pities: List[int] = []
-        coinflip_outcomes: List[str] = []
-        recent_5: List[FiveStarRecord] = []
-        wins = 0
-        losses = 0
-        guaranteed_hits = 0
-        four_count = 0
-        three_count = 0
-
-        for p in items:
-            pity_5 += 1
-            pity_4 += 1
-            rarity = int(p.get("rarity") or 3)
-            name = str(p.get("item_name") or "Item")
-            itype = str(p.get("item_type") or "character")
-            item_id = str(p.get("item_id") or "")
-            time_val = str(p.get("time") or "")
-
-            if rarity == 5:
-                five_pities.append(pity_5)
-                is_std = normalize_lookup_key(name) in std_set
-                is_win_display = True
-                is_rate_up = False
-                if cat in ("character", "collab"):
-                    if is_guaranteed:
-                        outcome_lbl = "guaranteed"
-                        is_win_display, is_rate_up, is_guaranteed = True, True, False
-                        guaranteed_hits += 1
-                        up_pities.append(pity_5)
-                    elif is_std:
-                        outcome_lbl = "loss"
-                        is_win_display, is_rate_up, is_guaranteed = False, False, True
-                        losses += 1
-                        coinflip_outcomes.append("loss")
-                        if clean_game == "genshin" and cat == "character":
-                            cr_count = min(3, cr_count + 1)
-                    else:
-                        if clean_game == "genshin" and cat == "character" and cr_count >= 3:
-                            outcome_lbl = "capturing_radiance"
-                            cr_count = 0
-                        else:
-                            outcome_lbl = "win"
-                            if clean_game == "genshin" and cat == "character" and cr_count > 0:
-                                cr_count = max(0, cr_count - 1)
-                        is_win_display, is_rate_up = True, True
-                        wins += 1
-                        coinflip_outcomes.append(outcome_lbl)
-                        up_pities.append(pity_5)
-                elif cat == "weapon":
-                    if is_guaranteed:
-                        is_win_display, is_rate_up, is_guaranteed = True, True, False
-                        guaranteed_hits += 1
-                        up_pities.append(pity_5)
-                    elif is_std:
-                        is_win_display, is_rate_up, is_guaranteed = False, False, True
-                        losses += 1
-                        coinflip_outcomes.append("loss")
-                    else:
-                        is_win_display, is_rate_up = True, True
-                        wins += 1
-                        coinflip_outcomes.append("win")
-                        up_pities.append(pity_5)
-                elif cat == "bangboo":
-                    is_win_display, is_rate_up = True, True
-                    up_pities.append(pity_5)
-                else:
-                    is_win_display = not is_std
-                    is_rate_up = False
-
-                icon_url = get_gacha_item_icon(
-                    clean_game, name, itype, db_icons_map=db_icons_map, item_id=item_id, rarity=5
-                )
-                recent_5.append(
-                    FiveStarRecord(
-                        name=name,
-                        rarity=5,
-                        time=time_val,
-                        pity=pity_5,
-                        is_win_5050=is_win_display,
-                        is_rate_up=is_rate_up,
-                        banner_category=cat,
-                        icon=icon_url,
-                        item_type=itype,
-                    )
-                )
-                pity_5 = 0
-                pity_4 = 0
-            elif rarity == 4:
-                four_count += 1
-                four_pities.append(pity_4)
-                pity_4 = 0
-            else:
-                three_count += 1
-
-        if cat == "chronicled" and not items:
+    for cat, rules in BANNER_RULES.get(clean_game, BANNER_RULES["genshin"]).items():
+        track = tracks.get(cat) or BannerTrack(cat)
+        if cat == "chronicled" and not track.pulls:
             continue
 
+        items = [p.pull for p in track.pulls]
+        display_name, hard_cap, soft_start = rules.display_name, rules.hard_pity, rules.soft_start
+        five_pities, up_pities, four_pities = track.five_pities, track.up_pities, track.four_pities
+        wins, losses = track.wins, track.losses
         total_b = len(items)
         fives_b = len(five_pities)
-        coinflips = wins + losses
-        p_win_expected = 0.75 if cat == "weapon" else 0.5
-        cur_st_type, cur_st_len, max_w_st, max_l_st = _compute_streaks(coinflip_outcomes)
+        four_count = len(four_pities)
+        cur_st_type, cur_st_len, max_w_st, max_l_st = compute_streaks(track.coinflips)
         pity_luck_raw = compute_pity_luck_percentile(clean_game, cat, five_pities)
-        win_luck_raw = compute_5050_luck_percentile(wins, coinflips, p_win=p_win_expected) if cat in ("character", "collab", "weapon") else None
+        win_luck_raw = (
+            compute_5050_luck_percentile(wins, wins + losses, p_win=rules.win_rate)
+            if cat in CONTESTED_CATEGORIES
+            else None
+        )
 
-        if cat in ("character", "collab"):
+        if cat in CHARACTER_CATEGORIES:
             global_wins += wins
             global_losses += losses
-            global_outcomes.extend(coinflip_outcomes)
-        if clean_game == "genshin" and cat == "character":
-            global_cr_count = cr_count
+            global_outcomes.extend(
+                (str(p.pull.get("time") or ""), p.outcome) for p in track.five_stars if p.outcome != "guaranteed"
+            )
+        if cat == "character":
+            global_cr_count = track.radiance_count
         global_5_pities.extend(five_pities)
         global_up_pities.extend(up_pities)
         global_4_pities.extend(four_pities)
@@ -1488,33 +1240,33 @@ def get_gacha_tracker_summary(game_id: str, uid: Optional[str] = None) -> GachaS
             GachaBannerSummary(
                 banner_category=cat,
                 display_name=display_name,
-                current_pity=pity_5,
-                current_4star_pity=pity_4,
-                is_guaranteed=is_guaranteed,
+                current_pity=track.pity_5,
+                current_4star_pity=track.pity_4,
+                is_guaranteed=track.is_guaranteed,
                 total_pulls=total_b,
                 currency_spent=total_b * 160,
                 first_pull_time=str(items[0].get("time") or "") if items else None,
                 last_pull_time=str(items[-1].get("time") or "") if items else None,
                 five_stars_count=fives_b,
                 four_stars_count=four_count,
-                three_stars_count=three_count,
-                avg_five_star_pity=round(sum(five_pities) / fives_b, 1) if fives_b else 0.0,
-                avg_up_five_star_pity=round(sum(up_pities) / len(up_pities), 1) if up_pities else 0.0,
-                avg_four_star_pity=round(sum(four_pities) / len(four_pities), 1) if four_pities else 0.0,
+                three_stars_count=track.count(3),
+                avg_five_star_pity=_average(five_pities),
+                avg_up_five_star_pity=_average(up_pities),
+                avg_four_star_pity=_average(four_pities),
                 five_star_rate=round((fives_b / total_b) * 100.0, 2) if total_b else 0.0,
                 four_star_rate=round((four_count / total_b) * 100.0, 2) if total_b else 0.0,
                 win_5050_count=wins,
                 loss_5050_count=losses,
-                guaranteed_5_count=guaranteed_hits,
-                win_5050_rate=round((wins / coinflips) * 100.0, 1) if coinflips else (100.0 if fives_b else 0.0),
+                guaranteed_5_count=track.guaranteed_hits,
+                win_5050_rate=coinflip_win_rate(wins, losses) or 0.0,
                 current_streak_type=cur_st_type,
                 current_streak_count=cur_st_len,
                 max_win_streak=max_w_st,
                 max_loss_streak=max_l_st,
-                capturing_radiance_count=cr_count if (clean_game == "genshin" and cat == "character") else 0,
-                recent_five_stars=list(reversed(recent_5))[:15],
-                next_soft_pity_in=max(0, soft_start - pity_5),
-                pulls_to_hard_pity=max(0, hard_cap - pity_5),
+                capturing_radiance_count=track.radiance_count,
+                recent_five_stars=[_five_star_record(clean_game, p, icons) for p in track.five_stars[-15:][::-1]],
+                next_soft_pity_in=max(0, soft_start - track.pity_5),
+                pulls_to_hard_pity=max(0, hard_cap - track.pity_5),
                 hard_pity_cap=hard_cap,
                 soft_pity_start=soft_start,
                 pity_luck=GachaLuckPercentileInfo(**pity_luck_raw) if pity_luck_raw else None,
@@ -1528,7 +1280,7 @@ def get_gacha_tracker_summary(game_id: str, uid: Optional[str] = None) -> GachaS
     fours_all = sum(1 for p in all_pulls if int(p.get("rarity") or 3) == 4)
     threes_all = total_all - fives_all - fours_all
     global_cf = global_wins + global_losses
-    g_cur_type, g_cur_len, g_max_w, g_max_l = _compute_streaks(global_outcomes)
+    g_cur_type, g_cur_len, g_max_w, g_max_l = compute_streaks([o for _, o in sorted(global_outcomes, key=lambda x: x[0])])
 
     char_pities_for_pct = [f.pity for b in banner_summaries if b.banner_category == "character" for f in b.recent_five_stars]
     global_pity_luck = compute_pity_luck_percentile(
@@ -1536,7 +1288,9 @@ def get_gacha_tracker_summary(game_id: str, uid: Optional[str] = None) -> GachaS
         "character",
         [int(p) for p in global_5_pities] if global_5_pities else char_pities_for_pct,
     )
-    global_win_luck = compute_5050_luck_percentile(global_wins, global_cf, p_win=0.5)
+    global_win_luck = compute_5050_luck_percentile(
+        global_wins, global_cf, p_win=get_banner_rules(clean_game).win_rate
+    )
 
     overall_label = (
         global_pity_luck["label_pt"]
@@ -1567,7 +1321,7 @@ def get_gacha_tracker_summary(game_id: str, uid: Optional[str] = None) -> GachaS
         four_star_rate=round((fours_all / total_all) * 100.0, 2) if total_all else 0.0,
         win_5050_count=global_wins,
         loss_5050_count=global_losses,
-        win_5050_rate=round((global_wins / global_cf) * 100.0, 1) if global_cf else 0.0,
+        win_5050_rate=coinflip_win_rate(global_wins, global_losses) or 0.0,
         current_streak_type=g_cur_type,
         current_streak_count=g_cur_len,
         max_win_streak=g_max_w,
@@ -2064,7 +1818,7 @@ def import_gacha_log_data(
         if not pulls_to_save:
             raise ValueError("Nenhum pull válido encontrado no CSV.")
         inserted, ignored = database.save_gacha_pulls(target_game, target_uid, pulls_to_save)
-        database.recompute_gacha_pull_metrics(target_game, target_uid, get_standard_5stars_set(target_game))
+        recompute_gacha_history(target_game, target_uid)
         database.set_active_account(target_game, target_uid)
         _invalidate_analytics_cache_safe(target_game)
         return ImportGachaResponse(
@@ -2104,7 +1858,7 @@ def import_gacha_log_data(
 
         for uigf_key in keys_to_import:
             target_game = UIGF_GAME_KEY_MAP[uigf_key]
-            by_id, by_name, std_set = _get_catalog_indices(target_game)
+            by_id, by_name, _ = _get_catalog_indices(target_game)
             fallback_gt = {"genshin": "301", "hsr": "11", "zzz": "2"}.get(target_game, "301")
             game_data = raw_data[uigf_key]
             entries = game_data if isinstance(game_data, list) else [game_data]
@@ -2138,7 +1892,7 @@ def import_gacha_log_data(
                 last_uid = acc_uid
                 total_parsed_all += len(to_save)
                 inserted, ignored = database.save_gacha_pulls(target_game, acc_uid, to_save)
-                database.recompute_gacha_pull_metrics(target_game, acc_uid, std_set)
+                recompute_gacha_history(target_game, acc_uid)
                 database.set_active_account(target_game, acc_uid)
                 touched_game = True
                 total_inserted_all += inserted
@@ -2177,7 +1931,7 @@ def import_gacha_log_data(
         if clean_game not in ("all", "genshin"):
             raise ValueError("Arquivo Paimon.moe pertence ao Genshin Impact. Troque o jogo no topo para importar.")
         target_game = "genshin"
-        by_id, by_name, std_set = _get_catalog_indices(target_game)
+        by_id, by_name, _ = _get_catalog_indices(target_game)
         uid_guess, entries = _parse_paimon_moe_dict(raw_data)
         target_uid = uid or uid_guess or database.get_active_uid(target_game) or "default_uid"
         to_save = [
@@ -2198,7 +1952,7 @@ def import_gacha_log_data(
         if not to_save:
             raise ValueError("Nenhum pull válido encontrado no arquivo Paimon.moe.")
         inserted, ignored = database.save_gacha_pulls(target_game, target_uid, to_save)
-        database.recompute_gacha_pull_metrics(target_game, target_uid, std_set)
+        recompute_gacha_history(target_game, target_uid)
         database.set_active_account(target_game, target_uid)
         _invalidate_analytics_cache_safe(target_game)
         return ImportGachaResponse(
@@ -2216,7 +1970,7 @@ def import_gacha_log_data(
         if clean_game not in ("all", "zzz"):
             raise ValueError("Arquivo RNG.moe pertence ao Zenless Zone Zero (ZZZ). Troque o jogo no topo para importar.")
         target_game = "zzz"
-        by_id, by_name, std_set = _get_catalog_indices(target_game)
+        by_id, by_name, _ = _get_catalog_indices(target_game)
         raw_signals: List[Dict[str, Any]] = []
         uid_guess = uid
         if isinstance(raw_data.get("signals"), list):
@@ -2249,7 +2003,7 @@ def import_gacha_log_data(
         if not to_save:
             raise ValueError("Nenhum pull válido encontrado no arquivo RNG.moe.")
         inserted, ignored = database.save_gacha_pulls(target_game, target_uid, to_save)
-        database.recompute_gacha_pull_metrics(target_game, target_uid, std_set)
+        recompute_gacha_history(target_game, target_uid)
         database.set_active_account(target_game, target_uid)
         _invalidate_analytics_cache_safe(target_game)
         return ImportGachaResponse(
@@ -2326,7 +2080,7 @@ def import_gacha_log_data(
     if not target_uid:
         target_uid = database.get_active_uid(clean_game) or "default_uid"
 
-    by_id, by_name, std_set = _get_catalog_indices(clean_game)
+    by_id, by_name, _ = _get_catalog_indices(clean_game)
     fallback_gt = {"genshin": "301", "hsr": "11", "zzz": "2"}.get(clean_game, "301")
     zzz_scale = _detect_zzz_rank_scale(raw_list) if clean_game == "zzz" else "345"
 
@@ -2349,7 +2103,7 @@ def import_gacha_log_data(
         raise ValueError("Nenhum pull válido encontrado no arquivo para o jogo selecionado.")
 
     inserted, ignored = database.save_gacha_pulls(clean_game, target_uid, pulls_to_save)
-    database.recompute_gacha_pull_metrics(clean_game, target_uid, std_set)
+    recompute_gacha_history(clean_game, target_uid)
     database.set_active_account(clean_game, target_uid)
     _invalidate_analytics_cache_safe(clean_game)
 

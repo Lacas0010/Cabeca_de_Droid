@@ -19,6 +19,7 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 from curl_cffi import requests
 
 from core.config import get_data_path, get_resource_path
+from scrapers.gacha_pool_scraper import apply_gacha_pools
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,8 @@ _DEFAULT_HEADERS = {
     "Accept": "application/json, text/plain, */*",
     "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
 }
+
+_PLAIN_HEADERS = {"User-Agent": "metagame-catalog-sync/1.0", "Accept": "application/json"}
 
 _CATALOG_CACHE: Dict[str, Tuple[float, Dict[str, Any]]] = {}
 _CATALOG_CACHE_TTL = 300.0
@@ -75,16 +78,20 @@ def _fetch_json_mirrors(
     timeout: int = 12,
     retries: int = 1,
     backoff: float = 0.4,
+    browser: bool = True,
 ) -> Optional[Any]:
-    """Busca JSON usando curl_cffi com impersonate='chrome', fallback entre mirrors e retry."""
+    """Busca JSON usando curl_cffi com impersonate='chrome', fallback entre mirrors e retry.
+
+    `browser=False` usa um cliente HTTP simples: a API da wiki atende clientes comuns e barra navegador simulado.
+    """
+    client = {"headers": _DEFAULT_HEADERS, "impersonate": "chrome"} if browser else {"headers": _PLAIN_HEADERS}
     for url in urls:
         for attempt in range(retries + 1):
             try:
                 resp = requests.get(
                     url,
-                    headers=_DEFAULT_HEADERS,
-                    impersonate="chrome",
                     timeout=timeout,
+                    **client,
                 )
                 if resp.status_code == 200:
                     data = resp.json()
@@ -793,11 +800,13 @@ def sync_gacha_catalog(game_id: str, force: bool = False) -> Dict[str, Any]:
                 _upsert_item(fetched_items, k, prev_entry)
         _merge_legacy_icons_fallback(clean_game, fetched_items, _load_existing_icons_map(clean_game))
 
+    pools = apply_gacha_pools(clean_game, fetched_items, existing, _fetch_json_mirrors, normalize_lookup_key)
     payload = {
         "game_id": clean_game,
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "source": source_str,
         "standard_5stars": std_list,
+        **pools,
         "items": fetched_items,
     }
     _atomic_write_json(target_path, payload)

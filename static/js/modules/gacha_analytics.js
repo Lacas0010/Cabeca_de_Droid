@@ -94,8 +94,8 @@ function _updateAnalyticsScopeOptions(gid) {
             : `<option value="chronicled">Oração das Crônicas</option><option value="beginner">Desejo dos Novatos</option>`;
     } else if (gid === "hsr") {
         html += en
-            ? `<option value="collab">Collab (Fate)</option><option value="beginner">Departure Warp</option>`
-            : `<option value="collab">Collab (Fate)</option><option value="beginner">Salto de Partida</option>`;
+            ? `<option value="collab_character">Collab: Character</option><option value="collab_weapon">Collab: Light Cone</option><option value="beginner">Departure Warp</option>`
+            : `<option value="collab_character">Collab: Personagem</option><option value="collab_weapon">Collab: Cone de Luz</option><option value="beginner">Salto de Partida</option>`;
     } else if (gid === "zzz") {
         html += en
             ? `<option value="bangboo">Bangboo Channel</option>`

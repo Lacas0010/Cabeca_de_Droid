@@ -1,6 +1,6 @@
 {
   "game_id": "genshin",
-  "updated_at": "2026-12-21T14:45:24.532232+00:00",
+  "updated_at": "2026-12-23T12:14:44.066745+00:00",
   "source": "Yatta/Ambr Avatar + Yatta/Ambr Weapon",
   "standard_5stars": [
     "dehya",
@@ -12,6 +12,2865 @@
     "tighnari",
     "yumemizuki mizuki"
   ],
+  "standard_item_ids": [
+    "10000003",
+    "10000016",
+    "10000035",
+    "10000041",
+    "10000042",
+    "10000069",
+    "10000079",
+    "10000109",
+    "11501",
+    "11502",
+    "12501",
+    "12502",
+    "13502",
+    "13505",
+    "14501",
+    "14502",
+    "15501",
+    "15502"
+  ],
+  "custom_pool_ids": [],
+  "featured_banners": {
+    "Adrift in the Harbor/2021-01-12": {
+      "category": "character",
+      "start": "2021-01-12 18:00:00",
+      "end": "2021-02-02 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000037"
+      ]
+    },
+    "Adrift in the Harbor/2022-01-25": {
+      "category": "character",
+      "start": "2022-01-25 18:00:00",
+      "end": "2022-02-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000037"
+      ]
+    },
+    "Adrift in the Harbor/2022-09-09": {
+      "category": "character",
+      "start": "2022-09-09 18:00:00",
+      "end": "2022-09-27 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000037"
+      ]
+    },
+    "Adrift in the Harbor/2023-05-02": {
+      "category": "character",
+      "start": "2023-05-02 18:00:00",
+      "end": "2023-05-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000037"
+      ]
+    },
+    "Ambrosial Essence/2024-08-06": {
+      "category": "character",
+      "start": "2024-08-06 18:00:00",
+      "end": "2024-08-27 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000099"
+      ]
+    },
+    "Ambrosial Essence/2025-07-08": {
+      "category": "character",
+      "start": "2025-07-08 18:00:00",
+      "end": "2025-07-29 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000099"
+      ]
+    },
+    "Ancient Flame Ablaze/2025-01-01": {
+      "category": "character",
+      "start": "2025-01-01 11:00:00",
+      "end": "2025-01-21 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000106"
+      ]
+    },
+    "Ancient Flame Ablaze/2025-07-08": {
+      "category": "character",
+      "start": "2025-07-08 18:00:00",
+      "end": "2025-07-29 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000106"
+      ]
+    },
+    "Ancient Flame Ablaze/2026-06-09": {
+      "category": "character",
+      "start": "2026-06-09 18:00:00",
+      "end": "2026-06-30 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000106"
+      ]
+    },
+    "Angel's Reverie/2026-05-20": {
+      "category": "character",
+      "start": "2026-05-20 11:00:00",
+      "end": "2026-06-09 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000131"
+      ]
+    },
+    "Astral Actuation/2025-07-30": {
+      "category": "character",
+      "start": "2025-07-30 11:00:00",
+      "end": "2025-08-19 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000116"
+      ]
+    },
+    "Astral Actuation/2026-01-14": {
+      "category": "character",
+      "start": "2026-01-14 11:00:00",
+      "end": "2026-02-03 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000116"
+      ]
+    },
+    "Astral Actuation/2026-09-01": {
+      "category": "character",
+      "start": "2026-09-01 18:00:00",
+      "end": "2026-09-22 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000116"
+      ]
+    },
+    "Auric Blaze/2023-03-01": {
+      "category": "character",
+      "start": "2023-03-01 11:00:00",
+      "end": "2023-03-21 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000079"
+      ]
+    },
+    "Azure Excursion/2022-03-30": {
+      "category": "character",
+      "start": "2022-03-30 11:00:00",
+      "end": "2022-04-19 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "10000066"
+      ]
+    },
+    "Azure Excursion/2022-12-27": {
+      "category": "character",
+      "start": "2022-12-27 18:00:00",
+      "end": "2023-01-17 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000066"
+      ]
+    },
+    "Azure Excursion/2023-11-28": {
+      "category": "character",
+      "start": "2023-11-28 18:00:00",
+      "end": "2023-12-19 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000066"
+      ]
+    },
+    "Ballad in Goblets/2020-09-28": {
+      "category": "character",
+      "start": "2020-09-28 10:00:00",
+      "end": "2020-10-18 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000022"
+      ]
+    },
+    "Ballad in Goblets/2021-03-17": {
+      "category": "character",
+      "start": "2021-03-17 11:00:00",
+      "end": "2021-04-06 15:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000022"
+      ]
+    },
+    "Ballad in Goblets/2022-03-30": {
+      "category": "character",
+      "start": "2022-03-30 11:00:00",
+      "end": "2022-04-19 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "10000022"
+      ]
+    },
+    "Ballad in Goblets/2022-09-28": {
+      "category": "character",
+      "start": "2022-09-28 11:00:00",
+      "end": "2022-10-14 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000022"
+      ]
+    },
+    "Ballad in Goblets/2023-10-17": {
+      "category": "character",
+      "start": "2023-10-17 18:00:00",
+      "end": "2023-11-07 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000022"
+      ]
+    },
+    "Ballad in Goblets/2025-04-15": {
+      "category": "character",
+      "start": "2025-04-15 18:00:00",
+      "end": "2025-05-06 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000022"
+      ]
+    },
+    "Ballad in Goblets/2025-12-03": {
+      "category": "character",
+      "start": "2025-12-03 11:00:00",
+      "end": "2025-12-23 17:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000022"
+      ]
+    },
+    "Born of Ocean Swell/2021-05-18": {
+      "category": "character",
+      "start": "2021-05-18 18:00:00",
+      "end": "2021-06-08 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000051"
+      ]
+    },
+    "Born of Ocean Swell/2021-11-24": {
+      "category": "character",
+      "start": "2021-11-24 11:00:00",
+      "end": "2021-12-14 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000051"
+      ]
+    },
+    "Born of Ocean Swell/2023-07-05": {
+      "category": "character",
+      "start": "2023-07-05 11:00:00",
+      "end": "2023-07-25 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000051"
+      ]
+    },
+    "Caution in Confidence/2023-01-18": {
+      "category": "character",
+      "start": "2023-01-18 11:00:00",
+      "end": "2023-02-07 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000078"
+      ]
+    },
+    "Caution in Confidence/2023-06-13": {
+      "category": "character",
+      "start": "2023-06-13 18:00:00",
+      "end": "2023-07-04 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000078"
+      ]
+    },
+    "Caution in Confidence/2024-06-05": {
+      "category": "character",
+      "start": "2024-06-05 11:00:00",
+      "end": "2024-06-25 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "10000078"
+      ]
+    },
+    "Chanson of Many Waters/2023-11-08": {
+      "category": "character",
+      "start": "2023-11-08 11:00:00",
+      "end": "2023-11-28 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000089"
+      ]
+    },
+    "Chanson of Many Waters/2024-06-25": {
+      "category": "character",
+      "start": "2024-06-25 18:00:00",
+      "end": "2024-07-16 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000089"
+      ]
+    },
+    "Chanson of Many Waters/2025-03-04": {
+      "category": "character",
+      "start": "2025-03-04 18:00:00",
+      "end": "2025-03-25 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000089"
+      ]
+    },
+    "Chanson of Many Waters/2025-10-22": {
+      "category": "character",
+      "start": "2025-10-22 13:00:00",
+      "end": "2025-11-11 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000089"
+      ]
+    },
+    "Chanson of Many Waters/2026-11-04": {
+      "category": "character",
+      "start": "2026-11-04 11:00:00",
+      "end": "2026-11-24 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000089"
+      ]
+    },
+    "Conjuring Chiaroscuro/2023-08-16": {
+      "category": "character",
+      "start": "2023-08-16 11:00:00",
+      "end": "2023-09-05 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000084"
+      ]
+    },
+    "Conjuring Chiaroscuro/2024-04-24": {
+      "category": "character",
+      "start": "2024-04-24 11:00:00",
+      "end": "2024-05-14 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000084"
+      ]
+    },
+    "Conjuring Chiaroscuro/2024-11-20": {
+      "category": "character",
+      "start": "2024-11-20 11:00:00",
+      "end": "2024-12-10 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000084"
+      ]
+    },
+    "Cornucopia of Contention/2025-03-26": {
+      "category": "character",
+      "start": "2025-03-26 11:00:00",
+      "end": "2025-04-15 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000111"
+      ]
+    },
+    "Cornucopia of Contention/2025-12-23": {
+      "category": "character",
+      "start": "2025-12-23 18:00:00",
+      "end": "2026-01-13 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000111"
+      ]
+    },
+    "Dance of Lanterns/2021-02-17": {
+      "category": "character",
+      "start": "2021-02-17 18:00:00",
+      "end": "2021-03-02 15:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000042"
+      ]
+    },
+    "Darkest Night Turns to Dawn/2026-12-16": {
+      "category": "character",
+      "start": "2026-12-16 11:00:00",
+      "end": "2027-01-05 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000149"
+      ]
+    },
+    "Dawn's Drifting Reverie/2025-02-12": {
+      "category": "character",
+      "start": "2025-02-12 11:00:00",
+      "end": "2025-03-04 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000109"
+      ]
+    },
+    "Decree of the Deeps/2023-09-27": {
+      "category": "character",
+      "start": "2023-09-27 11:00:00",
+      "end": "2023-10-17 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000087"
+      ]
+    },
+    "Decree of the Deeps/2024-04-02": {
+      "category": "character",
+      "start": "2024-04-02 18:00:00",
+      "end": "2024-04-23 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "10000087"
+      ]
+    },
+    "Decree of the Deeps/2024-12-10": {
+      "category": "character",
+      "start": "2024-12-10 18:00:00",
+      "end": "2024-12-31 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000087"
+      ]
+    },
+    "Decree of the Deeps/2026-02-03": {
+      "category": "character",
+      "start": "2026-02-03 18:00:00",
+      "end": "2026-02-24 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000087"
+      ]
+    },
+    "Discerner of Enigmas/2022-05-31": {
+      "category": "character",
+      "start": "2022-05-31 11:00:00",
+      "end": "2022-06-21 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "10000060"
+      ]
+    },
+    "Discerner of Enigmas/2023-02-07": {
+      "category": "character",
+      "start": "2023-02-07 18:00:00",
+      "end": "2023-02-28 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000060"
+      ]
+    },
+    "Discerner of Enigmas/2023-08-16": {
+      "category": "character",
+      "start": "2023-08-16 11:00:00",
+      "end": "2023-09-05 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000060"
+      ]
+    },
+    "Discerner of Enigmas/2024-08-06": {
+      "category": "character",
+      "start": "2024-08-06 18:00:00",
+      "end": "2024-08-27 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000060"
+      ]
+    },
+    "Discerner of Enigmas/2025-09-30": {
+      "category": "character",
+      "start": "2025-09-30 18:00:00",
+      "end": "2025-10-21 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000060"
+      ]
+    },
+    "Drifting Luminescence/2021-09-21": {
+      "category": "character",
+      "start": "2021-09-21 18:00:00",
+      "end": "2021-10-12 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000054"
+      ]
+    },
+    "Drifting Luminescence/2022-03-08": {
+      "category": "character",
+      "start": "2022-03-08 18:00:00",
+      "end": "2022-03-29 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000054"
+      ]
+    },
+    "Drifting Luminescence/2022-09-09": {
+      "category": "character",
+      "start": "2022-09-09 18:00:00",
+      "end": "2022-09-27 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000054"
+      ]
+    },
+    "Drifting Luminescence/2023-07-25": {
+      "category": "character",
+      "start": "2023-07-25 18:00:00",
+      "end": "2023-08-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000054"
+      ]
+    },
+    "Epitome Invocation/2020-09-28": {
+      "category": "weapon",
+      "start": "2020-09-28 10:00:00",
+      "end": "2020-10-18 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11501",
+        "15502"
+      ]
+    },
+    "Epitome Invocation/2020-10-20": {
+      "category": "weapon",
+      "start": "2020-10-20 18:00:00",
+      "end": "2020-11-10 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "12502",
+        "14502"
+      ]
+    },
+    "Epitome Invocation/2020-11-11": {
+      "category": "weapon",
+      "start": "2020-11-11 10:00:00",
+      "end": "2020-12-01 15:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14504",
+        "15501"
+      ]
+    },
+    "Epitome Invocation/2020-12-01": {
+      "category": "weapon",
+      "start": "2020-12-01 18:00:00",
+      "end": "2020-12-22 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "12504",
+        "13504"
+      ]
+    },
+    "Epitome Invocation/2020-12-23": {
+      "category": "weapon",
+      "start": "2020-12-23 10:00:00",
+      "end": "2021-01-12 15:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11504",
+        "14501"
+      ]
+    },
+    "Epitome Invocation/2021-01-12": {
+      "category": "weapon",
+      "start": "2021-01-12 18:00:00",
+      "end": "2021-02-02 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "12501",
+        "15502"
+      ]
+    },
+    "Epitome Invocation/2021-02-03": {
+      "category": "weapon",
+      "start": "2021-02-03 11:00:00",
+      "end": "2021-02-23 15:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11505",
+        "13505"
+      ]
+    },
+    "Epitome Invocation/2021-02-23": {
+      "category": "weapon",
+      "start": "2021-02-23 18:00:00",
+      "end": "2021-03-16 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "12502",
+        "13501"
+      ]
+    },
+    "Epitome Invocation/2021-03-17": {
+      "category": "weapon",
+      "start": "2021-03-17 11:00:00",
+      "end": "2021-04-06 15:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11502",
+        "15503"
+      ]
+    },
+    "Epitome Invocation/2021-04-06": {
+      "category": "weapon",
+      "start": "2021-04-06 18:00:00",
+      "end": "2021-04-27 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14502",
+        "15501"
+      ]
+    },
+    "Epitome Invocation/2021-04-28": {
+      "category": "weapon",
+      "start": "2021-04-28 11:00:00",
+      "end": "2021-05-18 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "11504",
+        "14504"
+      ]
+    },
+    "Epitome Invocation/2021-05-18": {
+      "category": "weapon",
+      "start": "2021-05-18 18:00:00",
+      "end": "2021-06-08 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11501",
+        "12503"
+      ]
+    },
+    "Epitome Invocation/2021-06-09": {
+      "category": "weapon",
+      "start": "2021-06-09 11:00:00",
+      "end": "2021-06-29 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "12501",
+        "14502"
+      ]
+    },
+    "Epitome Invocation/2021-06-29": {
+      "category": "weapon",
+      "start": "2021-06-29 18:00:00",
+      "end": "2021-07-20 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11503",
+        "14501"
+      ]
+    },
+    "Epitome Invocation/2021-07-21": {
+      "category": "weapon",
+      "start": "2021-07-21 11:00:00",
+      "end": "2021-08-10 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "11509",
+        "13502"
+      ]
+    },
+    "Epitome Invocation/2021-08-10": {
+      "category": "weapon",
+      "start": "2021-08-10 18:00:00",
+      "end": "2021-08-31 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11502",
+        "15509"
+      ]
+    },
+    "Epitome Invocation/2021-09-01": {
+      "category": "weapon",
+      "start": "2021-09-01 11:00:00",
+      "end": "2021-09-21 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "12504",
+        "13509"
+      ]
+    },
+    "Epitome Invocation/2021-09-21": {
+      "category": "weapon",
+      "start": "2021-09-21 18:00:00",
+      "end": "2021-10-12 14:59:00",
+      "global_start": true,
+      "item_ids": [
+        "11505",
+        "14506"
+      ]
+    },
+    "Epitome Invocation/2021-10-13": {
+      "category": "weapon",
+      "start": "2021-10-13 11:00:00",
+      "end": "2021-11-02 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "14504",
+        "15507"
+      ]
+    },
+    "Epitome Invocation/2021-11-02": {
+      "category": "weapon",
+      "start": "2021-11-02 18:00:00",
+      "end": "2021-11-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13501",
+        "15503"
+      ]
+    },
+    "Epitome Invocation/2021-11-24": {
+      "category": "weapon",
+      "start": "2021-11-24 11:00:00",
+      "end": "2021-12-14 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11503",
+        "12503"
+      ]
+    },
+    "Epitome Invocation/2021-12-14": {
+      "category": "weapon",
+      "start": "2021-12-14 18:00:00",
+      "end": "2022-01-04 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "12510",
+        "15501"
+      ]
+    },
+    "Epitome Invocation/2022-01-05": {
+      "category": "weapon",
+      "start": "2022-01-05 11:00:00",
+      "end": "2022-01-25 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "13505",
+        "13507"
+      ]
+    },
+    "Epitome Invocation/2022-01-25": {
+      "category": "weapon",
+      "start": "2022-01-25 18:00:00",
+      "end": "2022-02-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13504",
+        "15502"
+      ]
+    },
+    "Epitome Invocation/2022-02-16": {
+      "category": "weapon",
+      "start": "2022-02-16 11:00:00",
+      "end": "2022-03-08 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11505",
+        "14509"
+      ]
+    },
+    "Epitome Invocation/2022-03-08": {
+      "category": "weapon",
+      "start": "2022-03-08 18:00:00",
+      "end": "2022-03-29 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13509",
+        "14506"
+      ]
+    },
+    "Epitome Invocation/2022-03-30": {
+      "category": "weapon",
+      "start": "2022-03-30 11:00:00",
+      "end": "2022-04-19 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11510",
+        "15503"
+      ]
+    },
+    "Epitome Invocation/2022-04-19": {
+      "category": "weapon",
+      "start": "2022-04-19 18:00:00",
+      "end": "2022-05-31 05:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11509",
+        "12504"
+      ]
+    },
+    "Epitome Invocation/2022-05-31": {
+      "category": "weapon",
+      "start": "2022-05-31 11:00:00",
+      "end": "2022-06-21 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "13505",
+        "15508"
+      ]
+    },
+    "Epitome Invocation/2022-06-21": {
+      "category": "weapon",
+      "start": "2022-06-21 18:00:00",
+      "end": "2022-07-12 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "12510",
+        "14504"
+      ]
+    },
+    "Epitome Invocation/2022-07-13": {
+      "category": "weapon",
+      "start": "2022-07-13 11:00:00",
+      "end": "2022-08-02 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11503",
+        "14502"
+      ]
+    },
+    "Epitome Invocation/2022-08-02": {
+      "category": "weapon",
+      "start": "2022-08-02 18:00:00",
+      "end": "2022-08-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11504",
+        "15509"
+      ]
+    },
+    "Epitome Invocation/2022-08-24": {
+      "category": "weapon",
+      "start": "2022-08-24 11:00:00",
+      "end": "2022-09-09 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "13504",
+        "15511"
+      ]
+    },
+    "Epitome Invocation/2022-09-09": {
+      "category": "weapon",
+      "start": "2022-09-09 18:00:00",
+      "end": "2022-09-27 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14506",
+        "15502"
+      ]
+    },
+    "Epitome Invocation/2022-09-28": {
+      "category": "weapon",
+      "start": "2022-09-28 11:00:00",
+      "end": "2022-10-14 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "13511",
+        "15503"
+      ]
+    },
+    "Epitome Invocation/2022-10-14": {
+      "category": "weapon",
+      "start": "2022-10-14 18:00:00",
+      "end": "2022-11-01 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11505",
+        "11511"
+      ]
+    },
+    "Epitome Invocation/2022-11-02": {
+      "category": "weapon",
+      "start": "2022-11-02 11:00:00",
+      "end": "2022-11-18 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14511",
+        "15509"
+      ]
+    },
+    "Epitome Invocation/2022-11-18": {
+      "category": "weapon",
+      "start": "2022-11-18 18:00:00",
+      "end": "2022-12-06 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14509",
+        "15507"
+      ]
+    },
+    "Epitome Invocation/2022-12-07": {
+      "category": "weapon",
+      "start": "2022-12-07 11:00:00",
+      "end": "2022-12-27 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "12510",
+        "14512"
+      ]
+    },
+    "Epitome Invocation/2022-12-27": {
+      "category": "weapon",
+      "start": "2022-12-27 18:00:00",
+      "end": "2023-01-17 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11510",
+        "13509"
+      ]
+    },
+    "Epitome Invocation/2023-01-18": {
+      "category": "weapon",
+      "start": "2023-01-18 11:00:00",
+      "end": "2023-02-07 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11512",
+        "13505"
+      ]
+    },
+    "Epitome Invocation/2023-02-07": {
+      "category": "weapon",
+      "start": "2023-02-07 18:00:00",
+      "end": "2023-02-28 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13501",
+        "15508"
+      ]
+    },
+    "Epitome Invocation/2023-03-01": {
+      "category": "weapon",
+      "start": "2023-03-01 11:00:00",
+      "end": "2023-03-21 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "12511",
+        "13511"
+      ]
+    },
+    "Epitome Invocation/2023-03-21": {
+      "category": "weapon",
+      "start": "2023-03-21 18:00:00",
+      "end": "2023-04-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11509",
+        "13507"
+      ]
+    },
+    "Epitome Invocation/2023-04-12": {
+      "category": "weapon",
+      "start": "2023-04-12 11:00:00",
+      "end": "2023-05-02 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11511",
+        "14511"
+      ]
+    },
+    "Epitome Invocation/2023-05-02": {
+      "category": "weapon",
+      "start": "2023-05-02 18:00:00",
+      "end": "2023-05-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14505",
+        "15502"
+      ]
+    },
+    "Epitome Invocation/2023-05-24": {
+      "category": "weapon",
+      "start": "2023-05-24 11:00:00",
+      "end": "2023-06-13 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14509",
+        "15509"
+      ]
+    },
+    "Epitome Invocation/2023-06-13": {
+      "category": "weapon",
+      "start": "2023-06-13 18:00:00",
+      "end": "2023-07-04 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11503",
+        "11512"
+      ]
+    },
+    "Epitome Invocation/2023-07-05": {
+      "category": "weapon",
+      "start": "2023-07-05 11:00:00",
+      "end": "2023-07-25 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "12503",
+        "14502"
+      ]
+    },
+    "Epitome Invocation/2023-07-25": {
+      "category": "weapon",
+      "start": "2023-07-25 18:00:00",
+      "end": "2023-08-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14506",
+        "14512"
+      ]
+    },
+    "Epitome Invocation/2023-08-16": {
+      "category": "weapon",
+      "start": "2023-08-16 11:00:00",
+      "end": "2023-09-05 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "15508",
+        "15512"
+      ]
+    },
+    "Epitome Invocation/2023-09-05": {
+      "category": "weapon",
+      "start": "2023-09-05 18:00:00",
+      "end": "2023-09-26 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13504",
+        "15507"
+      ]
+    },
+    "Epitome Invocation/2023-09-27": {
+      "category": "weapon",
+      "start": "2023-09-27 11:00:00",
+      "end": "2023-10-17 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "13501",
+        "14514"
+      ]
+    },
+    "Epitome Invocation/2023-10-17": {
+      "category": "weapon",
+      "start": "2023-10-17 18:00:00",
+      "end": "2023-11-07 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14513",
+        "15503"
+      ]
+    },
+    "Epitome Invocation/2023-11-08": {
+      "category": "weapon",
+      "start": "2023-11-08 11:00:00",
+      "end": "2023-11-28 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11513",
+        "14505"
+      ]
+    },
+    "Epitome Invocation/2023-11-28": {
+      "category": "weapon",
+      "start": "2023-11-28 18:00:00",
+      "end": "2023-12-19 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11510",
+        "13511"
+      ]
+    },
+    "Epitome Invocation/2023-12-20": {
+      "category": "weapon",
+      "start": "2023-12-20 11:00:00",
+      "end": "2024-01-09 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11509",
+        "12512"
+      ]
+    },
+    "Epitome Invocation/2024-01-09": {
+      "category": "weapon",
+      "start": "2024-01-09 18:00:00",
+      "end": "2024-01-30 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13509",
+        "15509"
+      ]
+    },
+    "Epitome Invocation/2024-01-31": {
+      "category": "weapon",
+      "start": "2024-01-31 11:00:00",
+      "end": "2024-02-20 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14511",
+        "14515"
+      ]
+    },
+    "Epitome Invocation/2024-02-20": {
+      "category": "weapon",
+      "start": "2024-02-20 18:00:00",
+      "end": "2024-03-12 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13505",
+        "14509"
+      ]
+    },
+    "Epitome Invocation/2024-03-13": {
+      "category": "weapon",
+      "start": "2024-03-13 11:00:00",
+      "end": "2024-04-02 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11514",
+        "12510"
+      ]
+    },
+    "Epitome Invocation/2024-04-02": {
+      "category": "weapon",
+      "start": "2024-04-02 18:00:00",
+      "end": "2024-04-23 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "11503",
+        "14514"
+      ]
+    },
+    "Epitome Invocation/2024-04-24": {
+      "category": "weapon",
+      "start": "2024-04-24 11:00:00",
+      "end": "2024-05-14 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "13512",
+        "15512"
+      ]
+    },
+    "Epitome Invocation/2024-05-14": {
+      "category": "weapon",
+      "start": "2024-05-14 18:00:00",
+      "end": "2024-06-04 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "14505",
+        "14512"
+      ]
+    },
+    "Epitome Invocation/2024-06-05": {
+      "category": "weapon",
+      "start": "2024-06-05 11:00:00",
+      "end": "2024-06-25 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "11512",
+        "11515"
+      ]
+    },
+    "Epitome Invocation/2024-06-25": {
+      "category": "weapon",
+      "start": "2024-06-25 18:00:00",
+      "end": "2024-07-16 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11513",
+        "15513"
+      ]
+    },
+    "Epitome Invocation/2024-07-17": {
+      "category": "weapon",
+      "start": "2024-07-17 11:00:00",
+      "end": "2024-08-06 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11511",
+        "12512"
+      ]
+    },
+    "Epitome Invocation/2024-08-06": {
+      "category": "weapon",
+      "start": "2024-08-06 18:00:00",
+      "end": "2024-08-27 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13513",
+        "15508"
+      ]
+    },
+    "Epitome Invocation/2024-08-28": {
+      "category": "weapon",
+      "start": "2024-08-28 11:00:00",
+      "end": "2024-09-17 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11503",
+        "14516"
+      ]
+    },
+    "Epitome Invocation/2024-09-17": {
+      "category": "weapon",
+      "start": "2024-09-17 18:00:00",
+      "end": "2024-10-08 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "12513",
+        "13509"
+      ]
+    },
+    "Epitome Invocation/2024-10-09": {
+      "category": "weapon",
+      "start": "2024-10-09 11:00:00",
+      "end": "2024-10-29 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11514",
+        "11516"
+      ]
+    },
+    "Epitome Invocation/2024-10-29": {
+      "category": "weapon",
+      "start": "2024-10-29 18:00:00",
+      "end": "2024-11-19 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13501",
+        "14511"
+      ]
+    },
+    "Epitome Invocation/2024-11-20": {
+      "category": "weapon",
+      "start": "2024-11-20 11:00:00",
+      "end": "2024-12-10 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "15512",
+        "15514"
+      ]
+    },
+    "Epitome Invocation/2024-12-10": {
+      "category": "weapon",
+      "start": "2024-12-10 18:00:00",
+      "end": "2024-12-31 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13504",
+        "14514"
+      ]
+    },
+    "Epitome Invocation/2025-01-01": {
+      "category": "weapon",
+      "start": "2025-01-01 11:00:00",
+      "end": "2025-01-21 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "12514",
+        "14517"
+      ]
+    },
+    "Epitome Invocation/2025-01-21": {
+      "category": "weapon",
+      "start": "2025-01-21 18:00:00",
+      "end": "2025-02-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11515",
+        "13512"
+      ]
+    },
+    "Epitome Invocation/2025-02-12": {
+      "category": "weapon",
+      "start": "2025-02-12 11:00:00",
+      "end": "2025-03-04 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14518",
+        "15513"
+      ]
+    },
+    "Epitome Invocation/2025-03-04": {
+      "category": "weapon",
+      "start": "2025-03-04 18:00:00",
+      "end": "2025-03-25 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11513",
+        "14513"
+      ]
+    },
+    "Epitome Invocation/2025-03-26": {
+      "category": "weapon",
+      "start": "2025-03-26 11:00:00",
+      "end": "2025-04-15 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14515",
+        "14519"
+      ]
+    },
+    "Epitome Invocation/2025-04-15": {
+      "category": "weapon",
+      "start": "2025-04-15 18:00:00",
+      "end": "2025-05-06 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11516",
+        "15503"
+      ]
+    },
+    "Epitome Invocation/2025-05-07": {
+      "category": "weapon",
+      "start": "2025-05-07 11:00:00",
+      "end": "2025-05-27 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "12512",
+        "13514"
+      ]
+    },
+    "Epitome Invocation/2025-05-27": {
+      "category": "weapon",
+      "start": "2025-05-27 18:00:00",
+      "end": "2025-06-17 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "12513",
+        "13509"
+      ]
+    },
+    "Epitome Invocation/2025-06-18": {
+      "category": "weapon",
+      "start": "2025-06-18 11:00:00",
+      "end": "2025-07-08 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11517",
+        "13507"
+      ]
+    },
+    "Epitome Invocation/2025-07-08": {
+      "category": "weapon",
+      "start": "2025-07-08 18:00:00",
+      "end": "2025-07-29 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "12514",
+        "13513"
+      ]
+    },
+    "Epitome Invocation/2025-07-30": {
+      "category": "weapon",
+      "start": "2025-07-30 11:00:00",
+      "end": "2025-08-19 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "13515",
+        "14517"
+      ]
+    },
+    "Epitome Invocation/2025-08-19": {
+      "category": "weapon",
+      "start": "2025-08-19 18:00:00",
+      "end": "2025-09-09 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14516",
+        "15514"
+      ]
+    },
+    "Epitome Invocation/2025-09-10": {
+      "category": "weapon",
+      "start": "2025-09-10 11:00:00",
+      "end": "2025-09-30 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14511",
+        "14520"
+      ]
+    },
+    "Epitome Invocation/2025-09-30": {
+      "category": "weapon",
+      "start": "2025-09-30 18:00:00",
+      "end": "2025-10-21 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13516",
+        "15508"
+      ]
+    },
+    "Epitome Invocation/2025-10-22": {
+      "category": "weapon",
+      "start": "2025-10-22 13:00:00",
+      "end": "2025-11-11 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11513",
+        "14521"
+      ]
+    },
+    "Epitome Invocation/2025-11-11": {
+      "category": "weapon",
+      "start": "2025-11-11 18:00:00",
+      "end": "2025-12-02 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13504",
+        "13512"
+      ]
+    },
+    "Epitome Invocation/2025-12-03": {
+      "category": "weapon",
+      "start": "2025-12-03 11:00:00",
+      "end": "2025-12-23 17:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11518",
+        "15515"
+      ]
+    },
+    "Epitome Invocation/2025-12-23": {
+      "category": "weapon",
+      "start": "2025-12-23 18:00:00",
+      "end": "2026-01-13 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11516",
+        "14519"
+      ]
+    },
+    "Epitome Invocation/2026-01-14": {
+      "category": "weapon",
+      "start": "2026-01-14 11:00:00",
+      "end": "2026-02-03 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "13515",
+        "14522"
+      ]
+    },
+    "Epitome Invocation/2026-02-03": {
+      "category": "weapon",
+      "start": "2026-02-03 18:00:00",
+      "end": "2026-02-24 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11519",
+        "14514"
+      ]
+    },
+    "Epitome Invocation/2026-02-25": {
+      "category": "weapon",
+      "start": "2026-02-25 11:00:00",
+      "end": "2026-03-17 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "12515",
+        "13516"
+      ]
+    },
+    "Epitome Invocation/2026-03-17": {
+      "category": "weapon",
+      "start": "2026-03-17 18:00:00",
+      "end": "2026-04-07 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11517",
+        "13514"
+      ]
+    },
+    "Epitome Invocation/2026-04-08": {
+      "category": "weapon",
+      "start": "2026-04-08 11:00:00",
+      "end": "2026-04-28 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "15514",
+        "15516"
+      ]
+    },
+    "Epitome Invocation/2026-04-28": {
+      "category": "weapon",
+      "start": "2026-04-28 18:00:00",
+      "end": "2026-05-19 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14520",
+        "14521"
+      ]
+    },
+    "Epitome Invocation/2026-05-20": {
+      "category": "weapon",
+      "start": "2026-05-20 11:00:00",
+      "end": "2026-06-09 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11518",
+        "14523"
+      ]
+    },
+    "Epitome Invocation/2026-06-09": {
+      "category": "weapon",
+      "start": "2026-06-09 18:00:00",
+      "end": "2026-06-30 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "12514",
+        "13517"
+      ]
+    },
+    "Epitome Invocation/2026-07-01": {
+      "category": "weapon",
+      "start": "2026-07-01 11:00:00",
+      "end": "2026-07-21 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "12516",
+        "14517"
+      ]
+    },
+    "Epitome Invocation/2026-07-21": {
+      "category": "weapon",
+      "start": "2026-07-21 18:00:00",
+      "end": "2026-08-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13509",
+        "14522"
+      ]
+    },
+    "Epitome Invocation/2026-08-12": {
+      "category": "weapon",
+      "start": "2026-08-12 11:00:00",
+      "end": "2026-09-01 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11520",
+        "13512"
+      ]
+    },
+    "Epitome Invocation/2026-09-01": {
+      "category": "weapon",
+      "start": "2026-09-01 18:00:00",
+      "end": "2026-09-22 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "13515",
+        "13516"
+      ]
+    },
+    "Epitome Invocation/2026-09-23": {
+      "category": "weapon",
+      "start": "2026-09-23 11:00:00",
+      "end": "2026-10-13 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11522",
+        "14524"
+      ]
+    },
+    "Epitome Invocation/2026-10-13": {
+      "category": "weapon",
+      "start": "2026-10-13 18:00:00",
+      "end": "2026-11-03 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11517",
+        "13514"
+      ]
+    },
+    "Epitome Invocation/2026-11-04": {
+      "category": "weapon",
+      "start": "2026-11-04 11:00:00",
+      "end": "2026-11-24 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "11513",
+        "14525"
+      ]
+    },
+    "Epitome Invocation/2026-11-24": {
+      "category": "weapon",
+      "start": "2026-11-24 18:00:00",
+      "end": "2026-12-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "11519",
+        "15516"
+      ]
+    },
+    "Epitome Invocation/2026-12-16": {
+      "category": "weapon",
+      "start": "2026-12-16 11:00:00",
+      "end": "2027-01-05 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "12517",
+        "15517"
+      ]
+    },
+    "Everbloom Violet/2022-02-16": {
+      "category": "character",
+      "start": "2022-02-16 11:00:00",
+      "end": "2022-03-08 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000058"
+      ]
+    },
+    "Everbloom Violet/2022-11-18": {
+      "category": "character",
+      "start": "2022-11-18 18:00:00",
+      "end": "2022-12-06 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000058"
+      ]
+    },
+    "Everbloom Violet/2023-05-24": {
+      "category": "character",
+      "start": "2023-05-24 11:00:00",
+      "end": "2023-06-13 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000058"
+      ]
+    },
+    "Everbloom Violet/2024-02-20": {
+      "category": "character",
+      "start": "2024-02-20 18:00:00",
+      "end": "2024-03-12 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000058"
+      ]
+    },
+    "Farewell of Snezhnaya/2020-11-11": {
+      "category": "character",
+      "start": "2020-11-11 10:00:00",
+      "end": "2020-12-01 15:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000033"
+      ]
+    },
+    "Farewell of Snezhnaya/2021-04-06": {
+      "category": "character",
+      "start": "2021-04-06 18:00:00",
+      "end": "2021-04-27 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000033"
+      ]
+    },
+    "Farewell of Snezhnaya/2021-10-13": {
+      "category": "character",
+      "start": "2021-10-13 11:00:00",
+      "end": "2021-11-02 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000033"
+      ]
+    },
+    "Farewell of Snezhnaya/2022-11-18": {
+      "category": "character",
+      "start": "2022-11-18 18:00:00",
+      "end": "2022-12-06 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000033"
+      ]
+    },
+    "Farewell of Snezhnaya/2023-09-05": {
+      "category": "character",
+      "start": "2023-09-05 18:00:00",
+      "end": "2023-09-26 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000033"
+      ]
+    },
+    "Forgefire's Blessing/2024-10-09": {
+      "category": "character",
+      "start": "2024-10-09 11:00:00",
+      "end": "2024-10-29 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000103"
+      ]
+    },
+    "Forgefire's Blessing/2025-04-15": {
+      "category": "character",
+      "start": "2025-04-15 18:00:00",
+      "end": "2025-05-06 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000103"
+      ]
+    },
+    "Forgefire's Blessing/2025-12-23": {
+      "category": "character",
+      "start": "2025-12-23 18:00:00",
+      "end": "2026-01-13 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000103"
+      ]
+    },
+    "From Ashes Reborn/2022-12-07": {
+      "category": "character",
+      "start": "2022-12-07 11:00:00",
+      "end": "2022-12-27 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000075"
+      ]
+    },
+    "From Ashes Reborn/2023-07-25": {
+      "category": "character",
+      "start": "2023-07-25 18:00:00",
+      "end": "2023-08-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000075"
+      ]
+    },
+    "From Ashes Reborn/2024-05-14": {
+      "category": "character",
+      "start": "2024-05-14 18:00:00",
+      "end": "2024-06-04 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "10000075"
+      ]
+    },
+    "Frostedge Nocturne/2026-06-09": {
+      "category": "character",
+      "start": "2026-06-09 18:00:00",
+      "end": "2026-06-30 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000129"
+      ]
+    },
+    "Gentry of Hermitage/2020-12-01": {
+      "category": "character",
+      "start": "2020-12-01 18:00:00",
+      "end": "2020-12-22 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000030"
+      ]
+    },
+    "Gentry of Hermitage/2021-04-28": {
+      "category": "character",
+      "start": "2021-04-28 11:00:00",
+      "end": "2021-05-18 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "10000030"
+      ]
+    },
+    "Gentry of Hermitage/2022-01-25": {
+      "category": "character",
+      "start": "2022-01-25 18:00:00",
+      "end": "2022-02-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000030"
+      ]
+    },
+    "Gentry of Hermitage/2022-08-24": {
+      "category": "character",
+      "start": "2022-08-24 11:00:00",
+      "end": "2022-09-09 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000030"
+      ]
+    },
+    "Gentry of Hermitage/2023-09-05": {
+      "category": "character",
+      "start": "2023-09-05 18:00:00",
+      "end": "2023-09-26 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000030"
+      ]
+    },
+    "Gentry of Hermitage/2024-12-10": {
+      "category": "character",
+      "start": "2024-12-10 18:00:00",
+      "end": "2024-12-31 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000030"
+      ]
+    },
+    "Gentry of Hermitage/2025-11-11": {
+      "category": "character",
+      "start": "2025-11-11 18:00:00",
+      "end": "2025-12-02 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000030"
+      ]
+    },
+    "Harmonious Abundance/2026-02-03": {
+      "category": "character",
+      "start": "2026-02-03 18:00:00",
+      "end": "2026-02-24 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000126"
+      ]
+    },
+    "Harmonious Abundance/2026-11-24": {
+      "category": "character",
+      "start": "2026-11-24 18:00:00",
+      "end": "2026-12-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000126"
+      ]
+    },
+    "Illuminating Lightning/2024-06-05": {
+      "category": "character",
+      "start": "2024-06-05 11:00:00",
+      "end": "2024-06-25 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "10000098"
+      ]
+    },
+    "Illuminating Lightning/2025-01-21": {
+      "category": "character",
+      "start": "2025-01-21 18:00:00",
+      "end": "2025-02-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000098"
+      ]
+    },
+    "Immaculate Pulse/2023-05-02": {
+      "category": "character",
+      "start": "2023-05-02 18:00:00",
+      "end": "2023-05-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000082"
+      ]
+    },
+    "Immaculate Pulse/2023-11-08": {
+      "category": "character",
+      "start": "2023-11-08 11:00:00",
+      "end": "2023-11-28 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000082"
+      ]
+    },
+    "Immaculate Pulse/2024-05-14": {
+      "category": "character",
+      "start": "2024-05-14 18:00:00",
+      "end": "2024-06-04 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "10000082"
+      ]
+    },
+    "In the Name of the Rosula/2023-12-20": {
+      "category": "character",
+      "start": "2023-12-20 11:00:00",
+      "end": "2024-01-09 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000091"
+      ]
+    },
+    "In the Name of the Rosula/2024-07-17": {
+      "category": "character",
+      "start": "2024-07-17 11:00:00",
+      "end": "2024-08-06 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000091"
+      ]
+    },
+    "In the Name of the Rosula/2025-05-07": {
+      "category": "character",
+      "start": "2025-05-07 11:00:00",
+      "end": "2025-05-27 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000091"
+      ]
+    },
+    "In the Pale Star's Service/2026-12-16": {
+      "category": "character",
+      "start": "2026-12-16 11:00:00",
+      "end": "2027-01-05 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000147"
+      ]
+    },
+    "Invitation to Mundane Life/2021-02-03": {
+      "category": "character",
+      "start": "2021-02-03 09:49:00",
+      "end": "2021-02-17 15:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000026"
+      ]
+    },
+    "Invitation to Mundane Life/2022-01-05": {
+      "category": "character",
+      "start": "2022-01-05 11:00:00",
+      "end": "2022-01-25 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000026"
+      ]
+    },
+    "Invitation to Mundane Life/2022-05-31": {
+      "category": "character",
+      "start": "2022-05-31 11:00:00",
+      "end": "2022-06-21 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "10000026"
+      ]
+    },
+    "Invitation to Mundane Life/2023-01-18": {
+      "category": "character",
+      "start": "2023-01-18 11:00:00",
+      "end": "2023-02-07 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000026"
+      ]
+    },
+    "Invitation to Mundane Life/2024-02-20": {
+      "category": "character",
+      "start": "2024-02-20 18:00:00",
+      "end": "2024-03-12 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000026"
+      ]
+    },
+    "La Chanson Cerise/2025-05-07": {
+      "category": "character",
+      "start": "2025-05-07 11:00:00",
+      "end": "2025-05-27 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000112"
+      ]
+    },
+    "La Chanson Cerise/2026-03-17": {
+      "category": "character",
+      "start": "2026-03-17 18:00:00",
+      "end": "2026-04-07 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000112"
+      ]
+    },
+    "La Chanson Cerise/2026-10-13": {
+      "category": "character",
+      "start": "2026-10-13 18:00:00",
+      "end": "2026-11-03 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000112"
+      ]
+    },
+    "Leaves in the Wind/2021-06-29": {
+      "category": "character",
+      "start": "2021-06-29 18:00:00",
+      "end": "2021-07-20 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000047"
+      ]
+    },
+    "Leaves in the Wind/2022-07-13": {
+      "category": "character",
+      "start": "2022-07-13 11:00:00",
+      "end": "2022-08-02 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000047"
+      ]
+    },
+    "Leaves in the Wind/2023-06-13": {
+      "category": "character",
+      "start": "2023-06-13 18:00:00",
+      "end": "2023-07-04 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000047"
+      ]
+    },
+    "Leaves in the Wind/2024-04-02": {
+      "category": "character",
+      "start": "2024-04-02 18:00:00",
+      "end": "2024-04-23 14:59:00",
+      "global_start": false,
+      "item_ids": [
+        "10000047"
+      ]
+    },
+    "Leaves in the Wind/2024-08-28": {
+      "category": "character",
+      "start": "2024-08-28 11:00:00",
+      "end": "2024-09-17 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000047"
+      ]
+    },
+    "Moment of Bloom/2021-03-02": {
+      "category": "character",
+      "start": "2021-03-02 18:00:00",
+      "end": "2021-03-16 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000046"
+      ]
+    },
+    "Moment of Bloom/2021-11-02": {
+      "category": "character",
+      "start": "2021-11-02 18:00:00",
+      "end": "2021-11-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000046"
+      ]
+    },
+    "Moment of Bloom/2023-02-07": {
+      "category": "character",
+      "start": "2023-02-07 18:00:00",
+      "end": "2023-02-28 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000046"
+      ]
+    },
+    "Moment of Bloom/2023-09-27": {
+      "category": "character",
+      "start": "2023-09-27 11:00:00",
+      "end": "2023-10-17 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000046"
+      ]
+    },
+    "Moment of Bloom/2024-10-29": {
+      "category": "character",
+      "start": "2024-10-29 18:00:00",
+      "end": "2024-11-19 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000046"
+      ]
+    },
+    "Moonsong of the Groves/2025-09-10": {
+      "category": "character",
+      "start": "2025-09-10 11:00:00",
+      "end": "2025-09-30 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000119"
+      ]
+    },
+    "Moonsong of the Groves/2026-04-28": {
+      "category": "character",
+      "start": "2026-04-28 18:00:00",
+      "end": "2026-05-19 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000119"
+      ]
+    },
+    "Myriad Patterns Unfold/2026-11-04": {
+      "category": "character",
+      "start": "2026-11-04 11:00:00",
+      "end": "2026-11-24 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000136"
+      ]
+    },
+    "Of Silken Clouds Woven/2024-03-13": {
+      "category": "character",
+      "start": "2024-03-13 11:00:00",
+      "end": "2024-04-02 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000094"
+      ]
+    },
+    "Of Silken Clouds Woven/2024-10-09": {
+      "category": "character",
+      "start": "2024-10-09 11:00:00",
+      "end": "2024-10-29 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000094"
+      ]
+    },
+    "Oni's Royale/2021-12-14": {
+      "category": "character",
+      "start": "2021-12-14 18:00:00",
+      "end": "2022-01-04 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000057"
+      ]
+    },
+    "Oni's Royale/2022-06-21": {
+      "category": "character",
+      "start": "2022-06-21 18:00:00",
+      "end": "2022-07-12 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000057"
+      ]
+    },
+    "Oni's Royale/2022-12-07": {
+      "category": "character",
+      "start": "2022-12-07 11:00:00",
+      "end": "2022-12-27 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000057"
+      ]
+    },
+    "Oni's Royale/2024-03-13": {
+      "category": "character",
+      "start": "2024-03-13 11:00:00",
+      "end": "2024-04-02 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000057"
+      ]
+    },
+    "Piercing Shot's Crimson Wake/2024-11-20": {
+      "category": "character",
+      "start": "2024-11-20 11:00:00",
+      "end": "2024-12-10 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000104"
+      ]
+    },
+    "Piercing Shot's Crimson Wake/2025-08-19": {
+      "category": "character",
+      "start": "2025-08-19 18:00:00",
+      "end": "2025-09-09 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000104"
+      ]
+    },
+    "Piercing Shot's Crimson Wake/2026-04-08": {
+      "category": "character",
+      "start": "2026-04-08 11:00:00",
+      "end": "2026-04-28 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000104"
+      ]
+    },
+    "Reign of Serenity/2021-09-01": {
+      "category": "character",
+      "start": "2021-09-01 11:00:00",
+      "end": "2021-09-21 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000052"
+      ]
+    },
+    "Reign of Serenity/2022-03-08": {
+      "category": "character",
+      "start": "2022-03-08 18:00:00",
+      "end": "2022-03-29 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000052"
+      ]
+    },
+    "Reign of Serenity/2022-12-27": {
+      "category": "character",
+      "start": "2022-12-27 18:00:00",
+      "end": "2023-01-17 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000052"
+      ]
+    },
+    "Reign of Serenity/2024-01-09": {
+      "category": "character",
+      "start": "2024-01-09 18:00:00",
+      "end": "2024-01-30 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000052"
+      ]
+    },
+    "Reign of Serenity/2024-09-17": {
+      "category": "character",
+      "start": "2024-09-17 18:00:00",
+      "end": "2024-10-08 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000052"
+      ]
+    },
+    "Reign of Serenity/2025-05-27": {
+      "category": "character",
+      "start": "2025-05-27 18:00:00",
+      "end": "2025-06-17 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000052"
+      ]
+    },
+    "Reign of Serenity/2026-07-21": {
+      "category": "character",
+      "start": "2026-07-21 18:00:00",
+      "end": "2026-08-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000052"
+      ]
+    },
+    "Romaritime Meluserenity/2024-06-25": {
+      "category": "character",
+      "start": "2024-06-25 18:00:00",
+      "end": "2024-07-16 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000095"
+      ]
+    },
+    "Romaritime Meluserenity/2025-02-12": {
+      "category": "character",
+      "start": "2025-02-12 11:00:00",
+      "end": "2025-03-04 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000095"
+      ]
+    },
+    "Rubedo, of White Stone Born/2025-12-03": {
+      "category": "character",
+      "start": "2025-12-03 11:00:00",
+      "end": "2025-12-23 17:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000123"
+      ]
+    },
+    "Rubedo, of White Stone Born/2026-05-20": {
+      "category": "character",
+      "start": "2026-05-20 11:00:00",
+      "end": "2026-06-09 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000123"
+      ]
+    },
+    "Secretum Secretorum/2020-12-23": {
+      "category": "character",
+      "start": "2020-12-23 10:00:00",
+      "end": "2021-01-12 15:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000038"
+      ]
+    },
+    "Secretum Secretorum/2021-11-24": {
+      "category": "character",
+      "start": "2021-11-24 11:00:00",
+      "end": "2021-12-14 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000038"
+      ]
+    },
+    "Secretum Secretorum/2022-10-14": {
+      "category": "character",
+      "start": "2022-10-14 18:00:00",
+      "end": "2022-11-01 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000038"
+      ]
+    },
+    "Seeker of Flame-Wrought Secrets/2024-09-17": {
+      "category": "character",
+      "start": "2024-09-17 18:00:00",
+      "end": "2024-10-08 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000101"
+      ]
+    },
+    "Seeker of Flame-Wrought Secrets/2025-05-27": {
+      "category": "character",
+      "start": "2025-05-27 18:00:00",
+      "end": "2025-06-17 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000101"
+      ]
+    },
+    "Sharktacular Surfari/2024-08-28": {
+      "category": "character",
+      "start": "2024-08-28 11:00:00",
+      "end": "2024-09-17 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000102"
+      ]
+    },
+    "Sharktacular Surfari/2025-08-19": {
+      "category": "character",
+      "start": "2025-08-19 18:00:00",
+      "end": "2025-09-09 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000102"
+      ]
+    },
+    "Somnias a Luna/2026-01-14": {
+      "category": "character",
+      "start": "2026-01-14 11:00:00",
+      "end": "2026-02-03 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000125"
+      ]
+    },
+    "Somnias a Luna/2026-07-21": {
+      "category": "character",
+      "start": "2026-07-21 18:00:00",
+      "end": "2026-08-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000125"
+      ]
+    },
+    "Sparkling Steps/2020-10-20": {
+      "category": "character",
+      "start": "2020-10-20 18:00:00",
+      "end": "2020-11-10 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000029"
+      ]
+    },
+    "Sparkling Steps/2021-06-09": {
+      "category": "character",
+      "start": "2021-06-09 11:00:00",
+      "end": "2021-06-29 17:59:00",
+      "global_start": true,
+      "item_ids": [
+        "10000029"
+      ]
+    },
+    "Sparkling Steps/2022-07-13": {
+      "category": "character",
+      "start": "2022-07-13 11:00:00",
+      "end": "2022-08-02 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000029"
+      ]
+    },
+    "Sparkling Steps/2023-07-05": {
+      "category": "character",
+      "start": "2023-07-05 11:00:00",
+      "end": "2023-07-25 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000029"
+      ]
+    },
+    "Starry Night's Whispers/2025-01-01": {
+      "category": "character",
+      "start": "2025-01-01 11:00:00",
+      "end": "2025-01-21 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000107"
+      ]
+    },
+    "Starry Night's Whispers/2025-07-30": {
+      "category": "character",
+      "start": "2025-07-30 11:00:00",
+      "end": "2025-08-19 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000107"
+      ]
+    },
+    "Starry Night's Whispers/2026-07-01": {
+      "category": "character",
+      "start": "2026-07-01 11:00:00",
+      "end": "2026-07-21 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000107"
+      ]
+    },
+    "Surging Ballad/2026-09-23": {
+      "category": "character",
+      "start": "2026-09-23 11:00:00",
+      "end": "2026-10-13 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000140"
+      ]
+    },
+    "Swan's Shadow in Silken Ice/2026-08-12": {
+      "category": "character",
+      "start": "2026-08-12 11:00:00",
+      "end": "2026-09-01 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000150"
+      ]
+    },
+    "Tapestry of Golden Flames/2021-08-10": {
+      "category": "character",
+      "start": "2021-08-10 18:00:00",
+      "end": "2021-08-31 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000049"
+      ]
+    },
+    "Tapestry of Golden Flames/2022-08-02": {
+      "category": "character",
+      "start": "2022-08-02 18:00:00",
+      "end": "2022-08-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000049"
+      ]
+    },
+    "Tapestry of Golden Flames/2022-11-02": {
+      "category": "character",
+      "start": "2022-11-02 11:00:00",
+      "end": "2022-11-18 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000049"
+      ]
+    },
+    "Tapestry of Golden Flames/2023-05-24": {
+      "category": "character",
+      "start": "2023-05-24 11:00:00",
+      "end": "2023-06-13 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000049"
+      ]
+    },
+    "Tapestry of Golden Flames/2024-01-09": {
+      "category": "character",
+      "start": "2024-01-09 18:00:00",
+      "end": "2024-01-30 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000049"
+      ]
+    },
+    "Tempestuous Destiny/2023-10-17": {
+      "category": "character",
+      "start": "2023-10-17 18:00:00",
+      "end": "2023-11-07 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000086"
+      ]
+    },
+    "Tempestuous Destiny/2025-03-04": {
+      "category": "character",
+      "start": "2025-03-04 18:00:00",
+      "end": "2025-03-25 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000086"
+      ]
+    },
+    "Temptation of the Crimson Sands/2025-10-22": {
+      "category": "character",
+      "start": "2025-10-22 13:00:00",
+      "end": "2025-11-11 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000122"
+      ]
+    },
+    "Temptation of the Crimson Sands/2026-04-28": {
+      "category": "character",
+      "start": "2026-04-28 18:00:00",
+      "end": "2026-05-19 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000122"
+      ]
+    },
+    "The Crane Soars Skyward/2024-01-31": {
+      "category": "character",
+      "start": "2024-01-31 11:00:00",
+      "end": "2024-02-20 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000093"
+      ]
+    },
+    "The Crane Soars Skyward/2025-03-26": {
+      "category": "character",
+      "start": "2025-03-26 11:00:00",
+      "end": "2025-04-15 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000093"
+      ]
+    },
+    "The Hearth's Ashen Shadow/2024-04-24": {
+      "category": "character",
+      "start": "2024-04-24 11:00:00",
+      "end": "2024-05-14 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000096"
+      ]
+    },
+    "The Hearth's Ashen Shadow/2025-01-21": {
+      "category": "character",
+      "start": "2025-01-21 18:00:00",
+      "end": "2025-02-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000096"
+      ]
+    },
+    "The Hearth's Ashen Shadow/2025-11-11": {
+      "category": "character",
+      "start": "2025-11-11 18:00:00",
+      "end": "2025-12-02 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000096"
+      ]
+    },
+    "The Hearth's Ashen Shadow/2026-08-12": {
+      "category": "character",
+      "start": "2026-08-12 11:00:00",
+      "end": "2026-09-01 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000096"
+      ]
+    },
+    "The Heron's Court/2021-07-21": {
+      "category": "character",
+      "start": "2021-07-21 11:00:00",
+      "end": "2021-08-10 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000002"
+      ]
+    },
+    "The Heron's Court/2022-04-19": {
+      "category": "character",
+      "start": "2022-04-19 18:00:00",
+      "end": "2022-05-31 05:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000002"
+      ]
+    },
+    "The Heron's Court/2023-03-21": {
+      "category": "character",
+      "start": "2023-03-21 18:00:00",
+      "end": "2023-04-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000002"
+      ]
+    },
+    "The Heron's Court/2023-12-20": {
+      "category": "character",
+      "start": "2023-12-20 11:00:00",
+      "end": "2024-01-09 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000002"
+      ]
+    },
+    "The Lone Light Knocks at Night/2025-09-30": {
+      "category": "character",
+      "start": "2025-09-30 18:00:00",
+      "end": "2025-10-21 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000120"
+      ]
+    },
+    "The Lone Light Knocks at Night/2026-02-25": {
+      "category": "character",
+      "start": "2026-02-25 11:00:00",
+      "end": "2026-03-17 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000120"
+      ]
+    },
+    "The Lone Light Knocks at Night/2026-09-01": {
+      "category": "character",
+      "start": "2026-09-01 18:00:00",
+      "end": "2026-09-22 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000120"
+      ]
+    },
+    "The Moongrass' Enlightenment/2022-11-02": {
+      "category": "character",
+      "start": "2022-11-02 11:00:00",
+      "end": "2022-11-18 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000073"
+      ]
+    },
+    "The Moongrass' Enlightenment/2023-04-12": {
+      "category": "character",
+      "start": "2023-04-12 11:00:00",
+      "end": "2023-05-02 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000073"
+      ]
+    },
+    "The Moongrass' Enlightenment/2024-01-31": {
+      "category": "character",
+      "start": "2024-01-31 11:00:00",
+      "end": "2024-02-20 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000073"
+      ]
+    },
+    "The Moongrass' Enlightenment/2024-10-29": {
+      "category": "character",
+      "start": "2024-10-29 18:00:00",
+      "end": "2024-11-19 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000073"
+      ]
+    },
+    "The Moongrass' Enlightenment/2025-09-10": {
+      "category": "character",
+      "start": "2025-09-10 11:00:00",
+      "end": "2025-09-30 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000073"
+      ]
+    },
+    "The Northerly Wind's Song of Triumph/2026-02-25": {
+      "category": "character",
+      "start": "2026-02-25 11:00:00",
+      "end": "2026-03-17 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000128"
+      ]
+    },
+    "The Transcendent One Returns/2022-01-05": {
+      "category": "character",
+      "start": "2022-01-05 11:00:00",
+      "end": "2022-01-25 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000063"
+      ]
+    },
+    "The Transcendent One Returns/2023-03-21": {
+      "category": "character",
+      "start": "2023-03-21 18:00:00",
+      "end": "2023-04-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000063"
+      ]
+    },
+    "The Transcendent One Returns/2025-06-18": {
+      "category": "character",
+      "start": "2025-06-18 11:00:00",
+      "end": "2025-07-08 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000063"
+      ]
+    },
+    "To the Looking-Glass the Mademoiselle Said/2026-07-01": {
+      "category": "character",
+      "start": "2026-07-01 11:00:00",
+      "end": "2026-07-21 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000133"
+      ]
+    },
+    "Twilight Arbiter/2022-09-28": {
+      "category": "character",
+      "start": "2022-09-28 11:00:00",
+      "end": "2022-10-14 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000071"
+      ]
+    },
+    "Twilight Arbiter/2023-03-01": {
+      "category": "character",
+      "start": "2023-03-01 11:00:00",
+      "end": "2023-03-21 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000071"
+      ]
+    },
+    "Twilight Arbiter/2023-11-28": {
+      "category": "character",
+      "start": "2023-11-28 18:00:00",
+      "end": "2023-12-19 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000071"
+      ]
+    },
+    "Twirling Lotus/2022-10-14": {
+      "category": "character",
+      "start": "2022-10-14 18:00:00",
+      "end": "2022-11-01 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000070"
+      ]
+    },
+    "Twirling Lotus/2023-04-12": {
+      "category": "character",
+      "start": "2023-04-12 11:00:00",
+      "end": "2023-05-02 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000070"
+      ]
+    },
+    "Twirling Lotus/2024-07-17": {
+      "category": "character",
+      "start": "2024-07-17 11:00:00",
+      "end": "2024-08-06 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000070"
+      ]
+    },
+    "Viridescent Vigil/2022-08-24": {
+      "category": "character",
+      "start": "2022-08-24 11:00:00",
+      "end": "2022-09-09 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000069"
+      ]
+    },
+    "Void Star's Advent/2025-06-18": {
+      "category": "character",
+      "start": "2025-06-18 11:00:00",
+      "end": "2025-07-08 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000114"
+      ]
+    },
+    "Void Star's Advent/2026-03-17": {
+      "category": "character",
+      "start": "2026-03-17 18:00:00",
+      "end": "2026-04-07 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000114"
+      ]
+    },
+    "Void Star's Advent/2026-10-13": {
+      "category": "character",
+      "start": "2026-10-13 18:00:00",
+      "end": "2026-11-03 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000114"
+      ]
+    },
+    "When Warm Winds Cavort/2026-09-23": {
+      "category": "character",
+      "start": "2026-09-23 11:00:00",
+      "end": "2026-10-13 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000143"
+      ]
+    },
+    "Ya-hoho! Compendium/2026-04-08": {
+      "category": "character",
+      "start": "2026-04-08 11:00:00",
+      "end": "2026-04-28 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "10000130"
+      ]
+    },
+    "Ya-hoho! Compendium/2026-11-24": {
+      "category": "character",
+      "start": "2026-11-24 18:00:00",
+      "end": "2026-12-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "10000130"
+      ]
+    }
+  },
   "items": {
     "char_10000002": {
       "item_id": "10000002",
@@ -2596,7 +5455,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "WEAPON_SWORD_ONE_HAND",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Falcon.png",
       "splash_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Falcon_Awaken.png"
     },
@@ -2611,7 +5470,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "WEAPON_SWORD_ONE_HAND",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Dvalin.png",
       "splash_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Dvalin_Awaken.png"
     },
@@ -3400,7 +6259,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "WEAPON_CLAYMORE",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Dvalin.png",
       "splash_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Dvalin_Awaken.png"
     },
@@ -3417,7 +6276,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "WEAPON_CLAYMORE",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Wolfmound.png",
       "splash_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Wolfmound_Awaken.png"
     },
@@ -4048,7 +6907,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "WEAPON_POLE",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Dvalin.png",
       "splash_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Dvalin_Awaken.png"
     },
@@ -4081,7 +6940,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "WEAPON_POLE",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Morax.png",
       "splash_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Morax_Awaken.png"
     },
@@ -4746,7 +7605,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "WEAPON_CATALYST",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Dvalin.png",
       "splash_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Dvalin_Awaken.png"
     },
@@ -4762,7 +7621,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "WEAPON_CATALYST",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Fourwinds.png",
       "splash_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Fourwinds_Awaken.png"
     },
@@ -5644,7 +8503,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "WEAPON_BOW",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Dvalin.png",
       "splash_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Dvalin_Awaken.png"
     },
@@ -5660,7 +8519,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "WEAPON_BOW",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Amos.png",
       "splash_url": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Amos_Awaken.png"
     },

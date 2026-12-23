@@ -419,9 +419,10 @@ class TestGachaTrackerSuite(unittest.TestCase):
         database.save_gacha_pulls("hsr", "uid_hsr", hsr_pulls)
         hsr_overview = calculate_gacha_tracker_stats("hsr", "uid_hsr")
 
-        self.assertIsNotNone(hsr_overview.collab_banner)
-        self.assertEqual(hsr_overview.collab_banner.banner_category, "collab")
-        self.assertEqual(hsr_overview.collab_banner.five_stars_count, 1)
+        self.assertEqual(hsr_overview.collab_character_banner.banner_category, "collab_character")
+        self.assertEqual(hsr_overview.collab_character_banner.five_stars_count, 1)
+        self.assertEqual(hsr_overview.collab_weapon_banner.five_stars_count, 0)
+        self.assertEqual(hsr_overview.collab_weapon_banner.hard_pity_cap, 80)
 
         self.assertIsNotNone(hsr_overview.beginner_banner)
         self.assertEqual(hsr_overview.beginner_banner.banner_category, "beginner")

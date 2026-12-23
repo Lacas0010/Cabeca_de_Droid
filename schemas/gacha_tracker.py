@@ -39,7 +39,7 @@ class BannerTrackerStats(BaseModel):
     four_stars_count: int = Field(default=0, description="Total de itens 4 estrelas obtidos")
     three_stars_count: int = Field(default=0, description="Total de itens 3 estrelas obtidos")
     avg_five_star_pity: float = Field(default=0.0, description="Média histórica de pity por item 5 estrelas")
-    win_5050_rate: float = Field(default=100.0, description="Taxa percentual de vitórias no 50/50")
+    win_5050_rate: float = Field(default=0.0, description="Taxa de vitórias (%) sobre disputas reais, sem os garantidos")
     recent_five_stars: List[FiveStarRecord] = Field(
         default=[], description="Lista dos últimos itens 5 estrelas obtidos"
     )
@@ -62,7 +62,12 @@ class GachaTrackerOverviewResponse(BaseModel):
     beginner_banner: Optional[BannerTrackerStats] = Field(
         default=None, description="Banner de Iniciante (Genshin e HSR)"
     )
-    collab_banner: Optional[BannerTrackerStats] = Field(default=None, description="Banner de Collab especial (HSR)")
+    collab_character_banner: Optional[BannerTrackerStats] = Field(
+        default=None, description="Banner de colaboração de personagem (HSR)"
+    )
+    collab_weapon_banner: Optional[BannerTrackerStats] = Field(
+        default=None, description="Banner de colaboração de cone de luz (HSR)"
+    )
     bangboo_banner: Optional[BannerTrackerStats] = Field(default=None, description="Banner de Bangboos (ZZZ)")
     chronicled_banner: Optional[BannerTrackerStats] = Field(
         default=None, description="Banner de Crônicas / Regional (Genshin)"

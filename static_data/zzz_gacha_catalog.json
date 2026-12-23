@@ -1,6 +1,6 @@
 {
   "game_id": "zzz",
-  "updated_at": "2026-12-21T14:46:02.322857+00:00",
+  "updated_at": "2026-12-23T12:14:42.841114+00:00",
   "source": "Enka ZZZ Avatars + Enka ZZZ W-Engines",
   "standard_5stars": [
     "grace",
@@ -12,6 +12,1395 @@
     "soldado 11",
     "soldier 11"
   ],
+  "standard_item_ids": [
+    "1021",
+    "1041",
+    "1101",
+    "1141",
+    "1181",
+    "1211",
+    "14102",
+    "14104",
+    "14110",
+    "14114",
+    "14118",
+    "14121"
+  ],
+  "custom_pool_ids": [
+    "1071",
+    "1221",
+    "1241",
+    "14107",
+    "14122",
+    "14124"
+  ],
+  "featured_banners": {
+    "'Till the Ends of the Sky/2026-08-19": {
+      "category": "character",
+      "start": "2026-08-19 12:00:00",
+      "end": "2026-09-08 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1591"
+      ]
+    },
+    "(No Match Found)/2024-09-04": {
+      "category": "character",
+      "start": "2024-09-04 12:00:00",
+      "end": "2024-09-24 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1261"
+      ]
+    },
+    "(No Match Found)/2025-04-23": {
+      "category": "character",
+      "start": "2025-04-23 10:00:00",
+      "end": "2025-05-14 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1261"
+      ]
+    },
+    "Alone in a Shared Dream/2025-11-05": {
+      "category": "character",
+      "start": "2025-11-05 12:00:00",
+      "end": "2025-11-25 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1051"
+      ]
+    },
+    "Alone in a Shared Dream/2026-03-24": {
+      "category": "character",
+      "start": "2026-03-24 11:00:00",
+      "end": "2026-04-15 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1051"
+      ]
+    },
+    "Angel in the Shell/2026-07-29": {
+      "category": "weapon",
+      "start": "2026-07-29 11:00:00",
+      "end": "2026-08-19 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14150"
+      ]
+    },
+    "Answers in the Wind/2026-11-11": {
+      "category": "character",
+      "start": "2026-11-11 12:00:00",
+      "end": "2026-12-01 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1631"
+      ]
+    },
+    "As Yesterday Dies/2025-05-14": {
+      "category": "character",
+      "start": "2025-05-14 17:59:00",
+      "end": "2025-06-05 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1291"
+      ]
+    },
+    "As Yesterday Dies/2025-11-26": {
+      "category": "character",
+      "start": "2025-11-26 11:00:00",
+      "end": "2025-12-17 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1291"
+      ]
+    },
+    "Axiom of Captivation/2026-03-24": {
+      "category": "character",
+      "start": "2026-03-24 11:00:00",
+      "end": "2026-04-15 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1511"
+      ]
+    },
+    "Axiom of Captivation/2026-09-09": {
+      "category": "character",
+      "start": "2026-09-09 11:00:00",
+      "end": "2026-09-30 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1511"
+      ]
+    },
+    "Bellicose Blaze/2026-05-27": {
+      "category": "weapon",
+      "start": "2026-05-27 12:00:00",
+      "end": "2026-06-16 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14130"
+      ]
+    },
+    "Bloodmoon Rising/2026-09-09": {
+      "category": "character",
+      "start": "2026-09-09 11:00:00",
+      "end": "2026-09-30 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1611"
+      ]
+    },
+    "Born to Burn/2024-10-16": {
+      "category": "character",
+      "start": "2024-10-16 12:00:00",
+      "end": "2024-11-05 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1171"
+      ]
+    },
+    "Born to Burn/2025-03-12": {
+      "category": "character",
+      "start": "2025-03-12 10:00:00",
+      "end": "2025-04-02 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1171"
+      ]
+    },
+    "Burning Night Into Day/2026-12-02": {
+      "category": "character",
+      "start": "2026-12-02 11:00:00",
+      "end": "2027-01-12 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1601"
+      ]
+    },
+    "Champion of Embers/2024-11-27": {
+      "category": "character",
+      "start": "2024-11-27 12:00:00",
+      "end": "2024-12-17 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1161"
+      ]
+    },
+    "Champion of Embers/2025-05-14": {
+      "category": "character",
+      "start": "2025-05-14 17:59:00",
+      "end": "2025-06-05 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1161"
+      ]
+    },
+    "Chief Sidekick/2026-07-08": {
+      "category": "weapon",
+      "start": "2026-07-08 12:00:00",
+      "end": "2026-07-28 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14157"
+      ]
+    },
+    "Chief Sidekick/2026-11-11": {
+      "category": "weapon",
+      "start": "2026-11-11 12:00:00",
+      "end": "2026-12-01 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14157"
+      ]
+    },
+    "Cindernight Respite/2026-09-30": {
+      "category": "character",
+      "start": "2026-09-30 12:00:00",
+      "end": "2026-10-20 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1621"
+      ]
+    },
+    "Cloudcleave Radiance/2026-06-17": {
+      "category": "weapon",
+      "start": "2026-06-17 11:00:00",
+      "end": "2026-07-08 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14143"
+      ]
+    },
+    "Cold Rain Wanes in the Night/2026-05-06": {
+      "category": "character",
+      "start": "2026-05-06 11:00:00",
+      "end": "2026-05-27 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1541"
+      ]
+    },
+    "Cold Rain Wanes in the Night/2026-09-30": {
+      "category": "character",
+      "start": "2026-09-30 12:00:00",
+      "end": "2026-10-20 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1541"
+      ]
+    },
+    "Cordis Germina/2026-04-15": {
+      "category": "weapon",
+      "start": "2026-04-15 12:00:00",
+      "end": "2026-05-05 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14146"
+      ]
+    },
+    "Crimson Moon Casket/2026-09-30": {
+      "category": "weapon",
+      "start": "2026-09-30 12:00:00",
+      "end": "2026-10-20 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14162"
+      ]
+    },
+    "Crimson Thirst/2026-09-09": {
+      "category": "weapon",
+      "start": "2026-09-09 11:00:00",
+      "end": "2026-09-30 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14161"
+      ]
+    },
+    "Dazzling Choir/2024-12-18": {
+      "category": "weapon",
+      "start": "2024-12-18 11:00:00",
+      "end": "2025-01-21 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14120"
+      ]
+    },
+    "Dazzling Choir/2025-01-22": {
+      "category": "weapon",
+      "start": "2025-01-22 10:00:00",
+      "end": "2025-02-12 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14119"
+      ]
+    },
+    "Dazzling Choir/2025-02-12": {
+      "category": "weapon",
+      "start": "2025-02-12 12:00:00",
+      "end": "2025-03-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14125"
+      ]
+    },
+    "Dazzling Choir/2025-04-02": {
+      "category": "weapon",
+      "start": "2025-04-02 12:00:00",
+      "end": "2025-04-22 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14136"
+      ]
+    },
+    "Dazzling Choir/2025-05-14": {
+      "category": "weapon",
+      "start": "2025-05-14 12:00:00",
+      "end": "2025-06-03 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14129"
+      ]
+    },
+    "Dazzling Choir/2025-06-25": {
+      "category": "weapon",
+      "start": "2025-06-25 11:00:00",
+      "end": "2025-07-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14139"
+      ]
+    },
+    "Dazzling Choir/2025-08-06": {
+      "category": "weapon",
+      "start": "2025-08-06 12:00:00",
+      "end": "2025-09-03 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14140"
+      ]
+    },
+    "Dazzling Choir/2025-09-24": {
+      "category": "weapon",
+      "start": "2025-09-24 12:00:00",
+      "end": "2025-10-14 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14130"
+      ]
+    },
+    "Dazzling Choir/2025-11-05": {
+      "category": "weapon",
+      "start": "2025-11-05 12:00:00",
+      "end": "2025-11-25 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14105"
+      ]
+    },
+    "Dazzling Choir/2025-12-17": {
+      "category": "weapon",
+      "start": "2025-12-17 12:00:00",
+      "end": "2025-12-29 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14147"
+      ]
+    },
+    "Dazzling Choir/2025-12-30": {
+      "category": "weapon",
+      "start": "2025-12-30 11:00:00",
+      "end": "2026-02-05 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14134"
+      ]
+    },
+    "Dazzling Choir/2026-03-04": {
+      "category": "weapon",
+      "start": "2026-03-04 12:00:00",
+      "end": "2026-03-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14150"
+      ]
+    },
+    "Dazzling Melody/2025-04-02": {
+      "category": "weapon",
+      "start": "2025-04-02 12:00:00",
+      "end": "2025-04-22 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14124"
+      ]
+    },
+    "Dazzling Melody/2025-05-14": {
+      "category": "weapon",
+      "start": "2025-05-14 12:00:00",
+      "end": "2025-06-03 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14116"
+      ]
+    },
+    "Dazzling Melody/2025-06-25": {
+      "category": "weapon",
+      "start": "2025-06-25 11:00:00",
+      "end": "2025-07-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14107"
+      ]
+    },
+    "Dazzling Melody/2025-08-06": {
+      "category": "weapon",
+      "start": "2025-08-06 12:00:00",
+      "end": "2025-09-03 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14122"
+      ]
+    },
+    "Dazzling Melody/2025-09-24": {
+      "category": "weapon",
+      "start": "2025-09-24 12:00:00",
+      "end": "2025-10-14 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14132"
+      ]
+    },
+    "Dazzling Melody/2025-11-05": {
+      "category": "weapon",
+      "start": "2025-11-05 12:00:00",
+      "end": "2025-11-25 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14139"
+      ]
+    },
+    "Dazzling Melody/2025-12-17": {
+      "category": "weapon",
+      "start": "2025-12-17 12:00:00",
+      "end": "2025-12-29 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14119"
+      ]
+    },
+    "Dazzling Melody/2026-03-04": {
+      "category": "weapon",
+      "start": "2026-03-04 12:00:00",
+      "end": "2026-03-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14141"
+      ]
+    },
+    "Dissonant Sonata/2024-07-04": {
+      "category": "weapon",
+      "start": "2024-07-04 10:00:00",
+      "end": "2024-07-24 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14119"
+      ]
+    },
+    "Dissonant Sonata/2024-07-24": {
+      "category": "weapon",
+      "start": "2024-07-24 12:00:00",
+      "end": "2024-08-13 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14124"
+      ]
+    },
+    "Dissonant Sonata/2024-08-14": {
+      "category": "weapon",
+      "start": "2024-08-14 10:00:00",
+      "end": "2024-09-04 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14125"
+      ]
+    },
+    "Dissonant Sonata/2024-09-04": {
+      "category": "weapon",
+      "start": "2024-09-04 12:00:00",
+      "end": "2024-09-24 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14126"
+      ]
+    },
+    "Dissonant Sonata/2024-09-25": {
+      "category": "weapon",
+      "start": "2024-09-25 04:00:00",
+      "end": "2024-10-16 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14107"
+      ]
+    },
+    "Dissonant Sonata/2024-10-16": {
+      "category": "weapon",
+      "start": "2024-10-16 18:00:00",
+      "end": "2024-11-05 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14117"
+      ]
+    },
+    "Dissonant Sonata/2024-11-06": {
+      "category": "weapon",
+      "start": "2024-11-06 04:00:00",
+      "end": "2024-11-27 17:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14122"
+      ]
+    },
+    "Dissonant Sonata/2024-11-27": {
+      "category": "weapon",
+      "start": "2024-11-27 12:00:00",
+      "end": "2024-12-17 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14116"
+      ]
+    },
+    "Dissonant Sonata/2024-12-18": {
+      "category": "weapon",
+      "start": "2024-12-18 11:00:00",
+      "end": "2025-01-21 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14109"
+      ]
+    },
+    "Dissonant Sonata/2025-01-22": {
+      "category": "weapon",
+      "start": "2025-01-22 10:00:00",
+      "end": "2025-02-12 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14131"
+      ]
+    },
+    "Dissonant Sonata/2025-02-12": {
+      "category": "weapon",
+      "start": "2025-02-12 12:00:00",
+      "end": "2025-03-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14132"
+      ]
+    },
+    "Dissonant Sonata/2025-03-12": {
+      "category": "weapon",
+      "start": "2025-03-12 10:00:00",
+      "end": "2025-04-02 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14138"
+      ]
+    },
+    "Dissonant Sonata/2025-04-23": {
+      "category": "weapon",
+      "start": "2025-04-23 10:00:00",
+      "end": "2025-05-14 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14133"
+      ]
+    },
+    "Dissonant Sonata/2025-06-06": {
+      "category": "weapon",
+      "start": "2025-06-06 11:00:00",
+      "end": "2025-06-25 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14137"
+      ]
+    },
+    "Dissonant Sonata/2025-07-16": {
+      "category": "weapon",
+      "start": "2025-07-16 11:00:00",
+      "end": "2025-08-06 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14141"
+      ]
+    },
+    "Dissonant Sonata/2025-09-04": {
+      "category": "weapon",
+      "start": "2025-09-04 11:00:00",
+      "end": "2025-09-24 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14146"
+      ]
+    },
+    "Dissonant Sonata/2025-10-15": {
+      "category": "weapon",
+      "start": "2025-10-15 11:00:00",
+      "end": "2025-11-05 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14145"
+      ]
+    },
+    "Dissonant Sonata/2025-11-26": {
+      "category": "weapon",
+      "start": "2025-11-26 11:00:00",
+      "end": "2025-12-17 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14148"
+      ]
+    },
+    "Dissonant Sonata/2025-12-30": {
+      "category": "weapon",
+      "start": "2025-12-30 11:00:00",
+      "end": "2026-02-05 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14143"
+      ]
+    },
+    "Dissonant Sonata/2026-02-06": {
+      "category": "weapon",
+      "start": "2026-02-06 11:00:00",
+      "end": "2026-03-04 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14149"
+      ]
+    },
+    "Dragonfire Mirage/2026-12-02": {
+      "category": "weapon",
+      "start": "2026-12-02 11:00:00",
+      "end": "2027-01-12 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14160"
+      ]
+    },
+    "Dreamlit Hearth/2026-05-06": {
+      "category": "weapon",
+      "start": "2026-05-06 11:00:00",
+      "end": "2026-05-27 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14145"
+      ]
+    },
+    "Electric Reflection/2025-03-12": {
+      "category": "character",
+      "start": "2025-03-12 10:00:00",
+      "end": "2025-04-02 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1381"
+      ]
+    },
+    "Ember-Crowned Overlord/2024-09-25": {
+      "category": "character",
+      "start": "2024-09-25 10:00:00",
+      "end": "2024-10-16 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1071"
+      ]
+    },
+    "Ember-Crowned Overlord/2025-06-25": {
+      "category": "character",
+      "start": "2025-06-25 11:00:00",
+      "end": "2025-07-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1071"
+      ]
+    },
+    "Evolution of Gluttony/2026-04-15": {
+      "category": "character",
+      "start": "2026-04-15 12:00:00",
+      "end": "2026-05-05 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1521"
+      ]
+    },
+    "Exclusive Rescreening/2026-08-19": {
+      "category": "character",
+      "start": "2026-08-19 12:00:00",
+      "end": "2026-09-08 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1201",
+        "1411",
+        "1481"
+      ]
+    },
+    "Final Act's Nocturne/2027-01-01": {
+      "category": "character",
+      "start": "2027-01-01 12:00:00",
+      "end": "2027-01-21 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1651"
+      ]
+    },
+    "Frostfall Sickle/2026-05-06": {
+      "category": "weapon",
+      "start": "2026-05-06 11:00:00",
+      "end": "2026-05-27 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14154"
+      ]
+    },
+    "Frostfall Sickle/2026-09-30": {
+      "category": "weapon",
+      "start": "2026-09-30 12:00:00",
+      "end": "2026-10-20 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14154"
+      ]
+    },
+    "Fu-rocious Feline/2025-06-25": {
+      "category": "character",
+      "start": "2025-06-25 11:00:00",
+      "end": "2025-07-15 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1391"
+      ]
+    },
+    "Fu-rocious Feline/2025-11-05": {
+      "category": "character",
+      "start": "2025-11-05 12:00:00",
+      "end": "2025-11-25 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1391"
+      ]
+    },
+    "Graceful Gale/2026-06-17": {
+      "category": "character",
+      "start": "2026-06-17 11:00:00",
+      "end": "2026-07-08 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1561"
+      ]
+    },
+    "Graceful Gale/2026-10-21": {
+      "category": "character",
+      "start": "2026-10-21 11:00:00",
+      "end": "2026-11-11 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1561"
+      ]
+    },
+    "Honed Blade of Reflection/2024-12-18": {
+      "category": "character",
+      "start": "2024-12-18 11:00:00",
+      "end": "2025-01-21 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1091"
+      ]
+    },
+    "Honed Blade of Reflection/2025-07-16": {
+      "category": "character",
+      "start": "2025-07-16 11:00:00",
+      "end": "2025-08-06 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1091"
+      ]
+    },
+    "Incarcerating Grip/2026-11-11": {
+      "category": "weapon",
+      "start": "2026-11-11 12:00:00",
+      "end": "2026-12-01 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14163"
+      ]
+    },
+    "Into the Flames of Life/2026-10-21": {
+      "category": "character",
+      "start": "2026-10-21 11:00:00",
+      "end": "2026-11-11 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1641"
+      ]
+    },
+    "Iridescent Starsong/2026-12-02": {
+      "category": "weapon",
+      "start": "2026-12-02 11:00:00",
+      "end": "2027-01-12 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14166"
+      ]
+    },
+    "Joyau Dore/2026-06-17": {
+      "category": "weapon",
+      "start": "2026-06-17 11:00:00",
+      "end": "2026-07-08 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14156"
+      ]
+    },
+    "Joyau Dore/2026-10-21": {
+      "category": "weapon",
+      "start": "2026-10-21 11:00:00",
+      "end": "2026-11-11 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14156"
+      ]
+    },
+    "Knight's Extolment/2026-08-19": {
+      "category": "weapon",
+      "start": "2026-08-19 12:00:00",
+      "end": "2026-09-08 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14159"
+      ]
+    },
+    "Kraken's Cradle/2026-03-24": {
+      "category": "weapon",
+      "start": "2026-03-24 11:00:00",
+      "end": "2026-04-15 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14105"
+      ]
+    },
+    "Light Upon Fingertips/2025-12-30": {
+      "category": "character",
+      "start": "2025-12-30 11:00:00",
+      "end": "2026-02-05 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1431"
+      ]
+    },
+    "Light Upon Fingertips/2026-06-17": {
+      "category": "character",
+      "start": "2026-06-17 11:00:00",
+      "end": "2026-07-08 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1431"
+      ]
+    },
+    "Lonely Wayfarer Beyond/2025-06-06": {
+      "category": "character",
+      "start": "2025-06-06 11:00:00",
+      "end": "2025-06-25 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1371"
+      ]
+    },
+    "Lonely Wayfarer Beyond/2026-02-06": {
+      "category": "character",
+      "start": "2026-02-06 11:00:00",
+      "end": "2026-03-04 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1371"
+      ]
+    },
+    "Mellow Waveride/2024-07-04": {
+      "category": "character",
+      "start": "2024-07-04 10:00:00",
+      "end": "2024-07-24 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1191"
+      ]
+    },
+    "Mellow Waveride/2025-01-22": {
+      "category": "character",
+      "start": "2025-01-22 10:00:00",
+      "end": "2025-02-12 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1191"
+      ]
+    },
+    "Mellow Waveride/2025-12-17": {
+      "category": "character",
+      "start": "2025-12-17 12:00:00",
+      "end": "2025-12-29 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1191"
+      ]
+    },
+    "Moonlit Serenity/2024-11-06": {
+      "category": "character",
+      "start": "2024-11-06 10:00:00",
+      "end": "2024-11-27 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1221"
+      ]
+    },
+    "Moonlit Serenity/2025-08-06": {
+      "category": "character",
+      "start": "2025-08-06 12:00:00",
+      "end": "2025-09-03 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1221"
+      ]
+    },
+    "Neon Angel/2026-03-04": {
+      "category": "character",
+      "start": "2026-03-04 12:00:00",
+      "end": "2026-03-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1501"
+      ]
+    },
+    "Neon Angel/2026-07-29": {
+      "category": "character",
+      "start": "2026-07-29 11:00:00",
+      "end": "2026-08-19 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1501"
+      ]
+    },
+    "Neon Fantasies/2026-03-24": {
+      "category": "weapon",
+      "start": "2026-03-24 11:00:00",
+      "end": "2026-04-15 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14151"
+      ]
+    },
+    "Neon Fantasies/2026-09-09": {
+      "category": "weapon",
+      "start": "2026-09-09 11:00:00",
+      "end": "2026-09-30 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14151"
+      ]
+    },
+    "Ode of Resurrected Wings/2026-07-29": {
+      "category": "weapon",
+      "start": "2026-07-29 11:00:00",
+      "end": "2026-09-08 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14158"
+      ]
+    },
+    "Outlier of Prodigies/2026-07-08": {
+      "category": "character",
+      "start": "2026-07-08 12:00:00",
+      "end": "2026-07-28 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1571"
+      ]
+    },
+    "Outlier of Prodigies/2026-11-11": {
+      "category": "character",
+      "start": "2026-11-11 12:00:00",
+      "end": "2026-12-01 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1571"
+      ]
+    },
+    "Paradise Regained/2026-07-29": {
+      "category": "character",
+      "start": "2026-07-29 11:00:00",
+      "end": "2026-09-08 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1581"
+      ]
+    },
+    "Per Aspera/2024-12-18": {
+      "category": "character",
+      "start": "2024-12-18 11:00:00",
+      "end": "2025-01-21 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1201"
+      ]
+    },
+    "Plume of Rebirth/2026-10-21": {
+      "category": "weapon",
+      "start": "2026-10-21 11:00:00",
+      "end": "2026-11-11 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14164"
+      ]
+    },
+    "Practiced Perfection/2027-01-01": {
+      "category": "weapon",
+      "start": "2027-01-01 12:00:00",
+      "end": "2027-01-12 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14140"
+      ]
+    },
+    "Priceless Heart/2025-12-30": {
+      "category": "character",
+      "start": "2025-12-30 11:00:00",
+      "end": "2026-02-05 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1341"
+      ]
+    },
+    "Radiant Timbre/2026-12-02": {
+      "category": "character",
+      "start": "2026-12-02 11:00:00",
+      "end": "2027-01-12 14:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1661"
+      ]
+    },
+    "Requiem Araneae/2027-01-01": {
+      "category": "weapon",
+      "start": "2027-01-01 12:00:00",
+      "end": "2027-01-21 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14165"
+      ]
+    },
+    "Serpentine Seeker/2026-04-15": {
+      "category": "weapon",
+      "start": "2026-04-15 12:00:00",
+      "end": "2026-05-05 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14152"
+      ]
+    },
+    "Sights of Asphodel/2025-04-02": {
+      "category": "character",
+      "start": "2025-04-02 12:00:00",
+      "end": "2025-04-22 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1361"
+      ]
+    },
+    "Soar Into the Gentle Night/2025-04-23": {
+      "category": "character",
+      "start": "2025-04-23 10:00:00",
+      "end": "2025-05-14 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1331"
+      ]
+    },
+    "Soar Into the Gentle Night/2025-10-15": {
+      "category": "character",
+      "start": "2025-10-15 11:00:00",
+      "end": "2025-11-05 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1331"
+      ]
+    },
+    "Starlight Rider Faceplate/2026-05-27": {
+      "category": "weapon",
+      "start": "2026-05-27 12:00:00",
+      "end": "2026-06-16 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14153"
+      ]
+    },
+    "Starlight, Shine Bright!/2026-05-27": {
+      "category": "character",
+      "start": "2026-05-27 12:00:00",
+      "end": "2026-06-16 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1531"
+      ]
+    },
+    "Sworn to Noble Courage/2025-08-06": {
+      "category": "character",
+      "start": "2025-08-06 12:00:00",
+      "end": "2025-09-03 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1401"
+      ]
+    },
+    "Sworn to Noble Courage/2027-01-01": {
+      "category": "character",
+      "start": "2027-01-01 12:00:00",
+      "end": "2027-01-12 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1401"
+      ]
+    },
+    "Tearforged Blossoms/2026-04-15": {
+      "category": "character",
+      "start": "2026-04-15 12:00:00",
+      "end": "2026-05-05 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1461"
+      ]
+    },
+    "Thoughtbop/2026-07-08": {
+      "category": "weapon",
+      "start": "2026-07-08 12:00:00",
+      "end": "2026-07-28 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14149"
+      ]
+    },
+    "Thousand Melodies/2025-01-22": {
+      "category": "character",
+      "start": "2025-01-22 10:00:00",
+      "end": "2025-02-12 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1311"
+      ]
+    },
+    "Thousand Melodies/2025-06-06": {
+      "category": "character",
+      "start": "2025-06-06 11:00:00",
+      "end": "2025-06-25 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1311"
+      ]
+    },
+    "Through Night's Inferno/2025-12-17": {
+      "category": "character",
+      "start": "2025-12-17 12:00:00",
+      "end": "2025-12-29 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1471"
+      ]
+    },
+    "Unswerving Bullet/2024-07-24": {
+      "category": "character",
+      "start": "2024-07-24 12:00:00",
+      "end": "2024-08-13 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1241"
+      ]
+    },
+    "Unswerving Bullet/2025-04-02": {
+      "category": "character",
+      "start": "2025-04-02 12:00:00",
+      "end": "2025-04-22 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1241"
+      ]
+    },
+    "Untainted Jade/2024-08-14": {
+      "category": "character",
+      "start": "2024-08-14 10:00:00",
+      "end": "2024-09-04 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1251"
+      ]
+    },
+    "Untainted Jade/2025-02-12": {
+      "category": "character",
+      "start": "2025-02-12 12:00:00",
+      "end": "2025-03-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1251"
+      ]
+    },
+    "Vibrant Resonance/2025-03-12": {
+      "category": "weapon",
+      "start": "2025-03-12 10:00:00",
+      "end": "2025-04-02 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14117"
+      ]
+    },
+    "Vibrant Resonance/2025-04-23": {
+      "category": "weapon",
+      "start": "2025-04-23 10:00:00",
+      "end": "2025-05-14 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14126"
+      ]
+    },
+    "Vibrant Resonance/2025-06-06": {
+      "category": "weapon",
+      "start": "2025-06-06 11:00:00",
+      "end": "2025-06-25 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14131"
+      ]
+    },
+    "Vibrant Resonance/2025-07-16": {
+      "category": "weapon",
+      "start": "2025-07-16 11:00:00",
+      "end": "2025-08-06 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14109"
+      ]
+    },
+    "Vibrant Resonance/2025-09-04": {
+      "category": "weapon",
+      "start": "2025-09-04 11:00:00",
+      "end": "2025-09-24 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14136"
+      ]
+    },
+    "Vibrant Resonance/2025-10-15": {
+      "category": "weapon",
+      "start": "2025-10-15 11:00:00",
+      "end": "2025-11-05 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14133"
+      ]
+    },
+    "Vibrant Resonance/2025-11-26": {
+      "category": "weapon",
+      "start": "2025-11-26 11:00:00",
+      "end": "2025-12-17 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14129"
+      ]
+    },
+    "Vibrant Resonance/2026-02-06": {
+      "category": "weapon",
+      "start": "2026-02-06 11:00:00",
+      "end": "2026-03-04 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "14137"
+      ]
+    },
+    "Voice of the Once-Spoken/2025-11-26": {
+      "category": "character",
+      "start": "2025-11-26 11:00:00",
+      "end": "2025-12-17 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1481"
+      ]
+    },
+    "W-Engine Reverberation/2026-01-21": {
+      "category": "weapon",
+      "start": "2026-01-21 12:00:00",
+      "end": "2026-02-05 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14131",
+        "14138",
+        "14140"
+      ]
+    },
+    "W-Engine Reverberation/2026-08-19": {
+      "category": "weapon",
+      "start": "2026-08-19 12:00:00",
+      "end": "2026-09-08 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "14120",
+        "14141",
+        "14148"
+      ]
+    },
+    "Wandering Night Lantern/2025-10-15": {
+      "category": "character",
+      "start": "2025-10-15 11:00:00",
+      "end": "2025-11-05 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1451"
+      ]
+    },
+    "Wandering Night Lantern/2026-05-06": {
+      "category": "character",
+      "start": "2026-05-06 11:00:00",
+      "end": "2026-05-27 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1451"
+      ]
+    },
+    "Web of Light and Shadow/2025-02-12": {
+      "category": "character",
+      "start": "2025-02-12 12:00:00",
+      "end": "2025-03-11 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1321"
+      ]
+    },
+    "Web of Light and Shadow/2025-09-24": {
+      "category": "character",
+      "start": "2025-09-24 12:00:00",
+      "end": "2025-10-14 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1321"
+      ]
+    },
+    "Whimsy in Triple Meter/2026-02-06": {
+      "category": "character",
+      "start": "2026-02-06 11:00:00",
+      "end": "2026-03-04 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1491"
+      ]
+    },
+    "Whimsy in Triple Meter/2026-07-08": {
+      "category": "character",
+      "start": "2026-07-08 12:00:00",
+      "end": "2026-07-28 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1491"
+      ]
+    },
+    "Whispered Tales/2025-07-16": {
+      "category": "character",
+      "start": "2025-07-16 11:00:00",
+      "end": "2025-08-06 11:59:59",
+      "global_start": true,
+      "item_ids": [
+        "1411"
+      ]
+    },
+    "Whispered Tales/2026-03-04": {
+      "category": "character",
+      "start": "2026-03-04 12:00:00",
+      "end": "2026-03-23 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1411"
+      ]
+    },
+    "Wrathborn Duo/2025-09-24": {
+      "category": "character",
+      "start": "2025-09-24 12:00:00",
+      "end": "2025-10-14 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1301"
+      ]
+    },
+    "Wrathborn Duo/2026-05-27": {
+      "category": "character",
+      "start": "2026-05-27 12:00:00",
+      "end": "2026-06-16 14:59:59",
+      "global_start": false,
+      "item_ids": [
+        "1301"
+      ]
+    }
+  },
   "items": {
     "char_1011": {
       "item_id": "1011",
@@ -1884,7 +3273,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Attack",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://enka.network/ui/zzz/Weapon_S_1021.png",
       "splash_url": "https://enka.network/ui/zzz/Weapon_S_1021.png"
     },
@@ -1899,7 +3288,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Attack",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://enka.network/ui/zzz/Weapon_S_1041.png",
       "splash_url": "https://enka.network/ui/zzz/Weapon_S_1041.png"
     },
@@ -1961,7 +3350,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Stun",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://enka.network/ui/zzz/Weapon_S_1101.png",
       "splash_url": "https://enka.network/ui/zzz/Weapon_S_1101.png"
     },
@@ -1976,7 +3365,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Stun",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://enka.network/ui/zzz/Weapon_S_1141.png",
       "splash_url": "https://enka.network/ui/zzz/Weapon_S_1141.png"
     },
@@ -2022,7 +3411,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Anomaly",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://enka.network/ui/zzz/Weapon_S_1181.png",
       "splash_url": "https://enka.network/ui/zzz/Weapon_S_1181.png"
     },
@@ -2068,7 +3457,7 @@
       "rarity": 5,
       "item_type": "weapon",
       "subtype": "Support",
-      "is_standard": false,
+      "is_standard": true,
       "icon_url": "https://enka.network/ui/zzz/Weapon_S_1211.png",
       "splash_url": "https://enka.network/ui/zzz/Weapon_S_1211.png"
     },

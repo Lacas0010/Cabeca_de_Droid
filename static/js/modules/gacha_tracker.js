@@ -68,7 +68,8 @@ function _bannerShortLabel(cat) {
               weapon: "Weapon / Cone",
               standard: "Standard",
               beginner: "Beginner",
-              collab: "Collab",
+              collab_character: "Collab Character",
+              collab_weapon: "Collab Light Cone",
               bangboo: "Bangboo",
               chronicled: "Chronicled",
           }
@@ -77,7 +78,8 @@ function _bannerShortLabel(cat) {
               weapon: "Arma / Cone",
               standard: "Mochileiro",
               beginner: "Iniciante",
-              collab: "Collab",
+              collab_character: "Collab Personagem",
+              collab_weapon: "Collab Cone",
               bangboo: "Bangboo",
               chronicled: "Crônicas",
           };
@@ -187,8 +189,8 @@ function updateBannerFilterOptions(gameId) {
             : `<option value="beginner">Desejo dos Novatos</option><option value="chronicled">Oração das Crônicas</option>`;
     } else if (gameId === "hsr") {
         html += en
-            ? `<option value="beginner">Departure Warp</option><option value="collab">Collab Warp (Fate)</option>`
-            : `<option value="beginner">Salto de Partida</option><option value="collab">Salto de Colaboração (Fate)</option>`;
+            ? `<option value="beginner">Departure Warp</option><option value="collab_character">Collab Warp: Character</option><option value="collab_weapon">Collab Warp: Light Cone</option>`
+            : `<option value="beginner">Salto de Partida</option><option value="collab_character">Colaboração: Personagem</option><option value="collab_weapon">Colaboração: Cone de Luz</option>`;
     } else if (gameId === "zzz") {
         html += en
             ? `<option value="bangboo">Bangboo Channel</option>`
@@ -480,11 +482,11 @@ function renderBannerCardHtml(gameId, banner, isFiltered = false) {
         badgeBg = "rgba(234, 179, 8, 0.2)";
         badgeBorder = "#eab308";
         progressBarBg = "#F5B82E";
-    } else if (cat === "collab") {
+    } else if (cat === "collab_character" || cat === "collab_weapon") {
         iconClass = "fa-burst";
         iconColor = "#f87171";
         customCardClass = "tracker-banner-collab";
-        badgeText = banner.is_guaranteed ? (en ? "GUARANTEED" : "GARANTIDO") : "COLLAB 50/50";
+        badgeText = banner.is_guaranteed ? (en ? "GUARANTEED" : "GARANTIDO") : (cat === "collab_weapon" ? "COLLAB 75/25" : "COLLAB 50/50");
         badgeColor = banner.is_guaranteed ? "#34d399" : "#f87171";
         badgeBorder = banner.is_guaranteed ? "#22C55E" : "#ef4444";
         badgeBg = banner.is_guaranteed ? "rgba(34, 197, 94, 0.18)" : "rgba(239, 68, 68, 0.2)";
@@ -549,7 +551,7 @@ function renderBannerCardHtml(gameId, banner, isFiltered = false) {
                         <strong class="tracker-recent-name">${_escHtml(f.name)}</strong>
                         <div class="tracker-recent-tags">
                             <span class="tracker-pity-tag ${pityTierCls}">P${f.pity}</span>
-                            ${(cat === "character" || cat === "collab" || cat === "weapon") ? `<span class="tracker-wl-tag" style="color:${winColor};">${f.is_win_5050 ? "W" : "L"}</span>` : ""}
+                            ${["character", "weapon", "collab_character", "collab_weapon"].includes(cat) ? `<span class="tracker-wl-tag" style="color:${winColor};">${f.is_win_5050 ? "W" : "L"}</span>` : ""}
                         </div>
                     </div>
                 </div>
