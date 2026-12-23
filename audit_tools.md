@@ -17,11 +17,11 @@ Data: 23/12/2026 · Branch: `ux/overhaul-2026-12` · Modo: somente leitura (este
 - [x] B2 · Leitura única de status — `d3bf483`
 - [x] B3 · Guia por ID e catálogos — `c3308c0`
 - [x] B4 · Nota RV, letra única e versão da fórmula — `3ca0f77`
-- [x] B5 · Breakpoints por função e AV exato — `efee053`
+- [x] B5 · Breakpoints por função e AV exato — `efee053` + complemento `ce197c0`
 - [x] B6 · Custos e materiais em static_data — `e9739c2`
-- [ ] B7 · Farm e Síntese
-- [ ] B8 · Lacunas, Team Matcher e Luck Index
-- [ ] B9 · Guias, metas e banners
+- [x] B7 · Farm e Síntese — `c2c14a8`
+- [x] B8 · Lacunas, Team Matcher e Luck Index — `ca9e6c7`
+- [x] B9 · Guias, metas e banners — `b11d451`
 
 ## Resumo
 
