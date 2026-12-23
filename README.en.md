@@ -8,7 +8,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.109+-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![UI: Sakuga VFX](https://img.shields.io/badge/UI-Sakuga%20VFX%20(Offline)-ff477e.svg)](static/vendor/sakuga-vfx/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests: 401 Passed](https://img.shields.io/badge/tests-401%20passed-success.svg?logo=python&logoColor=white)](tests/)
+[![Tests: 765 Passed](https://img.shields.io/badge/tests-765%20passed-success.svg?logo=python&logoColor=white)](tests/)
 [![Security: Local Vault](https://img.shields.io/badge/Security-Local%20Vault-green.svg)](SECURITY.md)
 
 **Cabeça de Droid** is a local app for analyzing builds, tracking gacha, and organizing daily farming across **Honkai: Star Rail**, **Genshin Impact**, and **Zenless Zone Zero**. It combines automatic guide and tier list collection, gear Roll Value (RV) calculation, a gacha simulator (10,000 runs), an offline **Sakuga VFX** web UI, and a Windows standalone executable with GitHub Releases auto-updating.
@@ -61,24 +61,24 @@ If you just want to run the app on Windows without setting up a dev environment:
 - **Automatic guide, banner & official icon collection:** Pulls character guides, tier lists, and recommended builds from Prydwen, Enka Network, and HoYoLAB (using `curl_cffi` to get past 403 CDN blocks), official icons for Paths, Weapons, Specialties, Endgame Modes, and Resources (Resin, Trailblaze Power, Battery, currencies & summon tickets) from official APIs (**StarRailRes**, **HoYoWiki**, **Prydwen**), plus active banners with per-banner phase (`Phase 1`, `Phase 2`, `Full Patch`) and live countdowns saved to `static_data/*.json`. Works offline from local JSON caches whenever needed.
 - **Energy Monitor & Full Daily Notes on Home:** Displays segmented HP/SP-style bars with official icons, **exact cap clock time** in your local timezone (`Full today/tomorrow at HH:MM`), and sharp per-game status micro-tags: Commissions, timed Expeditions, Weekly Bosses, Parametric Transformer & Teapot (Genshin); Reserve Power, Daily Training, SU/DU, Echo of War & Expeditions (HSR); Engagement, Scratch Card, Coffee, Video Store & Hollow Zero (ZZZ).
 - **Unified Reset Radar & Active Banner Turnovers on Home:** Urgency-sorted strip covering all **7 endgame modes**, live **Daily (04:00)** and **Weekly (Mon 04:00)** server reset timers, amber alerts for pending modes near reset (`<= 72h`), an **Active Banner Turnovers** strip with `< 48h` alerts, and one-click navigation straight to the mode or prefilled Gacha Simulator.
-- **Roll Value (RV) & substat proc counter (`+1` to `+5`):** Scores HSR Relics and Planar Ornaments, Genshin Artifacts (Flower, Plume, Sands, Goblet, Circlet), and ZZZ Drive Discs (Slots 1–6) against recommended main stats and substat priorities, displaying per-substat upgrade counts (`+1` to `+5`) in the Build Inspector, exported Build Cards, Roster tooltips, and snapshot comparator.
+- **Roll Value (RV) v2 & substat proc counter (`+1` to `+5`):** Scores HSR Relics and Planar Ornaments, Genshin Artifacts (Flower, Plume, Sands, Goblet, Circlet), and ZZZ Drive Discs (Slots 1–6) using `RV_FORMULA_VERSION = 2` (exact fixed ZZZ roll steps, guide-faithful substat caps, and a single `score_to_grade` scale), displaying per-substat upgrade counts (`+1` to `+5`) in the Build Inspector, exported Build Cards, Roster tooltips, and snapshot comparator.
 - **Meta Comparator (Radar) & gear tooltips:** Matches builds against dynamic community targets via canonical ID lookup in `static_data/{game}_equipment_effects.json`, rendering real stat values (`2,450 / 2,200+`) on the SVG Radar chart alongside hover tooltips for Weapons/Light Cones/W-Engines (R1–R5/S1–S5/W1–W5) and 2pc/4pc set effects.
-- **Gacha Hub, Analytics & 10k Roadmap:** Runs 10,000 Monte Carlo runs for single targets or **queued Roadmaps (2–4 targets)** with cashback estimation, pull percentiles (`P25`/`P50`/`P75`/`P90`), and prioritized goals. Includes dynamic `3★/4★/5★` + Bangboo catalogs (`static_data/*_gacha_catalog.json`), anti-SSRF official sync, multi-format import/export (UIGF v4/v3/v2, SRGF v1, Paimon.moe, StarDB/SRS, RNG.moe, CSV), 5 offline SVG charts (Pity Timeline + MA5, 5-axis Radar, 50/50 Saboteurs, 53×7 Heatmap, Economy/Cashback + Top 4★), Hall of Fame, `Gacha × RV × Endgame` ROI Scatter Plot, and **`Gacha Card HD (2400 × 1350 px)`** export.
-- **Daily farming & 3-game summary:** Maps open daily domains for Talent books, weapon materials, and Traces, prioritizes Resin / Trailblaze Power / Battery spending, and builds a daily summary across all 3 games with optional Discord and Telegram delivery.
-- **Trash finder & crafting advisor:** Highlights unused pieces with bad substat spreads and suggests where to spend *Self-Modeling Resin* (HSR), *Sanctifying Elixir* (Genshin), and Drive Disc *Tuning* (ZZZ).
-- **Luck index & 2x HD cards:** Tracks overall roll quality, compares your **God Roll** and **Cursed Roll** side by side, and exports chamfered single character cards (with diagonal Splash Art across all 3 games and substat procs) or 3/4-slot team cards (with optional custom title) as `2400 × 1350 px` PNGs.
-- **`03 Endgame` Hub (Cycle History, Analytics, HSR AV Speed Tuning & Clear Card HD):** Archives every season in permanent SQLite storage (`endgame_cycle_history`), organizes 4 top sub-tabs (`Current Cycle`, `Analytics & MVPs`, `Planner & AV`, `Team Matcher`) with automatic limited 5★ `team_cost`, average side RV, 4-corner portrait badges (`RV`, `C/E/M`, weapon, element) opening `#build-inspector`, offline SVG cycle evolution charts, MVP rankings, synergy cores, benched 5★ report, boss history, **Conflict-Free Draft Planner**, **HSR Action Value / Speed Tuning Simulator** (`Vonwacq`, `Eagle 4pc`, `DDD S1–S5`), conflict-free Side 1 + Side 2 pairing, and **`Endgame Clear Card HD (2400 × 1350 px)`** PNG export.
-- **Snapshots, promo codes & auto-login:** Saves account progression snapshots, checks and redeems promo codes every 3 hours, and captures HoYoLAB cookies via Playwright (falling back to installed Chrome or Edge if needed).
-- **Local cookie protection:** Encrypts `ltuid_v2`, `ltoken_v2`, `cookie_token_v2`, and sensitive settings (`cookies.enc` / `config.enc`) with atomic writes and stable entropy (`MachineGuid` with Windows DPAPI or AES-256-GCM on Linux), masks tokens and `discord_webhook_url` in HTTP responses and logs (`mask_token`), binds to `127.0.0.1` by default, and supports an optional PBKDF2 PIN lock.
-- **Offline RPG Menu UI (PT-BR / EN-US) + Full-Screen Build Inspector (`Ctrl+K`):** Unified 6-tab skewed top HUD (`ZZZ` | `Genshin` | `HSR`) with per-game dynamic accents, matte graphite surfaces (`#0D0E11`–`#242832`) with chamfered `clip-path` cuts, `tabular-nums`, full-screen Build Inspector with quick `←`/`→` switching, GPU motion preference (`Full` / `Reduced`), 11 local **Sakuga VFX** Web Components (`static/vendor/sakuga-vfx/`), local WOFF2 fonts, **Global Quick Search (`Ctrl+K` / `Cmd+K`)** (`↑↓`, `Enter`, `Esc`), grid/list roster views, audit filters, and instant language switching.
+- **Gacha Hub, Analytics & 10k Roadmap:** Groups `History`, `Plan` (editable single-sentence planner with live recalculation replacing separate Simulator and Forecast views), `Collection`, and `Analytics`. Runs 10,000 Monte Carlo runs for single targets or **queued Roadmaps (2–4 targets)** with cashback estimation, pull percentiles (`P25`/`P50`/`P75`/`P90`), and prioritized goals. Includes dynamic `3★/4★/5★` + Bangboo catalogs (`static_data/*_gacha_catalog.json`), unified gacha rules (`calculators/gacha_rules.py`), anti-SSRF official sync, multi-format import/export (UIGF v4/v3/v2, SRGF v1, Paimon.moe, StarDB/SRS, RNG.moe, CSV), 5 offline SVG charts (Pity Timeline + MA5, 5-axis Radar, 50/50 Saboteurs, 53×7 Heatmap, Economy/Cashback + Top 4★), Hall of Fame, `Gacha × RV × Endgame` ROI Scatter Plot, and **`Gacha Card HD (2400 × 1350 px)`** export.
+- **Daily farming with official costs & 3-game summary:** Maps open daily domains with real rotations and official ID-based materials (`static_data/progression_*.json`, no element guessing), estimates runs from actual remaining needs with completion stamps, prioritizes Resin / Trailblaze Power / Battery spending, and builds a daily summary across all 3 games with optional Discord and Telegram delivery.
+- **Safe trash finder & expected-gain crafting:** Compares pieces against every guide for that slot and never marks equipped gear as trash; suggests where to spend *Self-Modeling Resin* (HSR), *Sanctifying Elixir* (Genshin), and Drive Disc *Tuning* (ZZZ) by expected gain.
+- **Luck index & unified Canvas 2D HD kit:** Compares only equivalent pieces to measure true roll efficiency, highlights your **God Roll** and **Cursed Roll** in a dense ranking, and exports Build Cards, Team Cards (without `html2canvas`), Tier Lists, Comparisons, Endgame Cards, and Gacha Cards as `2400 × 1350 px` PNGs via a unified Canvas 2D kit.
+- **`03 Endgame` Hub (History, Team Builder & Analytics):** Archives every season in permanent SQLite storage (`endgame_cycle_history`), organized in 3 top sub-tabs (`Current Cycle`, `Team Builder` unifying active-cycle weakness Team Matcher, Conflict-Free Draft, and HSR Action Value / Speed Tuning Simulator, and `Analytics`), with automatic limited 5★ `team_cost`, average side RV, `88px` portraits with 4-corner badges, offline SVG cycle evolution charts, MVP rankings, synergy cores, benched 5★ report, boss history, and **`Endgame Clear Card HD (2400 × 1350 px)`** PNG export.
+- **`06 Account` tab, promo codes & auto-login:** Groups `Tier List`, `Gaps` (by real combat role), and `Timeline` (showing only real changes by default), checks and redeems promo codes every 3 hours, and captures HoYoLAB cookies via Playwright (falling back to installed Chrome or Edge if needed).
+- **Local protection, SQLite backups & SHA-256 Auto-Updater:** Encrypts `ltuid_v2`, `ltoken_v2`, `cookie_token_v2`, and sensitive settings (`cookies.enc` / `config.enc`) with atomic writes and stable entropy (`MachineGuid` with Windows DPAPI or AES-256-GCM on Linux), masks tokens and `discord_webhook_url` (`mask_token`), binds to `127.0.0.1` by default, supports an optional PBKDF2 PIN lock, creates automatic SQLite backups before migrations/resets, and verifies release SHA-256 checksums before extracting.
+- **Offline Action-Cut UI (PT-BR / EN-US) + keyboard shortcuts:** Unified `56px` header with 6 tabs (`01 Home`, `02 Characters`, `03 Endgame`, `04 Gacha`, `05 Farm`, `06 Account`), live stamina in the `ZZZ` | `Genshin` | `HSR` switcher, single solid accent per screen, 5-level type scale, exception-only badges, Build Inspector opening on the verdict with a `3×2` gear grid, **`Ctrl+K` / `Cmd+K` Quick Search**, shortcuts (`1–6`, `Q`/`E`, `Z`/`G`/`H`, `/`, `←`/`→`, `Alt`), 11 local **Sakuga VFX** Web Components, offline **DOMPurify**, local WOFF2 fonts, and instant language switching.
 
 ---
 
 ## 2. How Roll Value (RV) calculation works
 
-### 2.1 Basic formula and weights
+### 2.1 Basic formula and weights (`RV_FORMULA_VERSION = 2`)
 
-For each substat, Roll Value divides the rolled value by the maximum single roll of a 5★ / S-Rank piece:
+Formula **v2** (`calculators/grading.py`) caps substat score strictly against stats requested by the guide (no forced max CRIT weight on supports) and uses a single grade helper (`score_to_grade`) across every screen. For each substat, Roll Value divides the rolled value by the maximum single roll of a 5★ / S-Rank piece:
 
 ```text
 RV_substat = rolled_value / max_5star_roll
@@ -151,16 +151,19 @@ Build_score = sum(equipped_piece_scores) / total_slots
 
 #### Zenless Zone Zero (S-Rank Drive Discs)
 
+*(ZZZ roll steps are fixed — there is no random variance between min, average, and max rolls.)*
+
 | Substat | Min Roll | Avg Roll | Max Roll (1.0 RV) |
 | :--- | :---: | :---: | :---: |
-| **CRIT Rate** | 2.40% | 2.70% | 3.00% |
-| **CRIT DMG** | 4.80% | 5.40% | 6.00% |
-| **PEN** | 9.00 | 10.50 | 12.00 |
-| **Anomaly Proficiency** | 9.00 | 10.50 | 12.00 |
-| **ATK% / HP%** | 2.40% | 2.70% | 3.00% |
-| **DEF%** | 3.84% | 4.32% | 4.80% |
-| **Flat ATK / Flat DEF** | 15.00 | 17.50 | 20.00 |
-| **Flat HP** | 90.00 | 102.50 | 115.00 |
+| **CRIT Rate** | 2.40% | 2.40% | 2.40% |
+| **CRIT DMG** | 4.80% | 4.80% | 4.80% |
+| **ATK% / HP%** | 3.00% | 3.00% | 3.00% |
+| **DEF%** | 4.80% | 4.80% | 4.80% |
+| **Anomaly Proficiency** | 9.00 | 9.00 | 9.00 |
+| **PEN** | 9.00 | 9.00 | 9.00 |
+| **Flat ATK** | 19.00 | 19.00 | 19.00 |
+| **Flat HP** | 112.00 | 112.00 | 112.00 |
+| **Flat DEF** | 15.00 | 15.00 | 15.00 |
 
 ### 2.5 Substat upgrade procs (`+1` to `+5`)
 
@@ -196,7 +199,7 @@ graph TD
 
 - **Backend:** Python 3.10+, FastAPI, Pydantic v2, Uvicorn, `httpx`, `packaging`, with math helpers in `calculators/`.
 - **Scrapers:** `curl_cffi`, BeautifulSoup4, `genshin`, `rapidfuzz`, Playwright.
-- **Storage:** SQLite (15 tables documented in [docs/db_schema.md](docs/db_schema.md), schema v5 with `sub_stats_procs`, gacha analytics columns, and `endgame_cycle_history`) + JSON files in `static_data/`.
+- **Storage:** SQLite (16 tables documented in [docs/db_schema.md](docs/db_schema.md), schema v10 with numbered migrations and automatic pre-migration backups, `sync_runs`, `game_id`-scoped keys, `endgame_cycle_history`, and `base_stats_json`) + JSON files in `static_data/`.
 - **Windows build:** `pyinstaller`, `pystray`, `Pillow`, workflow in [.github/workflows/release.yml](.github/workflows/release.yml).
 - **Frontend:** HTML5, CSS3 (`:root` + `static/css/`), ES6 modules in `static/js/modules/`, and **Sakuga VFX** Web Components in `static/vendor/sakuga-vfx/`.
 
@@ -320,7 +323,8 @@ docker run -d -p 8000:8000 -v $(pwd)/hoyo_app.db:/app/hoyo_app.db cabeca-de-droi
 | `GET` | `/assets/{icons,resources,endgame}/{file}` | Auto-cached local official icons (Paths, Weapons, Specialties, Resources, and Endgame Modes). |
 | `POST` | `/api/checkin/run` | Runs HoYoLAB daily check-in. |
 | `GET` | `/api/briefing/today` | Daily summary across all 3 games. |
-| `GET` / `POST` | `/api/history/{game_id}` & `/snapshot` | Paginated snapshot timeline and manual snapshot creation. |
+| `GET` | `/healthz` | SQLite health and last sync age per game (`503` if DB unavailable; `degraded` on failure or > 36h). |
+| `GET` / `POST` | `/api/history/{game_id}`, `/snapshots/{snapshot_id}` & `/snapshot` | Paginated snapshot timeline, snapshot detail, and manual snapshot creation. |
 | `GET` | `/api/codes` & `/history/{game_id}` | Active promo codes and redemption log. |
 | `GET` | `/api/proxy_image` | Local image proxy with LANCZOS resizing and WebP caching. |
 | `GET` / `POST` | `/api/static-data/status` & `/sync` | Status and refresh of `static_data/` JSON caches. |
@@ -333,6 +337,7 @@ docker run -d -p 8000:8000 -v $(pwd)/hoyo_app.db:/app/hoyo_app.db cabeca-de-droi
 
 All frontend assets live locally under `static/vendor/` so the app runs offline without external CDNs:
 - **[Sakuga VFX](https://github.com/finktheartist/sakuga-vfx)**: animated Web Components.
+- **DOMPurify** (`static/vendor/dompurify/`): client-side HTML sanitization.
 - **FontAwesome**, **Marked.js**, and **Inter / Outfit** fonts.
 
 ---

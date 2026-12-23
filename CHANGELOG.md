@@ -6,13 +6,42 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
-## [Não lançado]
+## [6.3.0] / Release Standalone [v2.3.0] - 2026-12-23
+
+### Adicionado
+- **Interface Action-Cut & Revisão de UX (blocos U0–U8 e X1–X9):**
+  - Cabeçalho único de 56px (`static/js/modules/stage_header.js`, `stage_cast.js`), orçamento de um acento sólido por tela, escala tipográfica em 5 níveis, selos exibidos somente em exceções e skeletons chanfrados.
+  - **`01 Início`:** visão por jogo em 3 colunas com faixa do que fazer agora (`static/js/modules/home_now.js`), energia viva no seletor de jogo e linha do tempo única.
+  - **`02 Personagens`:** filtros da Galeria em uma linha de ícones, cards apontando a peça mais fraca, Build Inspector abrindo no diagnóstico/veredito (`inspector_diagnosis.js`) com grade `3×2` de peças e motivo da pior, palco lateral de retrato e atalhos globais de teclado (`1–6`, `Q`/`E`, `Z`/`G`/`H`, `/`, `←`/`→`, `Alt` via `shortcuts.js`).
+  - **`03 Endgame`:** consolidado em 3 sub-abas (`Ciclo Atual`, `Montar times` unificando Team Matcher + Planejador/AV, e `Analytics`), retratos de `88px` e gráficos SVG com leitura própria (`chart_frame.js`).
+  - **`04 Gacha`:** sub-aba unificada `Planejar` (`gacha_plan.js`) em frase editável com recálculo automático no lugar de Simulador e Forecast separados.
+  - **`05 Farm`:** Farm Diário por domínio com carimbo de conclusão (`completion_stamp.js`), filas diretas de Descarte e Síntese (`gear_queue.js`) e ranking denso no Luck Index.
+  - **`06 Conta`:** renomeada de `06 Tier List`, reunindo `Tier List`, `Lacunas` e `Linha do Tempo` filtrando apenas mudanças reais por padrão (`account_timeline.js`).
+  - **Kit Canvas 2D unificado `2400×1350` (`canvas_kit.js`):** padroniza Build Card, Team Card (sem `html2canvas`), Tier List, Comparativo e Endgame Card; extração do montador para `team_builder.js`.
+  - **Escape seguro de HTML (`static/vendor/dompurify/purify.min.js`, `html_safe.js`):** sanitização offline no frontend, responsividade mobile sem overflow horizontal e oclusão completa do Sakuga VFX.
+- **Segurança, Backup SQLite, Healthcheck & CI (blocos 1A–3C e R1–R3):**
+  - Controle de acesso LAN/PIN (`core/pin_guard.py`, `scripts/set_pin.py`), validação de origem/host (`core/network.py`), verificação SHA-256 obrigatória no Auto-Updater (`updater.py`) e backup automático do SQLite com retenção antes de reset/migração (`core/db_backup.py`, `services/backup_service.py`).
+  - Novos endpoints `GET /healthz` (`services/health_service.py`) e `GET /api/history/{game_id}/snapshots/{snapshot_id}`, escrita atômica (`core/atomic_io.py`), offload de I/O (`core/offload.py`), isolamento total da suíte de testes (`tests/isolation.py`) e pipeline CI (`.github/workflows/ci.yml`), elevando a suíte para **765 testes aprovados**.
+
+### Alterado
+- **Nota RV v2 & Auditoria das Ferramentas de Cálculo (blocos B0–B9):**
+  - Fórmula RV v2 (`calculators/grading.py`, `build_calculator.py`, `RV_FORMULA_VERSION = 2`): passos fixos exatos do ZZZ (`ZZZ_EXACT_ROLL_STEPS`), teto e prioridades fiéis ao guia (sem forçar peso máximo de CRIT em suportes) e escala única de letras (`score_to_grade`).
+  - Leitura única de status (`calculators/stat_reader.py`) e Sandbox aplicando `%` sobre `base_stats_json` com recálculo de bônus de conjunto (`2p+2p`).
+  - Custos e materiais oficiais por ID em `static_data/progression_*.json` (`calculators/progression.py`, `calculators/farm_costs.py`, `scrapers/scraper_progression.py`), sem chute por elemento; farm com rotação real/corridas pelo que falta e síntese por ganho esperado (`calculators/craft_value.py`).
+  - Lacunas por função real (`calculators/character_roles.py`), Team Matcher pelas fraquezas do ciclo ativo (`scrapers/endgame_cycles_scraper.py`) e Luck Index comparando apenas peças equivalentes (`calculators/luck.py`).
+  - Motor único de regras de gacha (`calculators/gacha_rules.py`, `scrapers/gacha_pool_scraper.py`), ordem oficial `seq`, banner de collab separado e armas padrão por ID.
+- **Migrações numeradas SQLite até v10 (`database.py`):** tabela `sync_runs` (v7), chaves compostas com `game_id` (v8), histórico de endgame deduplicado e sem troca `uid`/`game_id` (v9) e coluna `base_stats_json` em `characters` (v10).
+- **Remoção do Chat de IA legado e `html2canvas`:** excluídos `routers/chat.py`, `schemas/chat.py`, `static/js/modules/chat_rag.js` e `static/vendor/html2canvas/`.
 
 ### Corrigido
 - **Auto-detecção e sync por URL em `04 Gacha → Importar` (`services/gacha_tracker_service.py`, `database.py`, `static/js/modules/gacha_tracker.js`):**
   - Reconhece os endpoints atuais do Star Rail (`hkrpg_gacha_record`) e do ZZZ (`public-operation-common-sg`, `getGachaLogV3`), também nos scripts de Windows e Linux.
   - Lê o cache com o jogo aberto (antes: `PermissionError`) e ignora authkeys expiradas, avisando quando é preciso reabrir o histórico.
   - Evita duplicados no ZZZ (`2001` → `2`) e com pulls importados sem ID oficial (ex.: Paimon.moe).
+- **Descarte seguro (`calculators/relic_finder.py`):** compara a peça com todos os guias do slot e nunca marca peça equipada como lixo.
+- **Guias e catálogos por ID e Caminho (`scrapers/guide_writer.py`, `scrapers/manifest_validator.py`, `scrapers/genshin_subs_scraper.py`, `scrapers/banner_images.py`):** elimina colisões de variantes (ex.: Desbravador), rascunhos e buracos nos `.md`, sinaliza subs curados/estimados e salva artes de banner em disco.
+- **Breakpoints & AV (`calculators/stat_breakpoints.py`, `calculators/action_value.py`):** cobra apenas metas do guia (sem cobrar VEL quando o guia manda usar outra Bota) e separa VEL base da plana no cálculo de AV.
+- **Isolamento de testes & UID ativo órfão (`tests/isolation.py`, `database.py`):** impede que a suíte grave no banco real e aplica fallback seguro quando o UID ativo não existe em `game_accounts`.
 
 ---
 

@@ -1,21 +1,22 @@
 # Esquema do Banco de Dados SQLite (`hoyo_app.db`)
 
-Referência das tabelas e índices do banco local do **Cabeça de Droid**. Ao criar novas queries ou mexer no `database.py`, mantenha exatamente os nomes de colunas e tipos abaixo.
+Referência das 16 tabelas e índices do banco local do **Cabeça de Droid** (schema **v10**, `CURRENT_DB_VERSION = 10`). Ao criar novas queries ou mexer no `database.py`, mantenha exatamente os nomes de colunas e tipos abaixo.
 
 ---
 
 ## Tabelas Principais
 
 ### 1. `game_accounts`
-Contas de jogadores vinculadas por jogo.
+Contas de jogadores vinculadas por jogo (chave composta com `game_id` desde a migração v8).
 ```sql
 CREATE TABLE IF NOT EXISTS game_accounts (
-    uid TEXT PRIMARY KEY,
+    uid TEXT NOT NULL,
     game_id TEXT NOT NULL,
     nickname TEXT,
     level INTEGER,
     active_days INTEGER,
-    updated_at TEXT
+    updated_at TEXT,
+    PRIMARY KEY (game_id, uid)
 );
 ```
 
@@ -30,10 +31,10 @@ CREATE TABLE IF NOT EXISTS active_accounts (
 ```
 
 ### 3. `characters`
-Personagens do jogador por conta e jogo, incluindo status, habilidades, armas e artefatos em JSON.
+Personagens do jogador por conta e jogo, incluindo status, habilidades, armas, artefatos em JSON e status base (desde v10).
 ```sql
 CREATE TABLE IF NOT EXISTS characters (
-    uid TEXT,
+    uid TEXT NOT NULL,
     game_id TEXT NOT NULL,
     name TEXT NOT NULL,
     level INTEGER,
@@ -54,7 +55,10 @@ CREATE TABLE IF NOT EXISTS characters (
     weapon_rarity INTEGER,
     sets_json TEXT,
     ex_ranks_json TEXT,
-    PRIMARY KEY (uid, name)
+    weapon_info_json TEXT,
+    sets_detail_json TEXT,
+    base_stats_json TEXT,
+    PRIMARY KEY (game_id, uid, name)
 );
 ```
 
@@ -63,8 +67,9 @@ Relíquias, discos e artefatos equipados nos personagens.
 ```sql
 CREATE TABLE IF NOT EXISTS character_relics (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    uid TEXT,
-    character_name TEXT,
+    uid TEXT NOT NULL,
+    game_id TEXT NOT NULL,
+    character_name TEXT NOT NULL,
     name TEXT,
     slot TEXT,
     main_stat TEXT,
@@ -72,7 +77,8 @@ CREATE TABLE IF NOT EXISTS character_relics (
     icon TEXT,
     rarity INTEGER DEFAULT 5,
     set_name TEXT,
-    FOREIGN KEY(uid, character_name) REFERENCES characters(uid, name) ON DELETE CASCADE
+    sub_stats_procs TEXT,
+    FOREIGN KEY(game_id, uid, character_name) REFERENCES characters(game_id, uid, name) ON DELETE CASCADE
 );
 ```
 
@@ -236,7 +242,7 @@ CREATE TABLE IF NOT EXISTS gacha_forecast_goals (
 );
 ```
 
-### 14. `gacha_pulls_history` (SQLite v4)
+### 14. `gacha_pulls_history`
 Histórico oficial importado de tiros / saltos (Warp, Wish, Signal) de banners da HoYoverse.
 ```sql
 CREATE TABLE IF NOT EXISTS gacha_pulls_history (
@@ -257,9 +263,37 @@ CREATE TABLE IF NOT EXISTS gacha_pulls_history (
     pity_4star INTEGER DEFAULT 1,
     capturing_radiance INTEGER DEFAULT 0,
     name_norm TEXT DEFAULT '',
+    seq INTEGER,
     created_at TEXT NOT NULL
 );
 ```
+
+### 15. `sync_runs` (SQLite v7)
+Estado do último sync por jogo, usado por `GET /healthz` e alertas de falha.
+```sql
+CREATE TABLE IF NOT EXISTS sync_runs (
+    game_id TEXT PRIMARY KEY,
+    result TEXT NOT NULL,
+    message TEXT NOT NULL DEFAULT '',
+    finished_at TEXT NOT NULL,
+    last_success_at TEXT,
+    alert_pending INTEGER NOT NULL DEFAULT 0
+);
+```
+
+---
+
+## Migrações Numeradas (`PRAGMA user_version`)
+
+Antes de aplicar qualquer migração pendente, `core/db_backup.py` gera um backup automático (`KIND_PRE_MIGRATION`) com retenção. Cada item roda uma única vez em transação própria:
+
+| Versão | Descrição |
+| :---: | :--- |
+| `6` | Estrutura base (inclui `sub_stats_procs`, `endgame_cycle_history`, `gacha_pulls_history.seq`). |
+| `7` | Criação da tabela `sync_runs` para acompanhamento de syncs e `/healthz`. |
+| `8` | Chaves compostas com `game_id` em `game_accounts`, `characters` e `character_relics`. |
+| `9` | Correção de `uid`/`game_id` trocados e deduplicação em `endgame_records`/`endgame_cycle_history`. |
+| `10` | Coluna `base_stats_json` em `characters` para o Sandbox aplicar `%` sobre a base. |
 
 ---
 
@@ -268,8 +302,10 @@ CREATE TABLE IF NOT EXISTS gacha_pulls_history (
 ```sql
 CREATE INDEX IF NOT EXISTS idx_characters_game_uid ON characters(game_id, uid);
 CREATE INDEX IF NOT EXISTS idx_relics_uid_char ON character_relics(uid, character_name);
+CREATE INDEX IF NOT EXISTS idx_relics_game_uid_char ON character_relics(game_id, uid, character_name);
 CREATE INDEX IF NOT EXISTS idx_checkin_date ON daily_checkin_logs(date);
 CREATE INDEX IF NOT EXISTS idx_snapshots_uid ON account_snapshots(game_id, uid);
+CREATE INDEX IF NOT EXISTS idx_snapshots_uid_created ON account_snapshots(game_id, uid, created_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_endgame_game_uid ON endgame_records(game_id, uid);
 CREATE INDEX IF NOT EXISTS idx_endgame_history_lookup ON endgame_cycle_history(game_id, uid, mode_id, start_time DESC, synced_at DESC);
 CREATE INDEX IF NOT EXISTS idx_promo_history_lookup ON promo_code_history(game_id, uid, code);

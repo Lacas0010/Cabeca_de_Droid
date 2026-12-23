@@ -1,26 +1,20 @@
 # Contexto Ativo — Cabeça de Droid
 
-Última atualização: 2026-12-22
-Estado da branch `main`: v6.2.1 / Standalone v2.2.1 publicada (401 testes `unittest` verdes; tag `v2.2.1` + deploy VM Oracle)
+Última atualização: 2026-12-23
+Estado da branch `main` (`droid/main`): v6.3.0 / Standalone v2.3.0 (765 testes `unittest` verdes; SQLite schema v10)
 
-## Entregue em v2.2.1
+## Entregue em v2.3.0
 
-- **Tooltips & Popovers sem corte (`position: fixed`):**
-  - `<sakuga-tooltip>` (`tooltip.js`, `style.css`) em portal `.sk-tip-portal` no `document.body` (`z-index: 200000`, flip/clamp, hover/foco/clique/touch, `Escape`, `reduced-motion`, `22×22px` nativo).
-  - `.endgame-tactical-tooltip` (`endgame.js`, `endgame_strategy.css`) via portal delegado `#endgame-tactical-floating-tooltip`, `.sync-scope-popover` (`navigation.js`, `rpg_revamp.css`) fixo em `z-index: 150000` e `.ga-floating-tooltip`/`.eg-floating-tooltip` em `z-index: 200000`.
-- **Ajuda `?` em `04 Gacha → Analytics & Cruzamentos`:** 6 seções com `<sakuga-tooltip class="sk-inline-tip">` + `data-i18n-tip`/`data-i18n-label` em PT-BR/EN-US (`i18n.js`, `index.html`, `gacha_analytics.js`).
-- **Documentação:** READMEs PT-BR/EN-US atualizados para SQLite 16 tabelas / schema v5 e galeria de 6 screenshots WebP (`docs/screenshots/01_home.webp`–`06_gacha_hub.webp`).
-
-## Base de v2.2.0
-
-- **`03 Endgame` Completa:** SQLite v5 (`endgame_cycle_history`), analytics/`Cost`/RV, simulador de Action Value HSR (`calculators/action_value.py`), Team Matcher anti-conflito, 4 sub-abas sem sidebar e `Endgame Clear Card HD (2400×1350)`.
-- **`04 Gacha` Hub Completo:** catálogo dinâmico `3★/4★/5★` + Bangboos, SQLite v4, import/export multi-formato, 5 SVGs offline, Scatter Plot ROI `Gacha × RV × Endgame`, Roadmap 10k e `Gacha Card HD (2400×1350)`.
+- **UI/UX Action-Cut (blocos U0–U8 e X1–X9):** cabeçalho único de `56px` (`stage_header.js`, `stage_cast.js`), acento sólido único por tela, `01 Início` em 3 colunas com faixa "agora" (`home_now.js`), Galeria em uma linha de ícones, Build Inspector abrindo no veredito (`3×2`) com atalhos globais (`shortcuts.js`), `03 Endgame` em 3 sub-abas (`Ciclo Atual`, `Montar times`, `Analytics`), `04 Gacha → Planejar` em frase editável (`gacha_plan.js`), `05 Farm` por domínio + filas de Descarte/Síntese (`gear_queue.js`), `06 Conta` (`Tier List`, `Lacunas`, `Linha do Tempo`), Kit Canvas 2D `2400×1350` (`canvas_kit.js`) sem `html2canvas`, remoção do Chat de IA legado e sanitização offline com DOMPurify.
+- **Auditoria das Ferramentas de Cálculo (blocos B0–B9):** nota RV v2 (`RV_FORMULA_VERSION = 2`) com passos exatos do ZZZ e `score_to_grade` único, leitura única de status (`stat_reader.py`), Sandbox aplicando `%` sobre `base_stats_json`, descarte seguro (`relic_finder.py`), guias/manifestos por ID e Caminho, breakpoints e AV fiéis ao guia, custos oficiais por ID (`progression_*.json`), lacunas por função real, times pela fraqueza do ciclo e sorte por peça comparável.
+- **Segurança, Banco v10, Confiabilidade & CI (blocos 1A–3C e R1–R3):** acesso LAN/PIN (`core/pin_guard.py`), bloqueio de origem/host (`core/network.py`), SHA-256 obrigatório no Auto-Updater, backup automático do SQLite (`core/db_backup.py`), migrações numeradas até v10 (`sync_runs`, chaves com `game_id`, histórico de endgame deduplicado e `base_stats_json`), motor único de gacha (`gacha_rules.py`), `GET /healthz`, isolamento total dos testes (`tests/isolation.py`) e CI (`.github/workflows/ci.yml`).
+- **Limpeza:** removidos os relatórios temporários `audit_tools.md` e `ux_proposals.md` após conclusão de todos os blocos.
 
 ## Próximas 3 prioridades
 
-1. Corrigir o 404 pré-existente em `static/js/modules/roster.js:2519` (`/assets/weapons/hsr/onde_os_sonhos_deveriam_repousar.png` dentro do `#build-inspector`).
-2. Monitorar rotas com `[PERF-WARN]` (`/api/notes`, `/api/overview`) e avaliar cache/otimização de latência.
-3. Manter catálogos `static_data/` e guias atualizados conforme viradas de patch dos 3 jogos.
+1. Monitorar rotas com `[PERF-WARN]` (`/api/notes`, `/api/overview`) e avaliar cache/otimização de latência.
+2. Conferir periodicamente os logs de `GET /healthz` e `sync_runs` após viradas de patch dos 3 jogos.
+3. Manter `static_data/progression_*.json`, `*_gacha_catalog.json` e guias atualizados conforme novos lançamentos.
 
 ## Fora de foco neste momento
 

@@ -79,11 +79,16 @@ hoyo-projetos/
 
 ---
 
-## 5. Rodando os testes
+## 5. Rodando os testes e CI
+
+A suíte é isolada automaticamente do banco real via `tests/isolation.py` (usando diretório temporário). O CI em [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda `ruff check .` e `python -m unittest discover tests` a cada push/PR na `main`.
 
 ```bash
 # Suíte completa
 python -m unittest discover tests
+
+# Lint (opcional localmente)
+ruff check .
 
 # Arquivos específicos
 python -m unittest tests.test_security_vault_suite

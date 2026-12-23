@@ -37,3 +37,21 @@ Formato: 3 linhas por decisão (o que foi decidido, por quê, quando revisitar).
 - **Decisão:** Calcular `team_cost` cruzando `get_standard_5stars_set`, catálogos `static_data/*_gacha_catalog.json` e armas obtidas no banner `standard` em `gacha_pulls_history`.
 - **Motivo:** Evitar listas hardcoded de personagens/armas em Python e respeitar `harness.md`.
 - **Revisitar se:** Fontes externas passarem a publicar flag explícita `is_standard` também para todas as armas 5★.
+
+## [2026-12] RV: Fórmula v2 com passos exatos do ZZZ e teto fiel ao guia
+
+- **Decisão:** Adotar `RV_FORMULA_VERSION = 2` em `calculators/grading.py`, passos fixos reais em `ZZZ_EXACT_ROLL_STEPS`, teto calculado apenas pelos subs pedidos pelo guia e função única `score_to_grade`.
+- **Motivo:** Suportes eram penalizados por peso forçado de CRIT, o ZZZ usava passos estimados e telas diferentes exibiam letras distintas para a mesma nota.
+- **Revisitar se:** Algum jogo alterar a faixa oficial de rolagem de substatus ou a escala de raridade das peças.
+
+## [2026-12] Frontend: Kit Canvas 2D unificado (2400×1350) e remoção do Chat de IA / html2canvas
+
+- **Decisão:** Renderizar todos os cards exportáveis (Build, Team, Tier List, Comparativo, Endgame e Gacha) via `canvas_kit.js` em `2400×1350` e remover `html2canvas` e o Chat de IA legado.
+- **Motivo:** Reduzir dependências externas, eliminar artefatos de renderização DOM e manter identidade visual Action-Cut consistente.
+- **Revisitar se:** Algum card futuro exigir layout rico impossível de manter de forma limpa em Canvas 2D.
+
+## [2026-12] Banco e Testes: Migrações numeradas (v10) com backup automático e isolamento total da suíte
+
+- **Decisão:** Executar mudanças de schema apenas via entradas novas em `MIGRATIONS` (`database.py`) com backup automático pré-migração (`core/db_backup.py`), e isolar a suíte em diretório temporário via `tests/isolation.py`.
+- **Motivo:** Garantir evolução reversível/segura do banco do usuário e impedir que testes unitários poluam o `hoyo_app.db` real.
+- **Revisitar se:** O projeto migrar de SQLite para outro mecanismo de persistência.
