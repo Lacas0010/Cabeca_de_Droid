@@ -1,8 +1,9 @@
 """Rotas de configurações locais, notificações e captura automática de sessão HoYoLAB."""
 
 import asyncio
-from fastapi import APIRouter, BackgroundTasks, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 
+from auth import is_auto_login_available
 from schemas.config import ConfigSaveRequest, NotificationTestRequest
 from services.config_service import (
     begin_auto_login_run,
@@ -44,6 +45,8 @@ def get_auto_login_status():
 @router.post("/api/login/auto")
 async def auto_login_hoyolab(background_tasks: BackgroundTasks):
     """Dispara a captura de cookies via Playwright em segundo plano."""
+    if not is_auto_login_available():
+        raise HTTPException(status_code=409, detail="Este servidor não tem tela para abrir o navegador. Cole os cookies.")
     if not begin_auto_login_run():
         return {"status": "running", "message": "Login automático já está em andamento."}
     background_tasks.add_task(execute_auto_login_background)

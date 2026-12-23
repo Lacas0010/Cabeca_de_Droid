@@ -2,6 +2,7 @@ import os
 import sys
 import asyncio
 import subprocess
+import time
 from typing import Dict
 
 try:
@@ -14,6 +15,17 @@ except ImportError:
     class PlaywrightError(Exception):
         """Substituto usado quando o Playwright não está instalado."""
 
+LOGIN_TIMEOUT_SEC = 300
+_CHROMIUM_INSTALL_TIMEOUT_SEC = 600
+
+
+def is_auto_login_available() -> bool:
+    """O login abre uma janela: precisa do Playwright e, no Linux, de um display."""
+    if async_playwright is None:
+        return False
+    if sys.platform.startswith("linux"):
+        return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+    return True
 
 
 def _install_playwright_chromium_sync() -> None:
@@ -36,6 +48,7 @@ def _install_playwright_chromium_sync() -> None:
         encoding="utf-8",
         errors="replace",
         check=False,
+        timeout=_CHROMIUM_INSTALL_TIMEOUT_SEC,
     )
     if proc.returncode != 0:
         raise RuntimeError(f"Falha ao instalar Chromium do Playwright (código {proc.returncode}).")
@@ -80,6 +93,7 @@ async def capturar_cookies_hoyolab() -> Dict[str, str]:
         Dict[str, str]: Dicionário contendo os cookies capturados (ltuid_v2, ltoken_v2, ltuid, ltoken).
 
     Lança:
+        TimeoutError: Sem login em LOGIN_TIMEOUT_SEC; o navegador é fechado.
         Exception: Caso o usuário feche a janela ou ocorra falha na autenticação.
     """
     if async_playwright is None:
@@ -95,9 +109,12 @@ async def capturar_cookies_hoyolab() -> Dict[str, str]:
         page = await context.new_page()
 
         try:
+            deadline = time.monotonic() + LOGIN_TIMEOUT_SEC
             await page.goto("https://www.hoyolab.com", wait_until="domcontentloaded")
 
             while True:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(f"Login não concluído em {LOGIN_TIMEOUT_SEC // 60} minutos. Tente de novo.")
                 if page.is_closed():
                     break
 

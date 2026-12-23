@@ -5,7 +5,7 @@ import threading
 from typing import Any, Dict
 
 import security_vault
-from auth import capturar_cookies_hoyolab
+from auth import capturar_cookies_hoyolab, is_auto_login_available
 from core.config import get_config, get_cookies, parse_cookie_string
 from core.security import mask_token
 from notifications import notifier
@@ -37,6 +37,7 @@ def get_sanitized_configuration() -> Dict[str, Any]:
         "cookies_preview": cookies_summary["preview"],
         "cookies_summary": cookies_summary,
         "has_cookies": len(cookies_dict) > 0,
+        "auto_login_available": is_auto_login_available(),
         "auto_sync_enabled": config_dict.get("auto_sync_enabled", True),
         "auto_sync_time": config_dict.get("auto_sync_time", "04:00"),
         "auto_sync_roster": config_dict.get("auto_sync_roster", True),

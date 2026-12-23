@@ -7,8 +7,10 @@ from pydantic import BaseModel, Field
 from static_data_manager import static_data_manager
 from meta_comparator import resolve_character_canonical_slug, find_best_guide_file
 from core.atomic_io import atomic_write_text
+from core.paths import get_data_dir
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Mesma pasta onde meta_comparator procura os guias
+BASE_DIR = get_data_dir()
 
 CANONICAL_STAT_MAP = {
     # Ofensivos
@@ -162,6 +164,8 @@ class AIBuildGenerator:
         guides_dir = os.path.join(BASE_DIR, g, "guias")
         os.makedirs(guides_dir, exist_ok=True)
         file_path = os.path.join(guides_dir, f"{canonical_slug}.md")
+        if os.path.isfile(file_path) and os.path.getsize(file_path) > 0:
+            return file_path
 
         try:
             atomic_write_text(file_path, guide_md)

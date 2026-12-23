@@ -279,11 +279,11 @@ def backfill_roster_rarities_and_sets() -> None:
                         changed = True
 
                 if changed:
-                    updates.append((new_w_rarity, new_sets_json, c["uid"], c["name"]))
+                    updates.append((new_w_rarity, new_sets_json, c["game_id"], c["uid"], c["name"]))
 
             if updates:
                 cur.executemany(
-                    "UPDATE characters SET weapon_rarity = ?, sets_json = ? WHERE uid = ? AND name = ?",
+                    "UPDATE characters SET weapon_rarity = ?, sets_json = ? WHERE game_id = ? AND uid = ? AND name = ?",
                     updates,
                 )
 
@@ -791,11 +791,99 @@ def _migrate_sync_runs(cursor: sqlite3.Cursor) -> None:
     """)
 
 
+def _migrate_game_scoped_keys(cursor: sqlite3.Cursor) -> None:
+    """Chaves com game_id: o mesmo UID em dois jogos deixa de se sobrescrever."""
+    specs = {
+        "game_accounts": """
+            uid TEXT NOT NULL,
+            game_id TEXT NOT NULL,
+            nickname TEXT,
+            level INTEGER,
+            active_days INTEGER,
+            updated_at TEXT,
+            PRIMARY KEY (game_id, uid)
+        """,
+        "characters": """
+            uid TEXT NOT NULL,
+            game_id TEXT NOT NULL,
+            name TEXT NOT NULL,
+            level INTEGER,
+            rarity INTEGER,
+            rank_str TEXT,
+            element TEXT,
+            icon TEXT,
+            gacha_art TEXT,
+            weapon_name TEXT,
+            weapon_level INTEGER,
+            weapon_rank INTEGER,
+            weapon_icon TEXT,
+            raw_md TEXT,
+            char_id TEXT,
+            skills_json TEXT,
+            stats_json TEXT,
+            ranks_json TEXT,
+            weapon_rarity INTEGER,
+            sets_json TEXT,
+            ex_ranks_json TEXT,
+            weapon_info_json TEXT,
+            sets_detail_json TEXT,
+            PRIMARY KEY (game_id, uid, name)
+        """,
+        "character_relics": """
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            uid TEXT NOT NULL,
+            game_id TEXT NOT NULL,
+            character_name TEXT NOT NULL,
+            name TEXT,
+            slot TEXT,
+            main_stat TEXT,
+            sub_stats TEXT,
+            icon TEXT,
+            rarity INTEGER DEFAULT 5,
+            set_name TEXT,
+            sub_stats_procs TEXT,
+            FOREIGN KEY(game_id, uid, character_name) REFERENCES characters(game_id, uid, name) ON DELETE CASCADE
+        """,
+    }
+    old_columns = {}
+    for table in specs:
+        old_columns[table] = [row[1] for row in cursor.execute(f"PRAGMA table_info({table})")]
+        cursor.execute(f"ALTER TABLE {table} RENAME TO {table}_old")
+    for table, columns in specs.items():
+        cursor.execute(f"CREATE TABLE {table} ({columns})")
+
+    for table in ("game_accounts", "characters"):
+        new_columns = {row[1] for row in cursor.execute(f"PRAGMA table_info({table})")}
+        shared = ", ".join(c for c in old_columns[table] if c in new_columns)
+        cursor.execute(f"INSERT INTO {table} ({shared}) SELECT {shared} FROM {table}_old WHERE uid IS NOT NULL")
+
+    # A chave antiga (uid, name) era única, então cada peça tem no máximo um personagem dono
+    fields = ", ".join(c for c in old_columns["character_relics"] if c != "game_id")
+    source = ", ".join(f"r.{c.strip()}" for c in fields.split(","))
+    cursor.execute(
+        f"""
+        INSERT INTO character_relics ({fields}, game_id)
+        SELECT {source}, c.game_id
+        FROM character_relics_old r
+        JOIN characters_old c ON c.uid = r.uid AND c.name = r.character_name
+        """
+    )
+    moved = cursor.rowcount
+    total = cursor.execute("SELECT COUNT(*) FROM character_relics_old").fetchone()[0]
+    if moved < total:
+        logger.warning("[DB] %s peças sem personagem dono ficaram fora da nova tabela.", total - moved)
+
+    for table in ("character_relics", "characters", "game_accounts"):
+        cursor.execute(f"DROP TABLE {table}_old")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_relics_game_uid_char ON character_relics(game_id, uid, character_name)")
+
+
 # Cada item roda uma única vez, na ordem, em transação própria. Mudança de schema entra como item novo no fim;
 # os anteriores não são editados, porque já rodaram nos bancos existentes.
 MIGRATIONS: List[Tuple[int, str, Callable[[sqlite3.Cursor], None]]] = [
     (6, "estrutura base", _migrate_base_schema),
     (7, "registro de syncs", _migrate_sync_runs),
+    (8, "chaves com game_id", _migrate_game_scoped_keys),
 ]
 CURRENT_DB_VERSION = MIGRATIONS[-1][0]
 
@@ -1474,7 +1562,7 @@ def save_game_account(uid: str, game_id: str, nickname: str, level: int, active_
 
         # Se active_days for 0 ou None, preserva o valor atual salvo se houver
         if not active_days:
-            cursor.execute("SELECT active_days FROM game_accounts WHERE uid = ?", (uid,))
+            cursor.execute("SELECT active_days FROM game_accounts WHERE game_id = ? AND uid = ?", (game_id, uid))
             row = cursor.fetchone()
             if row and row["active_days"]:
                 active_days = row["active_days"]
@@ -1559,15 +1647,15 @@ def save_character(
         )
 
 
-def clear_character_relics(uid: str, character_name: str) -> None:
+def clear_character_relics(uid: str, game_id: str, character_name: str) -> None:
     """Remove todas as relíquias/artefatos cadastrados de um personagem para atualização."""
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
             """
-        DELETE FROM character_relics WHERE uid = ? AND character_name = ?
+        DELETE FROM character_relics WHERE game_id = ? AND uid = ? AND character_name = ?
         """,
-            (uid, character_name),
+            (game_id, uid, character_name),
         )
 
 
@@ -1584,6 +1672,7 @@ def _serialize_sub_procs(raw_procs: Any) -> Optional[str]:
 
 def save_relic(
     uid: str,
+    game_id: str,
     character_name: str,
     name: str,
     slot: str,
@@ -1603,15 +1692,16 @@ def save_relic(
         procs_json = _serialize_sub_procs(sub_stats_procs)
         cursor.execute(
             """
-        INSERT INTO character_relics (uid, character_name, name, slot, main_stat, sub_stats, sub_stats_procs, icon, rarity, set_name)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO character_relics (uid, game_id, character_name, name, slot, main_stat, sub_stats, sub_stats_procs, icon, rarity, set_name)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-            (uid, character_name, clean_name, slot, main_stat, sub_stats, procs_json, icon, piece_rarity, clean_set),
+            (uid, game_id, character_name, clean_name, slot, main_stat, sub_stats, procs_json, icon, piece_rarity, clean_set),
         )
 
 
 def save_relics_batch(
     uid: str,
+    game_id: str,
     character_name: str,
     relics: List[Dict[str, Any]],
     clear_existing: bool = False,
@@ -1635,6 +1725,7 @@ def save_relics_batch(
         rows.append(
             (
                 uid,
+                game_id,
                 character_name,
                 clean_name,
                 r.get("slot", ""),
@@ -1650,14 +1741,14 @@ def save_relics_batch(
         cursor = conn.cursor()
         if clear_existing:
             cursor.execute(
-                "DELETE FROM character_relics WHERE uid = ? AND character_name = ?",
-                (uid, character_name),
+                "DELETE FROM character_relics WHERE game_id = ? AND uid = ? AND character_name = ?",
+                (game_id, uid, character_name),
             )
         if rows:
             cursor.executemany(
                 """
-                INSERT INTO character_relics (uid, character_name, name, slot, main_stat, sub_stats, sub_stats_procs, icon, rarity, set_name)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO character_relics (uid, game_id, character_name, name, slot, main_stat, sub_stats, sub_stats_procs, icon, rarity, set_name)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 rows,
             )
@@ -1703,9 +1794,9 @@ def get_roster_data(game_id: str, uid: Optional[str] = None) -> List[Dict[str, A
                 f"""
                 SELECT uid, character_name, name, slot, main_stat as main, sub_stats as sub, sub_stats_procs, icon, rarity, set_name 
                 FROM character_relics 
-                WHERE uid IN ({placeholders})
+                WHERE game_id = ? AND uid IN ({placeholders})
                 """,
-                uids_present,
+                [game_clean, *uids_present],
             )
             for rel in cursor.fetchall():
                 key = (rel["uid"], rel["character_name"])
@@ -2017,34 +2108,32 @@ def get_active_accounts_map() -> Dict[str, str]:
     return res
 
 
-def delete_account_profile(uid: str) -> int:
-    """Exclui com segurança um perfil de conta e todos os dados associados (personagens, relíquias, notas, snapshots, check-ins, códigos)."""
-    uid_clean = str(uid).strip()
+_ACCOUNT_TABLES = (
+    ("character_relics", "uid"),
+    ("characters", "uid"),
+    ("daily_notes_cache", "uid"),
+    ("endgame_records", "uid"),
+    ("endgame_cycle_history", "uid"),
+    ("active_accounts", "active_uid"),
+    ("gacha_pulls_history", "uid"),
+    ("account_snapshots", "uid"),
+    ("daily_checkin_logs", "uid"),
+    ("promo_code_history", "uid"),
+    ("game_accounts", "uid"),
+)
+
+
+def delete_account_profile(uid: str, game_id: Optional[str] = None) -> int:
+    """Exclui um perfil e tudo que pertence a ele. Sem game_id, apaga o UID em todos os jogos."""
+    params = [str(uid).strip()]
+    game_filter = ""
+    if game_id:
+        params.append(game_id.lower().strip())
+        game_filter = " AND game_id = ?"
     total_deleted = 0
     with get_connection() as conn:
-        cursor = conn.cursor()
-        cursor.execute("DELETE FROM character_relics WHERE uid = ?", (uid_clean,))
-        total_deleted += cursor.rowcount
-        cursor.execute("DELETE FROM characters WHERE uid = ?", (uid_clean,))
-        total_deleted += cursor.rowcount
-        cursor.execute("DELETE FROM daily_notes_cache WHERE uid = ?", (uid_clean,))
-        total_deleted += cursor.rowcount
-        cursor.execute("DELETE FROM endgame_records WHERE uid = ?", (uid_clean,))
-        total_deleted += cursor.rowcount
-        cursor.execute("DELETE FROM endgame_cycle_history WHERE uid = ?", (uid_clean,))
-        total_deleted += cursor.rowcount
-        cursor.execute("DELETE FROM active_accounts WHERE active_uid = ?", (uid_clean,))
-        total_deleted += cursor.rowcount
-        cursor.execute("DELETE FROM gacha_pulls_history WHERE uid = ?", (uid_clean,))
-        total_deleted += cursor.rowcount
-        cursor.execute("DELETE FROM account_snapshots WHERE uid = ?", (uid_clean,))
-        total_deleted += cursor.rowcount
-        cursor.execute("DELETE FROM daily_checkin_logs WHERE uid = ?", (uid_clean,))
-        total_deleted += cursor.rowcount
-        cursor.execute("DELETE FROM promo_code_history WHERE uid = ?", (uid_clean,))
-        total_deleted += cursor.rowcount
-        cursor.execute("DELETE FROM game_accounts WHERE uid = ?", (uid_clean,))
-        total_deleted += cursor.rowcount
+        for table, uid_column in _ACCOUNT_TABLES:
+            total_deleted += conn.execute(f"DELETE FROM {table} WHERE {uid_column} = ?{game_filter}", params).rowcount
     return total_deleted
 
 

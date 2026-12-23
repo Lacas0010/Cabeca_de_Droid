@@ -693,6 +693,21 @@ def estimate_cashback_pulls(game_id: str, pulls: List[Dict[str, Any]]) -> Dict[s
     }
 
 
+# Lotes de simulação: para quando toda taxa exibida fica com erro de até 1,5 ponto (95% de confiança)
+_ROADMAP_BATCH = 500
+_ROADMAP_MIN_RUNS = 2000
+_ROADMAP_MAX_ERROR = 0.015
+
+
+def _rates_converged(hits: List[int], runs: int) -> bool:
+    for hit in hits:
+        # Correção de Agresti-Coull: 0% e 100% observados também têm margem
+        p = (hit + 2.0) / (runs + 4.0)
+        if 1.96 * math.sqrt(p * (1.0 - p) / (runs + 4.0)) > _ROADMAP_MAX_ERROR:
+            return False
+    return True
+
+
 def simulate_gacha_roadmap(
     game_id: str,
     initial_pulls: int,
@@ -706,8 +721,8 @@ def simulate_gacha_roadmap(
     num_simulations: int = 10000,
 ) -> Dict[str, Any]:
     """
-    Monte Carlo sequencial (10k iterações) propagando pity, garantido, renda temporal e
-    cashback entre 2 a 4 alvos de banner em fila.
+    Monte Carlo sequencial propagando pity, garantido, renda temporal e cashback entre 2 a 4
+    alvos de banner em fila. num_simulations é o teto; para antes se as taxas estabilizarem.
     """
     g = (game_id or "genshin").lower().strip()
     clean_targets = list(targets or [])[:4]
@@ -725,6 +740,9 @@ def simulate_gacha_roadmap(
         }
 
     rules_by_type = {False: get_banner_rules(g, "character"), True: get_banner_rules(g, "weapon")}
+    rate_tables = {
+        weap: [rules.five_star_rate(p) for p in range(rules.hard_pity + 1)] for weap, rules in rules_by_type.items()
+    }
     divisor = 5 if g == "genshin" else 20
     cb_4 = 2 if g == "genshin" else 8
     cb_5 = 10 if g == "genshin" else 40
@@ -741,7 +759,9 @@ def simulate_gacha_roadmap(
         cb_total_sum = 0.0
         combined_ok = 0
 
-        for _ in range(n_runs):
+        n_done = 0
+        while n_done < n_runs:
+            n_done += 1
             c_pity = max(0, min(rules_by_type[False].hard_pity - 1, int(char_pity or 0)))
             c_guar = bool(char_guaranteed)
             w_pity = max(0, min(rules_by_type[True].hard_pity - 1, int(weapon_pity or 0)))
@@ -757,6 +777,7 @@ def simulate_gacha_roadmap(
             for idx, tgt in enumerate(clean_targets):
                 is_weap = is_weapon_banner(tgt.get("banner_type"))
                 rules = rules_by_type[is_weap]
+                rates = rate_tables[is_weap]
                 copies_needed = max(1, min(7, int(tgt.get("copies") or 1)))
                 days_u = max(prev_days, int(tgt.get("days_until") or prev_days))
                 pulls_pool += (days_u - prev_days) * daily_income
@@ -777,7 +798,9 @@ def simulate_gacha_roadmap(
                         c_pity += 1
                         cur_p = c_pity
 
-                    if random.random() < rules.five_star_rate(cur_p):
+                    roll = random.random()
+                    five_rate = rates[cur_p]
+                    if roll < five_rate:
                         pity_4_sim = 0
                         if use_cb:
                             cb_curr += cb_5
@@ -793,7 +816,7 @@ def simulate_gacha_roadmap(
                             c_pity = 0
                             hit, c_guar, _ = _roll_five_star(rules, c_guar, 0)
                         got += hit
-                    elif pity_4_sim >= 10 or random.random() < 0.051:
+                    elif pity_4_sim >= 10 or roll < five_rate + (1.0 - five_rate) * 0.051:
                         pity_4_sim = 0
                         if use_cb:
                             cb_curr += cb_4
@@ -816,6 +839,9 @@ def simulate_gacha_roadmap(
                 combined_ok += 1
             cb_total_sum += cb_pulls_generated
             final_rem_list.append(int(round(pulls_pool)))
+            if n_done % _ROADMAP_BATCH == 0 and n_done >= _ROADMAP_MIN_RUNS:
+                if _rates_converged([combined_ok, *stage_hit_only, *stage_cum_hit], n_done):
+                    break
 
         final_rem_list.sort()
         n = len(final_rem_list)
@@ -826,18 +852,20 @@ def simulate_gacha_roadmap(
             return final_rem_list[max(0, min(n - 1, int(round((n - 1) * q))))]
 
         return {
+            "runs": n_done,
             "stage_hit_only": stage_hit_only,
             "stage_cum_hit": stage_cum_hit,
             "stage_pulls_sum": stage_pulls_sum,
             "stage_rem_sum": stage_rem_sum,
-            "combined_rate": round((combined_ok / n_runs) * 100.0, 1) if n_runs else 0.0,
-            "cb_avg": round(cb_total_sum / n_runs, 1) if n_runs else 0.0,
+            "combined_rate": round((combined_ok / n_done) * 100.0, 1) if n_done else 0.0,
+            "cb_avg": round(cb_total_sum / n_done, 1) if n_done else 0.0,
             "pcts": {"p50": _pct(0.50), "p75": _pct(0.25), "p90": _pct(0.10)},
         }
 
-    runs = max(100, int(num_simulations or 10000))
-    main_res = _run_batch(runs, include_cashback)
-    base_res = _run_batch(min(2000, runs), False) if include_cashback else main_res
+    max_runs = max(100, int(num_simulations or 10000))
+    main_res = _run_batch(max_runs, include_cashback)
+    runs = main_res["runs"]
+    base_res = _run_batch(min(2000, max_runs), False) if include_cashback else main_res
     boost_pct = round(main_res["combined_rate"] - base_res["combined_rate"], 1) if include_cashback else 0.0
 
     stages_out = []

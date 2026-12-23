@@ -43,16 +43,17 @@ def _extract_procs_safe(game_id: str, sub_props: Any, rarity: int = 5):
         return None
 
 
-def _persist_character_relics(database_mod: Any, uid: str, character_name: str, relics: list) -> None:
+def _persist_character_relics(database_mod: Any, uid: str, game_id: str, character_name: str, relics: list) -> None:
     """Persiste as relíquias de um personagem em lote via save_relics_batch (com fallback legado)."""
     batch_fn = getattr(database_mod, "save_relics_batch", None)
     if callable(batch_fn):
-        batch_fn(uid, character_name, relics or [], clear_existing=True)
+        batch_fn(uid, game_id, character_name, relics or [], clear_existing=True)
         return
-    database_mod.clear_character_relics(uid, character_name)
+    database_mod.clear_character_relics(uid, game_id, character_name)
     for r in relics or []:
         database_mod.save_relic(
             uid=uid,
+            game_id=game_id,
             character_name=character_name,
             name=r["name"],
             slot=r["slot"],
@@ -131,7 +132,7 @@ def _save_roster(
                     weapon_info_json=json.dumps(weapon, ensure_ascii=False) if weapon else None,
                     sets_detail_json=json.dumps(sets_detail, ensure_ascii=False) if sets_detail else None,
                 )
-                _persist_character_relics(database, uid, c["name"], c["relics"])
+                _persist_character_relics(database, uid, game_id, c["name"], c["relics"])
     except Exception as exc:
         raise RosterSaveError(f"Falha ao gravar o roster de {game_label}; nada foi alterado no banco: {exc}") from exc
 

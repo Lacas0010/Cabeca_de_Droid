@@ -5,6 +5,7 @@ from typing import Optional
 import database
 from build_calculator import simulate_gacha_probabilities, calculate_gacha_forecast
 from calculators.gacha_math import simulate_gacha_roadmap
+from core.offload import run_heavy_simulation
 from core.security import is_loopback_request
 from schemas.gacha import (
     GachaRequest,
@@ -61,7 +62,7 @@ router = APIRouter(tags=["Gacha & Banners"])
 async def calculate_gacha_sim(req: GachaRequest):
     """Roda 10 mil simulações de gacha para calcular a chance de conseguir o alvo."""
     try:
-        return await asyncio.to_thread(
+        return await run_heavy_simulation(
             simulate_gacha_probabilities,
             game_id=req.game_id,
             banner_type=req.banner_type or "character",
@@ -81,7 +82,7 @@ async def calculate_gacha_sim(req: GachaRequest):
 async def calculate_gacha_forecast_endpoint(req: GachaForecastRequest):
     """Calcula acúmulo futuro de tiros e simula a chance de bater a meta do banner."""
     try:
-        return await asyncio.to_thread(
+        return await run_heavy_simulation(
             calculate_gacha_forecast,
             game_id=req.game_id,
             banner_type=req.banner_type or "character",
@@ -385,7 +386,7 @@ async def export_gacha_tracker_endpoint(game_id: str, uid: Optional[str] = None,
 async def simulate_gacha_roadmap_endpoint(req: GachaRoadmapRequest):
     """Simula uma fila sequencial de 2 a 4 alvos propagando pity, garantido, renda e cashback."""
     try:
-        return await asyncio.to_thread(
+        return await run_heavy_simulation(
             simulate_gacha_roadmap,
             game_id=req.game_id,
             initial_pulls=req.initial_pulls,

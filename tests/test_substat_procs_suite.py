@@ -184,6 +184,7 @@ class TestSubstatProcsPersistenceAndService(unittest.TestCase):
                 )
                 database.save_relics_batch(
                     uid="600000001",
+                    game_id="genshin",
                     character_name="Kaeya",
                     relics=[
                         {

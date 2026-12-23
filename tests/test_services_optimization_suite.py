@@ -380,8 +380,8 @@ class TestServicesOptimizationSuite(unittest.TestCase):
             patch.object(database, "save_relics_batch", create=True, return_value=2) as mock_batch,
             patch.object(database, "save_relic") as mock_single,
         ):
-            extractor._persist_character_relics(database, "7001", "Acheron", relics)
-        mock_batch.assert_called_once_with("7001", "Acheron", relics, clear_existing=True)
+            extractor._persist_character_relics(database, "7001", "hsr", "Acheron", relics)
+        mock_batch.assert_called_once_with("7001", "hsr", "Acheron", relics, clear_existing=True)
         mock_single.assert_not_called()
 
     def test_master_ids_authoritative_resolution_all_games(self):

@@ -2976,7 +2976,7 @@ window.loadCraftRecommendations = async function(gameId) {
                     </div>
                     <div class="op-verdict-col">
                         <span class="rpg-stamp is-accent"><span>${craftVerb}</span></span>
-                        <span class="rpg-stamp is-amber"><span>${rec.urgency}</span></span>
+                        <span class="rpg-stamp is-amber"><span>${escapeHtml(rec.urgency)}</span></span>
                     </div>
                 </div>
             `;

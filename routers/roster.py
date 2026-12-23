@@ -57,18 +57,18 @@ async def switch_account_endpoint(req: SwitchAccountRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-def _delete_account_sync(uid: str) -> int:
-    deleted = database.delete_account_profile(uid)
+def _delete_account_sync(uid: str, game_id: Optional[str] = None) -> int:
+    deleted = database.delete_account_profile(uid, game_id)
     invalidate_roster_cache()
     invalidate_endgame_cache()
     return deleted
 
 
 @router.delete("/api/accounts/{uid}")
-async def delete_account_endpoint(uid: str):
-    """Exclui com segurança os dados de um UID específico (personagens, relíquias, notas)."""
+async def delete_account_endpoint(uid: str, game_id: Optional[str] = None):
+    """Exclui os dados de um UID. Com game_id, só os daquele jogo."""
     try:
-        deleted = await asyncio.to_thread(_delete_account_sync, uid)
+        deleted = await asyncio.to_thread(_delete_account_sync, uid, game_id)
         return {
             "status": "success",
             "success": True,

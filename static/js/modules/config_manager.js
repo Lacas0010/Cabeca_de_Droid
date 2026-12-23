@@ -38,12 +38,16 @@ async function fetchConfig() {
             window.setupUiMotionPreference();
         }
 
+        // Login automático abre uma janela no servidor; sem tela, sobra colar os cookies
+        const autoLoginEl = document.getElementById("btn-auto-login");
+        if (autoLoginEl) autoLoginEl.style.display = config.auto_login_available === false ? "none" : "";
+
         // 2. Máscara de Cookies (Zero-Exposure de tokens no frontend)
         const previewEl = document.getElementById("cfg-cookies-preview-text");
         const previewTag = document.getElementById("cfg-cookies-status-tag");
         if (previewEl) {
             if (effectiveHasCookies && effectiveCookiesPreview) {
-                previewEl.innerHTML = `<i class="fa-solid fa-shield-halved" style="color: #34d399; margin-right: 6px;"></i><code>${effectiveCookiesPreview}</code>`;
+                previewEl.innerHTML = `<i class="fa-solid fa-shield-halved" style="color: #34d399; margin-right: 6px;"></i><code>${escapeHtml(effectiveCookiesPreview)}</code>`;
                 if (previewTag) previewTag.style.display = "inline-block";
             } else {
                 const isEnCookie = window.isEn;
@@ -211,7 +215,7 @@ async function setupConfigForm() {
                                 autoLoginBtn.innerHTML = defaultLabel;
                                 showToast(isEn ? "Cookies captured and encrypted." : "Cookies capturados e salvos no cofre.", "success");
                                 fetchConfig();
-                            } else if (loginState.status === "error" || attempts > 90) {
+                            } else if (loginState.status === "error" || attempts > 220) {
                                 clearInterval(interval);
                                 autoLoginBtn.disabled = false;
                                 autoLoginBtn.innerHTML = defaultLabel;
@@ -488,7 +492,7 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
                                         <i class="fa-solid fa-check"></i> Conta Ativa
                                     </sakuga-button>
                                 `}
-                                <sakuga-button onclick="window.deleteAccountProfile(${jsArg(acc.uid)})" aria-label="Remover perfil do SQLite local" variant="secondary" class="sk-xs sk-accent-danger">
+                                <sakuga-button onclick="window.deleteAccountProfile(${jsArg(acc.uid)}, ${jsArg(acc.game_id)})" aria-label="Remover perfil do SQLite local" variant="secondary" class="sk-xs sk-accent-danger">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </sakuga-button>
                             </div>
@@ -552,14 +556,14 @@ window.switchActiveAccount = async function(gameId, uid) {
     }
 };
 
-window.deleteAccountProfile = async function(uid) {
+window.deleteAccountProfile = async function(uid, gameId) {
 
     if (!(await window.showSakugaConfirm(isEn ? `Are you sure you want to delete profile UID ${uid} from the local database?\nThis will remove saved characters and relics for this profile in SQLite.` : `Tem certeza que deseja excluir o perfil UID ${uid} do banco de dados local?\nIsso removerá os personagens e relíquias salvos deste perfil no SQLite.`, isEn ? "Delete Profile" : "Excluir Perfil"))) {
         return;
     }
 
     try {
-        const res = await fetch(`/api/accounts/${encodeURIComponent(uid)}`, {
+        const res = await fetch(`/api/accounts/${encodeURIComponent(uid)}?game_id=${encodeURIComponent(gameId)}`, {
             method: "DELETE"
         });
         const json = await res.json();

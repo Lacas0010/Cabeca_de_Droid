@@ -302,6 +302,7 @@ class TestCoreOptimizationSuite(unittest.TestCase):
         database.save_character(uid, "hsr", "Acheron", 80, 5, "E0", "Lightning", "", "Na Noite", 80, 1, "", "")
         database.save_relics_batch(
             uid,
+            "hsr",
             "Acheron",
             [
                 {"name": "Piece 1", "slot": "Cabeça", "main_stat": "PV", "sub_stats": "CRIT", "icon": ""},
