@@ -270,7 +270,10 @@ def _merge_tactical_meta(modes: List[Dict[str, Any]], tactical_meta: Dict[str, A
 
 async def _enrich_endgame_tactical_meta(game_id: str, uid: str, modes: List[Dict[str, Any]]) -> None:
     """Preenche chefes e buffs sob demanda para bancos legados e persiste o resultado no SQLite."""
-    if not modes or not uid or not uid.isdigit() or not _needs_tactical_enrichment(modes):
+    # Os dados ao vivo são do ciclo atual e não podem entrar no registro de um ciclo encerrado
+    now_utc = datetime.now(timezone.utc)
+    open_modes = [m for m in modes if not _has_cycle_ended(m, now_utc)]
+    if not open_modes or not uid or not uid.isdigit() or not _needs_tactical_enrichment(open_modes):
         return
     cache_key = (game_id, uid)
     now_ts = time.time()
@@ -303,7 +306,7 @@ async def _enrich_endgame_tactical_meta(game_id: str, uid: str, modes: List[Dict
             endgame_extractor.extract_endgame_tactical_meta(client, game_id, int(uid), **kwargs),
             timeout=6.0,
         )
-        if live_meta and _merge_tactical_meta(modes, live_meta):
+        if live_meta and _merge_tactical_meta(open_modes, live_meta):
             _TACTICAL_ENRICH_CACHE[cache_key] = now_ts + RESET_SCHEDULE_TTL
             try:
                 database.save_endgame_data(uid, game_id, modes)
@@ -331,6 +334,12 @@ def _parse_utc_iso(iso_str: Optional[str]) -> Optional[datetime]:
 def _is_future_iso(iso_str: Optional[str], now_utc: datetime) -> bool:
     dt = _parse_utc_iso(iso_str)
     return bool(dt and dt > now_utc)
+
+
+def _has_cycle_ended(mode: Dict[str, Any], now_utc: datetime) -> bool:
+    """True se o registro salvo pertence a um ciclo cujo reset já passou."""
+    dt = _parse_utc_iso(mode.get("reset_at"))
+    return bool(dt and dt <= now_utc)
 
 
 def _compute_next_monthly_reset(reset_day: int, game_id: str, uid: str, now_utc: datetime) -> str:
@@ -467,6 +476,8 @@ async def _resolve_reset_schedules(
 
     for m in modes:
         mid = m.get("id")
+        # Marcado antes do passo 4, que troca reset_at pelo prazo do ciclo novo
+        m["cycle_ended"] = _has_cycle_ended(m, now_utc)
         if mid and m.get("reset_at"):
             if _is_future_iso(m.get("reset_at"), now_utc) or mid not in by_mode:
                 by_mode[mid] = {
@@ -1114,6 +1125,9 @@ def _evaluate_mode_completion(
     """Avalia se um modo endgame está 'completed', 'in_progress' ou 'pending' com base nos registros salvos."""
     if not isinstance(mode_data, dict):
         return ("pending", None, None, None, False)
+    if mode_data.get("cycle_ended"):
+        # Resultado do ciclo anterior: o atual ainda não tem registro
+        return ("pending", None, None, None, False)
 
     teams = mode_data.get("teams") or []
     stars_raw = mode_data.get("stars")
@@ -1264,6 +1278,13 @@ async def get_unified_reset_radar(lang: str = "pt") -> Dict[str, Any]:
 
 def _avg_opt(values: List[float]) -> Optional[float]:
     return round(sum(values) / len(values), 1) if values else None
+
+
+def _avg_same_mode(values: List[Tuple[str, float]]) -> Optional[float]:
+    """Média de (modo, valor). Cada modo tem sua escala, então valores de modos diferentes não viram média."""
+    if len({mode for mode, _ in values}) > 1:
+        return None
+    return _avg_opt([value for _, value in values])
 
 
 def _proxy_avatar(icon_url: str, width: int = 80) -> str:
@@ -1481,7 +1502,7 @@ async def get_endgame_analytics(
         mid = str(mode.get("id") or "")
         if filter_mode and mid != filter_mode:
             continue
-        if isinstance(mode.get("stars"), int):
+        if isinstance(mode.get("stars"), int) and not mode.get("cycle_ended"):
             cur_stars_sum += mode["stars"]
         if isinstance(mode.get("max_stars"), int):
             cur_max_stars_sum += mode["max_stars"]
@@ -1577,11 +1598,11 @@ async def get_endgame_analytics(
                 if not ba["icon_url"] and boss.get("icon"):
                     ba["icon_url"] = _proxy_tactical_icon(str(boss.get("icon") or ""), width=64)
                 if side_cycles is not None:
-                    ba["cycles"].append(float(side_cycles))
+                    ba["cycles"].append((mid, float(side_cycles)))
                 if side_score is not None:
-                    ba["scores"].append(float(side_score))
+                    ba["scores"].append((mid, float(side_score)))
                 if side_av is not None:
-                    ba["avs"].append(float(side_av))
+                    ba["avs"].append((mid, float(side_av)))
 
             # Membros do lado (exclui Bangboo para MVPs e núcleos)
             side_members: Dict[str, Dict[str, Any]] = {}
@@ -1631,11 +1652,11 @@ async def get_endgame_analytics(
                     seen_in_row.add(nk)
                 ma["modes"].add(mid)
                 if side_cycles is not None:
-                    ma["cycles"].append(float(side_cycles))
+                    ma["cycles"].append((mid, float(side_cycles)))
                 if side_score is not None:
-                    ma["scores"].append(float(side_score))
+                    ma["scores"].append((mid, float(side_score)))
                 if side_av is not None:
-                    ma["avs"].append(float(side_av))
+                    ma["avs"].append((mid, float(side_av)))
 
             # Pares e trios (núcleos)
             member_keys = sorted(side_members.keys())
@@ -1663,11 +1684,11 @@ async def get_endgame_analytics(
                     )
                     ca["appearances"] += 1
                     if side_cycles is not None:
-                        ca["cycles"].append(float(side_cycles))
+                        ca["cycles"].append((mid, float(side_cycles)))
                     if side_score is not None:
-                        ca["scores"].append(float(side_score))
+                        ca["scores"].append((mid, float(side_score)))
                     if side_av is not None:
-                        ca["avs"].append(float(side_av))
+                        ca["avs"].append((mid, float(side_av)))
 
     character_usage: List[Dict[str, Any]] = []
     denom_cycles = max(1, total_cycle_records)
@@ -1684,9 +1705,9 @@ async def get_endgame_analytics(
                 "appearances": ma["appearances"],
                 "usage_rate_pct": usage_pct,
                 "modes": sorted(ma["modes"]),
-                "avg_cycles": _avg_opt(ma["cycles"]),
-                "avg_score": _avg_opt(ma["scores"]),
-                "avg_av": _avg_opt(ma["avs"]),
+                "avg_cycles": _avg_same_mode(ma["cycles"]),
+                "avg_score": _avg_same_mode(ma["scores"]),
+                "avg_av": _avg_same_mode(ma["avs"]),
                 "rv_score": round(ma["rv_score"], 1),
                 "rv_grade": ma["rv_grade"],
             }
@@ -1702,9 +1723,9 @@ async def get_endgame_analytics(
                 "size": ca["size"],
                 "members": ca["members"],
                 "appearances": ca["appearances"],
-                "avg_cycles": _avg_opt(ca["cycles"]),
-                "avg_score": _avg_opt(ca["scores"]),
-                "avg_av": _avg_opt(ca["avs"]),
+                "avg_cycles": _avg_same_mode(ca["cycles"]),
+                "avg_score": _avg_same_mode(ca["scores"]),
+                "avg_av": _avg_same_mode(ca["avs"]),
             }
         )
     synergy_cores.sort(key=lambda x: (-x["appearances"], -x["size"]))
@@ -1718,9 +1739,9 @@ async def get_endgame_analytics(
                 "icon_url": ba["icon_url"],
                 "appearances": ba["appearances"],
                 "modes": sorted(ba["modes"]),
-                "avg_cycles": _avg_opt(ba["cycles"]),
-                "avg_score": _avg_opt(ba["scores"]),
-                "avg_av": _avg_opt(ba["avs"]),
+                "avg_cycles": _avg_same_mode(ba["cycles"]),
+                "avg_score": _avg_same_mode(ba["scores"]),
+                "avg_av": _avg_same_mode(ba["avs"]),
             }
         )
     boss_history.sort(key=lambda x: (-x["appearances"], x["name"].lower()))

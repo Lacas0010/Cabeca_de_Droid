@@ -11,6 +11,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from fastapi.testclient import TestClient
+from genshin.models.model import parse_timestamp
 
 import endgame_extractor
 from server import app
@@ -73,8 +74,8 @@ class TestEndgameCountdownSuite(unittest.TestCase):
 
         mock_client.get_genshin_spiral_abyss = AsyncMock(
             return_value=SimpleNamespace(
-                start_time=datetime(2026, 11, 16, 6, 0, tzinfo=timezone.utc),
-                end_time=datetime(2026, 12, 16, 5, 59, 59, tzinfo=timezone.utc),
+                start_time=parse_timestamp(1794819600),
+                end_time=parse_timestamp(1797411599),
             )
         )
         mock_client.get_imaginarium_theater = AsyncMock(
@@ -83,7 +84,7 @@ class TestEndgameCountdownSuite(unittest.TestCase):
             )
         )
         gen_sched = asyncio.run(endgame_extractor.extract_endgame_schedules(mock_client, "genshin", 615929016))
-        self.assertEqual(gen_sched["spiral_abyss"]["reset_at"], "2026-12-16T05:59:59Z")
+        self.assertEqual(gen_sched["spiral_abyss"]["reset_at"], "2026-12-16T08:59:59Z")
         self.assertEqual(gen_sched["imaginarium_theater"]["reset_at"], "2026-12-01T08:59:59Z")
 
         mock_client.get_shiyu_defense = AsyncMock(
@@ -102,8 +103,8 @@ class TestEndgameCountdownSuite(unittest.TestCase):
         self.assertEqual(zzz_sched["shiyu_defense"]["reset_at"], "2026-11-27T08:59:59Z")
         self.assertEqual(zzz_sched["deadly_assault"]["reset_at"], "2026-12-02T08:59:59Z")
 
-    def test_genshin_extractor_keeps_current_reset_when_falling_back_to_previous_season(self):
-        """Se o Abismo atual estiver sem pisos concluídos, reset_at deve manter o prazo da temporada atual."""
+    def test_genshin_extractor_uses_the_previous_season_dates_with_its_floors(self):
+        """Pisos da temporada anterior levam as datas dela; com as datas atuais pareceriam do ciclo novo."""
         current_abyss = SimpleNamespace(
             floors=[],
             start_time=datetime(2026, 11, 16, 6, 0, tzinfo=timezone.utc),
@@ -113,8 +114,8 @@ class TestEndgameCountdownSuite(unittest.TestCase):
         prev_floor = SimpleNamespace(floor=12, stars=9, max_stars=9, chambers=[prev_chamber])
         prev_abyss = SimpleNamespace(
             floors=[prev_floor],
-            start_time=datetime(2026, 10, 16, 6, 0, tzinfo=timezone.utc),
-            end_time=datetime(2026, 11, 16, 5, 59, 59, tzinfo=timezone.utc),
+            start_time=parse_timestamp(1792141200),
+            end_time=parse_timestamp(1794819599),
         )
 
         mock_client = MagicMock()
@@ -124,7 +125,7 @@ class TestEndgameCountdownSuite(unittest.TestCase):
         _, modes = asyncio.run(endgame_extractor.extrair_endgame_genshin_data(mock_client, 615929016))
         self.assertEqual(len(modes), 1)
         self.assertEqual(modes[0]["id"], "spiral_abyss")
-        self.assertEqual(modes[0]["reset_at"], "2026-12-16T05:59:59Z")
+        self.assertEqual(modes[0]["reset_at"], "2026-11-16T08:59:59Z")
 
     def test_endgame_service_returns_reset_schedules_and_offline_projection(self):
         """Valida enriquecimento com reset_schedules, projeção offline de ciclos expirados e tradução EN."""

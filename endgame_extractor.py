@@ -2,6 +2,7 @@ import asyncio
 import re
 from datetime import datetime, timedelta, timezone
 import genshin
+from genshin.models.model import parse_timestamp
 from typing import Optional, Dict, List, Any, Tuple
 
 
@@ -71,6 +72,20 @@ def to_utc_iso(time_obj: Any, game_id: str, uid: Any) -> Optional[str]:
     except Exception:
         return None
     return None
+
+
+def _unix_field_to_utc_iso(value: Any, game_id: str, uid: Any) -> Optional[str]:
+    """
+    Converte um campo UnixDateTime do genshin.py em ISO UTC.
+
+    A biblioteca devolve a hora local da máquina marcada como UTC. A releitura do mesmo epoch confirma o desvio;
+    se uma versão futura corrigir isso, o valor passa sem mudança.
+    """
+    if isinstance(value, datetime) and value.tzinfo is not None:
+        real = value.replace(tzinfo=None).astimezone(timezone.utc)
+        if parse_timestamp(int(real.timestamp())) == value:
+            value = real
+    return to_utc_iso(value, game_id, uid)
 
 
 def _coerce_non_neg_int(val: Any) -> Optional[int]:
@@ -175,7 +190,11 @@ def _extract_theater_schedule_times(it_payload: Any, uid: Any) -> Tuple[Optional
     datas = getattr(it_payload, "datas", None) or []
     if not datas:
         return None, None
-    sched = getattr(datas[0], "schedule", None)
+    return _theater_season_times(datas[0], uid)
+
+
+def _theater_season_times(season: Any, uid: Any) -> Tuple[Optional[str], Optional[str]]:
+    sched = getattr(season, "schedule", None)
     if not sched:
         return None, None
     # Prefere epoch Unix (int) pois é UTC exato, evitando offset fixo +08:00 do end_datetime
@@ -212,8 +231,8 @@ async def extract_endgame_schedules(client: genshin.Client, game_id: str, uid: i
     elif g == "genshin":
         try:
             abyss = await client.get_genshin_spiral_abyss(uid)
-            begin_iso = to_utc_iso(getattr(abyss, "start_time", None), "genshin", uid)
-            end_iso = to_utc_iso(getattr(abyss, "end_time", None), "genshin", uid)
+            begin_iso = _unix_field_to_utc_iso(getattr(abyss, "start_time", None), "genshin", uid)
+            end_iso = _unix_field_to_utc_iso(getattr(abyss, "end_time", None), "genshin", uid)
             if end_iso:
                 schedules["spiral_abyss"] = {"begin_at": begin_iso, "reset_at": end_iso}
         except Exception:
@@ -1194,13 +1213,14 @@ async def extrair_endgame_genshin_data(client: genshin.Client, uid: int) -> Tupl
     # 1. Abismo Espiral
     try:
         abyss = await client.get_genshin_spiral_abyss(uid)
-        abyss_begin = to_utc_iso(getattr(abyss, "start_time", None), "genshin", uid)
-        abyss_reset = to_utc_iso(getattr(abyss, "end_time", None), "genshin", uid)
         if not abyss.floors:
             try:
                 abyss = await client.get_genshin_spiral_abyss(uid, previous=True)
             except Exception:
                 pass
+        # As datas são as da temporada dos pisos exibidos, não as da atual
+        abyss_begin = _unix_field_to_utc_iso(getattr(abyss, "start_time", None), "genshin", uid)
+        abyss_reset = _unix_field_to_utc_iso(getattr(abyss, "end_time", None), "genshin", uid)
         if abyss.floors:
             floor = abyss.floors[-1]
             payload = _build_abyss_floor_payload(abyss, floor, roster_map=roster_map)
@@ -1246,7 +1266,6 @@ async def extrair_endgame_genshin_data(client: genshin.Client, uid: int) -> Tupl
     # 2. Teatro Imaginário
     try:
         it = await client.get_imaginarium_theater(uid)
-        it_begin, it_reset = _extract_theater_schedule_times(it, uid)
         target_data = None
         is_current = True
 
@@ -1264,6 +1283,7 @@ async def extrair_endgame_genshin_data(client: genshin.Client, uid: int) -> Tupl
                     target_data = it.datas[0]
 
         if target_data and (target_data.has_data or getattr(target_data, "acts", [])):
+            it_begin, it_reset = _theater_season_times(target_data, uid)
             stat = getattr(target_data, "stats", None)
             medals = getattr(stat, "medal_num", 0) if stat else 0
             best_act = getattr(stat, "best_record", 0) if stat else 0

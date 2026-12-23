@@ -600,6 +600,14 @@ function renderModePerformanceChips(mode, isEn, compact = false) {
         `;
     }
 
+    if (mode.cycle_ended) {
+        chips += `
+            <span class="endgame-metric-chip slate-battles" title="${isEn ? "The current cycle has no saved clear yet" : "O ciclo atual ainda não tem registro"}">
+                <i class="fa-solid fa-clock-rotate-left"></i> ${isEn ? "Previous cycle" : "Ciclo anterior"}
+            </span>
+        `;
+    }
+
     if (mode.reset_at) {
         chips += renderModeResetChip(mode.reset_at, isEn);
     }
@@ -981,7 +989,7 @@ function renderEndgame(gameId, data) {
         _pendingEndgameModeId[gameId] = null;
     }
 
-    const totalStars = data.modes ? data.modes.reduce((acc, m) => acc + (typeof m.stars === 'number' ? m.stars : 0), 0) : 0;
+    const totalStars = data.modes ? data.modes.reduce((acc, m) => acc + (typeof m.stars === 'number' && !m.cycle_ended ? m.stars : 0), 0) : 0;
     const maxTotalStars = data.modes ? data.modes.reduce((acc, m) => acc + (typeof m.max_stars === 'number' ? m.max_stars : 0), 0) : 0;
 
     if (badgeEl) {
@@ -1009,7 +1017,7 @@ function renderEndgame(gameId, data) {
             ${data.modes.map((mode, idx) => {
                 const displayName = formatEndgameModeName(mode.name);
                 const iconHtml = renderEndgameModeIcon(mode.id, mode.icon, "sm", displayName);
-                const starPill = (mode.stars !== null && mode.stars !== undefined && mode.stars !== "?")
+                const starPill = (!mode.cycle_ended && mode.stars !== null && mode.stars !== undefined && mode.stars !== "?")
                     ? `<span class="tab-star-pill"><i class="fa-solid fa-star"></i> ${mode.stars}${mode.max_stars ? `/${mode.max_stars}` : ''}</span>`
                     : "";
                 const sched = schedMap[mode.id];
@@ -1172,7 +1180,7 @@ function renderEndgame(gameId, data) {
         }
 
         heroHtml = buildHeroBanner(
-            `${escapeHtml(activeDisplayName)} ${activeMode.badge ? `<span class="rpg-stamp is-muted"><span>${escapeHtml(activeMode.badge)}</span></span>` : ""}`,
+            `${escapeHtml(activeDisplayName)} ${activeMode.badge ? `<span class="rpg-stamp is-muted"><span>${escapeHtml(activeMode.badge)}</span></span>` : ""}${activeMode.cycle_ended ? ` <span class="rpg-stamp is-muted"><span>${isEn ? "Previous cycle" : "Ciclo anterior"}</span></span>` : ""}`,
             activeMode.stage ? formatEndgameStage(activeMode.stage) : "",
             activeIconHtml,
             (activeMode.id || activeDisplayName || "MODE").toUpperCase().replace(/_/g, " ").slice(0, 10),

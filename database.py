@@ -878,12 +878,54 @@ def _migrate_game_scoped_keys(cursor: sqlite3.Cursor) -> None:
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_relics_game_uid_char ON character_relics(game_id, uid, character_name)")
 
 
+_GAME_IDS = ("genshin", "hsr", "zzz")
+_RE_FALLBACK_SCHEDULE_ID = re.compile(r"^(?:s\d+|h_[0-9a-f]{12}|\d{4}-\d{2}-\d{2}.*)$")
+
+
+def _migrate_endgame_history(cursor: sqlite3.Cursor) -> None:
+    """Desfaz uid/game_id trocados pela v1.4 e une as linhas repetidas do mesmo ciclo."""
+    marks = ", ".join("?" for _ in _GAME_IDS)
+    swapped = f"uid IN ({marks}) AND game_id NOT IN ({marks})"
+    for table in ("endgame_records", "endgame_cycle_history"):
+        cursor.execute(f"UPDATE OR IGNORE {table} SET uid = game_id, game_id = uid WHERE {swapped}", _GAME_IDS * 2)
+        # O que sobrou já tem uma linha correta com a mesma chave
+        cursor.execute(f"DELETE FROM {table} WHERE {swapped}", _GAME_IDS * 2)
+
+    groups: Dict[Tuple[str, ...], List[Tuple[bool, str, int]]] = {}
+    for row in cursor.execute(
+        """
+        SELECT id, game_id, uid, mode_id, schedule_id, start_time, end_time, synced_at
+        FROM endgame_cycle_history WHERE start_time IS NOT NULL AND end_time IS NOT NULL
+        """
+    ).fetchall():
+        row_id, game_id, uid, mode_id, schedule_id, start, end, synced_at = tuple(row)
+        is_official = not _RE_FALLBACK_SCHEDULE_ID.match(schedule_id)
+        groups.setdefault((game_id, uid, mode_id, start[:10], end[:10]), []).append((is_official, synced_at, row_id))
+    for rows in groups.values():
+        for _, _, row_id in sorted(rows)[:-1]:
+            cursor.execute("DELETE FROM endgame_cycle_history WHERE id = ?", (row_id,))
+
+    # Linha antiga sem datas, gravada durante um ciclo que já tem linha datada
+    cursor.execute(
+        """
+        DELETE FROM endgame_cycle_history
+        WHERE start_time IS NULL AND EXISTS (
+            SELECT 1 FROM endgame_cycle_history d
+            WHERE d.game_id = endgame_cycle_history.game_id AND d.uid = endgame_cycle_history.uid
+              AND d.mode_id = endgame_cycle_history.mode_id
+              AND endgame_cycle_history.synced_at >= d.start_time AND endgame_cycle_history.synced_at < d.end_time
+        )
+        """
+    )
+
+
 # Cada item roda uma única vez, na ordem, em transação própria. Mudança de schema entra como item novo no fim;
 # os anteriores não são editados, porque já rodaram nos bancos existentes.
 MIGRATIONS: List[Tuple[int, str, Callable[[sqlite3.Cursor], None]]] = [
     (6, "estrutura base", _migrate_base_schema),
     (7, "registro de syncs", _migrate_sync_runs),
     (8, "chaves com game_id", _migrate_game_scoped_keys),
+    (9, "histórico de endgame sem repetição", _migrate_endgame_history),
 ]
 CURRENT_DB_VERSION = MIGRATIONS[-1][0]
 
@@ -2351,6 +2393,41 @@ def _extract_mode_numeric_cycles(mode: Dict[str, Any]) -> Optional[int]:
     return None
 
 
+def _reconcile_schedule_id(
+    cursor: sqlite3.Cursor,
+    game_id: str,
+    uid: str,
+    mode_id: str,
+    schedule_id: str,
+    start_time: Optional[str],
+    end_time: Optional[str],
+) -> str:
+    """Mantém uma linha por ciclo quando o ID oficial só aparece depois (ou some) entre dois syncs."""
+    if not start_time or not end_time:
+        return schedule_id
+    key = (game_id, uid, mode_id)
+    others = cursor.execute(
+        """
+        SELECT id, schedule_id FROM endgame_cycle_history
+        WHERE game_id = ? AND uid = ? AND mode_id = ? AND schedule_id != ?
+          AND substr(start_time, 1, 10) = ? AND substr(end_time, 1, 10) = ?
+        """,
+        (*key, schedule_id, start_time[:10], end_time[:10]),
+    ).fetchall()
+    for row in others:
+        if not _RE_FALLBACK_SCHEDULE_ID.match(row["schedule_id"]):
+            if _RE_FALLBACK_SCHEDULE_ID.match(schedule_id):
+                return row["schedule_id"]
+            continue
+        cursor.execute(
+            "UPDATE OR IGNORE endgame_cycle_history SET schedule_id = ? WHERE id = ?", (schedule_id, row["id"])
+        )
+        cursor.execute(
+            "DELETE FROM endgame_cycle_history WHERE id = ? AND schedule_id != ?", (row["id"], schedule_id)
+        )
+    return schedule_id
+
+
 def upsert_endgame_cycle_history(
     uid: str,
     game_id: str,
@@ -2381,6 +2458,9 @@ def upsert_endgame_cycle_history(
             season_name = str(mode.get("stage") or mode.get("name") or mode_id).strip()
             start_time = mode.get("begin_at") or None
             end_time = mode.get("reset_at") or None
+            sched_id = _reconcile_schedule_id(
+                cursor, game_id_clean, uid_clean, mode_id, sched_id, start_time, end_time
+            )
             total_cycles = _extract_mode_numeric_cycles(mode)
             total_score = _extract_mode_numeric_score(mode)
             total_av = _safe_opt_int(mode.get("action_value_used"))

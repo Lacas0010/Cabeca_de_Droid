@@ -191,7 +191,7 @@ window.renderEndgameCardCanvas = async function(canvas, gameId = "hsr", exportMo
         ctx.font = "900 54px sans-serif";
         ctx.fillText(`UID ${data.uid || "—"}`, 88, 134);
 
-        const totStars = modes.reduce((a, m) => a + (Number(m.stars) || 0), 0);
+        const totStars = modes.reduce((a, m) => a + (m.cycle_ended ? 0 : Number(m.stars) || 0), 0);
         const maxStars = modes.reduce((a, m) => a + (Number(m.max_stars) || 0), 0);
         _egChamfer(ctx, 1860, 48, 480, 110, 16);
         ctx.fillStyle = "#16181C";

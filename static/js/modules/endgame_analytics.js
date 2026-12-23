@@ -379,7 +379,7 @@ function renderEndgameAnalytics(gameId, data, target) {
                 : (core.avg_score !== null && core.avg_score !== undefined ? `${Math.round(core.avg_score).toLocaleString("pt-BR")} pts` : "—");
             return `
                 <div class="ega-core-card">
-                    <div class="ega-core-avatars">${escapeHtml(members)}</div>
+                    <div class="ega-core-avatars">${members}</div>
                     <div class="ega-core-info">
                         <span class="ega-core-names">${escapeHtml(names)}</span>
                         <span class="ega-core-meta">${core.size}-core · ${core.appearances}× · ${escapeHtml(perf)}</span>
