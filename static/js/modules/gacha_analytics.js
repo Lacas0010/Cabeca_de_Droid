@@ -304,7 +304,7 @@ function _renderPityTimelineSvg(analytics) {
             if (!pt) return;
             _gaShowTip(evt, `
                 <div class="ga-tip-row">
-                    <img src="${escapeHtml(pt.icon_url || _gaFallbackSvg(5))}" width="32" height="32" onerror="this.src='${_gaFallbackSvg(5)}'"/>
+                    <img src="${escapeHtml(pt.icon_url || _gaFallbackSvg(5))}" width="32" height="32" loading="lazy" onerror="this.src='${_gaFallbackSvg(5)}'"/>
                     <div>
                         <strong>${escapeHtml(gameName(pt.name))}</strong>
                         <div>Pity <b>${pt.pity}</b> · MA5: ${pt.moving_avg_5}</div>
@@ -505,15 +505,21 @@ function _renderHeatmapAndWeekdays(days, weekdays) {
                     <span class="ga-hm-legend-lbl">${en ? "5★ Day" : "Dia com 5★"}</span>
                 </div>
             `;
-            heatHost.querySelectorAll(".ga-hm-cell").forEach(el => {
-                el.addEventListener("mousemove", evt => {
+            const heatSvg = heatHost.querySelector(".ga-hm-svg");
+            if (heatSvg) {
+                heatSvg.addEventListener("mousemove", evt => {
+                    const el = evt.target.closest?.(".ga-hm-cell");
+                    if (!el) {
+                        _gaHideTip();
+                        return;
+                    }
                     const d = days[Number(el.dataset.i)];
                     if (!d) return;
                     const s5 = d.items_5?.length ? `<div>5★: <b>${d.items_5.map(escapeHtml).join(", ")}</b></div>` : "";
                     _gaShowTip(evt, `<strong>${escapeHtml(d.date)}</strong><div>${d.pulls} pulls · ${d.count_4}× 4★ · ${d.count_5}× 5★</div>${s5}`);
                 });
-                el.addEventListener("mouseleave", _gaHideTip);
-            });
+                heatSvg.addEventListener("mouseleave", _gaHideTip);
+            }
         }
     }
 
@@ -746,7 +752,7 @@ function _renderCrossAnalysisSection(cross, gid) {
                 el.addEventListener("mousemove", evt => {
                     _gaShowTip(evt, `
                         <div class="ga-tip-row">
-                            <img src="${escapeHtml(it.icon_url || _gaFallbackSvg(5))}" width="34" height="34" onerror="this.src='${_gaFallbackSvg(5)}'"/>
+                            <img src="${escapeHtml(it.icon_url || _gaFallbackSvg(5))}" width="34" height="34" loading="lazy" onerror="this.src='${_gaFallbackSvg(5)}'"/>
                             <div>
                                 <strong>${escapeHtml(gameName(it.name))}</strong> (${escapeHtml(it.current_rank_str || `×${it.copies_pulled}`)})
                                 <div>${en ? "True cost" : "Custo real"}: <b>${it.true_cost_pulls}</b> · ${en ? "Direct" : "Direto"}: ${it.direct_pulls}</div>
@@ -773,11 +779,11 @@ function _renderCrossAnalysisSection(cross, gid) {
         dealsHost.innerHTML = `
             <div class="ga-deal-col">
                 <h4 class="ga-deal-head is-good"><span>${en ? "Top 3 Best Deals" : "Top 3 Melhores Negócios"}</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_deals" label="${escapeHtml(dealsTipLbl)}" text="${escapeHtml(dealsTip)}">?</sakuga-tooltip></h4>
-                ${best.length ? best.map(i => `<div class="ga-deal-row" onclick="window.openGachaCharacterInInspector?.('${gid}', ${jsArg(i.name)})"><img src="${escapeHtml(i.icon_url || _gaFallbackSvg(5))}" width="28" height="28" onerror="this.src='${_gaFallbackSvg(5)}'"/><strong>${escapeHtml(gameName(i.name))}</strong><span>${i.true_cost_pulls}p · ${escapeHtml(i.build_grade)}</span></div>`).join("") : `<span class="ga-muted">—</span>`}
+                ${best.length ? best.map(i => `<div class="ga-deal-row" onclick="window.openGachaCharacterInInspector?.('${gid}', ${jsArg(i.name)})"><img src="${escapeHtml(i.icon_url || _gaFallbackSvg(5))}" width="28" height="28" loading="lazy" onerror="this.src='${_gaFallbackSvg(5)}'"/><strong>${escapeHtml(gameName(i.name))}</strong><span>${i.true_cost_pulls}p · ${escapeHtml(i.build_grade)}</span></div>`).join("") : `<span class="ga-muted">—</span>`}
             </div>
             <div class="ga-deal-col">
                 <h4 class="ga-deal-head is-bad"><span>${en ? "Top 3 Costliest" : "Top 3 Mais Caros"}</span><sakuga-tooltip class="sk-inline-tip" data-i18n-tip="ga_tip_deals" label="${escapeHtml(dealsTipLbl)}" text="${escapeHtml(dealsTip)}">?</sakuga-tooltip></h4>
-                ${worst.length ? worst.map(i => `<div class="ga-deal-row" onclick="window.openGachaCharacterInInspector?.('${gid}', ${jsArg(i.name)})"><img src="${escapeHtml(i.icon_url || _gaFallbackSvg(5))}" width="28" height="28" onerror="this.src='${_gaFallbackSvg(5)}'"/><strong>${escapeHtml(gameName(i.name))}</strong><span>${i.true_cost_pulls}p · ${escapeHtml(i.build_grade)}</span></div>`).join("") : `<span class="ga-muted">—</span>`}
+                ${worst.length ? worst.map(i => `<div class="ga-deal-row" onclick="window.openGachaCharacterInInspector?.('${gid}', ${jsArg(i.name)})"><img src="${escapeHtml(i.icon_url || _gaFallbackSvg(5))}" width="28" height="28" loading="lazy" onerror="this.src='${_gaFallbackSvg(5)}'"/><strong>${escapeHtml(gameName(i.name))}</strong><span>${i.true_cost_pulls}p · ${escapeHtml(i.build_grade)}</span></div>`).join("") : `<span class="ga-muted">—</span>`}
             </div>
         `;
     }

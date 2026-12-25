@@ -261,9 +261,9 @@
 <div class="sync-scope-popover home-menu" id="sync-scope-popover-home">
 <label class="day-sub" data-i18n="active_profile_label" for="quick-profile-select">Perfil Ativo:</label>
 <select class="snap-select" id="quick-profile-select" onchange="window.handleQuickProfileSwitch(this.value)"><option data-i18n="loading_profiles" value="">Carregando perfis salvos...</option></select>
-<div class="home-menu-account" data-game="zzz"><img alt="ZZZ" decoding="async" height="20" src="/assets/zzz_icon.png" width="20"/><span id="ov-zzz-uid" data-i18n="ov_not_synced">Não sincronizado</span><span><span data-i18n="lvl_short">Nv.</span> <strong id="ov-zzz-lvl">—</strong></span><span><strong id="ov-zzz-chars">—</strong> <span data-i18n="home_menu_chars">personagens</span></span></div>
-<div class="home-menu-account" data-game="genshin"><img alt="Genshin" decoding="async" height="20" src="/assets/genshin_icon.png" width="20"/><span id="ov-genshin-uid" data-i18n="ov_not_synced">Não sincronizado</span><span><span data-i18n="lvl_short">Nv.</span> <strong id="ov-genshin-lvl">—</strong></span><span><strong id="ov-genshin-chars">—</strong> <span data-i18n="home_menu_chars">personagens</span></span></div>
-<div class="home-menu-account" data-game="hsr"><img alt="HSR" decoding="async" height="20" src="/assets/hsr_icon.png" width="20"/><span id="ov-hsr-uid" data-i18n="ov_not_synced">Não sincronizado</span><span><span data-i18n="lvl_short">Nv.</span> <strong id="ov-hsr-lvl">—</strong></span><span><strong id="ov-hsr-chars">—</strong> <span data-i18n="home_menu_chars">personagens</span></span></div>
+<div class="home-menu-account" data-game="zzz"><img alt="ZZZ" decoding="async" height="20" loading="lazy" src="/assets/zzz_icon.png" width="20"/><span id="ov-zzz-uid" data-i18n="ov_not_synced">Não sincronizado</span><span><span data-i18n="lvl_short">Nv.</span> <strong id="ov-zzz-lvl">—</strong></span><span><strong id="ov-zzz-chars">—</strong> <span data-i18n="home_menu_chars">personagens</span></span></div>
+<div class="home-menu-account" data-game="genshin"><img alt="Genshin" decoding="async" height="20" loading="lazy" src="/assets/genshin_icon.png" width="20"/><span id="ov-genshin-uid" data-i18n="ov_not_synced">Não sincronizado</span><span><span data-i18n="lvl_short">Nv.</span> <strong id="ov-genshin-lvl">—</strong></span><span><strong id="ov-genshin-chars">—</strong> <span data-i18n="home_menu_chars">personagens</span></span></div>
+<div class="home-menu-account" data-game="hsr"><img alt="HSR" decoding="async" height="20" loading="lazy" src="/assets/hsr_icon.png" width="20"/><span id="ov-hsr-uid" data-i18n="ov_not_synced">Não sincronizado</span><span><span data-i18n="lvl_short">Nv.</span> <strong id="ov-hsr-lvl">—</strong></span><span><strong id="ov-hsr-chars">—</strong> <span data-i18n="home_menu_chars">personagens</span></span></div>
 <span class="day-sub" data-i18n="home_menu_farm">Farm do jogo ativo</span>
 <sakuga-button class="sk-xs" data-home-action="copy-farm" variant="secondary"><i class="fa-solid fa-copy"></i> <span data-i18n="farm_order_copy_btn">Copiar Roteiro</span></sakuga-button>
 <sakuga-button class="sk-xs" data-home-action="send-farm" variant="secondary"><i class="fa-solid fa-paper-plane"></i> <span data-i18n="farm_order_send_btn">Enviar p/ Discord/Telegram</span></sakuga-button>
@@ -1534,7 +1534,7 @@
 <div class="gacha-subview" id="gacha-view-plan" style="display: none;">
 <div class="overview-card plan-card">
 <div class="plan-phrase">
-<img alt="" class="plan-target-icon" height="64" hidden="" id="plan-target-icon" onerror="this.hidden=true" width="64"/>
+<img alt="" class="plan-target-icon" height="64" hidden="" id="plan-target-icon" loading="lazy" onerror="this.hidden=true" width="64"/>
 <div class="plan-lines">
 <div class="plan-line">
 <span data-i18n="plan_want">Quero</span>
@@ -2717,7 +2717,7 @@
 <div class="inspector-splash-ribbon">
 <div class="inspector-splash-clip">
 <div class="inspector-splash-art-wrap" id="ins-splash-art-wrap">
-<img alt="Splash Art" class="ins-splash-img" decoding="async" id="ins-splash-img" src=""/>
+<img alt="Splash Art" class="ins-splash-img" decoding="async" id="ins-splash-img" loading="lazy" src=""/>
 </div>
 <div class="inspector-splash-scrim" aria-hidden="true"></div>
 <div class="inspector-splash-identity" id="ins-splash-identity">
