@@ -326,24 +326,38 @@ async function _toggleFarmStep(game, taskId, completed) {
     }
 }
 
+const FARM_ORDER_TTL_MS = 45000;
+const _ordersFetchedAt = { zzz: 0, genshin: 0, hsr: 0 };
+
 async function _loadFarmOrder(game) {
     try {
         const res = await fetch(`/api/farm/order-of-day/${game}?lang=${window.isEn ? "en" : "pt"}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         _orders[game] = await res.json();
+        _ordersFetchedAt[game] = Date.now();
     } catch (err) {
         console.error(`Erro ao carregar o farm do dia (${game}):`, err);
         _orders[game] = { failed: true };
+        _ordersFetchedAt[game] = 0;
     }
     _paintFarm(game);
 }
 
 /** Sem jogo, recarrega o farm das três colunas. */
-function loadDailyFarmOrder(game) {
+function loadDailyFarmOrder(game, { force = true } = {}) {
     const games = GAMES.includes(game) ? [game] : GAMES;
-    if (games === GAMES) _ordersLang = Boolean(window.isEn);
-    return Promise.all(games.map(_loadFarmOrder));
+    const curLang = Boolean(window.isEn);
+    const targets = force
+        ? games
+        : games.filter((g) => !_orders[g] || _orders[g].failed || _ordersLang !== curLang || (Date.now() - _ordersFetchedAt[g] >= FARM_ORDER_TTL_MS));
+    if (!targets.length) return Promise.resolve();
+    if (games === GAMES) _ordersLang = curLang;
+    return Promise.all(targets.map(_loadFarmOrder));
 }
+window.invalidateDailyFarmOrder = (game) => {
+    const games = GAMES.includes(game) ? [game] : GAMES;
+    games.forEach((g) => { _ordersFetchedAt[g] = 0; });
+};
 
 // ==========================================================================
 // PÔSTER: PERFIL, PERSONAGEM EM CENA, ENDGAME E BANNER

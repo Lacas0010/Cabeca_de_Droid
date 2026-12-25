@@ -482,8 +482,8 @@ function navigateToHudTab(hudTab, opts = {}) {
             _syncLegacyNavBtn("home");
             _setHudNavActive("home");
             window.refreshHomeNow?.();
-            if (window.loadDailyFarmOrder) window.loadDailyFarmOrder();
-            if (window.loadAccountsManagement) window.loadAccountsManagement();
+            if (window.loadDailyFarmOrder) window.loadDailyFarmOrder(undefined, { force: false });
+            if (window.loadAccountsManagement) window.loadAccountsManagement(false, null, { useCache: true });
         } else if (hudTab === "characters") {
             activePane = _activateCharactersTab(gameId, opts.subview || window.activeCharactersSub);
         } else if (hudTab === "endgame") {
@@ -509,7 +509,7 @@ function navigateToHudTab(hudTab, opts = {}) {
             activePane = _setActiveTabPane("tab-config");
             _syncLegacyNavBtn("config");
             _setHudNavActive("config");
-            if (window.loadAccountsManagement) window.loadAccountsManagement();
+            if (window.loadAccountsManagement) window.loadAccountsManagement(false, null, { useCache: true });
         } else if (hudTab === "help") {
             activePane = _setActiveTabPane("tab-help");
             _syncLegacyNavBtn("help");

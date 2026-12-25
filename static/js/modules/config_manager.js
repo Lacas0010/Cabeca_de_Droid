@@ -171,6 +171,7 @@ async function setupConfigForm() {
                         statusMsg.innerText = isEn ? "Settings saved to vault." : "Configurações salvas no cofre.";
                     }
                     showToast(isEn ? "Settings updated and encrypted!" : "Configurações atualizadas e criptografadas!", "success");
+                    window.invalidateAccountsCache?.();
                     fetchConfig();
                 } else {
                     if (statusMsg) {
@@ -214,6 +215,7 @@ async function setupConfigForm() {
                                 autoLoginBtn.disabled = false;
                                 autoLoginBtn.innerHTML = defaultLabel;
                                 showToast(isEn ? "Cookies captured and encrypted." : "Cookies capturados e salvos no cofre.", "success");
+                                window.invalidateAccountsCache?.();
                                 fetchConfig();
                             } else if (loginState.status === "error" || attempts > 220) {
                                 clearInterval(interval);
@@ -249,6 +251,7 @@ async function setupConfigForm() {
                 if (res.ok) {
 
         showToast(isEn ? "Credentials removed." : "Credenciais removidas.", "info");
+                    window.invalidateAccountsCache?.();
                     fetchConfig();
                 } else {
                     showToast("Erro ao limpar credenciais.", "error");
@@ -386,13 +389,28 @@ const GAME_DISPLAY_CONFIG = {
     hsr: { name: "Honkai: Star Rail", icon: "/assets/hsr_icon.png", color: "#F5B82E", badge: "HSR" }
 };
 
-window.loadAccountsManagement = async function(showFeedback = false, preloadedData = null) {
+const ACCOUNTS_TTL_MS = 45000;
+let _accountsCache = null;
+let _accountsFetchedAt = 0;
+window.invalidateAccountsCache = () => {
+    _accountsCache = null;
+    _accountsFetchedAt = 0;
+};
+
+window.loadAccountsManagement = async function(showFeedback = false, preloadedData = null, opts = {}) {
     try {
         let data = preloadedData;
-        if (!data) {
+        if (data) {
+            _accountsCache = data;
+            _accountsFetchedAt = Date.now();
+        } else if (opts?.useCache && _accountsCache && (Date.now() - _accountsFetchedAt < ACCOUNTS_TTL_MS)) {
+            data = _accountsCache;
+        } else {
             const res = await fetch("/api/accounts");
             if (!res.ok) throw new Error("Falha ao buscar contas salvas");
             data = await res.json();
+            _accountsCache = data;
+            _accountsFetchedAt = Date.now();
         }
         
         const accounts = Array.isArray(data) ? data : (data.accounts || []);
@@ -523,12 +541,14 @@ window.switchActiveAccount = async function(gameId, uid) {
         const json = await res.json();
         if (!res.ok) throw new Error(json.detail || "Erro ao alternar perfil");
         
-        // Atualiza a interface completa
+        // Invalida caches locais e atualiza a interface completa sem fetches duplicados
+        window.invalidateAccountsCache?.();
+        window.invalidateDailyFarmOrder?.(gameId);
         await Promise.allSettled([
             loadOverview(),
-            typeof loadRoster === "function" ? loadRoster(gameId) : Promise.resolve(),
-            typeof loadEndgame === "function" ? loadEndgame(gameId) : Promise.resolve(),
-            window.loadAccountsManagement(false)
+            typeof loadRoster === "function"
+                ? loadRoster(gameId)
+                : (typeof loadEndgame === "function" ? loadEndgame(gameId) : Promise.resolve())
         ]);
 
         if (typeof showToast === "function") {
@@ -556,9 +576,10 @@ window.deleteAccountProfile = async function(uid, gameId) {
         const json = await res.json();
         if (!res.ok) throw new Error(json.detail || "Erro ao excluir perfil");
 
+        window.invalidateAccountsCache?.();
+        window.invalidateDailyFarmOrder?.(gameId);
         await Promise.allSettled([
-            loadOverview(),
-            window.loadAccountsManagement(false)
+            loadOverview()
         ]);
 
         if (typeof showToast === "function") {
@@ -577,7 +598,7 @@ window.deleteAccountProfile = async function(uid, gameId) {
 
 window.addEventListener("app:languageChanged", () => {
     if (typeof window.loadAccountsManagement === "function") {
-        window.loadAccountsManagement(false);
+        window.loadAccountsManagement(false, _accountsCache);
     }
     if (typeof fetchConfig === "function") {
         fetchConfig();

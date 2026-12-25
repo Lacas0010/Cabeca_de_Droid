@@ -130,9 +130,14 @@ function startPollingStatus(gameId) {
                 if (!incomplete && syncBtn && typeof syncBtn.done === "function" && syncBtn.getBoundingClientRect().width > 0) syncBtn.done();
                 // Recarrega o roster visual e endgame do jogo que acabou de sincronizar
                 setTimeout(() => {
-                    loadRoster(gameId);
-                    loadEndgame(gameId);
+                    window.invalidateAccountsCache?.();
+                    window.invalidateDailyFarmOrder?.(gameId);
+                    if (typeof loadRoster === "function") loadRoster(gameId);
+                    else if (typeof loadEndgame === "function") loadEndgame(gameId);
                     loadOverview();
+                    if (document.getElementById("tab-home")?.classList.contains("active")) {
+                        window.loadDailyFarmOrder?.(gameId, { force: true });
+                    }
                 }, 1000);
             }
         } catch (err) {

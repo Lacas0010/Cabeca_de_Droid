@@ -82,6 +82,7 @@ async function _toggleDomain(gameId, plan, taskId, completed, domainsEl) {
             body: JSON.stringify({ game_id: gameId, task_id: taskId, completed }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        window.invalidateDailyFarmOrder?.(gameId);
     } catch (err) {
         console.error("Erro ao salvar domínio de farm:", err);
         domain.completed = !completed;
@@ -552,6 +553,7 @@ function formatFarmingDay(dayStr) {
                 }
                 if (action === "all") localStorage.setItem(`hoyo_farm_selected_${gameId}`, JSON.stringify(allRosterNames));
                 else localStorage.removeItem(`hoyo_farm_selected_${gameId}`);
+                window.invalidateDailyFarmOrder?.(gameId);
                 window.loadFarmData(gameId, targetContainerId);
             }));
             window.UiMotion?.applyStagger?.(body, ".farm-op-row", 12);
@@ -1023,6 +1025,8 @@ function formatFarmingDay(dayStr) {
                 const res = await fetch("/api/reset-data", { method: "POST" });
                 const data = await res.json();
                 if (res.ok) {
+                    window.invalidateDailyFarmOrder?.();
+                    window.invalidateAccountsCache?.();
                     if (typeof btnResetData.done === "function") btnResetData.done();
                     if (typeof showToast === "function") showToast(data.message || (window.isEn ? "Folders and database deleted successfully!" : "Pastas e banco de dados apagados!"), "success");
                     setTimeout(() => window.location.reload(), 900);
