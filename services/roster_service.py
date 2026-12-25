@@ -377,30 +377,7 @@ def enrich_character_skills(game_id: str, char_name: str, skills: list) -> list:
         s_name = (sk.get("name") or "").strip()
         s_lower = s_name.lower()
 
-        # 1. Ícones oficiais para ZZZ
-        if game_id == "zzz":
-            if (
-                not sk.get("icon")
-                or "sparkles" in sk.get("icon", "")
-                or "magic" in sk.get("icon", "")
-                or sk.get("icon") == ""
-            ):
-                if "básico" in s_lower or "basico" in s_lower or idx == 0:
-                    sk["icon"] = "/assets/skills/zzz/basic_attack.png"
-                elif "esquiva" in s_lower:
-                    sk["icon"] = "/assets/skills/zzz/dodge.png"
-                elif "suporte" in s_lower or "assist" in s_lower:
-                    sk["icon"] = "/assets/skills/zzz/assist.png"
-                elif "especial" in s_lower:
-                    sk["icon"] = "/assets/skills/zzz/special.png"
-                elif "cadeia" in s_lower or "suprema" in s_lower:
-                    sk["icon"] = "/assets/skills/zzz/ultimate.png"
-                elif "passiva" in s_lower or "núcleo" in s_lower or "principal" in s_lower:
-                    sk["icon"] = "/assets/skills/zzz/core.png"
-                else:
-                    sk["icon"] = "/assets/skills/zzz/basic_attack.png"
-
-        # 2. Descrições completas
+        # Descrições completas
         if not sk.get("desc") or sk.get("desc") == "":
             if game_id == "hsr":
                 entry = cache.get(s_lower)

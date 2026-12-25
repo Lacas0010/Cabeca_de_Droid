@@ -7,6 +7,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import tests  # isola o banco real
@@ -14,6 +15,7 @@ import httpx
 
 import database
 import server
+from extractor import extract_zzz_agent_skills
 from scrapers.guide_writer import guide_filename
 from services import checkin_service, gacha_tracker_service, image_proxy_service, roster_service
 
@@ -98,7 +100,13 @@ class TestNotesAnswerImmediately(unittest.TestCase):
 class TestGachaStatsCache(unittest.TestCase):
     def test_stats_are_reused_until_the_history_changes(self):
         def pull(i):
-            return {"id": f"perf{i}", "name": "Seele", "gacha_type": "11", "rarity": 5, "time": f"2025-01-0{i} 10:00:00"}
+            return {
+                "id": f"perf{i}",
+                "name": "Seele",
+                "gacha_type": "11",
+                "rarity": 5,
+                "time": f"2025-01-0{i} 10:00:00",
+            }
 
         self.addCleanup(database.delete_gacha_pulls, "hsr", "990001")
         database.save_gacha_pulls("hsr", "990001", [pull(1)])
@@ -116,7 +124,11 @@ class TestGachaStatsCache(unittest.TestCase):
 class TestLogRegressions(unittest.TestCase):
     def test_manifests_ignore_auxiliary_counts_from_the_static_sync(self):
         database.save_static_data_manifests(
-            {"hsr": {"status": "success", "character_count": 96}, "character_elements": 291, "character_roles": {"hsr": 96}}
+            {
+                "hsr": {"status": "success", "character_count": 96},
+                "character_elements": 291,
+                "character_roles": {"hsr": 96},
+            }
         )
         saved = {m["game_id"] for m in database.get_static_data_manifests()}
         self.assertIn("hsr", saved)
@@ -126,10 +138,40 @@ class TestLogRegressions(unittest.TestCase):
         self.assertEqual(guide_filename("Anby: Soldier 0"), "anby_soldier_0.md")
         self.assertEqual(guide_filename("Ju Fufu"), "ju_fufu.md")
 
+    def test_zzz_skill_caps_follow_the_official_types(self):
+        agent = SimpleNamespace(skills=[SimpleNamespace(type=k, title=f"S{k}", level=1) for k in (0, 1, 2, 3, 5, 6)])
+        caps = {s["type"]: s["max_level"] for s in extract_zzz_agent_skills(agent)}
+        self.assertEqual(caps, {"0": 12, "1": 12, "2": 12, "3": 12, "5": 7, "6": 12})
+
+    def test_migration_repairs_saved_zzz_skill_caps(self):
+        saved = [
+            {"name": f"S{i}", "type": k, "max_level": 6, "icon": "/assets/skills/zzz/core.png"}
+            for i, k in enumerate(("", "1", "2", "3", "5", "6"))
+        ]
+        with database.get_connection() as conn:
+            conn.execute("DELETE FROM characters WHERE uid = 'skillcap'")
+            conn.execute(
+                "INSERT INTO characters (uid, game_id, name, skills_json) VALUES ('skillcap', 'zzz', 'Teste', ?)",
+                (json.dumps(saved),),
+            )
+        try:
+            with database.get_connection() as conn:
+                database._migrate_zzz_skill_caps(conn.cursor())
+                row = conn.execute("SELECT skills_json FROM characters WHERE uid = 'skillcap'").fetchone()
+            fixed = json.loads(row[0])
+            self.assertEqual([s["max_level"] for s in fixed], [12, 12, 12, 12, 7, 12])
+            self.assertFalse(any(s["icon"] for s in fixed))
+        finally:
+            with database.get_connection() as conn:
+                conn.execute("DELETE FROM characters WHERE uid = 'skillcap'")
+
     def test_unconverted_image_is_stored_once(self):
-        with tempfile.TemporaryDirectory() as cache, patch.object(
-            image_proxy_service, "fetch_remote_image_bytes", return_value=b"\x89PNG" + b"0" * 256
-        ) as fetch:
+        with (
+            tempfile.TemporaryDirectory() as cache,
+            patch.object(
+                image_proxy_service, "fetch_remote_image_bytes", return_value=b"\x89PNG" + b"0" * 256
+            ) as fetch,
+        ):
             for expected in ("MISS", "HIT"):
                 result = image_proxy_service.process_proxy_image("https://enka.network/ui/a.png", None, "raw", cache)
                 self.assertEqual(result[2], expected)

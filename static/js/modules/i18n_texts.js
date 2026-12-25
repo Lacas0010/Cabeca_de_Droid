@@ -289,11 +289,65 @@ const TEXT_EN = {
     "Falha ao iniciar atualização: {}": "Could not start the update: {}",
     "Não foi possível checar o GitHub: {}": "Could not check GitHub: {}",
     "Não foi possível checar atualizações agora.": "Could not check for updates right now.",
+    // Inspetor: metas gerais e breakpoints
+    "Sua {} ({}) atende o ramo VEL Base! Próximo patamar rápido: {}.": "Your {} ({}) fits the base SPD route! Next fast tier: {}.",
+    "Sua {} fora de combate é {}; a meta é {} (considerando buffs em batalha).": "Your out-of-combat {} is {}; the goal is {} (counting in-battle buffs).",
+    "Sua {} ({}) atingiu a meta recomendada ({})!": "Your {} ({}) meets the recommended goal ({})!",
+    "Aumente sua {} ({}), a meta recomendada é {}.": "Raise your {} ({}), the recommended goal is {}.",
+    "{} AV/turno • Ciclo 0: {} ação(ões)": "{} AV/turn • Cycle 0: {} action(s)",
+    "Velocidade & Ciclos MoC (SPD)": "Speed & MoC Cycles (SPD)",
+    "Efetividade de Acerto (EHR)": "Effect Hit Rate (EHR)",
+    "Recarga de Energia (ER)": "Energy Recharge (ER)",
+    "Proc de Favonius": "Favonius proc",
+    "Proficiência em Anomalia (AP)": "Anomaly Proficiency (AP)",
+    "Impacto (Stun)": "Impact (Stun)",
+    "Proporção CRIT (1:2)": "CRIT ratio (1:2)",
+    "Fechou a meta do guia ({})": "Guide goal met ({})",
+    "Fechou a meta de referência ({})": "Reference goal met ({})",
+    "Abaixo da meta do guia ({})": "Below the guide goal ({})",
+    "Abaixo da meta de referência ({})": "Below the reference goal ({})",
+    "Dentro do teto do guia ({})": "Within the guide cap ({})",
+    "Acima do teto do guia ({})": "Above the guide cap ({})",
+    "Guia aceita VEL base ou {}": "Guide accepts base SPD or {}",
+    "Guia aceita 1–2 SPD abaixo do carry ou {}": "Guide accepts 1–2 SPD below the carry or {}",
+    "{} SPD: Ativa Planares (Frota, Penacony, Vonwacq)": "{} SPD: Activates Planar sets (Fleet, Penacony, Vonwacq)",
+    "{} SPD: 2 ações no Ciclo 0 (150 AV) do MoC": "{} SPD: 2 actions in MoC Cycle 0 (150 AV)",
+    "{} SPD: 5 ações nos 3 primeiros ciclos": "{} SPD: 5 actions in the first 3 cycles",
+    "{} SPD: 4 ações em 2 ciclos (suportes hyperspeed)": "{} SPD: 4 actions in 2 cycles (hyperspeed supports)",
+    "{} SPD: 2 ações por ciclo (50 AV)": "{} SPD: 2 actions per cycle (50 AV)",
+    "{} SPD para {} SPD (Ativa Planares (Frota, Penacony, Vonwacq))": "{} SPD to {} SPD (activates Planar sets: Fleet, Penacony, Vonwacq)",
+    "{} SPD para {} SPD (2 ações no Ciclo 0 (150 AV) do MoC)": "{} SPD to {} SPD (2 actions in MoC Cycle 0, 150 AV)",
+    "{} SPD para {} SPD (5 ações nos 3 primeiros ciclos)": "{} SPD to {} SPD (5 actions in the first 3 cycles)",
+    "{} SPD para {} SPD (4 ações em 2 ciclos (suportes hyperspeed))": "{} SPD to {} SPD (4 actions in 2 cycles, hyperspeed supports)",
+    "{} SPD para {} SPD (2 ações por ciclo (50 AV))": "{} SPD to {} SPD (2 actions per cycle, 50 AV)",
+    "{} SPD para {}": "{} SPD to {}",
+    "Meta fechada": "Goal met",
+    "Não precisa de VEL": "No SPD needed",
+    "Breakpoint máximo atingido": "Top breakpoint reached",
+    "Proporção 1:{} (metas de CRIT do guia fechadas)": "Ratio 1:{} (guide CRIT goals met)",
+    "Proporção 1:{} (dentro da faixa 1:2)": "Ratio 1:{} (within the 1:2 range)",
+    "Proporção 1:{} (fora da faixa 1:2)": "Ratio 1:{} (outside the 1:2 range)",
+    "CRIT equilibrado": "Balanced CRIT",
+    "Falta Taxa CRIT": "Needs CRIT Rate",
+    "Falta Dano CRIT": "Needs CRIT DMG",
+    "Taxa CRIT baixa para procar Favonius (alvo: 40–50%)": "CRIT Rate too low to proc Favonius (goal: 40–50%)",
+    "{} Taxa CRIT para proc estável": "{} CRIT Rate for a stable proc",
+    "Favonius só proca em CRIT em campo.": "Favonius only procs on on-field CRITs.",
+    "Kit de VEL baixa: rolls de VEL são desperdício.": "Low-SPD kit: SPD rolls are wasted.",
+    "Setup -1 SPD: deixe 1–2 SPD abaixo do carry para dobrar turnos logo após o DPS.": "-1 SPD setup: stay 1–2 SPD below the carry to act right after the DPS.",
+    "Hyperspeed (160.1+ SPD): libera Bota de ATQ% no DPS sem perder turnos.": "Hyperspeed (160.1+ SPD): lets the DPS run ATK% Boots without losing turns.",
+    "120–125 SPD + Vonwacq para puxar o primeiro turno e abrir o buff de equipe cedo.": "120–125 SPD + Vonwacq to take the first turn and open the team buff early.",
+    "134 SPD fecha 2 ações no Ciclo 0. Buffers e debuffers agem antes do carry.": "134 SPD gives 2 actions in Cycle 0. Buffers and debuffers act before the carry.",
+    "Sem o cap de EHR, debuffs podem falhar em chefes com 40% Effect RES.": "Below the EHR cap, debuffs can miss on bosses with 40% Effect RES.",
+    "Falta de ER estende a rotação e derruba mais DPS que perder rolls de CRIT.": "Low ER stretches the rotation and costs more DPS than losing CRIT rolls.",
+    "AP escala o dano de Anomalia e de Desordem.": "AP scales Anomaly and Disorder DMG.",
+    "Disco 6 de Impacto% acelera a janela de Stun e Chain Attack.": "An Impact% Disc 6 speeds up the Stun and Chain Attack window.",
+    "Conte os buffs de CRIT em combate (sets e passivas) antes de fechar 1:2.": "Count in-combat CRIT buffs (sets and passives) before settling on 1:2.",
 };
 
 const TEXT_PATTERNS = Object.keys(TEXT_EN)
     .filter((key) => key.includes("{}"))
-    .map((key) => [new RegExp(`^${key.split("{}").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(.*)")}$`), TEXT_EN[key]]);
+    .map((key) => [new RegExp(`^${key.split("{}").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(.*?)")}$`), TEXT_EN[key]]);
 
 export function tText(raw) {
     const text = String(raw ?? "");
@@ -302,8 +356,9 @@ export function tText(raw) {
     for (const [pattern, template] of TEXT_PATTERNS) {
         const match = text.match(pattern);
         if (!match) continue;
-        const localized = match[1].split(", ").map((part) => (window.formatCharacterName ? window.formatCharacterName(part) : part)).join(", ");
-        return template.replace("{}", localized);
+        const values = match.slice(1).map((value) => value.split(", ")
+            .map((part) => (window.formatCharacterName ? window.formatCharacterName(part) : part)).join(", "));
+        return template.replace(/\{\}/g, () => values.shift() ?? "");
     }
     return text;
 }

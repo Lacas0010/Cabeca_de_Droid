@@ -687,6 +687,17 @@ def extract_genshin_character_skills(char) -> list:
     return skills_json
 
 
+# Tipos de habilidade do ZZZ na HoYoLAB (genshin.py: ZZZSkillType)
+ZZZ_SKILL_NAMES = {
+    0: "Ataque Básico",
+    1: "Ataque Especial",
+    2: "Esquiva",
+    3: "Ataque em Cadeia",
+    5: "Passiva Principal",
+    6: "Assistência",
+}
+
+
 def extract_zzz_agent_skills(agent) -> list:
     """Extrai todas as habilidades e talentos do agente ZZZ com seus níveis atuais e máximos."""
     skills_json = []
@@ -704,24 +715,16 @@ def extract_zzz_agent_skills(agent) -> list:
         except Exception:
             pass
 
-        if t_type in (1, 2, 3, 4, 5, 6) and t_type in seen_types:
+        if t_type in ZZZ_SKILL_NAMES and t_type in seen_types:
             continue
-        if t_type in (1, 2, 3, 4, 5, 6):
+        if t_type in ZZZ_SKILL_NAMES:
             seen_types.add(t_type)
 
-        t_map = {
-            1: "Ataque Básico",
-            2: "Esquiva",
-            3: "Ataque de Suporte",
-            4: "Ataque Especial",
-            5: "Ataque de Cadeia / Suprema",
-            6: "Habilidade Passiva Central",
-        }
         s_name = getattr(sk, "title", getattr(sk, "name", None))
         if not s_name and hasattr(sk, "items") and sk.items:
             s_name = getattr(sk.items[0], "title", None)
-        if not s_name and t_type in t_map:
-            s_name = t_map[t_type]
+        if not s_name and t_type in ZZZ_SKILL_NAMES:
+            s_name = ZZZ_SKILL_NAMES[t_type]
         elif not s_name:
             s_name = "Habilidade do Agente"
 
@@ -730,18 +733,8 @@ def extract_zzz_agent_skills(agent) -> list:
         seen_names.add(s_name)
 
         s_lvl = getattr(sk, "level", 1)
-        s_max = 6 if t_type == 6 else 12
+        s_max = 7 if t_type == 5 else 12
         s_icon = getattr(sk, "icon", getattr(sk, "item_url", getattr(sk, "image", "")))
-        if not s_icon:
-            zzz_skill_icons = {
-                1: "/assets/skills/zzz/basic_attack.png",
-                2: "/assets/skills/zzz/dodge.png",
-                3: "/assets/skills/zzz/assist.png",
-                4: "/assets/skills/zzz/special.png",
-                5: "/assets/skills/zzz/ultimate.png",
-                6: "/assets/skills/zzz/core.png",
-            }
-            s_icon = zzz_skill_icons.get(t_type, "/assets/skills/zzz/basic_attack.png")
         s_desc = getattr(sk, "desc", getattr(sk, "description", ""))
         if not s_desc and hasattr(sk, "items") and sk.items:
             s_desc = getattr(sk.items[0], "text", "")
@@ -751,8 +744,8 @@ def extract_zzz_agent_skills(agent) -> list:
                 "name": str(s_name),
                 "level": int(s_lvl),
                 "max_level": int(s_max),
-                "type": str(t_type if t_type else ""),
-                "icon": str(s_icon),
+                "type": str(t_type if t_type is not None else ""),
+                "icon": str(s_icon or ""),
                 "desc": clean_hoyoverse_desc(s_desc),
             }
         )

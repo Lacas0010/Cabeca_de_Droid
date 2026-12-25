@@ -2447,29 +2447,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                     skCard.setAttribute('data-tooltip-desc', effectiveDesc);
                     skCard.title = `${skType} • ${sk.name} (${skillLvlText})\n\n${effectiveDesc}`;
 
-                    let skIconSrc = sk.icon || "";
-                    if (gameId === "zzz") {
-                        const sLow = (sk.name || "").toLowerCase();
-                        const tStr = String(sk.type || "");
-                        if (!skIconSrc || skIconSrc.includes("sparkles") || skIconSrc.includes("magic") || !skIconSrc.startsWith("/")) {
-                            if (sLow.includes("básico") || sLow.includes("basico") || tStr === "1" || sIdx === 0) {
-                                skIconSrc = "/assets/skills/zzz/basic_attack.png";
-                            } else if (sLow.includes("esquiva") || tStr === "2") {
-                                skIconSrc = "/assets/skills/zzz/dodge.png";
-                            } else if (sLow.includes("suporte") || sLow.includes("assist") || tStr === "3") {
-                                skIconSrc = "/assets/skills/zzz/assist.png";
-                            } else if (sLow.includes("especial") || tStr === "4") {
-                                skIconSrc = "/assets/skills/zzz/special.png";
-                            } else if (sLow.includes("cadeia") || sLow.includes("suprema") || tStr === "5") {
-                                skIconSrc = "/assets/skills/zzz/ultimate.png";
-                            } else if (sLow.includes("passiva") || sLow.includes("núcleo") || sLow.includes("principal") || tStr === "6") {
-                                skIconSrc = "/assets/skills/zzz/core.png";
-                            } else {
-                                skIconSrc = "/assets/skills/zzz/basic_attack.png";
-                            }
-                        }
-                    }
-
+                    const skIconSrc = sk.icon || "";
                     const iconHtml = skIconSrc
                         ? `<img src="${escapeHtml(skIconSrc)}" class="skill-icon-img" alt="${escapeHtml(sk.name)}" width="32" height="32" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><i class="fa-solid fa-wand-magic-sparkles" style="display:none; color: #c084fc; font-size: 16px;"></i>`
                         : `<i class="fa-solid fa-wand-magic-sparkles" style="color: #c084fc; font-size: 16px;"></i>`;
@@ -2532,10 +2510,11 @@ async function inspectCharacter(gameId, char, opts = {}) {
             lblWeaponMeta.innerText = metaParts.join(" • ");
 
             const safeWFn = getSafeFileName(wName);
-            imgWeaponIcon.src = `/assets/weapons/${gameId}/${safeWFn}`;
             imgWeaponIcon.onerror = function() {
-                this.src = mergedWeapon.icon || '/assets/chat_icon.png';
+                this.onerror = null;
+                this.src = "/assets/chat_icon.png";
             };
+            imgWeaponIcon.src = mergedWeapon.icon || `/assets/weapons/${gameId}/${safeWFn}`;
 
             if (weaponDetailEl) {
                 const wTypeBase = gameId === "hsr"
@@ -2753,7 +2732,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                         <div style="display: flex; align-items: flex-start; gap: 6px; color: ${color}; font-size: 11px; margin-bottom: 4px;">
                             <span style="font-size: 11px; margin-top: 1px;">${icon}</span>
                             <div>
-                                <strong style="color: var(--text-primary); font-size: 11px;">${escapeHtml(item.stat)}:</strong> ${escapeHtml(item.message)}
+                                <strong style="color: var(--text-primary); font-size: 11px;">${escapeHtml(window.sanitizeStatName(item.stat))}:</strong> ${escapeHtml(window.tText(item.message.replace(item.stat, window.sanitizeStatName(item.stat))))}
                             </div>
                         </div>
                     `;
@@ -2766,7 +2745,7 @@ async function inspectCharacter(gameId, char, opts = {}) {
                 const bpData = bpSettled.value;
                 bpCard.style.display = "block";
                 if (bpBadge) {
-                    bpBadge.textContent = bpData.cycles_summary || `${bpData.breakpoints.length} Metas de Combate`;
+                    bpBadge.textContent = window.tText(bpData.cycles_summary) || `${bpData.breakpoints.length} ${isEn ? "Combat goals" : "Metas de Combate"}`;
                 }
                 bpList.innerHTML = bpData.breakpoints.map(b => {
                     const statusColor = b.is_reached ? "#10b981" : "var(--char-element-accent, var(--game-accent, #38D6FF))";
@@ -2776,25 +2755,25 @@ async function inspectCharacter(gameId, char, opts = {}) {
                     
                     const tuningHtml = b.speed_tuning_tip ? `
                         <div style="font-size: 11px; color: #cbd5e1; background: #0D0E11; border: 1px solid #2B303B; border-left: 2px solid var(--char-element-accent, var(--game-accent, #38D6FF)); padding: 6px 8px; border-radius: 0; margin-top: 6px; line-height: 1.4;">
-                            <i class="fa-solid fa-lightbulb" style="color: #F5B82E; margin-right: 4px;"></i><strong>${isEn ? "Tactical Sync:" : "Sincronia Tática:"}</strong> ${escapeHtml(b.speed_tuning_tip)}
+                            <i class="fa-solid fa-lightbulb" style="color: #F5B82E; margin-right: 4px;"></i><strong>${isEn ? "Tactical Sync:" : "Sincronia Tática:"}</strong> ${escapeHtml(window.tText(b.speed_tuning_tip))}
                         </div>
                     ` : "";
 
                     return `
                         <div class="bp-rpg-card" style="padding: 10px 12px; background: #1B1E24; border-radius: 0; border: 1px solid #2B303B; border-left: 3px solid ${barColor}; font-variant-numeric: tabular-nums;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                <span style="font-weight: 700; color: #F2F4F8; font-size: 12px;">${escapeHtml(b.stat)}</span>
+                                <span style="font-weight: 700; color: #F2F4F8; font-size: 12px;">${escapeHtml(window.tText(b.stat))}</span>
                                 <span style="font-size: 12.5px; font-weight: 800; color: ${barColor}; font-variant-numeric: tabular-nums;">${b.current}</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: ${statusColor}; margin-bottom: 6px;">
                                 <span>${statusIcon}</span>
-                                <span>${escapeHtml(b.status)}</span>
+                                <span>${escapeHtml(window.tText(b.status))}</span>
                             </div>
                             <div style="width: 100%; height: 6px; background: #0D0E11; border: 1px solid #2B303B; border-radius: 0; overflow: hidden; margin-bottom: 6px;">
                                 <div class="rpg-anim-bar" style="width: 100%; height: 100%; background: ${barColor}; transform-origin: left center; transform: scaleX(${(barWidth / 100).toFixed(4)}); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);"></div>
                             </div>
                             <div style="font-size: 11px; color: #9BA1AE; display: flex; justify-content: space-between;">
-                                <span><i class="fa-solid fa-bullseye" style="margin-right: 4px; color: #F5B82E;"></i>${escapeHtml(b.next_goal)}</span>
+                                <span><i class="fa-solid fa-bullseye" style="margin-right: 4px; color: #F5B82E;"></i>${escapeHtml(window.tText(b.next_goal))}</span>
                             </div>
                             ${tuningHtml}
                         </div>

@@ -60,7 +60,7 @@ function _pieceCard(piece, { char, gameId, issue, isWorst }) {
         <header class="piece-head">
             <img class="relic-piece-icon" src="${escapeHtml(icon)}" width="32" height="32" loading="lazy" decoding="async" alt="" onerror="this.style.visibility='hidden'">
             <div class="piece-id">
-                <span class="piece-slot">${escapeHtml(piece.slot || "")}${isWorst ? ` <b class="piece-worst-tag">${window.t("ins_worst")}</b>` : ""}</span>
+                <span class="piece-slot">${escapeHtml(window.translateSlotText(piece.slot) || "")}${isWorst ? ` <b class="piece-worst-tag">${window.t("ins_worst")}</b>` : ""}</span>
                 <strong class="piece-main${issue ? " is-wrong" : ""}" title="${escapeHtml(piece.name || "")}">${escapeHtml(window.sanitizeStatName(piece.main))}</strong>
             </div>
             ${grade ? `<span class="piece-grade piece-grade-${grade.toLowerCase()}">${escapeHtml(grade)}<small>${escapeHtml(String(piece.score ?? ""))}</small></span>` : ""}
@@ -133,10 +133,10 @@ function pickMainSwap(pieces, maxSlots, compare) {
     const ev = compare?.comparison_eval;
     const say = (key, map) => Object.entries(map).reduce((txt, [k, v]) => txt.replace(`{${k}}`, v), window.t(key));
     const issue = (ev?.slots || []).find(s => s.status === "mismatch" && pieces.some(p => window.getNormalizedSlot(p.slot) === window.getNormalizedSlot(s.slot)));
-    if (issue) return say("ins_swap_main", { slot: issue.slot, stat: _targetLabel(issue) });
+    if (issue) return say("ins_swap_main", { slot: window.translateSlotText(issue.slot), stat: _targetLabel(issue) });
     if (pieces.length < maxSlots) return say("ins_swap_empty", { n: maxSlots - pieces.length });
     const weak = pieces[_worstIndex(pieces)];
-    if (weak && _isWeakGrade(weak.grade)) return say("ins_swap_piece", { slot: weak.slot, grade: weak.grade });
+    if (weak && _isWeakGrade(weak.grade)) return say("ins_swap_piece", { slot: window.translateSlotText(weak.slot), grade: weak.grade });
     const axis = (compare?.meta_radar?.axes || [])
         .filter(ax => ax.status === "low" && !(ax.tags || []).some(tag => tag === "baseline" || tag === "optional" || tag === "in_combat"))
         .sort((a, b) => (a.ratio_pct || 0) - (b.ratio_pct || 0))[0];

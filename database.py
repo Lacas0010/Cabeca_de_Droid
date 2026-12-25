@@ -912,6 +912,27 @@ def _migrate_base_stats(cursor: sqlite3.Cursor) -> None:
     _ensure_table_columns(cursor, "characters", [("base_stats_json", "TEXT")])
 
 
+def _migrate_zzz_skill_caps(cursor: sqlite3.Cursor) -> None:
+    """Tetos trocados entre a Passiva Principal e a Assistência, e ícones que apontavam para arquivos inexistentes."""
+    rows = cursor.execute(
+        "SELECT uid, name, skills_json FROM characters WHERE game_id = 'zzz' AND COALESCE(skills_json, '') != ''"
+    ).fetchall()
+    for uid, name, raw in rows:
+        skills = _safe_json_loads(raw, None, "characters.skills_json")
+        if not isinstance(skills, list):
+            continue
+        for position, skill in enumerate(skills):
+            if not isinstance(skill, dict):
+                continue
+            skill["max_level"] = _zzz_skill_cap(skill, position)
+            if str(skill.get("icon") or "").startswith("/assets/skills/zzz/"):
+                skill["icon"] = ""
+        cursor.execute(
+            "UPDATE characters SET skills_json = ? WHERE uid = ? AND game_id = 'zzz' AND name = ?",
+            (json.dumps(skills, ensure_ascii=False), uid, name),
+        )
+
+
 # Cada item roda uma única vez, na ordem, em transação própria. Mudança de schema entra como item novo no fim;
 # os anteriores não são editados, porque já rodaram nos bancos existentes.
 MIGRATIONS: List[Tuple[int, str, Callable[[sqlite3.Cursor], None]]] = [
@@ -920,6 +941,7 @@ MIGRATIONS: List[Tuple[int, str, Callable[[sqlite3.Cursor], None]]] = [
     (8, "chaves com game_id", _migrate_game_scoped_keys),
     (9, "histórico de endgame sem repetição", _migrate_endgame_history),
     (10, "status base dos personagens", _migrate_base_stats),
+    (11, "tetos das habilidades do ZZZ", _migrate_zzz_skill_caps),
 ]
 CURRENT_DB_VERSION = MIGRATIONS[-1][0]
 
@@ -962,6 +984,12 @@ def init_db() -> None:
             _INIT_STATE.in_init = prev_in_init
 
 
+def _zzz_skill_cap(skill: Dict[str, Any], position: int) -> int:
+    """Passiva Principal (tipo 5, a quinta da ficha) vai até 7; as outras habilidades, até 12."""
+    kind = str(skill.get("type") or "")
+    return 7 if kind == "5" or (not kind and position == 4) else 12
+
+
 def fix_skills_json_max_levels():
     """Garante que os níveis máximos das habilidades/rastros estejam corretos no banco de dados."""
     try:
@@ -989,7 +1017,7 @@ def fix_skills_json_max_levels():
                     elif g_clean == "genshin":
                         target_max = 10 if idx < 3 else 1
                     else:
-                        target_max = 12 if idx < 5 else 1
+                        target_max = _zzz_skill_cap(sk, idx)
 
                     if sk.get("max_level") != target_max:
                         sk["max_level"] = target_max
