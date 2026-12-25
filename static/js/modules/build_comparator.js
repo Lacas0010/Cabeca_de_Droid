@@ -1028,7 +1028,7 @@ window.generateAndOpenDiffCardModal = async function() {
         }
     } catch (err) {
         console.error("Erro ao gerar card:", err);
-        container.innerHTML = `<p style="color: #ef4444; padding: 20px;"><i class="fa-solid fa-triangle-exclamation"></i> Ocorreu um erro ao gerar o card da comparação: ${escapeHtml(err.message)}</p>`;
+        container.innerHTML = `<p style="color: #ef4444; padding: 20px;"><i class="fa-solid fa-triangle-exclamation"></i> ${window.isEn ? "An error occurred while generating the comparison card:" : "Ocorreu um erro ao gerar o card da comparação:"} ${escapeHtml(err.message)}</p>`;
     }
 };
 

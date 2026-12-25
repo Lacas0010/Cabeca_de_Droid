@@ -1015,11 +1015,16 @@ function formatFarmingDay(dayStr) {
     const btnResetData = document.getElementById("btn-reset-data");
     if (btnResetData) {
         btnResetData.addEventListener("click", async () => {
-            const confirmed = await window.showSakugaConfirm("ATENÇÃO: Deseja realmente apagar as 3 pastas (zzz, hsr, genshin) e todo o banco de dados? Esta ação não pode ser desfeita.", "Zona de Perigo");
+            const confirmed = await window.showSakugaConfirm(
+                window.isEn
+                    ? "WARNING: Do you really want to delete all 3 folders (zzz, hsr, genshin) and the entire database? This action cannot be undone."
+                    : "ATENÇÃO: Deseja realmente apagar as 3 pastas (zzz, hsr, genshin) e todo o banco de dados? Esta ação não pode ser desfeita.",
+                window.isEn ? "Danger Zone" : "Zona de Perigo"
+            );
             if (!confirmed) return;
 
             btnResetData.disabled = true;
-            btnResetData.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Apagando dados...';
+            btnResetData.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${window.isEn ? "Deleting data..." : "Apagando dados..."}`;
 
             try {
                 const res = await fetch("/api/reset-data", { method: "POST" });
@@ -1038,7 +1043,7 @@ function formatFarmingDay(dayStr) {
                 if (typeof showToast === "function") showToast("Falha na comunicação com o servidor ao tentar apagar os dados.", "error");
             } finally {
                 btnResetData.disabled = false;
-                btnResetData.innerHTML = '<i class="fa-solid fa-trash-can"></i> Apagar Pastas e Banco de Dados';
+                btnResetData.innerHTML = `<i class="fa-solid fa-trash-can"></i> ${window.isEn ? "Delete Folders and Database" : "Apagar Pastas e Banco de Dados"}`;
             }
         });
     }
@@ -1078,7 +1083,7 @@ function formatFarmingDay(dayStr) {
         btnRedeemAllCodes.addEventListener("click", async () => {
             const gameId = document.getElementById("codes-game-tabs")?.value || "hsr";
             btnRedeemAllCodes.disabled = true;
-            btnRedeemAllCodes.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Resgatando Lote...`;
+            btnRedeemAllCodes.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${window.isEn ? "Redeeming Batch..." : "Resgatando Lote..."}`;
             try {
                 const res = await fetch("/api/codes/redeem", {
                     method: "POST",
@@ -1089,7 +1094,7 @@ function formatFarmingDay(dayStr) {
                 const statusBox = document.getElementById("codes-redeem-status");
                 if (data.results && data.results.length) {
                     statusBox.innerHTML = `<div style="padding: 12px; border-radius: 8px; background: rgba(16,185,129,0.1); border: 1px solid #10b981; color: #4ade80;">
-                        <strong>Resultados do Resgate (${gameId.toUpperCase()}):</strong>
+                        <strong>${window.isEn ? "Redeem Results" : "Resultados do Resgate"} (${gameId.toUpperCase()}):</strong>
                         <ul style="margin-left: 16px; margin-top: 6px;">
                             ${data.results.map(r => `<li>${escapeHtml(r.code)}: ${escapeHtml(r.message)}</li>`).join('')}
                         </ul>
@@ -1102,7 +1107,7 @@ function formatFarmingDay(dayStr) {
                 showToast("Erro ao resgatar lote de códigos.", "error");
             } finally {
                 btnRedeemAllCodes.disabled = false;
-                btnRedeemAllCodes.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Resgatar Todos os Códigos`;
+                btnRedeemAllCodes.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> ${window.isEn ? "Redeem All Codes" : "Resgatar Todos os Códigos"}`;
             }
         });
     }

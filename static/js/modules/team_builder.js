@@ -301,7 +301,7 @@ window.renderTeamRosterSelector = function(gameId) {
                 </div>
                 ${inTeam ? `<div class="team-picker-pos-badge">${teamIdx + 1}</div>` : ''}
                 <span class="team-picker-name" title="${safeDataName}">${escapeHtml(typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name)}</span>
-                <span class="team-picker-rank">${escapeHtml(char.rank_str || 'C0')}${affRankTag} • Nv.${char.level}</span>
+                <span class="team-picker-rank">${escapeHtml(char.rank_str || 'C0')}${affRankTag} • ${isEn ? "Lv." : "Nv."}${char.level}</span>
             </div>
         `;
     }).join("");

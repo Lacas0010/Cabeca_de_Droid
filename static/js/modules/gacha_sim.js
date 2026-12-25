@@ -908,20 +908,24 @@ window.tickGachaGoalsCountdown = function() {
                 timerEl.style.color = "#4ade80";
             }
             if (statusBadgeEl) {
-                statusBadgeEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Banner Disponível!`;
+                statusBadgeEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${window.isEn ? "Banner Live!" : "Banner Disponível!"}`;
                 statusBadgeEl.style.background = "rgba(16, 185, 129, 0.22)";
                 statusBadgeEl.style.color = "#4ade80";
                 statusBadgeEl.style.borderColor = "rgba(16, 185, 129, 0.5)";
             }
             if (daysSummaryEl) {
-                daysSummaryEl.innerText = `${totalDays}/${totalDays} dias concluídos • Atualização / Banner no ar!`;
+                daysSummaryEl.innerText = window.isEn
+                    ? `${totalDays}/${totalDays} days completed • Update / Banner live!`
+                    : `${totalDays}/${totalDays} dias concluídos • Atualização / Banner no ar!`;
             }
         } else {
             if (timerEl) {
                 timerEl.innerText = window.formatGoalLiveCountdown(remainingSec);
             }
             if (daysSummaryEl) {
-                daysSummaryEl.innerText = `${daysElapsed} de ${totalDays} dias decorridos • Faltam ${daysRemaining} ${daysRemaining === 1 ? 'dia' : 'dias'}`;
+                daysSummaryEl.innerText = window.isEn
+                    ? `${daysElapsed} of ${totalDays} days elapsed • ${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} left`
+                    : `${daysElapsed} de ${totalDays} dias decorridos • Faltam ${daysRemaining} ${daysRemaining === 1 ? 'dia' : 'dias'}`;
             }
         }
 

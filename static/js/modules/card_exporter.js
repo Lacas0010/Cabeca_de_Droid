@@ -1270,7 +1270,7 @@ document.addEventListener("DOMContentLoaded", () => {
             btnCopyCardImg.disabled = false;
         } catch (err) {
             console.error("Erro ao gerar card de build:", err);
-            exportCardStatus.innerHTML = `<span style="color: var(--color-danger);"><i class="fa-solid fa-triangle-exclamation"></i> Erro ao gerar imagem da build: ${escapeHtml(err.message)}</span>`;
+            exportCardStatus.innerHTML = `<span style="color: var(--color-danger);"><i class="fa-solid fa-triangle-exclamation"></i> ${window.isEn ? "Failed to generate build image:" : "Erro ao gerar imagem da build:"} ${escapeHtml(err.message)}</span>`;
         }
     };
 
@@ -1281,7 +1281,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.currentExportCardName = `TierList_${gameId.toUpperCase()}`;
         modalExportCard.style.display = "flex";
         exportCardStatus.style.display = "flex";
-        exportCardStatus.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Gerando imagem HD da Tier List (${gameId.toUpperCase()})...</span>`;
+        exportCardStatus.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${window.isEn ? `Generating HD Tier List image (${gameId.toUpperCase()})...` : `Gerando imagem HD da Tier List (${gameId.toUpperCase()})...`}</span>`;
         exportPreviewImg.style.display = "none";
         btnDownloadCardImg.disabled = true;
         btnCopyCardImg.disabled = true;
@@ -1299,7 +1299,7 @@ document.addEventListener("DOMContentLoaded", () => {
             btnCopyCardImg.disabled = false;
         } catch (err) {
             console.error("Erro ao gerar imagem da Tier List:", err);
-            exportCardStatus.innerHTML = `<span style="color: var(--color-danger);">Erro ao gerar imagem da Tier List: ${escapeHtml(err.message)}</span>`;
+            exportCardStatus.innerHTML = `<span style="color: var(--color-danger);">${window.isEn ? "Failed to generate Tier List image:" : "Erro ao gerar imagem da Tier List:"} ${escapeHtml(err.message)}</span>`;
         }
     };
 

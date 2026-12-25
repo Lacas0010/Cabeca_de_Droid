@@ -84,7 +84,7 @@
 </sakuga-button>
 </div>
 <div class="hud-mobile-controls">
-<sakuga-button aria-label="Busca Rápida" class="mobile-quick-search-btn sk-xs" id="btn-open-quick-search-mobile" title="Busca Rápida (Ctrl+K)" variant="secondary">
+<sakuga-button aria-label="Busca Rápida" class="mobile-quick-search-btn sk-xs" data-i18n-title="quick_search_mobile_title" id="btn-open-quick-search-mobile" title="Busca Rápida (Ctrl+K)" variant="secondary">
 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
 </sakuga-button>
 <sakuga-button aria-label="Alterar Idioma / Switch Language" class="lang-btn-mobile sk-xs" id="mobile-lang-toggle" title="Alterar Idioma / Switch Language" variant="secondary">
@@ -136,7 +136,7 @@
 </nav>
 <!-- 3. AÇÕES DE SISTEMA COMPACTAS -->
 <div class="hud-right">
-<sakuga-button aria-label="Abrir Busca Rápida Global (Ctrl+K)" class="sidebar-quick-search-btn hud-search-btn sk-xs" id="btn-open-quick-search" title="Busca Rápida Global (Ctrl+K)" variant="secondary">
+<sakuga-button aria-label="Abrir Busca Rápida Global (Ctrl+K)" class="sidebar-quick-search-btn hud-search-btn sk-xs" data-i18n-title="quick_search_global_title" id="btn-open-quick-search" title="Busca Rápida Global (Ctrl+K)" variant="secondary">
 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
 <span class="quick-search-trigger-text" data-i18n="quick_search_trigger">Busca rápida...</span>
 <kbd class="quick-search-kbd">Ctrl K</kbd>
@@ -164,7 +164,7 @@
 <sakuga-button aria-label="Como Usar" class="hud-sys-btn sk-xs" data-hud-tab="help" data-i18n-title="nav_help" id="hud-btn-help" title="Como Usar" variant="secondary">
 <i class="fa-solid fa-circle-question"></i>
 </sakuga-button>
-<sakuga-button class="hud-version-btn sk-xs" id="btn-check-updates" title="Verificar atualizações no GitHub" variant="secondary">
+<sakuga-button class="hud-version-btn sk-xs" data-i18n-title="updater_check_title" id="btn-check-updates" title="Verificar atualizações no GitHub" variant="secondary">
 <span class="version-badge" id="app-version-badge">v2.3.0</span>
 </sakuga-button>
 </div>
@@ -323,7 +323,7 @@
 <sakuga-button class="sk-xs" id="btn-gacha-import" onclick="window.switchGachaTab && window.switchGachaTab('import')" variant="secondary"><i class="fa-solid fa-download"></i> <span data-i18n="gacha_subnav_import">Importar</span></sakuga-button>
 </div>
 <div class="stage-actions-group" data-stage-actions="farm-gear" data-stage-subs="luck" hidden="">
-<sakuga-tooltip class="sk-inline-tip" label="Como funciona o Roll Value" text="Mede quanto cada substatus útil rolou em relação ao máximo de uma peça 5★.">?</sakuga-tooltip>
+<sakuga-tooltip class="sk-inline-tip" data-i18n-label="luck_rv_tip_label" data-i18n-tip="luck_rv_tip_text" label="Como funciona o Roll Value" text="Mede quanto cada substatus útil rolou em relação ao máximo de uma peça 5★.">?</sakuga-tooltip>
 </div>
 <div class="stage-actions-group" data-stage-actions="tier-history" data-stage-subs="tierlist" hidden="">
 <sakuga-button class="sk-sm sk-accent-pink" id="btn-trigger-roast-tab" onclick="window.openRoastModal()" style="display: none;">
@@ -583,32 +583,32 @@
 <span class="audit-label audit-label-sep"><i class="fa-solid fa-building-shield"></i> <span data-i18n="audit_faction">Facção:</span></span>
 <div class="filter-pills" data-filter-type="faction" data-game="zzz">
 <sakuga-button class="audit-pill active sk-xs" data-i18n="audit_all" data-val="all" variant="secondary">Todas</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="cunning_hares" variant="secondary">Lebres Astutas</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="belobog" variant="secondary">Indústrias Belobog</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="section6" variant="secondary">Seção 6</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_zzz_fac_cunning_hares" data-val="cunning_hares" variant="secondary">Lebres Astutas</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_zzz_fac_belobog" data-val="belobog" variant="secondary">Indústrias Belobog</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_zzz_fac_section6" data-val="section6" variant="secondary">Seção 6</sakuga-button>
 <sakuga-button class="audit-pill sk-xs" data-val="victoria" variant="secondary">Victoria Housekeeping</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="calydon" variant="secondary">Filhos de Calydon</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="public_security" variant="secondary">Segurança Pública</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="defense_force" variant="secondary">Esquadrão Obol</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_zzz_fac_calydon" data-val="calydon" variant="secondary">Filhos de Calydon</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_zzz_fac_public_security" data-val="public_security" variant="secondary">Segurança Pública</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_zzz_fac_defense_force" data-val="defense_force" variant="secondary">Esquadrão Obol</sakuga-button>
 </div>
 </div>
 <div class="audit-row">
 <span class="audit-label"><i class="fa-solid fa-dna"></i> <span data-i18n="audit_archetype">Arquétipo:</span></span>
 <div class="filter-pills" data-filter-type="archetype" data-game="zzz">
 <sakuga-button class="audit-pill active sk-xs" data-i18n="audit_all" data-val="all" variant="secondary">Todos</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="crit" variant="secondary">Crítico (CRIT / Dano)</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="anomaly" variant="secondary">Anomalia (Proficiência)</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_zzz_arch_crit" data-val="crit" variant="secondary">Crítico (CRIT / Dano)</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_zzz_arch_anomaly" data-val="anomaly" variant="secondary">Anomalia (Proficiência)</sakuga-button>
 </div>
 <span class="audit-label audit-label-sep"><i class="fa-solid fa-compact-disc"></i> <span data-i18n="audit_discs_main">Main Stat Discos 4, 5 e 6:</span></span>
 <div class="filter-pills" data-filter-type="discs-main" data-game="zzz">
 <sakuga-button class="audit-pill active sk-xs" data-i18n="audit_all" data-val="all" variant="secondary">Todos</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="crit" variant="secondary">CRIT (Taxa/Dano)</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="anomaly" variant="secondary">Prof. / Taxa Anomalia</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="elem_dmg" variant="secondary">Dano Elemental</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="er" variant="secondary">Recup. Energia</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="impact" variant="secondary">Impacto</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="atk" variant="secondary">ATQ%</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="pen" variant="secondary">Perfuração</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_stat_crit" data-val="crit" variant="secondary">CRIT (Taxa/Dano)</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_zzz_disc_anomaly" data-val="anomaly" variant="secondary">Prof. / Taxa Anomalia</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_stat_elem_dmg" data-val="elem_dmg" variant="secondary">Dano Elemental</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_zzz_disc_er" data-val="er" variant="secondary">Recup. Energia</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_zzz_disc_impact" data-val="impact" variant="secondary">Impacto</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_stat_atk_pct" data-val="atk" variant="secondary">ATQ%</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_zzz_disc_pen" data-val="pen" variant="secondary">Perfuração</sakuga-button>
 </div>
 </div>
 </div>
@@ -823,20 +823,20 @@
 <span class="audit-label"><i class="fa-solid fa-chart-line"></i> <span data-i18n="audit_scale">Escala Principal:</span></span>
 <div class="filter-pills" data-filter-type="scale" data-game="genshin">
 <sakuga-button class="audit-pill active sk-xs" data-i18n="audit_all" data-val="all" variant="secondary">Todas</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="atk" variant="secondary">ATQ</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="hp" variant="secondary">Vida (HP)</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_stat_atk" data-val="atk" variant="secondary">ATQ</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_stat_hp" data-val="hp" variant="secondary">Vida (HP)</sakuga-button>
 <sakuga-button class="audit-pill sk-xs" data-val="def" variant="secondary">DEF</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="em" variant="secondary">Proficiência (EM)</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_stat_em" data-val="em" variant="secondary">Proficiência (EM)</sakuga-button>
 </div>
 <span class="audit-label audit-label-sep"><i class="fa-solid fa-gem"></i> <span data-i18n="audit_main_stat">Main Stat Areia/Cálice/Tiara:</span></span>
 <div class="filter-pills" data-filter-type="main-stat" data-game="genshin">
 <sakuga-button class="audit-pill active sk-xs" data-i18n="audit_all" data-val="all" variant="secondary">Todos</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="er" variant="secondary">Recarga (ER)</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="em" variant="secondary">Proficiência (EM)</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="elem_dmg" variant="secondary">Dano Elemental</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="crit" variant="secondary">CRIT (Taxa/Dano)</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="atk" variant="secondary">ATQ%</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="hp" variant="secondary">Vida%</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_stat_er" data-val="er" variant="secondary">Recarga (ER)</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_stat_em" data-val="em" variant="secondary">Proficiência (EM)</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_stat_elem_dmg" data-val="elem_dmg" variant="secondary">Dano Elemental</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_stat_crit" data-val="crit" variant="secondary">CRIT (Taxa/Dano)</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_stat_atk_pct" data-val="atk" variant="secondary">ATQ%</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_stat_hp_pct" data-val="hp" variant="secondary">Vida%</sakuga-button>
 <sakuga-button class="audit-pill sk-xs" data-val="def" variant="secondary">DEF%</sakuga-button>
 </div>
 </div>
@@ -1037,13 +1037,13 @@
 <div class="filter-pills" data-filter-type="speed" data-game="hsr">
 <sakuga-button class="audit-pill active sk-xs" data-i18n="audit_all" data-val="all" variant="secondary">Todas</sakuga-button>
 <sakuga-button class="audit-pill sk-xs" data-val="base" variant="secondary">Base (&lt; 134 SPD)</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="134" variant="secondary">134+ SPD (1 Turno Extra)</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="143" variant="secondary">143+ SPD (5 em 3 Ciclos)</sakuga-button>
-<sakuga-button class="audit-pill sk-xs" data-val="160" variant="secondary">160+ SPD (4 em 2 Ciclos)</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_hsr_spd_134" data-val="134" variant="secondary">134+ SPD (1 Turno Extra)</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_hsr_spd_143" data-val="143" variant="secondary">143+ SPD (5 em 3 Ciclos)</sakuga-button>
+<sakuga-button class="audit-pill sk-xs" data-i18n="audit_hsr_spd_160" data-val="160" variant="secondary">160+ SPD (4 em 2 Ciclos)</sakuga-button>
 </div>
 <span class="audit-label audit-label-sep"><i class="fa-solid fa-ring"></i> <span data-i18n="audit_planar">Ornamento Planar:</span></span>
 <select aria-label="Ornamento Planar" class="audit-select" data-filter-type="planar" data-game="hsr" id="planar-filter-hsr">
-<option value="all">Todos os Ornamentos Planares</option>
+<option data-i18n="audit_hsr_planar_all" value="all">Todos os Ornamentos Planares</option>
 </select>
 </div>
 </div>
@@ -1263,9 +1263,9 @@
 <div class="tracker-pag-right">
 <span data-i18n="tracker_page_one" id="tracker-history-page-info" class="tracker-page-info">Página 1</span>
 <select class="tracker-select" id="tracker-history-page-size" onchange="window.changeTrackerPageSize && window.changeTrackerPageSize(this.value)">
-<option value="24">24 / pág</option>
-<option selected="" value="48">48 / pág</option>
-<option value="96">96 / pág</option>
+<option data-i18n="tracker_page_size_24" value="24">24 / pág</option>
+<option data-i18n="tracker_page_size_48" selected="" value="48">48 / pág</option>
+<option data-i18n="tracker_page_size_96" value="96">96 / pág</option>
 </select>
 </div>
 </div>
@@ -1867,7 +1867,7 @@
 <div class="config-section">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
 <h3 style="margin: 0;"><i class="fa-solid fa-network-wired"></i> <span data-i18n="cfg_lan_title">Proteção de Rede Local (Isolamento LAN)</span></h3>
-<sakuga-tooltip class="sk-inline-tip" label="Isolamento de Rede LAN" text="Quando desativado, o servidor aceita conexões exclusivamente de 127.0.0.1 neste computador.">?</sakuga-tooltip>
+<sakuga-tooltip class="sk-inline-tip" data-i18n-label="cfg_lan_tip_label" data-i18n-tip="cfg_lan_tip_text" label="Isolamento de Rede LAN" text="Quando desativado, o servidor aceita conexões exclusivamente de 127.0.0.1 neste computador.">?</sakuga-tooltip>
 </div>
 <p class="section-desc" data-i18n="cfg_lan_desc">Por padrão, o servidor escuta exclusivamente no Loopback seguro (127.0.0.1).</p>
 <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
@@ -1882,7 +1882,7 @@
 <div class="config-section">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
 <h3 style="margin: 0;"><i class="fa-solid fa-cookie-bite"></i> <span data-i18n="cfg_cookies_vault_title">Cookies de Sessão HoYoLAB (Cofre Criptografado)</span></h3>
-<sakuga-tooltip class="sk-inline-tip" label="Sobre o Cofre DPAPI" text="Seus cookies são criptografados com a API DPAPI/AES-256 e nunca são exibidos em claro após salvos.">?</sakuga-tooltip>
+<sakuga-tooltip class="sk-inline-tip" data-i18n-label="cfg_dpapi_tip_label" data-i18n-tip="cfg_dpapi_tip_text" label="Sobre o Cofre DPAPI" text="Seus cookies são criptografados com a API DPAPI/AES-256 e nunca são exibidos em claro após salvos.">?</sakuga-tooltip>
 </div>
 <p class="section-desc" data-i18n="cfg_cookies_vault_desc">Seus tokens são encriptados no disco com a chave do usuário do sistema operacional (Windows DPAPI).</p>
 <!-- Status e Máscara Atual -->
@@ -1892,7 +1892,7 @@
 </div>
 <div class="input-group" style="margin-top: 12px;">
 <label data-i18n="cfg_cookies_label_input" style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Inserir/Atualizar Novos Cookies (Campo Descartável):</label>
-<textarea class="config-input config-textarea" id="cfg-hoyolab-cookies" placeholder="Cole novos cookies aqui (ltuid_v2=...; ltoken_v2=...) para encriptar..." style="height: 65px;"></textarea>
+<textarea class="config-input config-textarea" data-i18n-placeholder="cfg_cookies_textarea_ph" id="cfg-hoyolab-cookies" placeholder="Cole novos cookies aqui (ltuid_v2=...; ltoken_v2=...) para encriptar..." style="height: 65px;"></textarea>
 </div>
 <div class="btn-row" style="margin-top: 10px; flex-wrap: wrap; gap: 10px;">
 <sakuga-button class="sk-sm sk-accent-cyan" id="btn-auto-login"><i class="fa-solid fa-earth-americas"></i> <span data-i18n="cfg_btn_autologin">Login Automático via Playwright</span></sakuga-button>
@@ -1914,7 +1914,7 @@
 <div class="config-section">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
 <h3 style="margin: 0;"><i class="fa-solid fa-lock"></i> <span data-i18n="cfg_pin_title">Bloqueio de Acesso Local por PIN</span></h3>
-<sakuga-tooltip class="sk-inline-tip" label="Sobre o Bloqueio por PIN" text="Hash seguro com PBKDF2-HMAC-SHA256 (120.000 iterações) bloqueia acesso às rotas sensíveis até digitar o PIN.">?</sakuga-tooltip>
+<sakuga-tooltip class="sk-inline-tip" data-i18n-label="cfg_pin_tip_label" data-i18n-tip="cfg_pin_tip_text" label="Sobre o Bloqueio por PIN" text="Hash seguro com PBKDF2-HMAC-SHA256 (120.000 iterações) bloqueia acesso às rotas sensíveis até digitar o PIN.">?</sakuga-tooltip>
 </div>
 <p class="section-desc" data-i18n="cfg_pin_desc">Exige um PIN numérico (4 a 6 dígitos) para acessar e visualizar as informações das contas.</p>
 <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
@@ -1924,8 +1924,8 @@
 </label>
 <div id="cfg-pin-config-box" style="display: none; background: rgba(0,0,0,0.25); padding: 14px; border-radius: 6px; border: 1px solid var(--game-accent-border);">
 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-<sakuga-input class="sk-inline-input" id="cfg-current-pin" inputmode="numeric" label="PIN atual" maxlength="6" style="width: 190px; display: none;" type="password"></sakuga-input>
-<sakuga-input class="sk-inline-input" id="cfg-new-pin" label="Novo PIN de Acesso" placeholder="Digite 4 a 6 dígitos" style="width: 190px;" type="password"></sakuga-input>
+<sakuga-input class="sk-inline-input" data-i18n-label="cfg_pin_current_label" id="cfg-current-pin" inputmode="numeric" label="PIN atual" maxlength="6" style="width: 190px; display: none;" type="password"></sakuga-input>
+<sakuga-input class="sk-inline-input" data-i18n-label="cfg_pin_new_label" data-i18n-placeholder="cfg_pin_new_placeholder" id="cfg-new-pin" label="Novo PIN de Acesso" placeholder="Digite 4 a 6 dígitos" style="width: 190px;" type="password"></sakuga-input>
 <sakuga-button class="sk-sm sk-accent-pink" data-i18n="cfg_pin_save_btn" id="btn-save-pin">Gravar PIN</sakuga-button>
 <sakuga-button class="sk-sm sk-accent-danger" data-i18n="cfg_pin_disable_btn" id="btn-disable-pin" style="display: none;" variant="secondary">Desativar PIN</sakuga-button>
 </div>
@@ -3299,7 +3299,7 @@
 <i class="fa-solid fa-arrow-right" style="font-size: 11px; color: #9BA1AE;"></i>
 <span id="sandbox-new-build-grade" style="font-size: 18px; font-weight: 800; color: #34d399;">--</span>
 </div>
-<span id="sandbox-build-score-lbl" style="font-size: 11px; color: #9BA1AE; display: block; margin-top: 2px;">Média: --% ➔ --%</span>
+<span data-i18n="sandbox_avg_placeholder" id="sandbox-build-score-lbl" style="font-size: 11px; color: #9BA1AE; display: block; margin-top: 2px;">Média: --% ➔ --%</span>
 </div>
 </div>
 <!-- Lista de Variação de Atributos (Stat Diffs) -->
@@ -3340,12 +3340,12 @@
 <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45); display: flex; align-items: center; justify-content: center; color: #fbbf24; font-size: 18px; flex-shrink: 0;">
 <i class="fa-solid fa-triangle-exclamation"></i>
 </div>
-<h3 id="sakuga-confirm-title" style="margin: 0; font-size: 17px; color: #F2F4F8;">Confirmar Ação</h3>
+<h3 data-i18n="confirm_modal_title" id="sakuga-confirm-title" style="margin: 0; font-size: 17px; color: #F2F4F8;">Confirmar Ação</h3>
 </div>
 <p id="sakuga-confirm-message" style="margin: 0 0 20px 0; font-size: 13.5px; color: #9BA1AE; line-height: 1.55; white-space: pre-line;"></p>
 <div style="display: flex; justify-content: flex-end; gap: 10px;">
-<sakuga-button class="sk-sm" id="btn-sakuga-confirm-cancel" variant="secondary">Cancelar</sakuga-button>
-<sakuga-button class="sk-sm sk-accent-danger" id="btn-sakuga-confirm-ok">Confirmar</sakuga-button>
+<sakuga-button class="sk-sm" data-i18n="confirm_modal_cancel" id="btn-sakuga-confirm-cancel" variant="secondary">Cancelar</sakuga-button>
+<sakuga-button class="sk-sm sk-accent-danger" data-i18n="confirm_modal_ok" id="btn-sakuga-confirm-ok">Confirmar</sakuga-button>
 </div>
 </div>
 </div>
@@ -3357,7 +3357,7 @@
 <i class="fa-solid fa-rocket"></i>
 </div>
 <div>
-<h3 class="updater-title" id="updater-modal-title">Atualização disponível</h3>
+<h3 class="updater-title" data-i18n="updater_modal_title" id="updater-modal-title">Atualização disponível</h3>
 <p class="updater-version-diff">
 <span class="updater-ver-chip" id="updater-ver-current">v1.2.4</span>
 <i class="fa-solid fa-arrow-right"></i>
@@ -3365,26 +3365,26 @@
 </p>
 </div>
 </div>
-<div class="updater-notes-box" id="updater-release-notes">Carregando notas da versão...</div>
+<div class="updater-notes-box" data-i18n="updater_loading_notes" id="updater-release-notes">Carregando notas da versão...</div>
 <div class="updater-progress-area" id="updater-progress-area" style="display: none;">
 <div class="updater-progress-meta">
-<span id="updater-status-text">Preparando atualização...</span>
+<span data-i18n="updater_preparing" id="updater-status-text">Preparando atualização...</span>
 <span id="updater-progress-pct">0%</span>
 </div>
 <sakuga-progress class="sk-sync-progress" id="updater-progress-bar" label="" value="0"></sakuga-progress>
 </div>
 <div class="updater-actions" id="updater-decision-actions">
-<sakuga-button class="sk-sm" id="btn-updater-later" variant="secondary">Agora não</sakuga-button>
+<sakuga-button class="sk-sm" data-i18n="updater_btn_later" id="btn-updater-later" variant="secondary">Agora não</sakuga-button>
 <sakuga-button class="sk-sm" id="btn-updater-install">
 <i class="fa-solid fa-download"></i>
-<span>Atualizar agora</span>
+<span data-i18n="updater_btn_install">Atualizar agora</span>
 </sakuga-button>
 </div>
 <div class="updater-dev-notice" id="updater-dev-notice" style="display: none;">
 <p id="updater-dev-message"></p>
 <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
-<a class="updater-release-link" href="https://github.com/Lacas0010/Cabeca_de_Droid/releases/latest" id="updater-release-link" rel="noopener noreferrer" target="_blank">Ver no GitHub</a>
-<sakuga-button class="sk-sm" id="btn-updater-close-dev" variant="secondary">Fechar</sakuga-button>
+<a class="updater-release-link" data-i18n="updater_view_github" href="https://github.com/Lacas0010/Cabeca_de_Droid/releases/latest" id="updater-release-link" rel="noopener noreferrer" target="_blank">Ver no GitHub</a>
+<sakuga-button class="sk-sm" data-i18n="updater_btn_close" id="btn-updater-close-dev" variant="secondary">Fechar</sakuga-button>
 </div>
 </div>
 </div>
