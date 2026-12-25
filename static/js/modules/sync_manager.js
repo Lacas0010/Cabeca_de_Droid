@@ -606,7 +606,7 @@ function setupCheckinSystem() {
                     
                     let msg = l.message || "";
                     if (window.isEn) {
-                        if (l.status === "ALREADY_CLAIMED" || msg.includes("já foi resgatada") || msg.includes("jǿ foi resgatada")) {
+                        if (l.status === "ALREADY_CLAIMED" || msg.includes("já foi resgatada")) {
                             msg = "Daily check-in reward already claimed today.";
                         } else if (msg.startsWith("Check-in realizado com sucesso! Recompensa:")) {
                             msg = msg.replace("Check-in realizado com sucesso! Recompensa:", "Check-in successful! Reward:");
