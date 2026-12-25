@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import functools
 import io
 import json
 import logging
@@ -1052,6 +1053,32 @@ def _banner_stats(clean_game: str, track: BannerTrack, icons: Dict[str, str]) ->
     )
 
 
+_STATS_CACHE_TTL = 120.0
+_STATS_CACHE: Dict[Tuple[str, str, str], Tuple[Tuple[str, int, int], float, Any]] = {}
+
+
+def _cache_stats(fn):
+    """Reaproveita o cálculo sobre o histórico inteiro (milhares de tiros) enquanto o histórico não muda."""
+
+    @functools.wraps(fn)
+    def wrapper(game_id: str, uid: Optional[str] = None):
+        clean_game = (game_id or "hsr").lower().strip()
+        target_uid = str(uid).strip() if uid else database.get_active_uid(clean_game)
+        if not target_uid:
+            return fn(game_id, uid)
+        key = (fn.__name__, clean_game, target_uid)
+        signature = database.gacha_history_signature(clean_game, target_uid)
+        entry = _STATS_CACHE.get(key)
+        if entry and entry[0] == signature and time.monotonic() - entry[1] < _STATS_CACHE_TTL:
+            return entry[2].model_copy(deep=True)
+        result = fn(game_id, uid)
+        _STATS_CACHE[key] = (signature, time.monotonic(), result.model_copy(deep=True))
+        return result
+
+    return wrapper
+
+
+@_cache_stats
 def calculate_gacha_tracker_stats(game_id: str, uid: Optional[str] = None) -> GachaTrackerOverviewResponse:
     """
     Calcula as estatísticas precisas de Pity Atual, 50/50 Garantido e histórico de 5★
@@ -1113,6 +1140,7 @@ def calculate_gacha_tracker_stats(game_id: str, uid: Optional[str] = None) -> Ga
     )
 
 
+@_cache_stats
 def get_gacha_tracker_summary(game_id: str, uid: Optional[str] = None) -> GachaSummaryResponse:
     """Entrega resumo analítico completo (KPIs, banners, 50/50 streaks, percentis, histograma, timeline)."""
     clean_game = (game_id or "hsr").lower().strip()

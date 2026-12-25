@@ -3339,6 +3339,23 @@ def _gacha_category_clause(game_id: str, category: str) -> Tuple[str, List[Any]]
     return f"banner_category IN ({','.join('?' for _ in categories)})", list(categories)
 
 
+_gacha_history_version = 0
+
+
+def _touch_gacha_history() -> None:
+    global _gacha_history_version
+    _gacha_history_version += 1
+
+
+def gacha_history_signature(game_id: str, uid: str) -> Tuple[str, int, int]:
+    """Muda sempre que o histórico de tiros é gravado, recalculado ou apagado. Serve de chave de cache."""
+    with get_connection() as conn:
+        total = conn.execute(
+            "SELECT COUNT(*) FROM gacha_pulls_history WHERE game_id = ? AND uid = ?", (game_id, uid)
+        ).fetchone()[0]
+    return os.path.abspath(DATABASE_NAME), _gacha_history_version, int(total)
+
+
 def save_gacha_pulls(game_id: str, uid: str, pulls: List[Dict[str, Any]]) -> Tuple[int, int]:
     """
     Salva uma lista de puxadas no banco de dados SQLite ignorando duplicatas existentes.
@@ -3417,6 +3434,7 @@ def save_gacha_pulls(game_id: str, uid: str, pulls: List[Dict[str, Any]]) -> Tup
                 logger.warning("[DB] Falha ao inserir pull %s (%s): %s", pull_id, clean_game, exc)
                 ignored_count += 1
 
+    _touch_gacha_history()
     return inserted_count, ignored_count
 
 
@@ -3473,6 +3491,7 @@ def recompute_gacha_pull_metrics(
             """,
             updates,
         )
+        _touch_gacha_history()
         return len(updates)
 
 
@@ -3764,6 +3783,7 @@ def delete_gacha_pulls(game_id: str, uid: Optional[str] = None, banner_category:
             params.extend(cat_params)
 
         cursor.execute(query, params)
+        _touch_gacha_history()
         return cursor.rowcount
 
 

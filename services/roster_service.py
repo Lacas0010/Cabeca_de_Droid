@@ -1,6 +1,8 @@
+import asyncio
 import os
 import re
 import json
+import threading
 import time
 import urllib.parse
 from typing import List, Dict, Any, Optional, Tuple
@@ -29,6 +31,10 @@ _ROSTER_CACHE: Dict[Tuple[str, str], Tuple[float, List[Dict[str, Any]]]] = {}
 _OVERVIEW_CACHE: Optional[Tuple[float, Dict[str, Any]]] = None
 _META_ENDGAME_HSR_PATH_CACHE: Optional[Dict[str, str]] = None
 CACHE_TTL = 60.0
+# O roster só muda em sync, troca de conta ou atualização dos guias, e todos chamam invalidate_roster_cache
+ROSTER_CACHE_TTL = 900.0
+_ROSTER_BUILD_LOCKS: Dict[str, threading.Lock] = {g: threading.Lock() for g in ("hsr", "genshin", "zzz")}
+_ROSTER_GENERATION: Dict[str, int] = {"hsr": 0, "genshin": 0, "zzz": 0}
 
 _RE_NON_ALNUM = re.compile(r"[^a-z0-9]")
 _RE_NON_ALNUM_UNDER = re.compile(r"[^a-z0-9_]")
@@ -48,6 +54,9 @@ def invalidate_roster_cache(game_id: Optional[str] = None) -> None:
     """Invalida o cache em memória do roster, overview e manifestos para forçar atualização imediata."""
     global _ROSTER_CACHE, _OVERVIEW_CACHE, _MANIFESTS_CACHE, _META_ENDGAME_HSR_PATH_CACHE, _EQUIPMENT_EFFECTS_CACHE
     _OVERVIEW_CACHE = None
+    # Um cálculo iniciado antes desta chamada não pode gravar o resultado antigo no cache
+    for g in [game_id.lower().strip()] if game_id else list(_ROSTER_GENERATION):
+        _ROSTER_GENERATION[g] = _ROSTER_GENERATION.get(g, 0) + 1
     if game_id:
         clean_g = game_id.lower().strip()
         keys_to_del = [k for k in _ROSTER_CACHE if k[0] == clean_g]
@@ -973,15 +982,34 @@ async def get_roster(game_id: str) -> List[Dict[str, Any]]:
     if game_id not in ["hsr", "genshin", "zzz"]:
         raise ValueError("Jogo inválido. Escolha 'hsr', 'genshin' ou 'zzz'.")
 
-    # Verifica cache em memória
-    active_uid = database.get_active_uid(game_id) or ""
-    cache_key = (game_id, str(active_uid))
-    now = time.time()
-    if cache_key in _ROSTER_CACHE:
-        cached_time, cached_val = _ROSTER_CACHE[cache_key]
-        if now - cached_time < CACHE_TTL:
-            return cached_val
+    # São centenas de ms de CPU e SQLite: no event loop, congelariam todas as outras rotas
+    return await asyncio.to_thread(_get_roster_sync, game_id)
 
+
+def _get_roster_sync(game_id: str) -> List[Dict[str, Any]]:
+    """Roster do cache ou recalculado, um cálculo por jogo de cada vez."""
+    cache_key = (game_id, str(database.get_active_uid(game_id) or ""))
+
+    def cached() -> Optional[List[Dict[str, Any]]]:
+        entry = _ROSTER_CACHE.get(cache_key)
+        return entry[1] if entry and time.time() - entry[0] < ROSTER_CACHE_TTL else None
+
+    hit = cached()
+    if hit is not None:
+        return hit
+    with _ROSTER_BUILD_LOCKS[game_id]:
+        hit = cached()
+        if hit is not None:
+            return hit
+        generation = _ROSTER_GENERATION[game_id]
+        data = _build_roster(game_id)
+        if generation == _ROSTER_GENERATION[game_id]:
+            _ROSTER_CACHE[cache_key] = (time.time(), data)
+        return data
+
+
+def _build_roster(game_id: str) -> List[Dict[str, Any]]:
+    """Carrega o roster salvo e aplica notas, artes, habilidades e metas do guia."""
     data = None
     # 1. Tenta carregar do SQLite primeiro
     try:
@@ -1422,10 +1450,8 @@ async def get_roster(game_id: str) -> List[Dict[str, Any]]:
             char["overall_grade"] = overall_grade
             char["equipped_pieces"] = equipped_count
             char["max_pieces"] = max_slots
-        _ROSTER_CACHE[cache_key] = (now, data)
         return data
 
-    _ROSTER_CACHE[cache_key] = (now, [])
     return []
 
 

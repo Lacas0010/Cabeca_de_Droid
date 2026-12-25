@@ -1,6 +1,9 @@
 import asyncio
-from typing import Optional
-from fastapi import APIRouter, HTTPException
+import gzip
+import json
+from typing import Any, Dict, Optional, Tuple
+from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.encoders import jsonable_encoder
 
 import database
 from core.config import validate_game_id
@@ -80,11 +83,32 @@ async def delete_account_endpoint(uid: str, game_id: Optional[str] = None):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+_ENCODED_ROSTERS: Dict[str, Tuple[Any, bytes, bytes]] = {}
+
+
+def _encode_roster(game_id: str, roster: Any) -> Tuple[bytes, bytes]:
+    """JSON do roster (até 1,7 MB) puro e comprimido, refeito só quando o roster em cache é outro objeto."""
+    key = game_id.lower().strip()
+    entry = _ENCODED_ROSTERS.get(key)
+    if entry and entry[0] is roster:
+        return entry[1], entry[2]
+    raw = json.dumps(jsonable_encoder(roster), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    zipped = gzip.compress(raw, compresslevel=5)
+    _ENCODED_ROSTERS[key] = (roster, raw, zipped)
+    return raw, zipped
+
+
 @router.get("/api/roster/{game_id}")
-async def get_roster_endpoint(game_id: str, uid: Optional[str] = None):
+async def get_roster_endpoint(request: Request, game_id: str, uid: Optional[str] = None):
     """Retorna os dados dos personagens salvos no roster local para a conta ativa ou UID especificado."""
     try:
-        return await get_roster(game_id)
+        roster = await get_roster(game_id)
+        raw, zipped = await asyncio.to_thread(_encode_roster, game_id, roster)
+        headers = {"Vary": "Accept-Encoding"}
+        if "gzip" in request.headers.get("accept-encoding", ""):
+            headers["Content-Encoding"] = "gzip"
+            return Response(zipped, media_type="application/json", headers=headers)
+        return Response(raw, media_type="application/json", headers=headers)
     except ValueError as ve:
         raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:

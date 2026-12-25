@@ -196,7 +196,8 @@ async def request_latency_tracker_middleware(request: Request, call_next):
     return response
 
 
-app.add_middleware(GZipMiddleware, minimum_size=1000)
+# Nível 9 (padrão) gasta várias vezes mais CPU por quase o mesmo tamanho
+app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=4)
 app.middleware("http")(add_no_cache_header)
 app.middleware("http")(security_guard_middleware)
 app.middleware("http")(request_latency_tracker_middleware)

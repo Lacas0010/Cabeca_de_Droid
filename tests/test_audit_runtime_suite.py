@@ -149,7 +149,7 @@ class TestEventLoopIsFree(unittest.TestCase):
 
             return flow
 
-        def notes():
+        def notes(wait=True):
             seen["notes"] = threading.current_thread()
             return {}
 

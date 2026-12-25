@@ -559,7 +559,10 @@ async function setupEnergyMonitor() {
     };
     
     fetchNotes();
-    setInterval(fetchNotes, 60000); // Atualiza a cada 1 minuto
+    // A primeira resposta traz as notas salvas; esta busca pega as que o servidor atualizou por trás
+    setTimeout(fetchNotes, 15000);
+    setInterval(() => { if (!document.hidden) fetchNotes(); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) fetchNotes(); });
     window.addEventListener("app:languageChanged", () => {
         if (_lastDailyNotesPayload) {
             renderAllDailyNotes(_lastDailyNotesPayload);

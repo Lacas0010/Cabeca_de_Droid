@@ -8,6 +8,7 @@ from schemas.endgame_analytics import (
     ActionValueSimResponse,
     EndgameAnalyticsResponse,
 )
+from core.offload import run_off_loop
 from services.endgame_service import get_endgame, get_endgame_analytics, get_unified_reset_radar
 from services.roster_service import get_roster
 from services.team_matcher_service import match_endgame_teams
@@ -52,7 +53,8 @@ async def get_endgame_analytics_endpoint(
 ):
     """Retorna histórico de ciclos, diff, Cost/RV por lado, MVPs, núcleos, banco de reservas e chefes."""
     try:
-        return await get_endgame_analytics(
+        return await run_off_loop(
+            get_endgame_analytics,
             game_id=game_id,
             mode_id=mode_id,
             limit=limit,

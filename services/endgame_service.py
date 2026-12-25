@@ -1247,7 +1247,7 @@ async def get_unified_reset_radar(lang: str = "pt") -> Dict[str, Any]:
     completed_count = sum(1 for it in items if it["status"] == "completed")
     urgent_pending_count = sum(1 for it in items if it["is_urgent_pending"])
     pending_count = len(items) - completed_count
-    banner_items = _build_active_banner_resets(now_utc)
+    banner_items = await asyncio.to_thread(_build_active_banner_resets, now_utc)
     banners_ending_soon_count = sum(1 for b in banner_items if b.get("is_ending_soon"))
 
     return {

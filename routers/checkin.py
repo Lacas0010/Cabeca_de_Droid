@@ -13,7 +13,7 @@ router = APIRouter(tags=["Checkin, Notes & Morning Briefing"])
 @router.get("/api/notes")
 async def get_notes():
     """Notas diárias (resina, energia, diárias) do HoYoLAB, com cache de poucos minutos e energia projetada."""
-    return await asyncio.to_thread(get_realtime_notes)
+    return await asyncio.to_thread(get_realtime_notes, wait=False)
 
 
 @router.post("/api/checkin/run")

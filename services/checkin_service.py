@@ -235,10 +235,18 @@ def get_projected_notes() -> Dict[str, Dict[str, Any]]:
     return _normalize_cached_notes_response(database.get_cached_daily_notes())
 
 
-def get_realtime_notes(max_age_sec: float = NOTES_MAX_AGE_SEC) -> Dict[str, Dict[str, Any]]:
+def _refresh_notes_quietly(max_age_sec: float) -> None:
+    try:
+        get_realtime_notes(max_age_sec)
+    except Exception as exc:
+        print(f"[NOTAS] Falha ao atualizar em segundo plano: {type(exc).__name__}")
+
+
+def get_realtime_notes(max_age_sec: float = NOTES_MAX_AGE_SEC, wait: bool = True) -> Dict[str, Dict[str, Any]]:
     """Notas do HoYoLAB com cache curto e uma única busca por vez. Bloqueante: chamar fora do event loop.
 
     Quem chega durante uma busca recebe as notas salvas; só espera se ainda não houver nenhuma.
+    Com wait=False, notas vencidas voltam na hora e a busca (de 5 a 60 s) segue em segundo plano.
     """
     # Só identifica troca de conta; o hash fica em memória
     key = hash(tuple(sorted((k, str(v)) for k, v in (get_cookies() or {}).items())))
@@ -247,6 +255,11 @@ def get_realtime_notes(max_age_sec: float = NOTES_MAX_AGE_SEC) -> Dict[str, Dict
         return _notes_refreshed["key"] == key and time.monotonic() - _notes_refreshed["at"] < max_age_sec
 
     if not is_fresh():
+        # Cookies trocados: as notas salvas são de outra conta, então espera
+        if not wait and _notes_refreshed["key"] in (None, key) and database.get_cached_daily_notes():
+            if not _NOTES_REFRESH_LOCK.locked():
+                threading.Thread(target=_refresh_notes_quietly, args=(max_age_sec,), daemon=True).start()
+            return get_projected_notes()
         acquired = _NOTES_REFRESH_LOCK.acquire(blocking=False)
         if not acquired and not database.get_cached_daily_notes():
             acquired = _NOTES_REFRESH_LOCK.acquire(timeout=30)
