@@ -4,30 +4,30 @@
 
 // Importação ordenada dos módulos desacoplados
 import "./modules/html_safe.js?v=1.0";
-import "./modules/i18n.js?v=45.13";
+import "./modules/i18n.js?v=45.14";
 import "./modules/ui_motion.js?v=2.5";
-import "./modules/i18n_texts.js?v=1.2";
+import "./modules/i18n_texts.js?v=1.3";
 import "./modules/chart_frame.js?v=1.0";
 import "./modules/canvas_kit.js?v=1.0";
 import "./modules/api_client.js?v=32.3";
-import "./modules/modal.js?v=25.4";
-import "./modules/navigation.js?v=31.4";
+import "./modules/modal.js?v=25.5";
+import "./modules/navigation.js?v=31.5";
 import "./modules/stage_cast.js?v=1.1";
 import "./modules/stage_header.js?v=1.2";
 import "./modules/completion_stamp.js?v=1.0";
-import "./modules/home_now.js?v=1.4";
-import "./modules/config_manager.js?v=29.5";
-import "./modules/sync_manager.js?v=31.6";
-import "./modules/endgame.js?v=37.3";
-import "./modules/inspector_diagnosis.js?v=1.1";
-import "./modules/roster.js?v=39.13";
-import "./modules/card_exporter.js?v=5.5";
-import "./modules/build_comparator.js?v=40.11";
+import "./modules/home_now.js?v=1.5";
+import "./modules/config_manager.js?v=29.6";
+import "./modules/sync_manager.js?v=31.7";
+import "./modules/endgame.js?v=37.4";
+import "./modules/inspector_diagnosis.js?v=1.2";
+import "./modules/roster.js?v=39.14";
+import "./modules/card_exporter.js?v=5.6";
+import "./modules/build_comparator.js?v=40.12";
 import "./modules/account_timeline.js?v=1.2";
-import "./modules/team_builder.js?v=1.2";
-import "./modules/farming.js?v=34.14";
+import "./modules/team_builder.js?v=1.3";
+import "./modules/farming.js?v=34.15";
 import "./modules/gear_queue.js?v=1.2";
-import "./modules/updater_ui.js?v=3.0";
+import "./modules/updater_ui.js?v=3.1";
 import "./modules/quick_search.js?v=3.5";
 import "./modules/shortcuts.js?v=1.0";
 
@@ -54,10 +54,10 @@ let _gachaModulesPromise = null;
 window.loadGachaModules = function() {
     if (!_gachaModulesPromise) {
         _gachaModulesPromise = Promise.all([
-            import("./modules/gacha_sim.js?v=39.4"),
+            import("./modules/gacha_sim.js?v=39.5"),
             import("./modules/gacha_plan.js?v=1.0"),
             import("./modules/gacha_tracker.js?v=31.5"),
-            import("./modules/gacha_analytics.js?v=1.5"),
+            import("./modules/gacha_analytics.js?v=1.6"),
             import("./modules/gacha_card_exporter.js?v=1.6")
         ]).then(() => {
             console.log("[PERF] Módulos de Gacha carregados dinamicamente sob demanda.");

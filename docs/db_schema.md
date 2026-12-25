@@ -1,6 +1,6 @@
 # Esquema do Banco de Dados SQLite (`hoyo_app.db`)
 
-Referência das 16 tabelas e índices do banco local do **Cabeça de Droid** (schema **v10**, `CURRENT_DB_VERSION = 10`). Ao criar novas queries ou mexer no `database.py`, mantenha exatamente os nomes de colunas e tipos abaixo.
+Referência das 16 tabelas e índices do banco local do **Cabeça de Droid** (schema **v11**, `CURRENT_DB_VERSION = 11`). Ao criar novas queries ou mexer no `database.py`, mantenha exatamente os nomes de colunas e tipos abaixo.
 
 ---
 
@@ -294,6 +294,7 @@ Antes de aplicar qualquer migração pendente, `core/db_backup.py` gera um backu
 | `8` | Chaves compostas com `game_id` em `game_accounts`, `characters` e `character_relics`. |
 | `9` | Correção de `uid`/`game_id` trocados e deduplicação em `endgame_records`/`endgame_cycle_history`. |
 | `10` | Coluna `base_stats_json` em `characters` para o Sandbox aplicar `%` sobre a base. |
+| `11` | Corrige os tetos das habilidades do ZZZ (Passiva Principal 7, demais 12) e limpa ícones inexistentes. |
 
 ---
 

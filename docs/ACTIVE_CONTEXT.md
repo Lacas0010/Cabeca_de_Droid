@@ -1,7 +1,12 @@
 # Contexto Ativo — Cabeça de Droid
 
-Última atualização: 2026-12-23
-Estado da branch `main` (`droid/main`): v6.3.0 / Standalone v2.3.0 (765 testes `unittest` verdes; SQLite schema v10)
+Última atualização: 2026-12-24
+Estado da branch `main` (`droid/main`): v6.4.0 / Standalone v2.4.0 (776 testes `unittest` verdes; SQLite schema v11)
+
+## Entregue em v2.4.0
+
+- **Desempenho:** componentes Sakuga dormem em repouso, roster e estatísticas de gacha em cache, `/api/notes` responde com a última leitura e atualiza em segundo plano, cache de imagens sem duplicatas (teto de 512 MB).
+- **Correções:** regeneração dos guias na partida, guia da Anby: Soldier 0 no Windows, tetos das habilidades do ZZZ (migração v11) e textos em inglês.
 
 ## Entregue em v2.3.0
 
@@ -12,7 +17,7 @@ Estado da branch `main` (`droid/main`): v6.3.0 / Standalone v2.3.0 (765 testes `
 
 ## Próximas 3 prioridades
 
-1. Monitorar rotas com `[PERF-WARN]` (`/api/notes`, `/api/overview`) e avaliar cache/otimização de latência.
+1. Reduzir as rotas que ainda aparecem em `[PERF-WARN]`: `/api/farm/order-of-day/*`, `/api/briefing/today`, `/api/relics/craft-recommendations/*` e `/api/updater/check`.
 2. Conferir periodicamente os logs de `GET /healthz` e `sync_runs` após viradas de patch dos 3 jogos.
 3. Manter `static_data/progression_*.json`, `*_gacha_catalog.json` e guias atualizados conforme novos lançamentos.
 

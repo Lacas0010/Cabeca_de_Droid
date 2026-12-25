@@ -8,7 +8,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.109+-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![UI: Sakuga VFX](https://img.shields.io/badge/UI-Sakuga%20VFX%20(Offline)-ff477e.svg)](static/vendor/sakuga-vfx/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests: 765 Passed](https://img.shields.io/badge/tests-765%20passed-success.svg?logo=python&logoColor=white)](tests/)
+[![Tests: 776 Passed](https://img.shields.io/badge/tests-776%20passed-success.svg?logo=python&logoColor=white)](tests/)
 [![Security: Local Vault](https://img.shields.io/badge/Security-Local%20Vault-green.svg)](SECURITY.md)
 
 **Cabeça de Droid** is a local app for analyzing builds, tracking gacha, and organizing daily farming across **Honkai: Star Rail**, **Genshin Impact**, and **Zenless Zone Zero**. It combines automatic guide and tier list collection, gear Roll Value (RV) calculation, a gacha simulator (10,000 runs), an offline **Sakuga VFX** web UI, and a Windows standalone executable with GitHub Releases auto-updating.
@@ -199,7 +199,7 @@ graph TD
 
 - **Backend:** Python 3.10+, FastAPI, Pydantic v2, Uvicorn, `httpx`, `packaging`, with math helpers in `calculators/`.
 - **Scrapers:** `curl_cffi`, BeautifulSoup4, `genshin`, `rapidfuzz`, Playwright.
-- **Storage:** SQLite (16 tables documented in [docs/db_schema.md](docs/db_schema.md), schema v10 with numbered migrations and automatic pre-migration backups, `sync_runs`, `game_id`-scoped keys, `endgame_cycle_history`, and `base_stats_json`) + JSON files in `static_data/`.
+- **Storage:** SQLite (16 tables documented in [docs/db_schema.md](docs/db_schema.md), schema v11 with numbered migrations and automatic pre-migration backups, `sync_runs`, `game_id`-scoped keys, `endgame_cycle_history`, and `base_stats_json`) + JSON files in `static_data/`.
 - **Windows build:** `pyinstaller`, `pystray`, `Pillow`, workflow in [.github/workflows/release.yml](.github/workflows/release.yml).
 - **Frontend:** HTML5, CSS3 (`:root` + `static/css/`), ES6 modules in `static/js/modules/`, and **Sakuga VFX** Web Components in `static/vendor/sakuga-vfx/`.
 

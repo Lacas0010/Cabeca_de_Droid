@@ -6,6 +6,24 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [6.4.0] / Release Standalone [v2.4.0] - 2026-12-24
+
+### Alterado
+- **Interface mais leve:** os componentes Sakuga (`static/vendor/sakuga-vfx/`) dormem quando a animação termina. Com a tela parada, os quadros de animação caíram de 180 para 0 por segundo.
+- **Servidor mais rápido:**
+  - Galeria (`services/roster_service.py`, `routers/roster.py`): montagem fora do event loop, com resposta pronta em cache. Na segunda chamada, de 43–110 ms para 6–8 ms.
+  - Resumo de gacha (`services/gacha_tracker_service.py`): estatísticas em cache enquanto o histórico não muda, de 162–239 ms para 8–9 ms.
+  - Energia e notas (`services/checkin_service.py`): a tela recebe a última leitura na hora e a consulta à HoYoLAB segue em segundo plano (antes, 7 s em média).
+- **Menos trabalho no navegador:** contadores param com a aba ou a seção oculta, buscas repetidas removidas na troca de conta, no sync e na volta à Home, heatmap de gacha com listeners delegados, favicon de 1,3 MB trocado por WebP e `will-change` permanente removido.
+- **Cache de imagens (`services/image_proxy_service.py`):** imagens sem conversão deixam de ser gravadas duas vezes, e o teto padrão (`IMAGE_CACHE_MAX_MB`) passa de 1024 para 512 MB.
+
+### Corrigido
+- **Guias desatualizados na partida (`database.py`):** um erro ao salvar os manifestos abortava a regeneração dos guias a cada abertura do app.
+- **Guia da Anby: Soldier 0 (`scrapers/scraper_zzz.py`):** o `:` no nome do arquivo impedia a gravação no Windows.
+- **Habilidades do ZZZ (`extractor.py`, `database.py`):** Passiva Principal vai até 7 e Assistência até 12. Os tetos estavam trocados, e habilidades no máximo apareciam como pendentes. A migração SQLite v11 corrige os dados salvos.
+- **Build Inspector:** sem pedidos de ícones inexistentes, e peças, metas gerais e breakpoints traduzidos em inglês.
+- **Textos fixos em português** traduzidos no modo EN (filtros de auditoria, configurações, atualizador e confirmações), e botões de sincronizar que chamavam uma função inexistente.
+
 ## [6.3.0] / Release Standalone [v2.3.0] - 2026-12-23
 
 ### Adicionado

@@ -8,7 +8,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.109+-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![UI: Sakuga VFX](https://img.shields.io/badge/UI-Sakuga%20VFX%20(Offline)-ff477e.svg)](static/vendor/sakuga-vfx/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Testes: 765 Aprovados](https://img.shields.io/badge/testes-765%20aprovados-success.svg?logo=python&logoColor=white)](tests/)
+[![Testes: 776 Aprovados](https://img.shields.io/badge/testes-776%20aprovados-success.svg?logo=python&logoColor=white)](tests/)
 [![Segurança: Cofre Local](https://img.shields.io/badge/Seguran%C3%A7a-Cofre%20Local-green.svg)](SECURITY.md)
 
 O **Cabeça de Droid** é um app local feito para analisar builds, acompanhar gacha e organizar o farm diário de **Honkai: Star Rail**, **Genshin Impact** e **Zenless Zone Zero**. Ele junta coleta automática de guias e tier lists, cálculo de Roll Value (RV) das peças, simulador de gacha (10 mil simulações), interface web **Sakuga VFX** 100% offline e executável para Windows com atualização automática via GitHub Releases.
@@ -199,7 +199,7 @@ graph TD
 
 - **Backend:** Python 3.10+, FastAPI, Pydantic v2, Uvicorn, `httpx`, `packaging`, cálculos separados em `calculators/`.
 - **Scrapers:** `curl_cffi`, BeautifulSoup4, `genshin`, `rapidfuzz`, Playwright.
-- **Banco e arquivos:** SQLite (16 tabelas em [docs/db_schema.md](docs/db_schema.md), schema v10 com migrações numeradas e backup automático pré-migração, `sync_runs`, chaves compostas com `game_id`, `endgame_cycle_history` e `base_stats_json`) + JSONs em `static_data/`.
+- **Banco e arquivos:** SQLite (16 tabelas em [docs/db_schema.md](docs/db_schema.md), schema v11 com migrações numeradas e backup automático pré-migração, `sync_runs`, chaves compostas com `game_id`, `endgame_cycle_history` e `base_stats_json`) + JSONs em `static_data/`.
 - **Build Windows:** `pyinstaller`, `pystray`, `Pillow`, pipeline em [.github/workflows/release.yml](.github/workflows/release.yml).
 - **Frontend:** HTML5, CSS3 (`:root` + `static/css/`), módulos ES6 em `static/js/modules/` e Web Components **Sakuga VFX** em `static/vendor/sakuga-vfx/`.
 
