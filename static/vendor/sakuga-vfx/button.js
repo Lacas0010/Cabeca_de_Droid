@@ -77,9 +77,20 @@ const rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random
 const out = (t) => 1 - (1 - t) ** 3, inn = (t) => t * t * t, back = (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
 
 // A spring: the thing that makes a control overshoot and settle instead of stopping dead.
+// Cabeça de Droid: mudar x, v ou to por fora acorda o componente dono; assentada, a mola não custa nada e o relógio pode parar.
+let owner = null, moving = false;
 class Spring {
-  constructor(x = 0, k = 300, d = 20) { this.x = x; this.v = 0; this.to = x; this.k = k; this.d = d; }
-  step(dt) { if (!(dt > 0)) return this.x; for (let n = Math.ceil(dt / 0.008), h = dt / n; n--;) { this.v += (-this.k * (this.x - this.to) - this.d * this.v) * h; this.x += this.v * h; } return this.x; }
+  constructor(x = 0, k = 300, d = 20) { this._x = x; this._v = 0; this._to = x; this.k = k; this.d = d; this.o = owner; }
+  get x() { return this._x; } set x(n) { if (n !== this._x) { this._x = n; this.o?.wake(); } }
+  get v() { return this._v; } set v(n) { if (n !== this._v) { this._v = n; this.o?.wake(); } }
+  get to() { return this._to; } set to(n) { if (n !== this._to) { this._to = n; this.o?.wake(); } }
+  step(dt) {
+    let x = this._x, v = this._v; const to = this._to;
+    if (!(dt > 0) || (x === to && v === 0)) return x;
+    for (let n = Math.ceil(dt / 0.008), h = dt / n; n--;) { v += (-this.k * (x - to) - this.d * v) * h; x += v * h; }
+    if (Math.abs(x - to) < 0.0005 && Math.abs(v) < 0.005) { x = to; v = 0; }
+    this._x = x; this._v = v; moving = true; return x;
+  }
 }
 
 // ───────── the palette ─────────
@@ -141,7 +152,8 @@ function advance(dt) {
   now += dt;
   const due = timers.filter((q) => q.at <= now).sort((a, b) => a.at - b.at); if (due.length) for (const q of due) timers.splice(timers.indexOf(q), 1);
   for (const q of due) q.f();
-  for (const f of frames) f(dt);
+  // Quem não moveu mola nem devolveu true em frame() sai da fila até o próximo wake()
+  for (const c of frames) { moving = false; if (c.frame(dt) === true || moving) c.quiet = 0; else if (++c.quiet > 2) frames.delete(c); }
   tick(dt);
 }
 function loop(ms) {
@@ -306,10 +318,12 @@ class Base extends HTMLElement {
   connectedCallback() {
     // a component built from its <option>s waits until the parser has read them
     if (!this.ready && this.constructor.fromChildren && document.readyState === 'loading') { if (!this.waiting) { this.waiting = true; document.addEventListener('DOMContentLoaded', () => { this.waiting = false; if (this.isConnected) this.connectedCallback(); }, { once: true }); } return; }
-    if (!this.ready) { this.ready = true; this.root.innerHTML = `<style>${BASE_CSS}${this.constructor.css || ''}</style>${this.render()}`; this.setup(); }
-    this.tickFn ||= (dt) => this.frame(dt); frames.add(this.tickFn); start();
+    if (!this.ready) { this.ready = true; this.root.innerHTML = `<style>${BASE_CSS}${this.constructor.css || ''}</style>${this.render()}`; const prev = owner; owner = this; try { this.setup(); } finally { owner = prev; } }
+    this.wake();
   }
-  disconnectedCallback() { frames.delete(this.tickFn); }
+  disconnectedCallback() { frames.delete(this); }
+  // volta para a fila do relógio; chame quando algo além de uma mola mudar o desenho
+  wake() { if (this.ready && this.isConnected) { this.quiet = 0; frames.add(this); start(); } }
   $(s) { return this.root.querySelector(s); }
   $$(s) { return [...this.root.querySelectorAll(s)]; }
   render() { return ''; } setup() {} frame() {}

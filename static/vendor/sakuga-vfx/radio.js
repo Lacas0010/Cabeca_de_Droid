@@ -62,9 +62,20 @@ const rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random
 const out = (t) => 1 - (1 - t) ** 3, inn = (t) => t * t * t, back = (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
 
 // A spring: the thing that makes a control overshoot and settle instead of stopping dead.
+// Cabeça de Droid: mudar x, v ou to por fora acorda o componente dono; assentada, a mola não custa nada e o relógio pode parar.
+let owner = null, moving = false;
 class Spring {
-  constructor(x = 0, k = 300, d = 20) { this.x = x; this.v = 0; this.to = x; this.k = k; this.d = d; }
-  step(dt) { if (!(dt > 0)) return this.x; for (let n = Math.ceil(dt / 0.008), h = dt / n; n--;) { this.v += (-this.k * (this.x - this.to) - this.d * this.v) * h; this.x += this.v * h; } return this.x; }
+  constructor(x = 0, k = 300, d = 20) { this._x = x; this._v = 0; this._to = x; this.k = k; this.d = d; this.o = owner; }
+  get x() { return this._x; } set x(n) { if (n !== this._x) { this._x = n; this.o?.wake(); } }
+  get v() { return this._v; } set v(n) { if (n !== this._v) { this._v = n; this.o?.wake(); } }
+  get to() { return this._to; } set to(n) { if (n !== this._to) { this._to = n; this.o?.wake(); } }
+  step(dt) {
+    let x = this._x, v = this._v; const to = this._to;
+    if (!(dt > 0) || (x === to && v === 0)) return x;
+    for (let n = Math.ceil(dt / 0.008), h = dt / n; n--;) { v += (-this.k * (x - to) - this.d * v) * h; x += v * h; }
+    if (Math.abs(x - to) < 0.0005 && Math.abs(v) < 0.005) { x = to; v = 0; }
+    this._x = x; this._v = v; moving = true; return x;
+  }
 }
 
 // ───────── the palette ─────────
@@ -77,7 +88,9 @@ canvas.sakuga-fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:
 document.head.append(Object.assign(document.createElement('style'), { textContent: pageCss }));
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-let calm = reduce.matches; reduce.addEventListener?.('change', (e) => { calm = e.matches; });
+let calm = reduce.matches || document.documentElement?.dataset?.motion === 'reduced';
+const isCalmMode = () => calm || document.documentElement?.dataset?.motion === 'reduced';
+reduce.addEventListener?.('change', (e) => { calm = e.matches; });
 
 // ───────── layers ─────────
 // The front layer is one fixed canvas over the whole page. A component can also have a back layer: a canvas inside it, behind the control.
@@ -91,8 +104,9 @@ function ensureFront() {
 }
 function size() { dpr = Math.min(2.5, devicePixelRatio || 1); if (front.c) { front.c.width = innerWidth * dpr; front.c.height = innerHeight * dpr; } }
 addEventListener('resize', size);
-function backLayer(canvas) { const L = { c: canvas, g: canvas.getContext('2d'), live: [], dirty: false }; layers.push(L); return L; }
-const add = (life, draw, L) => { const p = { t: 0, life, draw }; if (!calm) { L = L || front; if (L === front) ensureFront(); L.live.push(p); start(); } return p; };
+// Fora do layout quando parada: mede 320px a mais que o controle e esticava a largura rolável da página.
+function backLayer(canvas) { canvas.style.display = 'none'; const L = { c: canvas, g: canvas.getContext('2d'), live: [], dirty: false }; layers.push(L); return L; }
+const add = (life, draw, L) => { const p = { t: 0, life, draw }; if (!isCalmMode()) { L = L || front; if (L === front) ensureFront(); L.live.push(p); start(); } return p; };
 // an effect with no end: it draws every frame until its handle is marked dead. layer puts it on a component's back layer.
 const persist = (draw, layer) => add(Infinity, draw, layer);
 function tick(dt) {
@@ -101,6 +115,7 @@ function tick(dt) {
     let ox = scrollX, oy = scrollY;
     if (L !== front) {   // a back layer: keep its pixels matched to where it sits
       if (!L.c.isConnected) { L.live = []; L.dirty = false; continue; }
+      L.c.style.display = 'block';
       const r = L.c.getBoundingClientRect(), w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
       if (L.c.width !== w) L.c.width = w; if (L.c.height !== h) L.c.height = h; ox += r.left; oy += r.top;
     }
@@ -109,6 +124,7 @@ function tick(dt) {
     L.live = L.live.filter((p) => !p.dead && (p.t += dt) < p.life);
     for (const p of L.live) { g.save(); p.draw(p.t / p.life, p.t, dt); g.restore(); }
     L.dirty = L.live.length > 0;
+    if (L !== front && !L.dirty) L.c.style.display = 'none';
   }
 }
 
@@ -121,7 +137,8 @@ function advance(dt) {
   now += dt;
   const due = timers.filter((q) => q.at <= now).sort((a, b) => a.at - b.at); if (due.length) for (const q of due) timers.splice(timers.indexOf(q), 1);
   for (const q of due) q.f();
-  for (const f of frames) f(dt);
+  // Quem não moveu mola nem devolveu true em frame() sai da fila até o próximo wake()
+  for (const c of frames) { moving = false; if (c.frame(dt) === true || moving) c.quiet = 0; else if (++c.quiet > 2) frames.delete(c); }
   tick(dt);
 }
 function loop(ms) {
@@ -286,10 +303,12 @@ class Base extends HTMLElement {
   connectedCallback() {
     // a component built from its <option>s waits until the parser has read them
     if (!this.ready && this.constructor.fromChildren && document.readyState === 'loading') { if (!this.waiting) { this.waiting = true; document.addEventListener('DOMContentLoaded', () => { this.waiting = false; if (this.isConnected) this.connectedCallback(); }, { once: true }); } return; }
-    if (!this.ready) { this.ready = true; this.root.innerHTML = `<style>${BASE_CSS}${this.constructor.css || ''}</style>${this.render()}`; this.setup(); }
-    this.tickFn ||= (dt) => this.frame(dt); frames.add(this.tickFn); start();
+    if (!this.ready) { this.ready = true; this.root.innerHTML = `<style>${BASE_CSS}${this.constructor.css || ''}</style>${this.render()}`; const prev = owner; owner = this; try { this.setup(); } finally { owner = prev; } }
+    this.wake();
   }
-  disconnectedCallback() { frames.delete(this.tickFn); }
+  disconnectedCallback() { frames.delete(this); }
+  // volta para a fila do relógio; chame quando algo além de uma mola mudar o desenho
+  wake() { if (this.ready && this.isConnected) { this.quiet = 0; frames.add(this); start(); } }
   $(s) { return this.root.querySelector(s); }
   $$(s) { return [...this.root.querySelectorAll(s)]; }
   render() { return ''; } setup() {} frame() {}
@@ -298,13 +317,44 @@ class Base extends HTMLElement {
 }
 const define = (tag, cls) => { if (!customElements.get(tag)) customElements.define(tag, cls); };
 
+const isOccluded = (hostEl) => {
+  if (!hostEl || !hostEl.isConnected) return true;
+  const overlays = document.querySelectorAll('.build-inspector.open, .modal-overlay, .pin-lock-overlay, .wish-modal-overlay, .quick-search-overlay, .hud-mobile-drawer');
+  let topOverlay = null;
+  let topZ = -1;
+  for (const ov of overlays) {
+    const cs = getComputedStyle(ov);
+    const visible = (ov.classList.contains('build-inspector') || cs.display !== 'none') && cs.visibility !== 'hidden';
+    if (!visible) continue;
+    const z = parseInt(cs.zIndex, 10) || 0;
+    if (z >= topZ) { topZ = z; topOverlay = ov; }
+  }
+  return !!(topOverlay && !topOverlay.contains(hostEl));
+};
+const clearTransient = () => {
+  for (const L of layers) L.live = L.live.filter((p) => p.life === Infinity);
+};
+
+// Partículas e traços seguem o acento do jogo ativo (html[data-active-game] em css/rpg_revamp.css).
+const syncPalette = () => {
+  const cs = getComputedStyle(document.documentElement);
+  const accent = cs.getPropertyValue('--game-accent').trim();
+  if (!/^#[0-9a-f]{6}$/i.test(accent)) return;
+  const mix = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(lerp(parseInt(hex.slice(i, i + 2), 16), 255, k)).toString(16).padStart(2, '0')).join('');
+  const ink = cs.getPropertyValue('--rpg-bg').trim() || '#0D0E11';
+  P.accent = accent; P.shade = mix(accent, 0.55); P.ink = ink; P.sfx = [ink, '#ffffff'];
+  P.line = cs.getPropertyValue('--game-accent-strong').trim() || accent;
+};
+syncPalette();
+new MutationObserver(syncPalette).observe(document.documentElement, { attributes: true, attributeFilter: ['data-active-game'] });
+
 const api = window.SakugaFX = {
   version: 1, paused: false,
-  get P() { return P; }, get calm() { return calm; }, get now() { return now; },
+  get P() { return P; }, get calm() { return isCalmMode(); }, set calm(v) { calm = !!v; }, get now() { return now; },
   TAU, clamp, lerp, rnd, Spring,
   advance, later, persist, blob, shape, get g() { return g; },
   puff, burst, shards, ring, splash, slash, lines, ticks, donut, wob, kira, sfx, hollow, dotted,
-  at, esc, squashy, Base, define,
+  at, esc, squashy, Base, define, isOccluded, clearTransient, syncPalette,
 };
 })();
 // <<< sakuga core
