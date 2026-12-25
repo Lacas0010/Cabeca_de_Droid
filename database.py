@@ -2959,7 +2959,9 @@ def save_static_data_manifest(game_id: str, version: str, item_count: int, statu
 
 def save_static_data_manifests(results: Dict[str, Dict[str, Any]], version: str = "1.0") -> None:
     """Persiste em lote o resultado de sincronização de manifestos para múltiplos jogos."""
-    if not results:
+    # O sync também devolve contagens e catálogos auxiliares, que não são manifestos de jogo
+    games = {g: info for g, info in (results or {}).items() if isinstance(info, dict) and "character_count" in info}
+    if not games:
         return
     now = datetime.now().isoformat()
     rows = [
@@ -2971,7 +2973,7 @@ def save_static_data_manifests(results: Dict[str, Dict[str, Any]], version: str 
             info.get("status", "success"),
             info.get("source", "seed"),
         )
-        for gid, info in results.items()
+        for gid, info in games.items()
     ]
     with get_connection() as conn:
         conn.cursor().executemany(

@@ -611,8 +611,7 @@ class StaticDataManager:
         self._cache["hsr"] = payload
 
         try:
-            with open(self._get_file_path("hsr"), "w", encoding="utf-8") as f:
-                json.dump(payload, f, ensure_ascii=False, indent=2)
+            atomic_write_json(self._get_file_path("hsr"), payload)
         except Exception:
             pass
 
@@ -797,8 +796,7 @@ class StaticDataManager:
         self._cache["genshin"] = payload
 
         try:
-            with open(self._get_file_path("genshin"), "w", encoding="utf-8") as f:
-                json.dump(payload, f, ensure_ascii=False, indent=2)
+            atomic_write_json(self._get_file_path("genshin"), payload)
         except Exception:
             pass
 
@@ -902,8 +900,7 @@ class StaticDataManager:
         self._cache["zzz"] = payload
 
         try:
-            with open(self._get_file_path("zzz"), "w", encoding="utf-8") as f:
-                json.dump(payload, f, ensure_ascii=False, indent=2)
+            atomic_write_json(self._get_file_path("zzz"), payload)
         except Exception:
             pass
 

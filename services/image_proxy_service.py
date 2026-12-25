@@ -37,7 +37,7 @@ ALLOWED_IMAGE_HOSTS = (
 ALLOWED_IMAGE_WIDTHS = (48, 64, 80, 96, 128, 160, 256, 512, 1024)
 ALLOWED_IMAGE_FORMATS = ("webp", "png", "jpeg", "raw")
 
-DEFAULT_IMAGE_CACHE_MAX_MB = 1024
+DEFAULT_IMAGE_CACHE_MAX_MB = 512
 _CACHE_PURGE_TARGET = 0.8
 _CACHE_TOUCH_SEC = 86400
 _CACHE_SUFFIXES = (".bin", ".raw", ".tmp")
@@ -86,7 +86,7 @@ def normalize_image_request(w: Optional[int], fmt: Optional[str]) -> Tuple[Optio
 
 
 def image_cache_limit_bytes() -> int:
-    """Teto do cache em bytes (IMAGE_CACHE_MAX_MB, padrão 1024)."""
+    """Teto do cache em bytes (IMAGE_CACHE_MAX_MB, padrão 512)."""
     try:
         limit_mb = int(os.environ.get("IMAGE_CACHE_MAX_MB", "") or DEFAULT_IMAGE_CACHE_MAX_MB)
     except ValueError:
@@ -353,13 +353,15 @@ def process_proxy_image(
     cache_sig = f"{url}|w={w or 0}|fmt={target_fmt}"
     cache_key = hashlib.sha256(cache_sig.encode("utf-8")).hexdigest()
     cache_path = os.path.join(cache_dir, f"{cache_key}.bin")
+    raw_path = os.path.join(cache_dir, f"{hashlib.sha256(url.encode('utf-8')).hexdigest()}.raw")
+    if target_fmt == "raw" and not w:
+        # Sem conversão, o original baixado já é a resposta: gravar também o .bin dobrava o cache
+        cache_path = raw_path
 
     cached = read_cached_bytes(cache_path)
     if cached is not None:
         return cached, detect_image_mime(cached), "HIT"
 
-    raw_key = hashlib.sha256(url.encode("utf-8")).hexdigest()
-    raw_path = os.path.join(cache_dir, f"{raw_key}.raw")
     content_bytes = read_cached_bytes(raw_path)
     written = 0
 
@@ -373,8 +375,10 @@ def process_proxy_image(
     else:
         content_type = detect_image_mime(content_bytes)
 
-    atomic_write_cache_file(cache_path, content_bytes, fallback_dir=cache_dir)
-    enforce_cache_limit(cache_dir, written + len(content_bytes))
+    if cache_path != raw_path:
+        atomic_write_cache_file(cache_path, content_bytes, fallback_dir=cache_dir)
+        written += len(content_bytes)
+    enforce_cache_limit(cache_dir, written)
     return content_bytes, content_type, "MISS"
 
 

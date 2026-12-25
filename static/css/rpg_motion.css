@@ -556,7 +556,6 @@ sakuga-button.sync-game-btn:hover::before {
 
 .char-card .char-avatar {
     transition: transform 170ms var(--motion-ease-out);
-    will-change: transform;
 }
 
 .char-card:hover .char-avatar {
@@ -674,12 +673,6 @@ sakuga-button.sync-game-btn:hover::before {
 @keyframes rpgSplitInRight {
     from { opacity: 0; transform: translate3d(16px, 0, 0); }
     to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-.rpg-vs-card,
-.farm-op-row,
-.tracker-recent-chip {
-    will-change: transform, opacity;
 }
 
 /* ==========================================================================

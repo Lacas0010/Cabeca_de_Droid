@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 
 from scrapers.scraper_prydwen import extract_prydwen_card_name
 from core.atomic_io import atomic_write_text
-from scrapers.guide_writer import make_translator, would_lose_build
+from scrapers.guide_writer import guide_filename, make_translator, would_lose_build
 
 _ZZZ_REPLACEMENTS = {
     "W-Engine": "W-Engine",
@@ -368,7 +368,7 @@ class PrydwenZZZScraper:
         Gera e salva o guia estruturado em formato Markdown.
         """
         os.makedirs(output_dir, exist_ok=True)
-        filename = os.path.join(output_dir, f"{agent_name.lower().replace(' ', '_')}.md")
+        filename = os.path.join(output_dir, guide_filename(agent_name))
 
         lines = []
         lines.append(f"# Guia de Build - {agent_name}")

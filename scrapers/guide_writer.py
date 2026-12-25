@@ -15,6 +15,11 @@ _SUB_MARKERS = (
 _SUFFIXES = {"dmg boost": "Aumento de Dano de", "dmg": "Dano de", "boost": "Aumento de"}
 
 
+def guide_filename(name: str) -> str:
+    """Nome do arquivo do guia, sem os caracteres que o Windows recusa ("Anby: Soldier 0" -> anby_soldier_0.md)."""
+    return re.sub(r'[<>:"/\\|?*]', "", name.lower().replace(" ", "_")) + ".md"
+
+
 def make_translator(replacements: Dict[str, str]) -> Callable[[str], str]:
     """
     Tradutor de termos inteiros, em uma passagem.

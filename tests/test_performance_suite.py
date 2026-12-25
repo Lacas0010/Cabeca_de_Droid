@@ -1,6 +1,8 @@
 import asyncio
 import gzip
 import json
+import os
+import tempfile
 import threading
 import time
 import unittest
@@ -12,7 +14,8 @@ import httpx
 
 import database
 import server
-from services import checkin_service, gacha_tracker_service, roster_service
+from scrapers.guide_writer import guide_filename
+from services import checkin_service, gacha_tracker_service, image_proxy_service, roster_service
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 VFX_DIR = ROOT_DIR / "static" / "vendor" / "sakuga-vfx"
@@ -108,6 +111,30 @@ class TestGachaStatsCache(unittest.TestCase):
             database.save_gacha_pulls("hsr", "990001", [pull(2)])
             updated = gacha_tracker_service.calculate_gacha_tracker_stats("hsr", "990001")
         self.assertEqual(updated.total_pulls_all_banners, 2)
+
+
+class TestLogRegressions(unittest.TestCase):
+    def test_manifests_ignore_auxiliary_counts_from_the_static_sync(self):
+        database.save_static_data_manifests(
+            {"hsr": {"status": "success", "character_count": 96}, "character_elements": 291, "character_roles": {"hsr": 96}}
+        )
+        saved = {m["game_id"] for m in database.get_static_data_manifests()}
+        self.assertIn("hsr", saved)
+        self.assertFalse(saved & {"character_elements", "character_roles"})
+
+    def test_guide_filename_is_valid_on_windows(self):
+        self.assertEqual(guide_filename("Anby: Soldier 0"), "anby_soldier_0.md")
+        self.assertEqual(guide_filename("Ju Fufu"), "ju_fufu.md")
+
+    def test_unconverted_image_is_stored_once(self):
+        with tempfile.TemporaryDirectory() as cache, patch.object(
+            image_proxy_service, "fetch_remote_image_bytes", return_value=b"\x89PNG" + b"0" * 256
+        ) as fetch:
+            for expected in ("MISS", "HIT"):
+                result = image_proxy_service.process_proxy_image("https://enka.network/ui/a.png", None, "raw", cache)
+                self.assertEqual(result[2], expected)
+            self.assertEqual(fetch.call_count, 1)
+            self.assertEqual(len(os.listdir(cache)), 1)
 
 
 class TestVfxSleepsWhenIdle(unittest.TestCase):
