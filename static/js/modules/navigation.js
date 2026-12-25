@@ -328,6 +328,7 @@ function _loadGachaTabReady(subview = null) {
                 window.startGoalsLiveCountdown?.();
             }
         }
+        window.tickActiveBannerCountdowns?.();
     };
     if (window.loadGachaModules) {
         window.loadGachaModules().then(onGachaReady).catch(err => {
@@ -453,6 +454,7 @@ function _activateEndgameTab(gameId) {
     } else if (typeof window.loadEndgame === "function") {
         window.loadEndgame(gameId);
     }
+    window.tickEndgameCountdowns?.();
     return pane;
 }
 
@@ -479,8 +481,9 @@ function navigateToHudTab(hudTab, opts = {}) {
             activePane = _setActiveTabPane("tab-home");
             _syncLegacyNavBtn("home");
             _setHudNavActive("home");
-            if (window.loadDailyFarmOrder) window.loadDailyFarmOrder();
-            if (window.loadAccountsManagement) window.loadAccountsManagement();
+            window.refreshHomeNow?.();
+            if (window.loadDailyFarmOrder) window.loadDailyFarmOrder(undefined, { force: false });
+            if (window.loadAccountsManagement) window.loadAccountsManagement(false, null, { useCache: true });
         } else if (hudTab === "characters") {
             activePane = _activateCharactersTab(gameId, opts.subview || window.activeCharactersSub);
         } else if (hudTab === "endgame") {
@@ -506,7 +509,7 @@ function navigateToHudTab(hudTab, opts = {}) {
             activePane = _setActiveTabPane("tab-config");
             _syncLegacyNavBtn("config");
             _setHudNavActive("config");
-            if (window.loadAccountsManagement) window.loadAccountsManagement();
+            if (window.loadAccountsManagement) window.loadAccountsManagement(false, null, { useCache: true });
         } else if (hudTab === "help") {
             activePane = _setActiveTabPane("tab-help");
             _syncLegacyNavBtn("help");

@@ -2060,13 +2060,13 @@ async function inspectCharacter(gameId, char, opts = {}) {
                 });
                 aiSuggestions.style.display = "block";
             } else {
-                aiSuggestions.innerHTML = "<li>O módulo de recomendações por IA está temporariamente desabilitado.</li>";
+                aiSuggestions.innerHTML = `<li>${isEn ? "The AI recommendations module is temporarily disabled." : "O módulo de recomendações por IA está temporariamente desabilitado."}</li>`;
                 aiSuggestions.style.display = "block";
             }
         } catch (optErr) {
             console.error("Erro ao rodar otimizador IA:", optErr);
             aiLoading.style.display = "none";
-            aiSuggestions.innerHTML = `<li>Erro ao contactar API: ${escapeHtml(optErr.message)}</li>`;
+            aiSuggestions.innerHTML = `<li>${isEn ? "Error contacting API:" : "Erro ao contactar API:"} ${escapeHtml(optErr.message)}</li>`;
             aiSuggestions.style.display = "block";
         } finally {
             btnOptimize.disabled = false;
@@ -2126,11 +2126,11 @@ async function inspectCharacter(gameId, char, opts = {}) {
                     </ul>
                 `;
             } else {
-                ascResults.innerHTML = `<span style="color: var(--color-danger);">Erro nos dados de retorno.</span>`;
+                ascResults.innerHTML = `<span style="color: var(--color-danger);">${isEn ? "Invalid response data." : "Erro nos dados de retorno."}</span>`;
             }
         } catch (err) {
             ascResults.style.display = "block";
-            ascResults.innerHTML = `<span style="color: var(--color-danger);">Erro: ${escapeHtml(err.message)}</span>`;
+            ascResults.innerHTML = `<span style="color: var(--color-danger);">${isEn ? "Error:" : "Erro:"} ${escapeHtml(err.message)}</span>`;
         }
         btnCalculateAsc.disabled = false;
         btnCalculateAsc.innerText = isEn ? "Calculate" : "Calcular";
@@ -2787,9 +2787,10 @@ async function inspectCharacter(gameId, char, opts = {}) {
     } catch (err) {
         if (err?.name === "AbortError" || reqId !== _inspectReqId) return;
         console.error("Erro ao inspecionar build:", err);
-        document.getElementById("ins-relic-sets").innerHTML = "Erro ao carregar.";
-        document.getElementById("ins-stats-grid").innerHTML = "Erro ao carregar.";
-        document.getElementById("ins-relic-pieces").innerHTML = "Erro ao carregar.";
+        const loadErrText = isEn ? "Failed to load." : "Erro ao carregar.";
+        document.getElementById("ins-relic-sets").innerHTML = loadErrText;
+        document.getElementById("ins-stats-grid").innerHTML = loadErrText;
+        document.getElementById("ins-relic-pieces").innerHTML = loadErrText;
     } finally {
         if (reqId === _inspectReqId && insBodyEl) {
             insBodyEl.classList.remove("is-loading-build");

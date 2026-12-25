@@ -326,24 +326,38 @@ async function _toggleFarmStep(game, taskId, completed) {
     }
 }
 
+const FARM_ORDER_TTL_MS = 45000;
+const _ordersFetchedAt = { zzz: 0, genshin: 0, hsr: 0 };
+
 async function _loadFarmOrder(game) {
     try {
         const res = await fetch(`/api/farm/order-of-day/${game}?lang=${window.isEn ? "en" : "pt"}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         _orders[game] = await res.json();
+        _ordersFetchedAt[game] = Date.now();
     } catch (err) {
         console.error(`Erro ao carregar o farm do dia (${game}):`, err);
         _orders[game] = { failed: true };
+        _ordersFetchedAt[game] = 0;
     }
     _paintFarm(game);
 }
 
 /** Sem jogo, recarrega o farm das três colunas. */
-function loadDailyFarmOrder(game) {
+function loadDailyFarmOrder(game, { force = true } = {}) {
     const games = GAMES.includes(game) ? [game] : GAMES;
-    if (games === GAMES) _ordersLang = Boolean(window.isEn);
-    return Promise.all(games.map(_loadFarmOrder));
+    const curLang = Boolean(window.isEn);
+    const targets = force
+        ? games
+        : games.filter((g) => !_orders[g] || _orders[g].failed || _ordersLang !== curLang || (Date.now() - _ordersFetchedAt[g] >= FARM_ORDER_TTL_MS));
+    if (!targets.length) return Promise.resolve();
+    if (games === GAMES) _ordersLang = curLang;
+    return Promise.all(targets.map(_loadFarmOrder));
 }
+window.invalidateDailyFarmOrder = (game) => {
+    const games = GAMES.includes(game) ? [game] : GAMES;
+    games.forEach((g) => { _ordersFetchedAt[g] = 0; });
+};
 
 // ==========================================================================
 // PÔSTER: PERFIL, PERSONAGEM EM CENA, ENDGAME E BANNER
@@ -684,6 +698,8 @@ _byId("tab-home")?.addEventListener("click", (e) => {
     }
 });
 
+const _isHomeVisible = () => !document.hidden && Boolean(_byId("tab-home")?.classList.contains("active"));
+
 function _renderAll() {
     renderDayBoard();
     renderHomeTimeline();
@@ -691,12 +707,20 @@ function _renderAll() {
 
 window.addEventListener("app:notesLoaded", (ev) => {
     _notes = ev.detail;
-    _renderAll();
+    if (_isHomeVisible()) {
+        _renderAll();
+    } else if (!document.hidden && _notes) {
+        GAMES.forEach((game) => _renderHud(game, energyState(game, _notes?.[game]), collectPending(game)));
+    }
 });
 window.addEventListener("app:resetRadarLoaded", (ev) => {
     _radarFailed = !ev.detail;
     _radar = ev.detail || _radar;
-    _renderAll();
+    if (_isHomeVisible()) {
+        _renderAll();
+    } else if (!document.hidden && _notes) {
+        GAMES.forEach((game) => _renderHud(game, energyState(game, _notes?.[game]), collectPending(game)));
+    }
 });
 window.addEventListener("app:overviewLoaded", () => GAMES.forEach(_renderProfile));
 window.addEventListener("app:rosterLoaded", (ev) => _renderLead(ev.detail?.gameId));
@@ -711,6 +735,14 @@ loadDailyFarmOrder();
 window.addEventListener("app:resetRadarLoaded", async () => {
     for (const game of GAMES) await _loadPity(game);
 }, { once: true });
-setInterval(_renderAll, 60000);
+setInterval(() => {
+    if (_isHomeVisible()) _renderAll();
+}, 60000);
+document.addEventListener("visibilitychange", () => {
+    if (_isHomeVisible()) _renderAll();
+});
+window.refreshHomeNow = () => {
+    if (_isHomeVisible()) _renderAll();
+};
 
 window.loadDailyFarmOrder = loadDailyFarmOrder;

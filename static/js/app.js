@@ -233,62 +233,71 @@ async function loadOverview() {
         window.globalOverview = overview;
         window.dispatchEvent(new CustomEvent("app:overviewLoaded"));
         window.globalAccounts = accountByGame;
-        
-        const notSyncedText = window.t ? window.t("ov_not_synced", "Não sincronizado") : "Não sincronizado";
-        // ZZZ
-        if (overview.zzz) {
-            const zNick = overview.zzz.nickname ? `${overview.zzz.nickname} • ` : "";
-            const zUidEl = document.getElementById("ov-zzz-uid");
-            if (zUidEl) zUidEl.innerText = overview.zzz.uid && overview.zzz.uid !== "Não sincronizado" && overview.zzz.uid !== notSyncedText ? `${zNick}UID: ${overview.zzz.uid}` : notSyncedText;
-            const zLvlEl = document.getElementById("ov-zzz-lvl");
-            if (zLvlEl) zLvlEl.innerText = overview.zzz.level || "N/A";
-            const zCharsEl = document.getElementById("ov-zzz-chars");
-            if (zCharsEl) zCharsEl.innerText = overview.zzz.char_count || 0;
-        }
-        
-        // Genshin
-        if (overview.genshin) {
-            const gNick = overview.genshin.nickname ? `${overview.genshin.nickname} • ` : "";
-            const gUidEl = document.getElementById("ov-genshin-uid");
-            if (gUidEl) gUidEl.innerText = overview.genshin.uid && overview.genshin.uid !== "Não sincronizado" && overview.genshin.uid !== notSyncedText ? `${gNick}UID: ${overview.genshin.uid}` : notSyncedText;
-            const gLvlEl = document.getElementById("ov-genshin-lvl");
-            if (gLvlEl) gLvlEl.innerText = overview.genshin.level || "N/A";
-            const gCharsEl = document.getElementById("ov-genshin-chars");
-            if (gCharsEl) gCharsEl.innerText = overview.genshin.char_count || 0;
-        }
-        
-        // HSR
-        if (overview.hsr) {
-            const hNick = overview.hsr.nickname ? `${overview.hsr.nickname} • ` : "";
-            const hUidEl = document.getElementById("ov-hsr-uid");
-            if (hUidEl) hUidEl.innerText = overview.hsr.uid && overview.hsr.uid !== "Não sincronizado" && overview.hsr.uid !== notSyncedText ? `${hNick}UID: ${overview.hsr.uid}` : notSyncedText;
-            const hLvlEl = document.getElementById("ov-hsr-lvl");
-            if (hLvlEl) hLvlEl.innerText = overview.hsr.level || "N/A";
-            const hCharsEl = document.getElementById("ov-hsr-chars");
-            if (hCharsEl) hCharsEl.innerText = overview.hsr.char_count || 0;
-        }
 
-        // Se houver cards de time renderizados na interface, atualiza o nome e UID do jogador
-        ["zzz", "genshin", "hsr"].forEach(g => {
-            const acc = overview[g];
-            if (acc) {
-                const nickEl = document.getElementById(`team-player-name-${g}`);
-                if (nickEl && acc.nickname) nickEl.innerText = acc.nickname;
-                const uidEl = document.getElementById(`team-player-uid-${g}`);
-                if (uidEl && acc.uid && acc.uid !== "Não sincronizado") uidEl.innerText = `UID: ${acc.uid}`;
-            }
-        });
+        renderOverviewUI(overview);
     } catch (err) {
         console.error("Erro ao carregar visão geral:", err);
     }
 }
 
+function renderOverviewUI(overview) {
+    if (!overview) return;
+    const notSyncedText = window.t ? window.t("ov_not_synced", "Não sincronizado") : "Não sincronizado";
+    // ZZZ
+    if (overview.zzz) {
+        const zNick = overview.zzz.nickname ? `${overview.zzz.nickname} • ` : "";
+        const zUidEl = document.getElementById("ov-zzz-uid");
+        if (zUidEl) zUidEl.innerText = overview.zzz.uid && overview.zzz.uid !== "Não sincronizado" && overview.zzz.uid !== notSyncedText ? `${zNick}UID: ${overview.zzz.uid}` : notSyncedText;
+        const zLvlEl = document.getElementById("ov-zzz-lvl");
+        if (zLvlEl) zLvlEl.innerText = overview.zzz.level || "N/A";
+        const zCharsEl = document.getElementById("ov-zzz-chars");
+        if (zCharsEl) zCharsEl.innerText = overview.zzz.char_count || 0;
+    }
+
+    // Genshin
+    if (overview.genshin) {
+        const gNick = overview.genshin.nickname ? `${overview.genshin.nickname} • ` : "";
+        const gUidEl = document.getElementById("ov-genshin-uid");
+        if (gUidEl) gUidEl.innerText = overview.genshin.uid && overview.genshin.uid !== "Não sincronizado" && overview.genshin.uid !== notSyncedText ? `${gNick}UID: ${overview.genshin.uid}` : notSyncedText;
+        const gLvlEl = document.getElementById("ov-genshin-lvl");
+        if (gLvlEl) gLvlEl.innerText = overview.genshin.level || "N/A";
+        const gCharsEl = document.getElementById("ov-genshin-chars");
+        if (gCharsEl) gCharsEl.innerText = overview.genshin.char_count || 0;
+    }
+
+    // HSR
+    if (overview.hsr) {
+        const hNick = overview.hsr.nickname ? `${overview.hsr.nickname} • ` : "";
+        const hUidEl = document.getElementById("ov-hsr-uid");
+        if (hUidEl) hUidEl.innerText = overview.hsr.uid && overview.hsr.uid !== "Não sincronizado" && overview.hsr.uid !== notSyncedText ? `${hNick}UID: ${overview.hsr.uid}` : notSyncedText;
+        const hLvlEl = document.getElementById("ov-hsr-lvl");
+        if (hLvlEl) hLvlEl.innerText = overview.hsr.level || "N/A";
+        const hCharsEl = document.getElementById("ov-hsr-chars");
+        if (hCharsEl) hCharsEl.innerText = overview.hsr.char_count || 0;
+    }
+
+    // Se houver cards de time renderizados na interface, atualiza o nome e UID do jogador
+    ["zzz", "genshin", "hsr"].forEach(g => {
+        const acc = overview[g];
+        if (acc) {
+            const nickEl = document.getElementById(`team-player-name-${g}`);
+            if (nickEl && acc.nickname) nickEl.innerText = acc.nickname;
+            const uidEl = document.getElementById(`team-player-uid-${g}`);
+            if (uidEl && acc.uid && acc.uid !== "Não sincronizado") uidEl.innerText = `UID: ${acc.uid}`;
+        }
+    });
+}
+
 // Usada pelos módulos ao terminar uma sincronização ou trocar de conta
 window.loadOverview = loadOverview;
 
-// Re-carrega visão geral ao alternar idioma
+// Atualiza textos da visão geral ao alternar idioma sem refazer fetches
 window.addEventListener("app:languageChanged", () => {
-    loadOverview();
+    if (window.globalOverview) {
+        renderOverviewUI(window.globalOverview);
+    } else {
+        loadOverview();
+    }
 });
 
 

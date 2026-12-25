@@ -198,7 +198,7 @@ function renderEndgameResetStrip(resetSchedules, gameId) {
                 </div>
                 <div class="endgame-reset-card-time">
                     <span class="endgame-reset-label">${isEn ? "Resets in" : "Reseta em"}</span>
-                    <span class="endgame-countdown-value" ${sched.reset_at ? `data-reset-at="${escapeHtml(sched.reset_at)}"` : ""}>${estTag}${escapeHtml(cd.text)}</span>
+                    <span class="endgame-countdown-value" ${sched.reset_at ? `data-reset-at="${escapeHtml(sched.reset_at)}"` : ""}>${estTag}<span class="endgame-countdown-text">${escapeHtml(cd.text)}</span></span>
                 </div>
             </div>
         `;
@@ -216,16 +216,18 @@ let _endgameCountdownVisBound = false;
 
 function tickEndgameCountdowns() {
     if (document.hidden) return;
-    const nodes = document.querySelectorAll(".endgame-countdown-value[data-reset-at]");
+    const activeView = document.querySelector(".tab-pane.active .game-subview.active[id^='view-endgame-']");
+    if (!activeView) return;
+    const nodes = activeView.querySelectorAll(".endgame-countdown-value[data-reset-at]");
     if (!nodes.length) return;
     const isEn = Boolean(window.isEn);
     nodes.forEach((el) => {
         const iso = el.getAttribute("data-reset-at");
         if (!iso) return;
         const cd = formatEndgameCountdown(iso, isEn);
-        const prefixTag = el.querySelector(".endgame-reset-source-tag");
-        if (prefixTag) {
-            el.innerHTML = `${prefixTag.outerHTML}${cd.text}`;
+        const textEl = el.querySelector(".endgame-countdown-text");
+        if (textEl) {
+            textEl.textContent = cd.text;
         } else {
             el.textContent = cd.text;
         }
@@ -1172,6 +1174,7 @@ if (typeof normalizeEndgameChar !== 'undefined') window.normalizeEndgameChar = n
 if (typeof renderEndgame !== 'undefined') window.renderEndgame = renderEndgame;
 if (typeof renderEndgameTeamCard !== 'undefined') window.renderEndgameTeamCard = renderEndgameTeamCard;
 if (typeof renderHomeResetRadar !== 'undefined') window.renderHomeResetRadar = renderHomeResetRadar;
+if (typeof tickEndgameCountdowns !== 'undefined') window.tickEndgameCountdowns = tickEndgameCountdowns;
 
 
 (function setupEndgameTacticalTooltipPortal() {

@@ -76,7 +76,9 @@ async function triggerSync(gameId, run_roster, run_guides, run_meta) {
         } else {
             const errData = await res.json();
             const msgEl = loggerDiv.querySelector(".logger-message");
-            msgEl.innerText = `Erro ao iniciar: ${errData.message || "Erro desconhecido"}`;
+            msgEl.innerText = window.isEn
+                ? `Failed to start: ${errData.message || "Unknown error"}`
+                : `Erro ao iniciar: ${errData.message || "Erro desconhecido"}`;
         }
     } catch (err) {
         console.error(`Erro ao sincronizar ${gameId}:`, err);
@@ -130,9 +132,14 @@ function startPollingStatus(gameId) {
                 if (!incomplete && syncBtn && typeof syncBtn.done === "function" && syncBtn.getBoundingClientRect().width > 0) syncBtn.done();
                 // Recarrega o roster visual e endgame do jogo que acabou de sincronizar
                 setTimeout(() => {
-                    loadRoster(gameId);
-                    loadEndgame(gameId);
+                    window.invalidateAccountsCache?.();
+                    window.invalidateDailyFarmOrder?.(gameId);
+                    if (typeof loadRoster === "function") loadRoster(gameId);
+                    else if (typeof loadEndgame === "function") loadEndgame(gameId);
                     loadOverview();
+                    if (document.getElementById("tab-home")?.classList.contains("active")) {
+                        window.loadDailyFarmOrder?.(gameId, { force: true });
+                    }
                 }, 1000);
             }
         } catch (err) {
@@ -599,7 +606,7 @@ function setupCheckinSystem() {
                     
                     let msg = l.message || "";
                     if (window.isEn) {
-                        if (l.status === "ALREADY_CLAIMED" || msg.includes("já foi resgatada") || msg.includes("jǿ foi resgatada")) {
+                        if (l.status === "ALREADY_CLAIMED" || msg.includes("já foi resgatada")) {
                             msg = "Daily check-in reward already claimed today.";
                         } else if (msg.startsWith("Check-in realizado com sucesso! Recompensa:")) {
                             msg = msg.replace("Check-in realizado com sucesso! Recompensa:", "Check-in successful! Reward:");
@@ -648,23 +655,26 @@ window.updateWebNotificationBadge = function() {
     const badge = document.getElementById("web-notif-badge");
     if (!badge) return;
     if (!("Notification" in window)) {
-        badge.textContent = "Não suportado";
+        badge.textContent = window.isEn ? "Unsupported" : "Não suportado";
         badge.style.background = "rgba(239, 68, 68, 0.2)";
         badge.style.color = "#ef4444";
     } else if (Notification.permission === "granted") {
-        badge.textContent = "Autorizado ✅";
+        badge.textContent = window.isEn ? "Allowed ✅" : "Autorizado ✅";
         badge.style.background = "rgba(16, 185, 129, 0.2)";
         badge.style.color = "#10b981";
     } else if (Notification.permission === "denied") {
-        badge.textContent = "Bloqueado ❌";
+        badge.textContent = window.isEn ? "Blocked ❌" : "Bloqueado ❌";
         badge.style.background = "rgba(239, 68, 68, 0.2)";
         badge.style.color = "#ef4444";
     } else {
-        badge.textContent = "Pendente ⚠️";
+        badge.textContent = window.isEn ? "Pending ⚠️" : "Pendente ⚠️";
         badge.style.background = "rgba(245, 158, 11, 0.2)";
         badge.style.color = "#f59e0b";
     }
 };
+window.addEventListener("app:languageChanged", () => {
+    window.updateWebNotificationBadge?.();
+});
 
 window.triggerBrowserNotification = function(title, message, icon) {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
@@ -700,8 +710,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         showToast(isEn ? "Browser notifications authorized successfully!" : "Notificações no navegador autorizadas com sucesso!", "success");
                     window.triggerBrowserNotification(
-                        "🔔 Cabeça de Droid • Alerta Web",
-                        "Suas notificações no navegador estão ativas e funcionando perfeitamente!"
+                        window.isEn ? "🔔 Droid Head • Web Alert" : "🔔 Cabeça de Droid • Alerta Web",
+                        window.isEn ? "Browser notifications are active and working properly!" : "Suas notificações no navegador estão ativas e funcionando perfeitamente!"
                     );
                 } else if (perm === "denied") {
                     showToast("Permissão de notificações bloqueada no navegador.", "error");
@@ -792,7 +802,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (statusBox) statusBox.innerHTML = `<div style="padding: 10px; border-radius: 6px; background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #f87171;">${isEn ? "Failed to communicate with server to test notifications." : "Falha ao comunicar com o servidor para testar notificações."}</div>`;
             } finally {
                 btnTestNotif.disabled = false;
-                btnTestNotif.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Testar Notificações Agora`;
+                btnTestNotif.innerHTML = `<i class="fa-solid fa-paper-plane"></i> ${window.isEn ? "Test Notifications Now" : "Testar Notificações Agora"}`;
             }
         });
     }
@@ -810,7 +820,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const gTag = document.getElementById("static-status-genshin-tag");
                 const gDesc = document.getElementById("static-status-genshin-desc");
                 if (gTag && gDesc && s.genshin) {
-                    gTag.innerText = s.genshin.offline_ready ? "Pronto (Offline)" : "Pendente";
+                    gTag.innerText = s.genshin.offline_ready ? (window.isEn ? "Ready (Offline)" : "Pronto (Offline)") : (window.isEn ? "Pending" : "Pendente");
                     gTag.style.background = s.genshin.offline_ready ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)";
                     gTag.style.color = s.genshin.offline_ready ? "#34d399" : "#fbbf24";
 
@@ -821,7 +831,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const hTag = document.getElementById("static-status-hsr-tag");
                 const hDesc = document.getElementById("static-status-hsr-desc");
                 if (hTag && hDesc && s.hsr) {
-                    hTag.innerText = s.hsr.offline_ready ? "Pronto (Offline)" : "Pendente";
+                    hTag.innerText = s.hsr.offline_ready ? (window.isEn ? "Ready (Offline)" : "Pronto (Offline)") : (window.isEn ? "Pending" : "Pendente");
                     hTag.style.background = s.hsr.offline_ready ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)";
                     hTag.style.color = s.hsr.offline_ready ? "#34d399" : "#fbbf24";
 
@@ -832,7 +842,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const zTag = document.getElementById("static-status-zzz-tag");
                 const zDesc = document.getElementById("static-status-zzz-desc");
                 if (zTag && zDesc && s.zzz) {
-                    zTag.innerText = s.zzz.offline_ready ? "Pronto (Offline)" : "Pendente";
+                    zTag.innerText = s.zzz.offline_ready ? (window.isEn ? "Ready (Offline)" : "Pronto (Offline)") : (window.isEn ? "Pending" : "Pendente");
                     zTag.style.background = s.zzz.offline_ready ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)";
                     zTag.style.color = s.zzz.offline_ready ? "#34d399" : "#fbbf24";
 

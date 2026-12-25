@@ -301,7 +301,7 @@ window.renderTeamRosterSelector = function(gameId) {
                 </div>
                 ${inTeam ? `<div class="team-picker-pos-badge">${teamIdx + 1}</div>` : ''}
                 <span class="team-picker-name" title="${safeDataName}">${escapeHtml(typeof formatCharacterName === 'function' ? formatCharacterName(char.name) : char.name)}</span>
-                <span class="team-picker-rank">${escapeHtml(char.rank_str || 'C0')}${affRankTag} • Nv.${char.level}</span>
+                <span class="team-picker-rank">${escapeHtml(char.rank_str || 'C0')}${affRankTag} • ${isEn ? "Lv." : "Nv."}${char.level}</span>
             </div>
         `;
     }).join("");
@@ -879,8 +879,11 @@ async function renderTeamExportCard(gameId) {
     container.replaceChildren(slots, canvas);
 }
 
+const _dirtyTeamLang = { genshin: false, hsr: false, zzz: false };
+
 // 13. Renderiza a tela do Construtor de Time
 window.renderTeamBuilderView = function(gameId) {
+    _dirtyTeamLang[gameId] = false;
     window.renderTeamRosterSelector(gameId);
     window.updateTeamUI(gameId);
 };
@@ -959,6 +962,14 @@ window.addEventListener("app:rosterLoaded", (ev) => {
 window.addEventListener("app:languageChanged", () => {
     try {
         ['genshin', 'hsr', 'zzz'].forEach(gid => {
+            const tabEl = document.getElementById(`tab-${gid}`);
+            const subEl = document.getElementById(`view-teamcard-${gid}`);
+            const isVisible = Boolean(tabEl?.classList.contains("active") && subEl?.classList.contains("active"));
+            if (!isVisible) {
+                _dirtyTeamLang[gid] = true;
+                return;
+            }
+            _dirtyTeamLang[gid] = false;
             if (document.getElementById(`team-export-card-${gid}`) && typeof renderTeamExportCard === "function") {
                 renderTeamExportCard(gid);
             }

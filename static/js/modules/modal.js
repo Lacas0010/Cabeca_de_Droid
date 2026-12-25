@@ -70,7 +70,7 @@ function setupPinSecurityUI() {
     async function submitPinUnlock() {
         const pin = pinInput ? pinInput.value : "";
         if (!pin || pin.length < 4) {
-            if (errorEl) errorEl.innerText = "Digite de 4 a 6 dígitos numéricos.";
+            if (errorEl) errorEl.innerText = window.isEn ? "Enter 4 to 6 numeric digits." : "Digite de 4 a 6 dígitos numéricos.";
             return;
         }
 
@@ -93,7 +93,7 @@ function setupPinSecurityUI() {
                 loadRoster("genshin");
                 loadRoster("hsr");
             } else {
-                if (errorEl) errorEl.innerText = data.detail || "PIN incorreto. Tente novamente.";
+                if (errorEl) errorEl.innerText = data.detail || (window.isEn ? "Incorrect PIN. Please try again." : "PIN incorreto. Tente novamente.");
                 if (pinInput) {
                     pinInput.value = "";
                     updatePinDots("");
@@ -101,7 +101,7 @@ function setupPinSecurityUI() {
                 }
             }
         } catch (err) {
-            if (errorEl) errorEl.innerText = "Erro ao conectar com o servidor.";
+            if (errorEl) errorEl.innerText = window.isEn ? "Could not reach the server." : "Erro ao conectar com o servidor.";
         } finally {
             if (submitBtn) submitBtn.disabled = false;
         }
@@ -150,7 +150,7 @@ window.showToast = showToast;
 
 
 
-function showSakugaConfirm(message, title = "Confirmar Ação") {
+function showSakugaConfirm(message, title = (window.isEn ? "Confirm Action" : "Confirmar Ação")) {
     const modal = document.getElementById("modal-sakuga-confirm");
     const titleEl = document.getElementById("sakuga-confirm-title");
     const msgEl = document.getElementById("sakuga-confirm-message");

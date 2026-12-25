@@ -87,7 +87,7 @@ function openUpdaterModal(checkData) {
     if (els.verLatest) els.verLatest.textContent = formatVersionLabel(checkData.latest_version);
     if (els.notesBox) {
         const notes = String(checkData.release_notes || "").trim();
-        els.notesBox.textContent = notes || "Correções e melhorias nesta versão.";
+        els.notesBox.textContent = notes || (window.isEn ? "Bug fixes and improvements in this release." : "Correções e melhorias nesta versão.");
     }
     if (els.releaseLink) {
         els.releaseLink.href = checkData.release_url || DEFAULT_RELEASE_URL;
@@ -102,7 +102,7 @@ function openUpdaterModal(checkData) {
     if (els.progressBar && typeof els.progressBar.reset === "function") {
         els.progressBar.reset();
     }
-    updateProgressVisual(0, "Preparando atualização...");
+    updateProgressVisual(0, window.isEn ? "Preparing update..." : "Preparando atualização...");
 
     els.modal.style.display = "flex";
 }
@@ -115,7 +115,9 @@ function showDevModeNotice(message, releaseUrl) {
     if (els.decisionActions) els.decisionActions.style.display = "none";
     if (els.devMessage) {
         els.devMessage.textContent = message || (
-            "Você está rodando via Python/Git. A atualização automática funciona só no .exe."
+            window.isEn
+                ? "You are running via Python/Git. Auto-update works only on the .exe build."
+                : "Você está rodando via Python/Git. A atualização automática funciona só no .exe."
         );
     }
     if (els.releaseLink) {
@@ -147,14 +149,14 @@ async function pollUpdateStatus() {
                 if (els.decisionActions) els.decisionActions.style.display = "flex";
                 if (els.btnInstall) els.btnInstall.disabled = false;
                 if (els.btnLater) els.btnLater.disabled = false;
-                updateProgressVisual(status.progress || 0, status.message || "Falha ao atualizar.");
+                updateProgressVisual(status.progress || 0, status.message || (window.isEn ? "Failed to update." : "Falha ao atualizar."));
                 if (typeof window.showToast === "function") {
-                    window.showToast(status.message || "Erro ao aplicar atualização.", "error");
+                    window.showToast(status.message || (window.isEn ? "Failed to apply update." : "Erro ao aplicar atualização."), "error");
                 }
                 return;
             }
 
-            updateProgressVisual(status.progress, status.message || "Atualizando...");
+            updateProgressVisual(status.progress, status.message || (window.isEn ? "Updating..." : "Atualizando..."));
 
             if ((status.stage === "applying" || Number(status.progress) >= 1) && !doneCelebrated) {
                 doneCelebrated = true;
@@ -172,7 +174,7 @@ async function pollUpdateStatus() {
             if (lastStage === "applying") {
                 stopUpdatePolling();
                 _isUpdating = false;
-                updateProgressVisual(1, "Aplicando arquivos e reiniciando...");
+                updateProgressVisual(1, window.isEn ? "Applying files and restarting..." : "Aplicando arquivos e reiniciando...");
                 scheduleReloadAfterRestart();
             }
         }
@@ -224,7 +226,7 @@ async function handleInstallClick() {
     _isUpdating = true;
     if (els.decisionActions) els.decisionActions.style.display = "none";
     if (els.progressArea) els.progressArea.style.display = "block";
-    updateProgressVisual(0.05, "Iniciando download da release...");
+    updateProgressVisual(0.05, window.isEn ? "Starting release download..." : "Iniciando download da release...");
 
     try {
         const res = await fetch("/api/updater/start", { method: "POST" });
@@ -284,8 +286,9 @@ export async function checkUpdates(manual = false) {
         }
 
         if (manual && typeof window.showToast === "function") {
+            const ver = formatVersionLabel(data.current_version);
             window.showToast(
-                `Já está na última versão (${formatVersionLabel(data.current_version)}).`,
+                window.isEn ? `Already on the latest version (${ver}).` : `Já está na última versão (${ver}).`,
                 "success"
             );
         }

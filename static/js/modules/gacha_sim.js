@@ -424,8 +424,19 @@ function formatBannerEndTooltip(endAtIso, isPhase1Turnover, isEn) {
 let _activeBannerCdTimer = null;
 let _activeBannerCdVisBound = false;
 
+function isActiveBannerCountdownVisible() {
+    if (document.hidden) return false;
+    const tabGacha = document.getElementById("tab-gacha");
+    if (!tabGacha?.classList.contains("active")) return false;
+    const planView = document.getElementById("gacha-view-plan");
+    if (planView && !planView.classList.contains("active")) return false;
+    const bannerFold = document.getElementById("plan-banner-fold");
+    if (bannerFold && !bannerFold.open) return false;
+    return true;
+}
+
 function tickActiveBannerCountdowns() {
-    if (document.hidden) return;
+    if (!isActiveBannerCountdownVisible()) return;
     const nodes = document.querySelectorAll(".gacha-banner-cd-value[data-banner-end-at]");
     if (!nodes.length) return;
     const isEn = Boolean(window.isEn);
@@ -442,6 +453,7 @@ function tickActiveBannerCountdowns() {
         }
     });
 }
+window.tickActiveBannerCountdowns = tickActiveBannerCountdowns;
 
 function ensureActiveBannerCountdownTicker() {
     if (!_activeBannerCdTimer) {
@@ -451,6 +463,13 @@ function ensureActiveBannerCountdownTicker() {
         _activeBannerCdVisBound = true;
         document.addEventListener("visibilitychange", () => {
             if (!document.hidden) tickActiveBannerCountdowns();
+        });
+    }
+    const bannerFold = document.getElementById("plan-banner-fold");
+    if (bannerFold && !bannerFold.dataset.cdToggleBound) {
+        bannerFold.dataset.cdToggleBound = "true";
+        bannerFold.addEventListener("toggle", () => {
+            if (bannerFold.open) tickActiveBannerCountdowns();
         });
     }
 }
@@ -698,6 +717,7 @@ window.switchGachaTab = function(rawTarget, { load = true } = {}) {
         if (load) window.GachaPlan?.load(window.activeGlobalGame || game);
         window.loadGachaGoals("all");
         window.recalcQuickResources?.();
+        tickActiveBannerCountdowns();
         if (scrollToGoals) {
             setTimeout(() => {
                 document.getElementById("gacha-view-goals")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -888,20 +908,24 @@ window.tickGachaGoalsCountdown = function() {
                 timerEl.style.color = "#4ade80";
             }
             if (statusBadgeEl) {
-                statusBadgeEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Banner Disponível!`;
+                statusBadgeEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${window.isEn ? "Banner Live!" : "Banner Disponível!"}`;
                 statusBadgeEl.style.background = "rgba(16, 185, 129, 0.22)";
                 statusBadgeEl.style.color = "#4ade80";
                 statusBadgeEl.style.borderColor = "rgba(16, 185, 129, 0.5)";
             }
             if (daysSummaryEl) {
-                daysSummaryEl.innerText = `${totalDays}/${totalDays} dias concluídos • Atualização / Banner no ar!`;
+                daysSummaryEl.innerText = window.isEn
+                    ? `${totalDays}/${totalDays} days completed • Update / Banner live!`
+                    : `${totalDays}/${totalDays} dias concluídos • Atualização / Banner no ar!`;
             }
         } else {
             if (timerEl) {
                 timerEl.innerText = window.formatGoalLiveCountdown(remainingSec);
             }
             if (daysSummaryEl) {
-                daysSummaryEl.innerText = `${daysElapsed} de ${totalDays} dias decorridos • Faltam ${daysRemaining} ${daysRemaining === 1 ? 'dia' : 'dias'}`;
+                daysSummaryEl.innerText = window.isEn
+                    ? `${daysElapsed} of ${totalDays} days elapsed • ${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} left`
+                    : `${daysElapsed} de ${totalDays} dias decorridos • Faltam ${daysRemaining} ${daysRemaining === 1 ? 'dia' : 'dias'}`;
             }
         }
 
@@ -1386,7 +1410,7 @@ window.renderLuckDashboard = function(data) {
                 <p style="color: #94a3b8; max-width: 520px; margin: 0 auto 20px auto; line-height: 1.5;">
                     ${isEn ? "The Luck Index analyzes the statistical efficiency of every relic roll on your characters. Sync your Roster with HoYoLAB to calculate your account luck ranking." : "O Índice de Sorte analisa a eficiência matemática das rolagens de cada relíquia equipada nos seus personagens. Sincronize seu Roster com o HoYoLAB para calcular o ranking de sorte da sua conta."}
                 </p>
-                <sakuga-button class="sk-sm sk-accent-emerald" onclick="document.querySelector('.sync-game-btn[data-game=\\'${data?.game_id || 'genshin'}\\']')?.click() || (window.syncRoster && window.syncRoster('${data?.game_id || 'genshin'}'))">
+                <sakuga-button class="sk-sm sk-accent-emerald" onclick="const b=document.querySelector('.sync-game-btn[data-game=\\'${data?.game_id || 'genshin'}\\']'); if(b) b.click(); else window.triggerSync?.('${data?.game_id || 'genshin'}', true, true, true);">
                     <i class="fa-solid fa-arrows-rotate"></i> ${isEn ? "Sync Relics Now" : "Sincronizar Relíquias da Conta"}
                 </sakuga-button>
             </div>

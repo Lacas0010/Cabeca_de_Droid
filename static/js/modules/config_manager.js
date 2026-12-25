@@ -171,17 +171,20 @@ async function setupConfigForm() {
                         statusMsg.innerText = isEn ? "Settings saved to vault." : "Configurações salvas no cofre.";
                     }
                     showToast(isEn ? "Settings updated and encrypted!" : "Configurações atualizadas e criptografadas!", "success");
+                    window.invalidateAccountsCache?.();
                     fetchConfig();
                 } else {
                     if (statusMsg) {
                         statusMsg.className = "status-msg error";
-                        statusMsg.innerText = `Erro: ${data.detail || data.error || "Erro desconhecido"}`;
+                        statusMsg.innerText = isEn
+                            ? `Error: ${data.detail || data.error || "Unknown error"}`
+                            : `Erro: ${data.detail || data.error || "Erro desconhecido"}`;
                     }
                 }
             } catch (err) {
                 if (statusMsg) {
                     statusMsg.className = "status-msg error";
-                    statusMsg.innerText = "Erro ao conectar com o servidor.";
+                    statusMsg.innerText = isEn ? "Could not reach the server." : "Erro ao conectar com o servidor.";
                 }
             }
         });
@@ -214,6 +217,7 @@ async function setupConfigForm() {
                                 autoLoginBtn.disabled = false;
                                 autoLoginBtn.innerHTML = defaultLabel;
                                 showToast(isEn ? "Cookies captured and encrypted." : "Cookies capturados e salvos no cofre.", "success");
+                                window.invalidateAccountsCache?.();
                                 fetchConfig();
                             } else if (loginState.status === "error" || attempts > 220) {
                                 clearInterval(interval);
@@ -243,12 +247,16 @@ async function setupConfigForm() {
     // Limpar Credenciais do Cofre
     if (clearCredsBtn) {
         clearCredsBtn.addEventListener("click", async () => {
-            if (!(await window.showSakugaConfirm("Deseja realmente apagar todos os cookies e chaves de IA armazenados no cofre?", "Limpar Cofre"))) return;
+            if (!(await window.showSakugaConfirm(
+                window.isEn ? "Do you really want to delete all cookies and AI keys stored in the vault?" : "Deseja realmente apagar todos os cookies e chaves de IA armazenados no cofre?",
+                window.isEn ? "Clear Vault" : "Limpar Cofre"
+            ))) return;
             try {
                 const res = await fetch("/api/security/clear_credentials", { method: "POST" });
                 if (res.ok) {
 
         showToast(isEn ? "Credentials removed." : "Credenciais removidas.", "info");
+                    window.invalidateAccountsCache?.();
                     fetchConfig();
                 } else {
                     showToast("Erro ao limpar credenciais.", "error");
@@ -319,7 +327,10 @@ async function setupConfigForm() {
                 document.getElementById("cfg-current-pin")?.focus();
                 return;
             }
-            if (!(await window.showSakugaConfirm("Deseja realmente desativar o bloqueio por PIN?", "Desativar PIN"))) {
+            if (!(await window.showSakugaConfirm(
+                window.isEn ? "Do you really want to disable PIN lock?" : "Deseja realmente desativar o bloqueio por PIN?",
+                window.isEn ? "Disable PIN" : "Desativar PIN"
+            ))) {
                 if (pinCheckbox) pinCheckbox.checked = true;
                 return;
             }
@@ -336,7 +347,7 @@ async function setupConfigForm() {
                 } else {
                     const data = await res.json().catch(() => ({}));
                     if (pinCheckbox) pinCheckbox.checked = true;
-                    showToast(data.detail || "Erro ao desativar PIN.", "error");
+                    showToast(data.detail || (window.isEn ? "Could not disable PIN." : "Erro ao desativar PIN."), "error");
                 }
             } catch (err) {
                 showToast("Erro ao conectar com o servidor.", "error");
@@ -356,12 +367,12 @@ async function setupConfigForm() {
                 });
                 const data = await res.json();
                 if (res.ok) {
-                    showToast(data.message || "Configuração de rede atualizada.", "info");
+                    showToast(data.message || (window.isEn ? "Network setting updated." : "Configuração de rede atualizada."), "info");
                     const lanStatusMsg = document.getElementById("cfg-lan-status-msg");
                     if (lanStatusMsg) {
                         lanStatusMsg.innerText = allow_lan 
-                            ? "Acesso LAN ativo: Celular/tablet na mesma rede Wi-Fi podem acessar." 
-                            : "Isolamento seguro ativo: Apenas este computador tem acesso às APIs e aos dados.";
+                            ? (window.isEn ? "LAN access active: Phones/tablets on the same Wi-Fi can connect." : "Acesso LAN ativo: Celular/tablet na mesma rede Wi-Fi podem acessar.") 
+                            : (window.isEn ? "Secure isolation active: Only this computer can access APIs and data." : "Isolamento seguro ativo: Apenas este computador tem acesso às APIs e aos dados.");
                     }
                 } else {
                     showToast("Erro ao alterar configuração de LAN.", "error");
@@ -386,13 +397,28 @@ const GAME_DISPLAY_CONFIG = {
     hsr: { name: "Honkai: Star Rail", icon: "/assets/hsr_icon.png", color: "#F5B82E", badge: "HSR" }
 };
 
-window.loadAccountsManagement = async function(showFeedback = false, preloadedData = null) {
+const ACCOUNTS_TTL_MS = 45000;
+let _accountsCache = null;
+let _accountsFetchedAt = 0;
+window.invalidateAccountsCache = () => {
+    _accountsCache = null;
+    _accountsFetchedAt = 0;
+};
+
+window.loadAccountsManagement = async function(showFeedback = false, preloadedData = null, opts = {}) {
     try {
         let data = preloadedData;
-        if (!data) {
+        if (data) {
+            _accountsCache = data;
+            _accountsFetchedAt = Date.now();
+        } else if (opts?.useCache && _accountsCache && (Date.now() - _accountsFetchedAt < ACCOUNTS_TTL_MS)) {
+            data = _accountsCache;
+        } else {
             const res = await fetch("/api/accounts");
             if (!res.ok) throw new Error("Falha ao buscar contas salvas");
             data = await res.json();
+            _accountsCache = data;
+            _accountsFetchedAt = Date.now();
         }
         
         const accounts = Array.isArray(data) ? data : (data.accounts || []);
@@ -443,8 +469,8 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
                 cfgContainer.innerHTML = `
                     <div class="rpg-empty-state">
                         <i class="fa-solid fa-users-slash"></i>
-                        <h4>Nenhuma conta salva localmente ainda.</h4>
-                        <p>Insira seus cookies HoYoLAB ou faça login automático para detectar seus perfis.</p>
+                        <h4>${window.isEn ? "No accounts saved locally yet." : "Nenhuma conta salva localmente ainda."}</h4>
+                        <p>${window.isEn ? "Enter your HoYoLAB cookies or use auto login to detect your profiles." : "Insira seus cookies HoYoLAB ou faça login automático para detectar seus perfis."}</p>
                     </div>
                 `;
             } else {
@@ -458,7 +484,7 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
                             <img class="cfg-account-icon" src="${escapeHtml(cfg.icon)}" alt="${escapeHtml(cfg.name)}" width="42" height="42" loading="lazy" decoding="async">
                             <div class="cfg-account-main">
                                 <div class="cfg-account-head">
-                                    <strong>${escapeHtml(acc.nickname || 'Jogador')}</strong>
+                                    <strong>${escapeHtml(acc.nickname || (isEn ? 'Player' : 'Jogador'))}</strong>
                                     <span class="rpg-stamp is-muted"><span>${escapeHtml(cfg.badge)}</span></span>
                                     <span class="rpg-stamp is-gold"><span>${window.t("lvl_short")} ${acc.level || 1}</span></span>
                                     ${isAct ? `<span class="rpg-stamp is-green"><span>${isEn ? "Active" : "Ativa"}</span></span>` : ''}
@@ -479,7 +505,7 @@ window.loadAccountsManagement = async function(showFeedback = false, preloadedDa
                                         <i class="fa-solid fa-check"></i> ${window.t("cfg_acc_active")}
                                     </sakuga-button>
                                 `}
-                                <sakuga-button onclick="window.deleteAccountProfile(${jsArg(acc.uid)}, ${jsArg(acc.game_id)})" aria-label="Remover perfil do SQLite local" variant="secondary" class="sk-xs sk-accent-danger">
+                                <sakuga-button onclick="window.deleteAccountProfile(${jsArg(acc.uid)}, ${jsArg(acc.game_id)})" aria-label="${isEn ? "Remove profile from local SQLite" : "Remover perfil do SQLite local"}" variant="secondary" class="sk-xs sk-accent-danger">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </sakuga-button>
                             </div>
@@ -523,12 +549,14 @@ window.switchActiveAccount = async function(gameId, uid) {
         const json = await res.json();
         if (!res.ok) throw new Error(json.detail || "Erro ao alternar perfil");
         
-        // Atualiza a interface completa
+        // Invalida caches locais e atualiza a interface completa sem fetches duplicados
+        window.invalidateAccountsCache?.();
+        window.invalidateDailyFarmOrder?.(gameId);
         await Promise.allSettled([
             loadOverview(),
-            typeof loadRoster === "function" ? loadRoster(gameId) : Promise.resolve(),
-            typeof loadEndgame === "function" ? loadEndgame(gameId) : Promise.resolve(),
-            window.loadAccountsManagement(false)
+            typeof loadRoster === "function"
+                ? loadRoster(gameId)
+                : (typeof loadEndgame === "function" ? loadEndgame(gameId) : Promise.resolve())
         ]);
 
         if (typeof showToast === "function") {
@@ -556,9 +584,10 @@ window.deleteAccountProfile = async function(uid, gameId) {
         const json = await res.json();
         if (!res.ok) throw new Error(json.detail || "Erro ao excluir perfil");
 
+        window.invalidateAccountsCache?.();
+        window.invalidateDailyFarmOrder?.(gameId);
         await Promise.allSettled([
-            loadOverview(),
-            window.loadAccountsManagement(false)
+            loadOverview()
         ]);
 
         if (typeof showToast === "function") {
@@ -577,7 +606,7 @@ window.deleteAccountProfile = async function(uid, gameId) {
 
 window.addEventListener("app:languageChanged", () => {
     if (typeof window.loadAccountsManagement === "function") {
-        window.loadAccountsManagement(false);
+        window.loadAccountsManagement(false, _accountsCache);
     }
     if (typeof fetchConfig === "function") {
         fetchConfig();
