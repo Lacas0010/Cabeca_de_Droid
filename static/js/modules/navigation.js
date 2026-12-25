@@ -328,6 +328,7 @@ function _loadGachaTabReady(subview = null) {
                 window.startGoalsLiveCountdown?.();
             }
         }
+        window.tickActiveBannerCountdowns?.();
     };
     if (window.loadGachaModules) {
         window.loadGachaModules().then(onGachaReady).catch(err => {
@@ -453,6 +454,7 @@ function _activateEndgameTab(gameId) {
     } else if (typeof window.loadEndgame === "function") {
         window.loadEndgame(gameId);
     }
+    window.tickEndgameCountdowns?.();
     return pane;
 }
 
@@ -479,6 +481,7 @@ function navigateToHudTab(hudTab, opts = {}) {
             activePane = _setActiveTabPane("tab-home");
             _syncLegacyNavBtn("home");
             _setHudNavActive("home");
+            window.refreshHomeNow?.();
             if (window.loadDailyFarmOrder) window.loadDailyFarmOrder();
             if (window.loadAccountsManagement) window.loadAccountsManagement();
         } else if (hudTab === "characters") {

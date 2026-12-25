@@ -424,8 +424,19 @@ function formatBannerEndTooltip(endAtIso, isPhase1Turnover, isEn) {
 let _activeBannerCdTimer = null;
 let _activeBannerCdVisBound = false;
 
+function isActiveBannerCountdownVisible() {
+    if (document.hidden) return false;
+    const tabGacha = document.getElementById("tab-gacha");
+    if (!tabGacha?.classList.contains("active")) return false;
+    const planView = document.getElementById("gacha-view-plan");
+    if (planView && !planView.classList.contains("active")) return false;
+    const bannerFold = document.getElementById("plan-banner-fold");
+    if (bannerFold && !bannerFold.open) return false;
+    return true;
+}
+
 function tickActiveBannerCountdowns() {
-    if (document.hidden) return;
+    if (!isActiveBannerCountdownVisible()) return;
     const nodes = document.querySelectorAll(".gacha-banner-cd-value[data-banner-end-at]");
     if (!nodes.length) return;
     const isEn = Boolean(window.isEn);
@@ -442,6 +453,7 @@ function tickActiveBannerCountdowns() {
         }
     });
 }
+window.tickActiveBannerCountdowns = tickActiveBannerCountdowns;
 
 function ensureActiveBannerCountdownTicker() {
     if (!_activeBannerCdTimer) {
@@ -451,6 +463,13 @@ function ensureActiveBannerCountdownTicker() {
         _activeBannerCdVisBound = true;
         document.addEventListener("visibilitychange", () => {
             if (!document.hidden) tickActiveBannerCountdowns();
+        });
+    }
+    const bannerFold = document.getElementById("plan-banner-fold");
+    if (bannerFold && !bannerFold.dataset.cdToggleBound) {
+        bannerFold.dataset.cdToggleBound = "true";
+        bannerFold.addEventListener("toggle", () => {
+            if (bannerFold.open) tickActiveBannerCountdowns();
         });
     }
 }
@@ -698,6 +717,7 @@ window.switchGachaTab = function(rawTarget, { load = true } = {}) {
         if (load) window.GachaPlan?.load(window.activeGlobalGame || game);
         window.loadGachaGoals("all");
         window.recalcQuickResources?.();
+        tickActiveBannerCountdowns();
         if (scrollToGoals) {
             setTimeout(() => {
                 document.getElementById("gacha-view-goals")?.scrollIntoView({ behavior: "smooth", block: "start" });

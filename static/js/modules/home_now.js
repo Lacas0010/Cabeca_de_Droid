@@ -684,6 +684,8 @@ _byId("tab-home")?.addEventListener("click", (e) => {
     }
 });
 
+const _isHomeVisible = () => !document.hidden && Boolean(_byId("tab-home")?.classList.contains("active"));
+
 function _renderAll() {
     renderDayBoard();
     renderHomeTimeline();
@@ -691,12 +693,20 @@ function _renderAll() {
 
 window.addEventListener("app:notesLoaded", (ev) => {
     _notes = ev.detail;
-    _renderAll();
+    if (_isHomeVisible()) {
+        _renderAll();
+    } else if (!document.hidden && _notes) {
+        GAMES.forEach((game) => _renderHud(game, energyState(game, _notes?.[game]), collectPending(game)));
+    }
 });
 window.addEventListener("app:resetRadarLoaded", (ev) => {
     _radarFailed = !ev.detail;
     _radar = ev.detail || _radar;
-    _renderAll();
+    if (_isHomeVisible()) {
+        _renderAll();
+    } else if (!document.hidden && _notes) {
+        GAMES.forEach((game) => _renderHud(game, energyState(game, _notes?.[game]), collectPending(game)));
+    }
 });
 window.addEventListener("app:overviewLoaded", () => GAMES.forEach(_renderProfile));
 window.addEventListener("app:rosterLoaded", (ev) => _renderLead(ev.detail?.gameId));
@@ -711,6 +721,14 @@ loadDailyFarmOrder();
 window.addEventListener("app:resetRadarLoaded", async () => {
     for (const game of GAMES) await _loadPity(game);
 }, { once: true });
-setInterval(_renderAll, 60000);
+setInterval(() => {
+    if (_isHomeVisible()) _renderAll();
+}, 60000);
+document.addEventListener("visibilitychange", () => {
+    if (_isHomeVisible()) _renderAll();
+});
+window.refreshHomeNow = () => {
+    if (_isHomeVisible()) _renderAll();
+};
 
 window.loadDailyFarmOrder = loadDailyFarmOrder;
