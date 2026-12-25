@@ -494,7 +494,7 @@ async function loadBuildComparison() {
                             <p style="font-size: var(--fs-body); color: var(--text-muted); line-height: 1.4; margin-bottom: 14px;">
                                 ${isEn ? "The Metagame Comparator matches your character's weapons, sets, and benchmarks against community guidelines. Sync your roster to populate your build." : "O Comparador de Metagame avalia armas, relíquias e atributos contra referências oficiais do meta. Sincronize seu roster com o HoYoLAB para carregar as builds da sua conta."}
                             </p>
-                            <sakuga-button class="sk-sm" onclick="document.querySelector('.sync-game-btn[data-game=\\'${activeInspectGame}\\']')?.click() || (window.syncRoster && window.syncRoster('${activeInspectGame}'))">
+                            <sakuga-button class="sk-sm" onclick="const b=document.querySelector('.sync-game-btn[data-game=\\'${activeInspectGame}\\']'); if(b) b.click(); else window.triggerSync?.('${activeInspectGame}', true, true, true);">
                                 <i class="fa-solid fa-arrows-rotate"></i> ${isEn ? "Sync Characters Now" : "Sincronizar Personagens Agora"}
                             </sakuga-button>
                         </div>

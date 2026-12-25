@@ -1410,7 +1410,7 @@ window.renderLuckDashboard = function(data) {
                 <p style="color: #94a3b8; max-width: 520px; margin: 0 auto 20px auto; line-height: 1.5;">
                     ${isEn ? "The Luck Index analyzes the statistical efficiency of every relic roll on your characters. Sync your Roster with HoYoLAB to calculate your account luck ranking." : "O Índice de Sorte analisa a eficiência matemática das rolagens de cada relíquia equipada nos seus personagens. Sincronize seu Roster com o HoYoLAB para calcular o ranking de sorte da sua conta."}
                 </p>
-                <sakuga-button class="sk-sm sk-accent-emerald" onclick="document.querySelector('.sync-game-btn[data-game=\\'${data?.game_id || 'genshin'}\\']')?.click() || (window.syncRoster && window.syncRoster('${data?.game_id || 'genshin'}'))">
+                <sakuga-button class="sk-sm sk-accent-emerald" onclick="const b=document.querySelector('.sync-game-btn[data-game=\\'${data?.game_id || 'genshin'}\\']'); if(b) b.click(); else window.triggerSync?.('${data?.game_id || 'genshin'}', true, true, true);">
                     <i class="fa-solid fa-arrows-rotate"></i> ${isEn ? "Sync Relics Now" : "Sincronizar Relíquias da Conta"}
                 </sakuga-button>
             </div>

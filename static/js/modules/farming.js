@@ -1662,7 +1662,7 @@ window.renderAccountGapsResult = function(data) {
                 <p style="font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; margin-bottom: 18px;">
                     ${isEn ? "Checks elemental coverage, archetypes, and endgame readiness for your roster. Sync your characters first." : "Mostra cobertura elemental, arquétipos e prontidão de endgame do seu roster. Sincronize o jogo primeiro."}
                 </p>
-                <sakuga-button class="sk-sm" onclick="document.querySelector('.sync-game-btn[data-game=\\'${data?.game_id || 'hsr'}\\']')?.click() || (window.syncRoster && window.syncRoster('${data?.game_id || 'hsr'}'))">
+                <sakuga-button class="sk-sm" onclick="const b=document.querySelector('.sync-game-btn[data-game=\\'${data?.game_id || 'hsr'}\\']'); if(b) b.click(); else window.triggerSync?.('${data?.game_id || 'hsr'}', true, true, true);">
                     <i class="fa-solid fa-arrows-rotate"></i> ${isEn ? "Sync Characters Now" : "Sincronizar Personagens Agora"}
                 </sakuga-button>
             </div>
