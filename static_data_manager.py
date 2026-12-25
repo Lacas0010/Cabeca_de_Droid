@@ -776,6 +776,10 @@ class StaticDataManager:
             except Exception:
                 pass
 
+            # Instalação limpa: a lista da genshin.py ainda não traz os personagens mais novos
+            for c_id, c_key in _load_static_catalog_json("hoyolab_mappings.json").get("genshin", {}).items():
+                name_to_official_id.setdefault(re.sub(r"[^a-z0-9]", "", str(c_key).lower()), str(c_id))
+
             for c_key, c_val in current_chars.items():
                 if not isinstance(c_val, dict):
                     continue

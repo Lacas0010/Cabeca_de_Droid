@@ -19,6 +19,7 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ### Corrigido
 - **Guias desatualizados na partida (`database.py`):** um erro ao salvar os manifestos abortava a regeneração dos guias a cada abertura do app.
+- **Personagens novos em instalação limpa (`static_data_manager.py`):** Anastasya e outros recentes sumiam do manifesto de Genshin até a lista oficial da `genshin.py` se atualizar.
 - **Guia da Anby: Soldier 0 (`scrapers/scraper_zzz.py`):** o `:` no nome do arquivo impedia a gravação no Windows.
 - **Habilidades do ZZZ (`extractor.py`, `database.py`):** Passiva Principal vai até 7 e Assistência até 12. Os tetos estavam trocados, e habilidades no máximo apareciam como pendentes. A migração SQLite v11 corrige os dados salvos.
 - **Build Inspector:** sem pedidos de ícones inexistentes, e peças, metas gerais e breakpoints traduzidos em inglês.
